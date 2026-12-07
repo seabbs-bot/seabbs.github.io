@@ -26,7 +26,7 @@ SCRIPT = (ROOT / "_includes" / "nowcast.html").read_text()
 PHOTO = (ROOT / "images" / "party-hat.jpg").as_uri()
 LEDE = (
     "Working to improve the practice of infectious disease modelling, "
-    "from the low-level methods we use to how we develop and evaluate "
+    "from the methods we use to how we develop and evaluate "
     "models and connect them to real-world impact."
 )
 
