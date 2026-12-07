@@ -62,7 +62,7 @@
   repo: "CDCgov/Rt-without-renewal"
   path: "https://cdcgov.github.io/Rt-without-renewal/"
   language: "Julia"
-  description: "Do we need the renewal process to estimate the reproduction number? The research project that started EpiAware."
+  description: "Do we need the renewal process to estimate the reproduction number? The research project that became ComposableTuringIDModels.jl."
   stars: 23
   pushed: "2026-10-01"
   version: "v0.2.0"
