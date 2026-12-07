@@ -51,7 +51,7 @@ h1 { font-family: Alata, sans-serif; font-weight: 400; font-size: 46px;
 p { font-family: Cardo, serif; font-size: 27px; line-height: 1.35; margin: 0; }
 .bar { width: 64px; height: 4px; background: #1f6f8b; margin: 0 0 24px; }
 canvas { display: block; width: 100%; }
-.solo { width: 720px; padding: 16px; box-sizing: border-box; }
+.solo { width: 960px; padding: 16px; box-sizing: border-box; }
 """
 
 
@@ -99,7 +99,7 @@ PAGES = {"card": CARD, "solo": page(SOLO), "dark": page(SOLO, DARK)}
 def frames_of(browser, url):
     """One frame per simulated day, using a fake clock so no day repeats."""
     solo = browser.new_page(
-        viewport={"width": 720, "height": 560}, device_scale_factor=1
+        viewport={"width": 960, "height": 640}, device_scale_factor=1
     )
     solo.clock.install(time=0)
     solo.clock.pause_at(1000)
