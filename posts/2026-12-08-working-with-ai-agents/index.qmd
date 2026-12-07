@@ -65,11 +65,10 @@ The rule I care about most is to never be the first reviewer of agent output.
 Tests, checks and a [review bot](https://github.com/apps/seabbs-review-bot) read it before I do, and colleagues review after me.
 My [setup](https://github.com/seabbs/dotfiles), the bots' prompts and the [skills](https://github.com/seabbs/skills) my agents load are all public.
 
-Agents can now do many of the tasks we used to give early career researchers, from reading data to optimising and reviewing models.
-That makes the work we always said we had no time for, like shared tools, proper evaluation and maintenance, much cheaper, at least in principle.
-
 ## What have agents made possible?
 
+Agents can now do many of the tasks we used to give early career researchers, from reading data to optimising and reviewing models.
+That makes the work we always said we had no time for, like shared tools, proper evaluation and maintenance, much cheaper, at least in principle.
 This has let me do things I could not have done before.
 [chronofix](https://github.com/epic-ic/chronofix), an R package by Ed Knock and Rebecca Nash at Imperial, corrects wrong and missing dates in outbreak line lists.
 We had talked with them about ways to extend it, and no one had the capacity to try them.
