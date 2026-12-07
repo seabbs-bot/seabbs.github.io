@@ -8,7 +8,7 @@ const analyses = items.filter((item) => item.kind !== "summary");
 // are in the archive.
 const fetched = summary.updated ? new Date(summary.updated) : new Date();
 const recent = (d) => d && (fetched - new Date(d)) / 864e5 < 183;
-const isCurrent = (a) => !a.archived && (a.realtime || recent(a.updated));
+const isCurrent = (a) => !a.archived && !a.finished && (a.realtime || recent(a.updated));
 const sections = [
   { title: "Current", list: analyses.filter(isCurrent) },
   { title: "Archive", list: analyses.filter((a) => !isCurrent(a)) },

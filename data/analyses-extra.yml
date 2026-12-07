@@ -9,6 +9,8 @@
 # overrides:    fields to replace for a repo, keyed by `repo`.
 #               `topic` is a list of tags for the topic filter.
 #               `post` links a blog post about it, e.g. posts/<slug>/.
+#               `finished: true` puts it in the archive even if it has
+#               recent commits.
 #               `realtime: true` marks something that updates itself.
 # items:        analyses without a repo, with title, path, description,
 #               created and updated (YYYY-MM-DD), org and topic.
@@ -68,6 +70,7 @@ overrides:
     title: Multi-hub forecasting experiments
     description: Backtesting and model search for a forecaster that submits to several forecast hubs.
     topic: [forecasting]
+    finished: true
   - repo: seabbs/pluto-notebooks
     title: Pluto notebooks
     description: Interactive Julia notebooks.

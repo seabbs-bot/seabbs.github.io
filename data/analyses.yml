@@ -49,6 +49,7 @@
 - title: "Multi-hub forecasting experiments"
   description: "Backtesting and model search for a forecaster that submits to several forecast hubs."
   repo: "seabbs/MultiHubForecastExperiments"
+  finished: true
   org: "Personal"
   created: "2026-07-18"
   updated: "2026-07-19"
