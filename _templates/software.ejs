@@ -40,7 +40,7 @@ const released = (pkg) => pkg.version ?
 <div class="filter-wrap" data-filter-noun="package">
 <p class="sw-summary"><span class="sw-row">
 <% if (summary.stars) { %>
-  <span title="GitHub stars across all packages listed here"><%- fmt(summary.stars) %> stars</span>
+  <span title="<%- tips.stars %> across all packages listed here"><%- fmt(summary.stars) %> stars</span>
 <% } %>
 <% if (summary.downloads) { %>
   <span title="<%- tips.downloads %>, summed across packages"><%- fmt(summary.downloads) %> CRAN downloads</span>
@@ -49,7 +49,7 @@ const released = (pkg) => pkg.version ?
   <span title="<%- tips.downloaders %>, summed across packages"><%- fmt(summary.downloaders) %> Julia downloaders</span>
 <% } %>
 <% if (summary.people) { %>
-  <span title="GitHub users, other than bots, who opened an issue or pull request on any package listed here"><%- fmt(summary.people) %> people opened issues or pull requests</span>
+  <span title="<%- tips.people %> on any package listed here"><%- fmt(summary.people) %> people opened issues or pull requests</span>
 <% } %>
 </span></p>
 <div class="filter-controls">

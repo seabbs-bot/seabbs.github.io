@@ -373,9 +373,11 @@ function julia_uuid(repo)
             m = match(r"^uuid\s*=\s*\"([^\"]+)\""m,
                 raw(repo, "Project.toml"; branch))
             m === nothing || return lowercase(m[1])
-        catch
+        catch err
+            @debug "no Project.toml on $branch" repo err
         end
     end
+    @warn "no Project.toml uuid for $repo"
     return nothing
 end
 
@@ -423,6 +425,7 @@ function openers(repo)
             isbot(user) || push!(people, lowercase(val(user, "login", "")))
         end
         length(issues) < 100 && break
+        page == 50 && @warn "issue list for $repo truncated at 5000"
     end
     delete!(people, "")
     return people
