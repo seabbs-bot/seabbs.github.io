@@ -7,6 +7,7 @@
 # repos:     talk repos to include that do not have the `talk` topic,
 #            e.g. ones in an organisation.
 # overrides: fields to replace for a talk repo, keyed by `repo`.
+# not-talks: repos the monthly site check should not flag as talks.
 # talks:     talks without their own repo, e.g. older PDF slides.
 #   title, path, date (YYYY-MM-DD, or the first of the month when unsure),
 #   venue, description, kind (talk or seminar),
@@ -19,6 +20,11 @@ repos:
   - seabbs/JuliaCon2026
   - seabbs/how-I-llm
   - seabbs/how-to-serial-interval
+
+not-talks:
+  - seabbs/presentations
+  - seabbs/DockerAtFC
+  - seabbs/MyEssentialR
 
 overrides:
   - repo: seabbs/how-I-llm

@@ -43,3 +43,4 @@ _footer.html
 /.quarto/
 **/*.quarto_ipynb
 .worktrees/
+/site-check.md

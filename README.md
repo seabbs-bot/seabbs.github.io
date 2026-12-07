@@ -15,7 +15,9 @@ The site workflow runs it before every build and again every Monday, so the page
 | Software | The package lists on [epinowcast.org](https://www.epinowcast.org/packages.html) and [epiaware.org](https://epiaware.org/packages/), plus `data/software-extra.yml`. Org packages show only if I have commits in them. Stars and releases come from GitHub. | Add it to the right org list, or to `data/software-extra.yml`. |
 | Research | [OpenAlex](https://openalex.org/A5083613572), which follows my ORCID. | Nothing. Use `data/papers-extra.yml` to drop wrong matches or choose highlights. |
 
-The current projects (`data/projects.yml`) and organisations (`data/orgs.yml`) are written by hand.
+The bio (`data/timeline.yml`), current projects (`data/projects.yml`), groups (`data/orgs.yml`) and teaching (`data/teaching.yml`) are written by hand.
+Once a month the site check workflow looks for things in these that may be out of date, such as talk repos that are not listed, projects with no recent commits, and new papers to check.
+It keeps one open issue called "Site check" with what it found, and closes it when there is nothing to flag.
 
 ## Build locally
 

@@ -1,0 +1,59 @@
+name: Site check
+
+# Once a month, look for hand-written parts of the site that may be out of
+# date and keep a single "Site check" issue with what was found. The issue
+# closes itself when there is nothing to flag.
+
+on:
+  schedule:
+    - cron: "0 8 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Julia
+        uses: julia-actions/setup-julia@v2
+        with:
+          version: "1"
+
+      - name: Cache Julia packages
+        uses: julia-actions/cache@v2
+
+      - name: Install script dependencies
+        run: julia --project=scripts -e 'using Pkg; Pkg.instantiate()'
+
+      - name: Refresh data
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: julia --project=scripts scripts/fetch-data.jl
+
+      - name: Run checks
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: julia --project=scripts scripts/site-check.jl site-check.md
+
+      - name: Update the site check issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          title="Site check"
+          number=$(gh issue list --state open --search "\"$title\" in:title" \
+            --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
+          if [ -f site-check.md ]; then
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --body-file site-check.md
+            else
+              gh issue create --title "$title" --body-file site-check.md
+            fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --comment "Nothing to flag this month."
+          fi
