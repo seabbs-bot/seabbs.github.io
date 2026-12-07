@@ -374,6 +374,10 @@ main .x-card h3 a:hover { color: $brick; }
   font-family: $font-family-sans-serif;
   font-size: 0.8rem;
   cursor: pointer;
+  // Long option text, such as full names in the used-by filter, would
+  // otherwise widen the select past the screen.
+  max-width: min(100%, 20rem);
+  text-overflow: ellipsis;
 }
 .filter-select:hover,
 .filter-select:focus { border-color: $teal; }
