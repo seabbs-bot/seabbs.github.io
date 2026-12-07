@@ -154,7 +154,8 @@ $font-size-root: 18px;
   font-family: $font-family-sans-serif;
   font-size: 0.8rem;
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
   opacity: 0.85;
 }
 .chart-key span::before {
@@ -317,6 +318,7 @@ main .x-card h3 a:hover { color: $brick; }
 .tag-preprint { color: $brick; border-color: rgba($brick, 0.4); }
 .tag-paper { color: $teal; border-color: rgba($teal, 0.4); }
 .tag-workshop { color: $slate; border-color: rgba($slate, 0.4); }
+.tag-report { color: $slate; border-color: rgba($slate, 0.4); }
 .lang-R { color: $lang-r; }
 .lang-Julia { color: $lang-julia; }
 .lang-Python { color: $lang-python; }
@@ -526,6 +528,17 @@ main .x-card h3 a:hover { color: $brick; }
   text-decoration: none;
 }
 .pub a.pub-title:hover { color: $teal; }
+.pub .pub-desc {
+  font-size: 0.88rem;
+  opacity: 0.8;
+  margin-top: 0.15rem;
+}
+.pub .pub-used {
+  font-family: $font-family-sans-serif;
+  font-size: 0.8rem;
+  opacity: 0.7;
+  margin-top: 0.15rem;
+}
 .pub .pub-meta {
   font-family: $font-family-sans-serif;
   font-size: 0.78rem;

@@ -1,5 +1,5 @@
 <%
-// Papers from data/papers.yml. The first item is a summary row that
+// Papers, preprints and reports from data/papers.yml. The first item is a summary row that
 // records when the list was last updated.
 const summary = items.find((item) => item.kind === "summary") || {};
 const papers = items.filter((item) => item.kind !== "summary");
@@ -7,38 +7,67 @@ papers.sort((a, b) => String(b.day).localeCompare(String(a.day)));
 const featured = papers.filter((p) => p.featured);
 const fmt = (n) => Number(n).toLocaleString("en-GB");
 const cites = (n) => `${fmt(n)} citation${n === 1 ? "" : "s"}`;
+// Stars and issue or pull request authors for reports with a GitHub repo.
+const github = (p) => [
+  p.stars ? `${fmt(p.stars)} star${p.stars === 1 ? "" : "s"}` : "",
+  p.people ? `${fmt(p.people)} ${p.people === 1 ? "person" : "people"} opened issues` : "",
+].filter(Boolean).join(", ");
 const years = [...new Set(papers.map((p) => p.year))].sort((a, b) => b - a);
 
-// Papers and preprints per year as a stacked bar chart.
+// Papers, preprints and reports per year as a stacked bar chart.
 const span = [];
 for (let y = Math.min(...years); y <= Math.max(...years); y++) span.push(y);
 const counts = span.map((y) => ({
   year: y,
   paper: papers.filter((p) => p.year === y && p.type === "paper").length,
   preprint: papers.filter((p) => p.year === y && p.type === "preprint").length,
+  report: papers.filter((p) => p.year === y && p.type === "report").length,
 }));
+const total = (c) => c.paper + c.preprint + c.report;
 const W = 720, H = 170, pad = 22, bw = (W - 2 * pad) / span.length;
-const max = Math.max(...counts.map((c) => c.paper + c.preprint));
+const max = Math.max(...counts.map(total));
 const sy = (n) => (n / max) * (H - 2 * pad);
+
+// Co-authors with two or more joint works, most frequent first, for the
+// co-author filter. Values are slugs so they hold no spaces. Names that
+// differ only in accents, case or punctuation share a slug and count as
+// one person, labelled with their most common spelling.
+const slug = (name) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const slugs = (p) => [...new Set((p.coauthors || []).map(slug))];
+const joint = new Map(), spellings = new Map();
+for (const p of papers) {
+  for (const s of slugs(p)) joint.set(s, (joint.get(s) || 0) + 1);
+  for (const name of p.coauthors || []) {
+    const seen = spellings.get(slug(name)) || new Map();
+    seen.set(name, (seen.get(name) || 0) + 1);
+    spellings.set(slug(name), seen);
+  }
+}
+const label = (s) => [...spellings.get(s)].sort((a, b) => b[1] - a[1])[0][0];
+const people = [...joint].filter(([, n]) => n >= 2)
+  .map(([s, n]) => ({ slug: s, name: label(s), n }))
+  .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "en-GB"));
 %>
 
 ```{=html}
-<svg class="pub-chart" viewBox="0 0 <%- W %> <%- H %>" role="img" aria-label="Papers and preprints per year">
+<svg class="pub-chart" viewBox="0 0 <%- W %> <%- H %>" role="img" aria-label="Papers, preprints and reports per year">
 <% for (const [i, c] of counts.entries()) {
      const x = pad + i * bw + bw * 0.15, w = bw * 0.7;
-     const hp = sy(c.paper), hq = sy(c.preprint);
+     const hp = sy(c.paper), hq = sy(c.preprint), hr = sy(c.report);
 %>
   <g class="year-bar" data-target="year-<%- c.year %>" role="link" tabindex="0" aria-label="Papers from <%- c.year %>">
   <rect x="<%- x %>" y="<%- H - pad - hp %>" width="<%- w %>" height="<%- hp %>" rx="2" fill="#1f6f8b"><title><%- c.year %>: <%- c.paper %> papers</title></rect>
   <rect x="<%- x %>" y="<%- H - pad - hp - hq %>" width="<%- w %>" height="<%- hq %>" rx="2" fill="#b5432f"><title><%- c.year %>: <%- c.preprint %> preprints</title></rect>
-<% if (c.paper + c.preprint > 0) { %>
-  <text x="<%- x + w / 2 %>" y="<%- H - pad - hp - hq - 4 %>" text-anchor="middle"><%- c.paper + c.preprint %></text>
+  <rect x="<%- x %>" y="<%- H - pad - hp - hq - hr %>" width="<%- w %>" height="<%- hr %>" rx="2" fill="#4a5899"><title><%- c.year %>: <%- c.report %> report<%- c.report === 1 ? "" : "s" %></title></rect>
+<% if (total(c) > 0) { %>
+  <text x="<%- x + w / 2 %>" y="<%- H - pad - hp - hq - hr - 4 %>" text-anchor="middle"><%- total(c) %></text>
 <% } %>
   <text x="<%- x + w / 2 %>" y="<%- H - 6 %>" text-anchor="middle"><%- span.length > 12 ? "'" + String(c.year).slice(2) : c.year %></text>
   </g>
 <% } %>
 </svg>
-<p class="chart-key"><span style="--key:#1f6f8b">Papers</span><span style="--key:#b5432f">Preprints</span><span>From OpenAlex, updated <%- summary.updated %></span></p>
+<p class="chart-key"><span style="--key:#1f6f8b">Papers</span><span style="--key:#b5432f">Preprints</span><span style="--key:#4a5899">Reports</span><span>From OpenAlex, updated <%- summary.updated %></span></p>
 
 <h2>Highlights</h2>
 <ul class="plain-list">
@@ -47,22 +76,29 @@ const sy = (n) => (n / max) * (H - 2 * pad);
     <a class="title" href="<%- p.path %>"><%- p.title %></a>.
     <%- String(p.authors).replace(/\.$/, "") %>.
     <em><%- p.venue || p.type %></em>, <%- p.year %>.
-<% if (p.citations) { %>
+<% if (p.citations && p["cited-by"]) { %>
     <a class="cites" href="<%- p["cited-by"] %>" title="Works that cite this, from OpenAlex"><%- cites(p.citations) %></a>
 <% } %>
   </li>
 <% } %>
 </ul>
 
-<h2>Everything</h2>
-<div class="filter-wrap" data-filter-noun="paper">
+<h2>All papers, preprints and reports</h2>
+<div class="filter-wrap" data-filter-noun="work">
 <div class="filter-controls">
   <input type="search" class="filter-search" placeholder="Search by title, author or journal" aria-label="Search papers">
-  <div class="filter-buttons" role="group" aria-label="Filter by type" data-filter-key="type" data-filter-param="type">
+  <div class="filter-buttons" role="group" aria-label="Filter by type" data-filter-key="type" data-filter-param="type" data-filter-toggle>
     <button type="button" class="filter-btn is-active" data-value="all">All</button>
     <button type="button" class="filter-btn" data-value="paper">Papers</button>
     <button type="button" class="filter-btn" data-value="preprint">Preprints</button>
+    <button type="button" class="filter-btn" data-value="report">Reports</button>
   </div>
+  <select class="filter-select" aria-label="Add a co-author to filter by" data-filter-key="coauthor" data-filter-param="with" data-filter-multi>
+    <option value="all">With anyone</option>
+<% for (const person of people) { %>
+    <option value="<%- person.slug %>"><%- person.name %> (<%- person.n %>)</option>
+<% } %>
+  </select>
 </div>
 <p class="filter-count" role="status" aria-live="polite"></p>
 <div class="pub-list">
@@ -72,7 +108,7 @@ const sy = (n) => (n / max) * (H - 2 * pad);
     <div class="year-label"><%- year %></div>
     <div>
 <% for (const p of papers.filter((x) => x.year === year)) { %>
-      <div class="pub filter-item" data-type="<%- p.type %>">
+      <div class="pub filter-item" data-type="<%- p.type %>" data-coauthor="<%- slugs(p).join(" ") %>">
         <a class="pub-title" href="<%- p.path %>"><%- p.title %></a>
         <div class="pub-meta">
           <span class="tag tag-<%- p.type %>"><%- p.type %></span>
@@ -83,10 +119,22 @@ const sy = (n) => (n / max) * (H - 2 * pad);
 <% if (p.preprint) { %>
           <a href="<%- p.preprint %>">preprint</a>
 <% } %>
-<% if (p.citations) { %>
+<% if (p.citations && p["cited-by"]) { %>
           <a class="cites" href="<%- p["cited-by"] %>" title="Works that cite this, from OpenAlex"><%- cites(p.citations) %></a>
+<% } else if (p.citations) { %>
+          <span class="cites"><%- cites(p.citations) %></span>
+<% } %>
+<% if (p.repo && (p.stars || p.people)) { %>
+          <a class="cites" href="https://github.com/<%- p.repo %>" title="GitHub stars, and people who opened issues or pull requests"><%- github(p) %></a>
 <% } %>
         </div>
+<% if (p.description) { %>
+        <div class="pub-desc"><%- p.description %></div>
+<% } %>
+<% if (p["used-by"]) { %>
+        <div class="pub-used"><%- p["used-by"] %></div>
+<% } %>
+        <span class="pub-coauthors" hidden><%- (p.coauthors || []).join(", ") %></span>
       </div>
 <% } %>
     </div>

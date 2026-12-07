@@ -4,10 +4,74 @@
 # exclude:  DOIs OpenAlex has wrongly linked to me, or that I do not
 #           want listed (lower case, without https://doi.org/)
 # featured: DOIs to highlight at the top of the list
+# reports:  citable reports on GitHub or project sites that OpenAlex does
+#           not index as papers or preprints. Fields are title, path,
+#           authors (full names in order), year, day (YYYY-MM-DD), venue,
+#           and optionally doi, description, citations and cited-by.
+#           A report is dropped if OpenAlex has its DOI or title.
+#           Optional repo (owner/name) adds GitHub stars and the number of
+#           people who opened issues or pull requests. Optional used-by
+#           is a sentence on policy or response use.
+# aliases:  other spellings of a co-author's name (left) and the name to
+#           list them under (right). Names that differ only in accents,
+#           case or punctuation are already merged.
 
 exclude:
   # A cardiology trial by a different Sam Abbott.
   - 10.1016/s0140-6736(20)30930-2
+
+aliases:
+  "Nicholas G. Davies": "Nicholas G. M. Davies"
+  "Nicholas G Davies": "Nicholas G. M. Davies"
+  "LSHTM CMMID COVID-19 Working Group": "CMMID COVID-19 Working Group"
+  "LSHTM CMMID COVID-19 working group": "CMMID COVID-19 Working Group"
+  "K. Abbas": "Kaja Abbas"
+  "M. V. Barbarossa": "Maria Vittoria Barbarossa"
+  "R.C. Barnard": "Rosanna C. Barnard"
+  "M. Bodych": "Marcin Bodych"
+  "Oliver Brady": "Oliver J. Brady"
+  "Lauren Castro": "Lauren A Castro"
+  "L. Castro": "Lauren A Castro"
+  "Yung-Wai D Chan": "Yung-Wai Desmond Chan"
+  "Y.-W. Desmond Chan": "Yung-Wai Desmond Chan"
+  "J. Deuschel": "Jannik Deuschel"
+  "William John Edmunds": "W. John Edmunds"
+  "John Edmunds": "W. John Edmunds"
+  "Sabine van Elsland": "Sabine L. van Elsland"
+  "Geoffrey Fairchild": "Geoffrey Colin Fairchild"
+  "S. Funk": "Sebastian Funk"
+  "T. Gneiting": "Tilmann Gneiting"
+  "K. Gogolewski": "Krzysztof Gogolewski"
+  "K. Görgen": "Konstantin Görgen"
+  "James Hay": "James A. Hay"
+  "S. Heyder": "Stefan Heyder"
+  "J. L. Ketterer": "Jakob Ketterer"
+  "Y. Kheifetz": "Yuri Kheifetz"
+  "H. Kirsten": "Holger Kirsten"
+  "M. Koltai": "Mihály Koltai"
+  "James McCaw": "James M. McCaw"
+  "Graham Medley": "Graham Francis Medley"
+  "J. H. Meinke": "Jan H. Meinke"
+  "I. J. Michaud": "Isaac J. Michaud"
+  "K. Niedzielewski": "Karol Niedzielewski"
+  "T. Ożański": "Tomasz Ożański"
+  "F. Rakowski": "Franciszek Rakowski"
+  "Tim Russell": "Timothy Russell"
+  "Timothy W. Russell": "Timothy Russell"
+  "Timothy W Russell": "Timothy Russell"
+  "M. Schienle": "Melanie Schienle"
+  "Markus R. Scholz": "Markus Scholz"
+  "M. Scholz": "Markus Scholz"
+  "Malcolm G. Semple": "Malcolm Gracie Semple"
+  "Freya Shearer": "Freya M. Shearer"
+  "Srinivasan Venkatramanan": "Srini Venkatramanan"
+  "Fiona Sun": "Fiona Yueqian Sun"
+  "Yueqian Fiona Sun": "Fiona Yueqian Sun"
+  "F.Y. Sun": "Fiona Yueqian Sun"
+  "A. Ullrich": "Alexander Ullrich"
+  "D. Wolffram": "Daniel Wolffram"
+  "Kerry LM Wong": "Kerry L. M. Wong"
+  "J. Zieliński": "Jakub Zieliński"
 
 featured:
   - 10.1371/journal.pcbi.1012520
@@ -16,3 +80,99 @@ featured:
   - 10.1371/journal.pcbi.1011394
   - 10.1371/journal.pcbi.1012021
   - 10.1371/journal.pcbi.1011393
+
+reports:
+  - title: "A workflow for infectious disease modelling"
+    path: "https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/"
+    repo: seabbs/a-workflow-for-infectious-disease-modelling
+    doi: 10.5281/zenodo.19097427
+    authors:
+      - Sam Abbott
+      - Xiahui Li
+      - Punya Alahakoon
+      - Dhorasso Temfack
+      - Johannes Bracher
+      - Felix Günther
+      - Sabine van Elsland
+      - Adrian Lison
+      - James Hay
+      - Oliver Eales
+      - Eben Kenah
+      - James McCaw
+      - Freya Shearer
+      - Sebastian Funk
+      - Mircea T. Sofonea
+      - Pierre Nouvellet
+      - Daniela De Angelis
+      - Michael J. Plank
+      - Anne Cori
+      - Anne Presanis
+    year: 2026
+    day: "2026-03-18"
+    venue: "Zenodo"
+    description: >-
+      A Bayesian workflow for developing and checking infectious disease
+      models, with a case study that adds data sources step by step.
+  - title: "Evaluating semi-parametric nowcasts of COVID-19 hospital admissions in Germany"
+    path: "https://epiforecasts.io/eval-germany-sp-nowcasting/"
+    repo: epiforecasts/eval-germany-sp-nowcasting
+    authors:
+      - Sam Abbott
+      - Sebastian Funk
+    year: 2022
+    day: "2022-05-15"
+    venue: "German COVID-19 Nowcast Hub"
+    description: >-
+      An evaluation of the epinowcast models we submitted to the German
+      COVID-19 Nowcast Hub.
+  - title: "Real-time estimation of the time-varying transmission advantage of Omicron in England using S-gene target status as a proxy"
+    path: "https://epiforecasts.io/omicron-sgtf-forecast/summary"
+    repo: epiforecasts/omicron-sgtf-forecast
+    doi: 10.5281/zenodo.5799135
+    authors:
+      - Sam Abbott
+      - Katharine Sherratt
+      - Sebastian Funk
+    year: 2021
+    day: "2021-12-22"
+    venue: "Real-time report"
+    description: >-
+      Daily estimates of Omicron and Delta growth in England during
+      December 2021, using S-gene target failure as a proxy for variant.
+  - title: "Local area reproduction numbers and S-gene target failure"
+    path: "https://github.com/epiforecasts/covid19.sgene.utla.rt/blob/v1.0/report.pdf"
+    repo: epiforecasts/covid19.sgene.utla.rt
+    authors:
+      - Sam Abbott
+      - Sebastian Funk
+    year: 2021
+    day: "2021-01-04"
+    venue: "CMMID COVID-19 Working Group"
+    description: >-
+      Local area reproduction numbers in England against S-gene target
+      failure as a proxy for the Alpha variant.
+      Part of the analysis behind the B.1.1.7 transmissibility study.
+  - title: "Summary of current nowcasts and projections"
+    path: "https://epiforecasts.io/covid19-uk-nowcasts-projections/"
+    repo: epiforecasts/covid19-uk-nowcasts-projections
+    authors:
+      - Sam Abbott
+      - Sebastian Funk
+    year: 2022
+    day: "2022-02-18"
+    venue: "Real-time report"
+    description: >-
+      Real-time UK reproduction number estimates with projections of
+      hospital admissions, bed occupancy and deaths.
+  - title: "Reporting delays and temporal variation in transmission in China during the 2019-nCoV outbreak"
+    path: "https://cmmid.github.io/topics/covid19/reporting-delays-and-temporal-variation.html"
+    authors:
+      - Sebastian Funk
+      - Sam Abbott
+      - Stefan Flasche
+    year: 2020
+    day: "2020-01-30"
+    venue: "CMMID COVID-19 Working Group"
+    description: >-
+      Early estimates of reporting delays and changes in the reproduction
+      number in China during the first weeks of the outbreak.

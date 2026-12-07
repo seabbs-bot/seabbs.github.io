@@ -49,7 +49,7 @@ I receive [rave reviews](https://twitter.com/johannesbracher/status/147371150701
 ::: {#projects}
 :::
 
-## Papers and preprints
+## Papers, preprints and reports
 
 ```{=html}
 <div class="link-row">

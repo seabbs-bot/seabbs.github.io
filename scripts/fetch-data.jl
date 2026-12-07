@@ -196,27 +196,129 @@ end
 const KEEP_TYPES = Set(["article", "preprint", "review", "letter",
     "editorial", "data-paper", "book-chapter"])
 
-norm(title) = first(replace(lowercase(something(title, "")), r"[^a-z0-9]" => ""), 90)
+fullnorm(title) = replace(lowercase(something(title, "")), r"[^a-z0-9]" => "")
+norm(title) = first(fullnorm(title), 90)
 
-function short_authors(authorships)
-    names = [last(split(something(val(a["author"], "display_name"), "?")))
-             for a in authorships]
-    me = findfirst(a -> endswith(something(val(a["author"], "id"), ""),
-            OPENALEX_AUTHOR), authorships)
-    length(names) <= 4 && return join(names, ", ")
-    tail = me !== nothing && me >= 4 ? ", ... Abbott" : ", et al."
-    return join(names[1:3], ", ") * tail
+ordinal(n) = n % 100 in 11:13 ? "$(n)th" :
+             string(n, Base.get(Dict(1 => "st", 2 => "nd", 3 => "rd"), n % 10, "th"))
+
+"""
+Short author list that does not misstate my position.
+`names` are full names in author order and `mine` flags which are me.
+Up to four authors are all listed. Otherwise the first three are shown,
+and if I am not among them my place is stated, or shown last if I am last.
+"""
+function short_authors(names, mine)
+    surnames = [last(split(something(n, "?"))) for n in names]
+    me = findfirst(mine)
+    n = length(surnames)
+    n <= 4 && return join(surnames, ", ")
+    head = join(surnames[1:3], ", ")
+    (me === nothing || me <= 3) && return head * ", et al."
+    me == n && return head * ", ..., Abbott"
+    return head * ", et al. (Abbott $(ordinal(me)) of $n)"
 end
 
 """
-Papers and preprints from OpenAlex, deduplicated.
+Full names of every author other than me, in author order.
+`aliases` maps other spellings of a name to the one to use.
+"""
+function coauthors(names, mine; aliases = Dict())
+    out = String[]
+    for (name, me) in zip(names, mine)
+        (me || name === nothing) && continue
+        name = replace(strip(name), r"\s+" => " ")
+        name = Base.get(aliases, name, name)
+        name in out || push!(out, name)
+    end
+    return out
+end
+
+"Full names from OpenAlex authorships, and which of them are me."
+function author_list(authorships)
+    names = [val(a["author"], "display_name") for a in authorships]
+    mine = [endswith(something(val(a["author"], "id"), ""), OPENALEX_AUTHOR)
+            for a in authorships]
+    return names, mine
+end
+
+"""
+OpenAlex ids and citations for a report: by DOI if it has one, otherwise
+works whose title matches its title exactly once normalised.
+"""
+function report_citations(r)
+    fields = "id,title,cited_by_count"
+    doi = lowercase(val(r, "doi", ""))
+    works = if isempty(doi)
+        words = strip(replace(r["title"], r"[^A-Za-z0-9]+" => " "))
+        found = get_json("https://api.openalex.org/works?filter=" *
+                         "title.search:$(replace(words, " " => "%20"))" *
+                         "&per_page=50&select=$fields")
+        filter(w -> fullnorm(val(w, "title", "")) == fullnorm(r["title"]),
+            found["results"])
+    else
+        [get_json("https://api.openalex.org/works/doi:$doi?select=$fields")]
+    end
+    ids = [last(split(w["id"], "/")) for w in works]
+    return ids, sum(w -> val(w, "cited_by_count", 0), works; init = 0)
+end
+
+"""
+Reports from data/papers-extra.yml: citable work on GitHub or project
+sites that OpenAlex does not index as a paper or preprint.
+I am found in their author lists by name.
+Citations come from OpenAlex where it has the report. Reports with a
+`repo` show its stars and how many people opened issues or pull requests.
+"""
+function report(r; aliases = Dict())
+    names = String.(r["authors"])
+    mine = [norm(n) == "samabbott" for n in names]
+    any(mine) || @warn "no Sam Abbott in the authors of $(r["title"])"
+    out = Item(
+        "title" => r["title"],
+        "path" => r["path"],
+        "authors" => short_authors(names, mine),
+        "coauthors" => coauthors(names, mine; aliases),
+        "year" => r["year"],
+        "day" => string(r["day"]),
+        "type" => "report",
+        "venue" => val(r, "venue", "Report"),
+        "open-access" => true,
+        "featured" => val(r, "featured", false),
+        "citations" => val(r, "citations", 0))
+    for k in ("description", "cited-by", "used-by", "repo")
+        haskey(r, k) && (out[k] = r[k])
+    end
+    try
+        ids, n = report_citations(r)
+        if !isempty(ids)
+            out["citations"] = n
+            out["openalex"] = ids
+        end
+    catch err
+        @warn "no OpenAlex citations for $(r["title"])" err
+    end
+    if haskey(r, "repo")
+        try
+            out["stars"] = val(gh("repos/$(r["repo"])"), "stargazers_count", 0)
+            out["people"] = length(openers(r["repo"]))
+        catch err
+            @warn "no GitHub stats for $(r["repo"])" err
+        end
+    end
+    return out
+end
+
+"""
+Papers and preprints from OpenAlex, deduplicated, plus reports.
 
 data/papers-extra.yml lists DOIs to drop (works OpenAlex has wrongly linked
-to me) and DOIs to feature.
+to me), DOIs to feature and reports to add.
 """
 function fetch_papers()
     extra = read_yaml(joinpath(DATA, "papers-extra.yml"))
     exclude = Set(lowercase.(val(extra, "exclude", [])))
+    aliases = Dict{String, String}(val(extra, "aliases", Dict()))
     featured = Set(lowercase.(val(extra, "featured", [])))
     fields = "id,doi,title,publication_year,publication_date,type," *
              "primary_location,open_access,authorships,cited_by_count"
@@ -237,11 +339,13 @@ function fetch_papers()
          !isempty(doi) && !(doi in exclude)) || continue
         loc = something(val(w, "primary_location"), Item())
         venue = val(something(val(loc, "source"), Item()), "display_name")
+        names, mine = author_list(val(w, "authorships", []))
         paper = Item(
             "title" => unescape(strip_tags(w["title"])),
             "path" => something(val(w, "doi"), val(loc, "landing_page_url"),
                 w["id"]),
-            "authors" => short_authors(val(w, "authorships", [])),
+            "authors" => short_authors(names, mine),
+            "coauthors" => coauthors(names, mine; aliases),
             "year" => w["publication_year"],
             "day" => w["publication_date"],
             "type" => w["type"] == "preprint" ? "preprint" : "paper",
@@ -263,14 +367,28 @@ function fetch_papers()
             # Count citations of both versions, and list both in the link.
             keep["citations"] += drop["citations"]
             append!(keep["openalex"], drop["openalex"])
+            union!(keep["coauthors"], drop["coauthors"])
             if drop["type"] == "preprint" && keep["type"] == "paper"
                 keep["preprint"] = drop["path"]
             end
             papers[key] = keep
         end
     end
+    # Add reports, unless OpenAlex already has them by DOI or title.
+    dois = Set(lowercase(replace(something(val(w, "doi"), ""),
+        "https://doi.org/" => "")) for w in works)
+    for r in val(extra, "reports", [])
+        doi = lowercase(val(r, "doi", ""))
+        key = norm(r["title"])
+        if (!isempty(doi) && doi in dois) || haskey(papers, key)
+            @info "skipping report already in OpenAlex: $(r["title"])"
+            continue
+        end
+        papers[key] = report(r; aliases)
+    end
     # Link each citation count to the works that cite it on OpenAlex.
     for p in values(papers)
+        haskey(p, "openalex") || continue
         ids = pop!(p, "openalex")
         p["cited-by"] = "https://openalex.org/works?filter=cites:" * join(ids, "|")
     end
@@ -530,7 +648,7 @@ function main(args)
     jobs = [
         ("talks", fetch_talks, "Talks shown on talks.qmd."),
         ("papers", fetch_papers,
-         "Papers and preprints shown on research.qmd, from OpenAlex."),
+         "Papers, preprints and reports shown on research.qmd."),
         ("software", fetch_software, "Packages shown on software.qmd.")]
     failed = false
     for (name, job, header) in jobs
