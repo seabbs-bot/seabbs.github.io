@@ -74,7 +74,7 @@ const people = [...joint].filter(([, n]) => n >= 2)
   <g class="year-bar" data-target="year-<%- c.year %>" role="link" tabindex="0" aria-label="Papers from <%- c.year %>">
   <rect x="<%- x %>" y="<%- H - pad - hp %>" width="<%- w %>" height="<%- hp %>" rx="2" fill="#1f6f8b"><title><%- c.year %>: <%- c.paper %> papers</title></rect>
   <rect x="<%- x %>" y="<%- H - pad - hp - hq %>" width="<%- w %>" height="<%- hq %>" rx="2" fill="#b5432f"><title><%- c.year %>: <%- c.preprint %> preprints</title></rect>
-  <rect x="<%- x %>" y="<%- H - pad - hp - hq - hr %>" width="<%- w %>" height="<%- hr %>" rx="2" fill="#15803d"><title><%- c.year %>: <%- c.report %> report<%- c.report === 1 ? "" : "s" %></title></rect>
+  <rect x="<%- x %>" y="<%- H - pad - hp - hq - hr %>" width="<%- w %>" height="<%- hr %>" rx="2" fill="#4a5899"><title><%- c.year %>: <%- c.report %> report<%- c.report === 1 ? "" : "s" %></title></rect>
 <% if (total(c) > 0) { %>
   <text x="<%- x + w / 2 %>" y="<%- H - pad - hp - hq - hr - 4 %>" text-anchor="middle"><%- total(c) %></text>
 <% } %>
@@ -82,7 +82,7 @@ const people = [...joint].filter(([, n]) => n >= 2)
   </g>
 <% } %>
 </svg>
-<p class="chart-key"><span style="--key:#1f6f8b">Papers</span><span style="--key:#b5432f">Preprints</span><span style="--key:#15803d">Reports</span><span>From OpenAlex, updated <%- summary.updated %></span></p>
+<p class="chart-key"><span style="--key:#1f6f8b">Papers</span><span style="--key:#b5432f">Preprints</span><span style="--key:#4a5899">Reports</span><span>From OpenAlex, updated <%- summary.updated %></span></p>
 
 <h2>Highlights</h2>
 <ul class="plain-list">

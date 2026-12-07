@@ -11,12 +11,11 @@ $card-bg: #fff !default;
 $card-shadow: rgba(29, 39, 51, 0.08) !default;
 
 // Language and status text colours on the software page.
-$lang-r: #276dc3 !default;
-$lang-julia: #9558b2 !default;
-$lang-python: #3572a5 !default;
-$status-experimental: #b45309 !default;
-$status-maturing: #1d4ed8 !default;
-$status-stable: #15803d !default;
+// Status colours come from the palette: experimental brick, maturing slate,
+// stable teal, and grey for inactive.
+$status-experimental: $brick !default;
+$status-maturing: $slate !default;
+$status-stable: $teal !default;
 $status-inactive: #6b7280 !default;
 
 $primary: $teal;
@@ -318,14 +317,12 @@ main .x-card h3 a:hover { color: $brick; }
 .tag-preprint { color: $brick; border-color: rgba($brick, 0.4); }
 .tag-paper { color: $teal; border-color: rgba($teal, 0.4); }
 .tag-workshop { color: $slate; border-color: rgba($slate, 0.4); }
-.tag-report {
-  color: $status-stable;
-  border-color: rgba($status-stable, 0.4);
-}
-.tag-used { color: $slate; border-color: rgba($slate, 0.4); }
-.lang-R { color: $lang-r; }
-.lang-Julia { color: $lang-julia; }
-.lang-Python { color: $lang-python; }
+.tag-report { color: $slate; border-color: rgba($slate, 0.4); }
+.tag-used { color: $teal; border-color: rgba($teal, 0.4); }
+// Languages are plain muted text, so the status colours stand out.
+.lang-R,
+.lang-Julia,
+.lang-Python { color: rgba($ink, 0.7); }
 .status-experimental { color: $status-experimental; }
 .status-maturing { color: $status-maturing; }
 .status-stable { color: $status-stable; }
@@ -805,12 +802,12 @@ main a.cites:not(.btn):not(.anchorjs-link):not(.filter-btn):hover {
 
 // Used-by tags link to the evidence of that use but keep the tag look.
 main a.tag-used:not(.btn):not(.anchorjs-link):not(.filter-btn) {
-  color: $slate;
+  color: $teal;
   text-decoration: none;
 }
 main a.tag-used:not(.btn):not(.anchorjs-link):not(.filter-btn):hover {
-  border-color: $slate;
-  text-decoration: underline;
+  color: $brick;
+  border-color: $brick;
 }
 
 // Chips for multi-select filters, each removing its pick.
