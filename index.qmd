@@ -27,10 +27,7 @@ listing:
 ```{=html}
 <div class="hero">
   <div class="hero-text">
-    <div class="hero-name">
-      <img class="portrait" src="images/party-hat.jpg" alt="Sam in a party hat">
-      <h1>Sam Abbott</h1>
-    </div>
+    <img class="portrait" src="images/party-hat.jpg" alt="Sam Abbott in a party hat">
     <p class="lede">
       I'm an infectious disease researcher working to improve the practice of infectious disease modelling, from the low-level methods we use to how we develop and evaluate models and connect them to real-world impact.
       A major focus of my research is real-time analysis during outbreaks.

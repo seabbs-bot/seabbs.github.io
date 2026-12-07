@@ -64,26 +64,15 @@ $font-size-root: 18px;
   align-items: center;
   margin: 1rem 0 2.5rem;
 }
-.hero-name {
-  display: flex;
-  align-items: center;
-  gap: 1.1rem;
-  margin-bottom: 1rem;
-}
-.hero h1 {
-  font-size: clamp(2.2rem, 4.5vw, 3.2rem);
-  line-height: 1.05;
-  margin: 0;
-}
 .hero .lede {
   font-size: 1.2rem;
 }
 .hero img.portrait {
-  width: 96px;
-  height: 96px;
+  width: 120px;
+  height: 120px;
   border-radius: 50%;
   object-fit: cover;
-  flex-shrink: 0;
+  margin-bottom: 1rem;
 }
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; }
@@ -142,6 +131,13 @@ $font-size-root: 18px;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 1.25rem;
   margin: 1rem 0 2rem;
+}
+// Three across, so six groups make two full rows.
+.card-grid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 900px) {
+  .card-grid.three { grid-template-columns: 1fr; }
 }
 .card-grid.wide {
   grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
@@ -507,4 +503,5 @@ main h2::after {
 // Bars in the papers chart link to their year.
 .pub-chart a { cursor: pointer; }
 .pub-chart a:hover rect { opacity: 0.8; }
-.pub-year { scroll-margin-top: 5rem; }
+.year-anchor { scroll-margin-top: 6.5rem; }
+main .pub-chart a:not(.btn):not(.anchorjs-link):not(.filter-btn) { text-decoration: none; }

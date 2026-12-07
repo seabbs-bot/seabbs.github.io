@@ -62,7 +62,8 @@ const sy = (n) => (n / max) * (H - 2 * pad);
 <p class="filter-count" role="status" aria-live="polite"></p>
 <div class="pub-list">
 <% for (const year of years) { %>
-  <section class="pub-year filter-group" id="year-<%- year %>">
+  <div class="year-anchor" id="year-<%- year %>"></div>
+  <section class="pub-year filter-group">
     <div class="year-label"><%- year %></div>
     <div>
 <% for (const p of papers.filter((x) => x.year === year)) { %>
