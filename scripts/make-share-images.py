@@ -29,6 +29,11 @@ LEDE = (
     "models and connect them to real-world impact."
 )
 
+# The home page animation steps one day every STEP ms and loops over
+# DAYS days (start to end in _includes/nowcast.html).
+STEP = 220
+DAYS = 61
+
 STYLE = """
 @import url("https://fonts.googleapis.com/css2?family=Alata&family=Cardo&display=swap");
 body { margin: 0; background: #fbfaf7; color: #1d2733; }
@@ -88,17 +93,23 @@ def main():
         card.screenshot(path=str(ROOT / "images" / "share-card.png"))
         print("wrote images/share-card.png")
 
-        # The animation on its own, one frame per simulated day.
+        # The animation on its own, one frame per simulated day. A fake
+        # clock steps the animation's timer, so no day is skipped or
+        # repeated however long a screenshot takes.
         solo = browser.new_page(
             viewport={"width": 720, "height": 560}, device_scale_factor=1
         )
+        solo.clock.install(time=0)
+        solo.clock.pause_at(1000)
         solo.goto((tmp / "solo.html").as_uri(), wait_until="networkidle")
-        solo.wait_for_timeout(500)
+        # Redraw once the canvas font has loaded.
+        solo.evaluate("document.fonts.load('12px Alata')")
+        solo.evaluate("window.dispatchEvent(new Event('resize'))")
         canvas = solo.locator("canvas")
         frames = []
-        for _ in range(60):
+        for _ in range(DAYS):
             frames.append(Image.open(io.BytesIO(canvas.screenshot())).convert("RGB"))
-            solo.wait_for_timeout(220)
+            solo.clock.run_for(STEP)
         browser.close()
 
     palette = frames[len(frames) // 2].quantize(colors=64)
@@ -107,7 +118,7 @@ def main():
         ROOT / "images" / "outbreak.gif",
         save_all=True,
         append_images=gif[1:],
-        duration=220,
+        duration=STEP,
         loop=0,
         optimize=True,
     )
