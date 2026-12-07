@@ -22,6 +22,8 @@
 #               `experiment` (exploratory work, notebooks, method trials).
 #               `paper` links the paper's DOI URL, or the thesis for a
 #               thesis chapter.
+#               `used` lists who used it (e.g. Public health,
+#               Researchers), shown as tags with a filter.
 # items:        analyses without a repo, with title, path, description,
 #               created and updated (YYYY-MM-DD), org and topic.
 # skip:         repos with the topic to leave off the page.
@@ -45,6 +47,7 @@ repos:
   - seabbs/AssessBCGPolicyChange
   - seabbs/TB_England_Wales
   - epiforecasts/BVDOutbreakSize
+  - epiforecasts/andv-linelist-analysis
   - epiforecasts/llm-epi-composition
   - epiforecasts/covid
   - epiforecasts/eval-germany-sp-nowcasting
@@ -71,13 +74,21 @@ repos:
   - epiforecasts/WuhanSeedingVsTransmission
 
 overrides:
+  - repo: epiforecasts/andv-linelist-analysis
+    title: Andes virus transmission timing and Rt
+    topic: [outbreaks, delays]
+    kind: paper
+    paper: https://doi.org/10.64898/2026.10.10.26365227
+    used: [Public health]
   - repo: seabbs/EpidemicDates
     topic: [delays, methods]
     kind: experiment
+    used: [Researchers]
   - repo: seabbs/bdbv-hub-modelling
     title: BDBV hub nowcasts and forecasts
     topic: [outbreaks, nowcasting, forecasting]
     kind: hub
+    used: [Researchers]
   - repo: seabbs/MultiHubForecastExperiments
     title: Multi-hub forecasting experiments
     description: Backtesting and model search for a forecaster that submits to several forecast hubs.
@@ -186,6 +197,7 @@ overrides:
     topic: [covid, nowcasting]
     kind: dashboard
     realtime: true
+    used: [Public health]
   - repo: epiforecasts/simplified-forecaster-evaluation
     title: Evaluating a simplified forecaster
     topic: [covid, forecasting]
@@ -289,6 +301,7 @@ overrides:
     description: Evaluating approaches to back-calculating case counts by date of infection from counts by date of report.
     topic: [delays, methods]
     kind: experiment
+    used: [Researchers]
   - repo: epiforecasts/exploreringbp
     title: Controlling 2019-nCoV by isolation and contact tracing
     description: Exploring the feasibility of controlling 2019-nCoV outbreaks by isolation of cases and contacts.

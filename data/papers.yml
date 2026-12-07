@@ -60,6 +60,22 @@
   featured: false
   citations: 0
   cited-by: "https://openalex.org/works?filter=cites:W7225889153"
+- title: "Nowcasts and forecasts of the 2026 Bundibugyo virus outbreak"
+  path: "https://samabbott.co.uk/bdbv-hub-modelling/"
+  authors: "Abbott"
+  coauthors: []
+  year: 2026
+  day: "2026-10-27"
+  type: "report"
+  venue: "Forecast hub submissions"
+  open-access: true
+  featured: false
+  citations: 0
+  description: "Weekly nowcasts and forecasts of cases."
+  used:
+    - "BDBV Modeling Hub"
+    - "Researchers"
+  repo: "seabbs/bdbv-hub-modelling"
 - title: "Transmission timing and containment risk in human Andes virus outbreaks"
   path: "https://doi.org/10.64898/2026.10.10.26365227"
   authors: "Jamieson, Pasco, Abbott, et al."
@@ -119,6 +135,24 @@
   featured: false
   citations: 3
   cited-by: "https://openalex.org/works?filter=cites:W4395443280"
+- title: "Estimating the current size of the 2026 DRC Bundibugyo virus outbreak"
+  path: "https://epiforecasts.io/BVDOutbreakSize/v1/analysis"
+  authors: "Abbott, Sherratt, Brand, Funk"
+  coauthors:
+    - "Katharine Sherratt"
+    - "Sam Brand"
+    - "Sebastian Funk"
+  year: 2026
+  day: "2026-05-19"
+  type: "report"
+  venue: "Real-time report"
+  open-access: true
+  featured: false
+  citations: 0
+  description: "Outbreak size from exports, deaths and reported cases in one model."
+  used:
+    - "ECDC"
+  repo: "epiforecasts/BVDOutbreakSize"
 - title: "A workflow for infectious disease modelling"
   path: "https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/"
   authors: "Abbott, Li, Alahakoon, et al."
@@ -151,9 +185,9 @@
   citations: 0
   description: "A Bayesian workflow for developing and checking infectious disease models, with a case study that adds data sources step by step."
   repo: "seabbs/a-workflow-for-infectious-disease-modelling"
+  cited-by: "https://openalex.org/works?filter=cites:W7139062865"
   stars: 17
   people: 6
-  cited-by: "https://openalex.org/works?filter=cites:W7139062865"
 - title: "Baseline nowcasting methods for handling delays in epidemiological data"
   path: "https://doi.org/10.12688/wellcomeopenres.25027.2"
   authors: "Johnson, Tang, Tyszka, ..., Abbott"
@@ -1302,6 +1336,9 @@
   venue: "medRxiv"
   open-access: true
   featured: false
+  used:
+    - "SPI-M-O"
+    - "SAGE"
   citations: 6
   cited-by: "https://openalex.org/works?filter=cites:W4283010570"
 - title: "Human judgment forecasts of human monkeypox transmission and burden in non-endemic countries"
@@ -1483,6 +1520,8 @@
   featured: false
   citations: 0
   description: "An evaluation of the epinowcast models we submitted to the German COVID-19 Nowcast Hub."
+  used:
+    - "German COVID-19 Nowcast Hub"
   repo: "epiforecasts/eval-germany-sp-nowcasting"
   stars: 3
   people: 3
@@ -2070,6 +2109,8 @@
   venue: "medRxiv"
   open-access: true
   featured: false
+  used:
+    - "SPI-M-O"
   citations: 67
   cited-by: "https://openalex.org/works?filter=cites:W4206542015"
 - title: "Unexposed populations and potential COVID-19 hospitalisations and deaths in European countries as per data up to 21 November 2021"
@@ -2104,6 +2145,21 @@
   featured: false
   citations: 1
   cited-by: "https://openalex.org/works?filter=cites:W4206627327"
+- title: "Growth rate forecasts of COVID-19 cases in Europe"
+  path: "https://github.com/seabbs/ecdc-weekly-growth-forecasts"
+  authors: "Abbott"
+  coauthors: []
+  year: 2021
+  day: "2021-12-30"
+  type: "report"
+  venue: "Forecast hub submissions"
+  open-access: true
+  featured: false
+  citations: 0
+  description: "Weekly case forecasts from an autoregressive growth rate model."
+  used:
+    - "European COVID-19 Forecast Hub"
+  repo: "seabbs/ecdc-weekly-growth-forecasts"
 - title: "Real-time estimation of the time-varying transmission advantage of Omicron in England using S-gene target status as a proxy"
   path: "https://epiforecasts.io/omicron-sgtf-forecast/summary"
   authors: "Abbott, Sherratt, Funk"
@@ -2118,10 +2174,12 @@
   featured: false
   citations: 2
   description: "Daily estimates of Omicron and Delta growth in England during December 2021, using S-gene target failure as a proxy for variant."
+  used:
+    - "SAGE"
   repo: "epiforecasts/omicron-sgtf-forecast"
+  cited-by: "https://openalex.org/works?filter=cites:W6893924403"
   stars: 15
   people: 4
-  cited-by: "https://openalex.org/works?filter=cites:W6893924403"
 - title: "Bounding the levels of transmissibility & immune evasion of the Omicron variant in South Africa"
   path: "https://doi.org/10.1101/2021.12.19.21268038"
   authors: "Pearson, Silal, Li, et al. (Abbott 6th of 21)"
@@ -3006,6 +3064,23 @@
   featured: false
   citations: 2742
   cited-by: "https://openalex.org/works?filter=cites:W3134208712"
+- title: "Crowd and model forecasts of COVID-19 in Europe"
+  path: "https://github.com/epiforecasts/europe-covid-forecast"
+  authors: "Bosse, Abbott, Funk"
+  coauthors:
+    - "Nikos I. Bosse"
+    - "Sebastian Funk"
+  year: 2021
+  day: "2021-03-03"
+  type: "report"
+  venue: "Forecast hub submissions"
+  open-access: true
+  featured: false
+  citations: 0
+  description: "Weekly crowd and model forecasts of COVID-19 cases and deaths."
+  used:
+    - "European COVID-19 Forecast Hub"
+  repo: "epiforecasts/europe-covid-forecast"
 - title: "Global and national estimates of the number of healthcare workers at high risk of SARS-CoV-2 infection"
   path: "https://doi.org/10.1016/j.jhin.2021.02.012"
   authors: "McCarthy, Sandmann, Eggo, et al. (Abbott 14th of 52)"
@@ -3142,10 +3217,12 @@
   featured: false
   citations: 5
   description: "Local area reproduction numbers in England against S-gene target failure as a proxy for the Alpha variant. Part of the analysis behind the B.1.1.7 transmissibility study."
+  used:
+    - "SAGE"
   repo: "epiforecasts/covid19.sgene.utla.rt"
+  cited-by: "https://openalex.org/works?filter=cites:W3195441578|W7111646285"
   stars: 7
   people: 2
-  cited-by: "https://openalex.org/works?filter=cites:W3195441578|W7111646285"
 - title: "Reconstructing the Symptomatic-Case Epidemic from COVID-19-Related Deaths in England: A Spatiotemporal Modelling Study"
   path: "https://doi.org/10.2139/ssrn.3854027"
   authors: "Nightingale, Abbott, Russell, et al."
@@ -3509,6 +3586,23 @@
   featured: false
   citations: 168
   cited-by: "https://openalex.org/works?filter=cites:W3089764777"
+- title: "Crowd and model forecasts of COVID-19 in Germany and Poland"
+  path: "https://github.com/epiforecasts/covid.german.forecasts"
+  authors: "Bosse, Abbott, Funk"
+  coauthors:
+    - "Nikos I. Bosse"
+    - "Sebastian Funk"
+  year: 2020
+  day: "2020-09-23"
+  type: "report"
+  venue: "Forecast hub submissions"
+  open-access: true
+  featured: false
+  citations: 0
+  description: "Weekly crowd and model forecasts of COVID-19 cases and deaths."
+  used:
+    - "German and Polish COVID-19 Forecast Hub"
+  repo: "epiforecasts/covid.german.forecasts"
 - title: "The contribution of asymptomatic SARS-CoV-2 infections to transmission on the Diamond Princess cruise ship"
   path: "https://doi.org/10.7554/elife.58699"
   authors: "Emery, Russell, Liu, et al. (Abbott 22nd of 48)"
@@ -3925,6 +4019,47 @@
   featured: false
   citations: 1404
   cited-by: "https://openalex.org/works?filter=cites:W3034823740"
+- title: "Forecasts of COVID-19 deaths in the US"
+  path: "https://github.com/epiforecasts/covid-us-forecasts"
+  authors: "Abbott, Sherratt, Bosse, et al."
+  coauthors:
+    - "Katharine Sherratt"
+    - "Nikos I. Bosse"
+    - "Sophie Meakin"
+    - "Sebastian Funk"
+  year: 2020
+  day: "2020-06-08"
+  type: "report"
+  venue: "Forecast hub submissions"
+  open-access: true
+  featured: false
+  citations: 0
+  description: "Weekly ensemble forecasts of COVID-19 deaths in US states."
+  used:
+    - "US COVID-19 Forecast Hub"
+  repo: "epiforecasts/covid-us-forecasts"
+- title: "Network properties of the school system in England: implications for school reopening strategies"
+  path: "https://www.gov.uk/government/publications/cmmid-network-properties-of-the-school-system-in-england-implications-for-the-effect-of-school-reopening-strategies-on-transmission-of-sars-cov-2"
+  authors: "Munday, Sherratt, Meakin, et al. (Abbott 5th of 9)"
+  coauthors:
+    - "James D. Munday"
+    - "Katharine Sherratt"
+    - "Sophie Meakin"
+    - "Joel Hellewell"
+    - "Nikos I. Bosse"
+    - "W. John Edmunds"
+    - "Albert Jan van Hoek"
+    - "Sebastian Funk"
+  year: 2020
+  day: "2020-06-04"
+  type: "report"
+  venue: "SAGE"
+  open-access: true
+  featured: false
+  citations: 0
+  description: "How school contact networks in England could shape transmission under different reopening strategies."
+  used:
+    - "SAGE"
 - title: "Effects of non-pharmaceutical interventions on COVID-19 cases, deaths, and demand for hospital services in the UK: a modelling study"
   path: "https://doi.org/10.1016/s2468-2667(20)30133-x"
   authors: "Davies, Kucharski, Eggo, et al. (Abbott 17th of 36)"
@@ -4048,6 +4183,27 @@
   featured: false
   citations: 40
   cited-by: "https://openalex.org/works?filter=cites:W3018970359"
+- title: "Estimates of nosocomial and community transmission of COVID-19 in England"
+  path: "https://www.gov.uk/government/publications/lshtm-estimates-of-nosocomial-and-community-transmission-of-covid-19-in-england-19-april-2020"
+  authors: "Abbott, Hellewell, Read, et al."
+  coauthors:
+    - "Joel Hellewell"
+    - "Jonathan Read"
+    - "Nikos I. Bosse"
+    - "Katharine Sherratt"
+    - "Robin Thompson"
+    - "James D. Munday"
+    - "Sebastian Funk"
+  year: 2020
+  day: "2020-04-19"
+  type: "report"
+  venue: "SAGE"
+  open-access: true
+  featured: false
+  citations: 0
+  description: "Estimates of the share of COVID-19 cases in England that were hospital acquired."
+  used:
+    - "SAGE"
 - title: "Estimating the overdispersion in COVID-19 transmission using outbreak sizes outside China"
   path: "https://doi.org/10.12688/wellcomeopenres.15842.3"
   authors: "Endo, Abbott, Kucharski, Funk"
@@ -4141,6 +4297,26 @@
   featured: false
   citations: 2358
   cited-by: "https://openalex.org/works?filter=cites:W3012789146"
+- title: "National and subnational estimates of the time-varying reproduction number for COVID-19"
+  path: "https://epiforecasts.io/covid/"
+  authors: "Abbott, Bennett, Hickson, et al."
+  coauthors:
+    - "Christopher Bennett"
+    - "Joe Hickson"
+    - "Jamie Allen"
+    - "Katharine Sherratt"
+    - "Sebastian Funk"
+  year: 2020
+  day: "2020-03-21"
+  type: "report"
+  venue: "Real-time estimates"
+  open-access: true
+  featured: false
+  citations: 0
+  description: "Daily reproduction number estimates and forecasts for every country and for subnational regions in nine countries."
+  used:
+    - "SPI-M-O"
+  repo: "epiforecasts/covid-rt-estimates"
 - title: "Early dynamics of transmission and control of COVID-19: a mathematical modelling study"
   path: "https://doi.org/10.1016/s1473-3099(20)30144-4"
   authors: "Kucharski, Russell, Diamond, et al. (Abbott 20th of 22)"

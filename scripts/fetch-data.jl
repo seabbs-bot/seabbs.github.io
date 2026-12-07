@@ -289,7 +289,7 @@ function report(r; aliases = Dict())
         "open-access" => true,
         "featured" => val(r, "featured", false),
         "citations" => val(r, "citations", 0))
-    for k in ("description", "cited-by", "used-by", "repo")
+    for k in ("description", "cited-by", "used-by", "used", "repo")
         haskey(r, k) && (out[k] = r[k])
     end
     try
@@ -323,6 +323,7 @@ function fetch_papers()
     exclude = Set(lowercase.(val(extra, "exclude", [])))
     aliases = Dict{String, String}(val(extra, "aliases", Dict()))
     featured = Set(lowercase.(val(extra, "featured", [])))
+    used = Dict(lowercase(k) => v for (k, v) in val(extra, "used", Item()))
     fields = "id,doi,title,publication_year,publication_date,type," *
              "primary_location,open_access,authorships,cited_by_count"
     works, cursor = Any[], "*"
@@ -356,6 +357,7 @@ function fetch_papers()
             "open-access" => val(something(val(w, "open_access"), Item()),
                 "is_oa", false) == true,
             "featured" => doi in featured,
+            "used" => String.(Base.get(used, doi, String[])),
             "citations" => val(w, "cited_by_count", 0),
             "openalex" => [last(split(w["id"], "/"))])
         key = norm(paper["title"])
@@ -367,6 +369,7 @@ function fetch_papers()
             keep, drop = old["type"] == "preprint" && paper["type"] == "paper" ?
                          (paper, old) : (old, paper)
             keep["featured"] = keep["featured"] || drop["featured"]
+            union!(keep["used"], drop["used"])
             # Count citations of both versions, and list both in the link.
             keep["citations"] += drop["citations"]
             append!(keep["openalex"], drop["openalex"])
@@ -391,6 +394,7 @@ function fetch_papers()
     end
     # Link each citation count to the works that cite it on OpenAlex.
     for p in values(papers)
+        isempty(Base.get(p, "used", ["x"])) && delete!(p, "used")
         haskey(p, "openalex") || continue
         ids = pop!(p, "openalex")
         p["cited-by"] = "https://openalex.org/works?filter=cites:" * join(ids, "|")

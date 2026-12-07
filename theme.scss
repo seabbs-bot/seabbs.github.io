@@ -318,7 +318,11 @@ main .x-card h3 a:hover { color: $brick; }
 .tag-preprint { color: $brick; border-color: rgba($brick, 0.4); }
 .tag-paper { color: $teal; border-color: rgba($teal, 0.4); }
 .tag-workshop { color: $slate; border-color: rgba($slate, 0.4); }
-.tag-report { color: $slate; border-color: rgba($slate, 0.4); }
+.tag-report {
+  color: $status-stable;
+  border-color: rgba($status-stable, 0.4);
+}
+.tag-used { color: $slate; border-color: rgba($slate, 0.4); }
 .lang-R { color: $lang-r; }
 .lang-Julia { color: $lang-julia; }
 .lang-Python { color: $lang-python; }

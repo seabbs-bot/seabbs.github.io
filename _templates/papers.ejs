@@ -45,6 +45,13 @@ for (const p of papers) {
   }
 }
 const label = (s) => [...spellings.get(s)].sort((a, b) => b[1] - a[1])[0][0];
+// Where reports were used, e.g. SAGE or a forecast hub, for the used-by
+// filter, most frequent first.
+const usedCount = new Map();
+for (const p of papers) {
+  for (const u of p.used || []) usedCount.set(u, (usedCount.get(u) || 0) + 1);
+}
+const uses = [...usedCount].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 const people = [...joint].filter(([, n]) => n >= 2)
   .map(([s, n]) => ({ slug: s, name: label(s), n }))
   .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "en-GB"));
@@ -59,7 +66,7 @@ const people = [...joint].filter(([, n]) => n >= 2)
   <g class="year-bar" data-target="year-<%- c.year %>" role="link" tabindex="0" aria-label="Papers from <%- c.year %>">
   <rect x="<%- x %>" y="<%- H - pad - hp %>" width="<%- w %>" height="<%- hp %>" rx="2" fill="#1f6f8b"><title><%- c.year %>: <%- c.paper %> papers</title></rect>
   <rect x="<%- x %>" y="<%- H - pad - hp - hq %>" width="<%- w %>" height="<%- hq %>" rx="2" fill="#b5432f"><title><%- c.year %>: <%- c.preprint %> preprints</title></rect>
-  <rect x="<%- x %>" y="<%- H - pad - hp - hq - hr %>" width="<%- w %>" height="<%- hr %>" rx="2" fill="#4a5899"><title><%- c.year %>: <%- c.report %> report<%- c.report === 1 ? "" : "s" %></title></rect>
+  <rect x="<%- x %>" y="<%- H - pad - hp - hq - hr %>" width="<%- w %>" height="<%- hr %>" rx="2" fill="#15803d"><title><%- c.year %>: <%- c.report %> report<%- c.report === 1 ? "" : "s" %></title></rect>
 <% if (total(c) > 0) { %>
   <text x="<%- x + w / 2 %>" y="<%- H - pad - hp - hq - hr - 4 %>" text-anchor="middle"><%- total(c) %></text>
 <% } %>
@@ -67,7 +74,7 @@ const people = [...joint].filter(([, n]) => n >= 2)
   </g>
 <% } %>
 </svg>
-<p class="chart-key"><span style="--key:#1f6f8b">Papers</span><span style="--key:#b5432f">Preprints</span><span style="--key:#4a5899">Reports</span><span>From OpenAlex, updated <%- summary.updated %></span></p>
+<p class="chart-key"><span style="--key:#1f6f8b">Papers</span><span style="--key:#b5432f">Preprints</span><span style="--key:#15803d">Reports</span><span>From OpenAlex, updated <%- summary.updated %></span></p>
 
 <h2>Highlights</h2>
 <ul class="plain-list">
@@ -99,6 +106,12 @@ const people = [...joint].filter(([, n]) => n >= 2)
     <option value="<%- person.slug %>"><%- person.name %> (<%- person.n %>)</option>
 <% } %>
   </select>
+  <select class="filter-select" aria-label="Filter reports by where they were used" data-filter-key="used" data-filter-param="used">
+    <option value="all">Used anywhere</option>
+<% for (const [u, n] of uses) { %>
+    <option value="<%- slug(u) %>"><%- u %> (<%- n %>)</option>
+<% } %>
+  </select>
 </div>
 <p class="filter-count" role="status" aria-live="polite"></p>
 <div class="pub-list">
@@ -108,10 +121,13 @@ const people = [...joint].filter(([, n]) => n >= 2)
     <div class="year-label"><%- year %></div>
     <div>
 <% for (const p of papers.filter((x) => x.year === year)) { %>
-      <div class="pub filter-item" data-type="<%- p.type %>" data-coauthor="<%- slugs(p).join(" ") %>">
+      <div class="pub filter-item" data-type="<%- p.type %>" data-coauthor="<%- slugs(p).join(" ") %>" data-used="<%- (p.used || []).map(slug).join(" ") %>">
         <a class="pub-title" href="<%- p.path %>"><%- p.title %></a>
         <div class="pub-meta">
           <span class="tag tag-<%- p.type %>"><%- p.type %></span>
+<% for (const u of p.used || []) { %>
+          <span class="tag tag-used"><%- u %></span>
+<% } %>
           <span><%- p.authors %></span>
 <% if (p.venue) { %>
           <span><em><%- p.venue %></em></span>

@@ -59,6 +59,13 @@ const tips = {
   realtime: "Updates itself on a schedule as new data arrive",
   realtimePast: "Updated itself on a schedule as new data arrived",
 };
+// Who used an analysis, set by `used` in data/analyses-extra.yml.
+const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const usedCount = new Map();
+for (const a of analyses) {
+  for (const u of a.used || []) usedCount.set(u, (usedCount.get(u) || 0) + 1);
+}
+const uses = [...usedCount].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
 %>
 
@@ -90,6 +97,14 @@ const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
     <option value="realtime">Real-time (<%- realtimeEver %>)</option>
 <% } %>
   </select>
+<% if (uses.length) { %>
+  <select class="filter-select" aria-label="Filter by who used it" data-filter-key="used" data-filter-param="used">
+    <option value="all">Used by anyone</option>
+<% for (const [u, n] of uses) { %>
+    <option value="<%- slug(u) %>"><%- u %> (<%- n %>)</option>
+<% } %>
+  </select>
+<% } %>
   <select class="filter-select" aria-label="Filter by topic" data-filter-key="topic" data-filter-param="topic">
     <option value="all">Any topic</option>
 <% for (const t of topics) { %>
@@ -125,7 +140,7 @@ const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
      const link = a.path || `https://github.com/${a.repo}`;
      const tile = `an-tile-${String(a.org).toLowerCase().replace(/[^a-z]+/g, "")}`;
 %>
-  <article class="x-card an-card filter-item" data-kind="<%- kindData(a) %>" data-topic="<%- (a.topic || []).join(" ") %>" data-org="<%- a.org %>" data-started="<%- yearOf(a.created) || "" %>" data-updated="<%- yearOf(a.updated) || "" %>">
+  <article class="x-card an-card filter-item" data-kind="<%- kindData(a) %>" data-topic="<%- (a.topic || []).join(" ") %>" data-org="<%- a.org %>" data-started="<%- yearOf(a.created) || "" %>" data-updated="<%- yearOf(a.updated) || "" %>" data-used="<%- (a.used || []).map(slug).join(" ") %>">
     <div class="thumb an-thumb an-tile <%- tile %>">
 <% if (a.repo) { %>
       <span class="thumb-title"><span class="an-owner"><%- a.repo.split("/")[0] %>/</span><%- a.repo.split("/")[1] %></span>
@@ -147,6 +162,9 @@ const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
 <% } %>
 <% if (kindTag(a)) { %>
       <span class="tag an-kind"><%- kindTag(a) %></span>
+<% } %>
+<% for (const u of a.used || []) { %>
+      <span class="tag tag-used">Used by <%- u.toLowerCase() %></span>
 <% } %>
 <% if (a.realtime) { %>
       <span class="tag tag-realtime" title="<%- isCurrent(a) ? tips.realtime : tips.realtimePast %>">Real-time</span>
