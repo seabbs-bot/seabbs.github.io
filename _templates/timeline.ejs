@@ -1,5 +1,7 @@
 <%
 // Career timeline from data/timeline.yml.
+// Text fields can use Markdown links, [text](url).
+const md = (text) => String(text).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>');
 %>
 
 ```{=html}
@@ -11,12 +13,12 @@
       <h3><%- step.title %></h3>
       <p class="where"><% if (step.path) { %><a href="<%- step.path %>"><%- step.where %></a><% } else { %><%- step.where %><% } %></p>
 <% if (step.description) { %>
-      <p class="desc"><%- step.description %></p>
+      <p class="desc"><%= md(step.description) %></p>
 <% } %>
 <% if (step.roles) { %>
       <ul class="roles">
 <% for (const role of step.roles) { %>
-        <li><% if (role.path) { %><a href="<%- role.path %>"><%- role.name %></a><% } else { %><strong><%- role.name %></strong><% } %>. <%- role.text %></li>
+        <li><% if (role.path) { %><a href="<%- role.path %>"><%- role.name %></a><% } else { %><strong><%- role.name %></strong><% } %>. <%= md(role.text) %></li>
 <% } %>
       </ul>
 <% } %>

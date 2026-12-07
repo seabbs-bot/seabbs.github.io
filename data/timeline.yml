@@ -1,6 +1,7 @@
 # Career timeline shown on index.qmd, newest first.
 # when, title, where, path (optional), description (optional),
 # roles (optional list of name, path (optional) and text).
+# description and role text can use Markdown links, [text](url).
 
 - when: 2026 to now
   title: Assistant professor in real-time modelling of infectious disease
@@ -27,7 +28,8 @@
 - when: 2023 to 2025
   title: Contractor
   where: US CDC Center for Forecasting and Outbreak Analytics
-  description: Developed open-source tools for real-time analysis, including Rt-without-renewal, which became ComposableTuringIDModels.jl. Supported the centre's Rt estimation and forecasting work, including its EpiNow2 pipeline, the wastewater-informed COVID-19 model and cfa-gam-rt.
+  path: https://www.cdc.gov/forecast-outbreak-analytics/
+  description: Developed open-source tools for real-time analysis, including [Rt-without-renewal](https://github.com/CDCgov/Rt-without-renewal), which became [ComposableTuringIDModels.jl](https://composableturingidmodels.epiaware.org/dev/). Supported the centre's Rt estimation and forecasting work, including its [EpiNow2 pipeline](https://github.com/CDCgov/cfa-epinow2-pipeline), the [wastewater-informed COVID-19 model](https://github.com/CDCgov/ww-inference-model) and [cfa-gam-rt](https://github.com/CDCgov/cfa-gam-rt).
 - when: 2020 to 2023
   title: Postdoc in real-time modelling of infectious disease
   where: London School of Hygiene and Tropical Medicine, with Sebastian Funk
@@ -36,8 +38,9 @@
 - when: 2017 to 2019
   title: Data scientist
   where: Funding Circle
+  path: https://www.fundingcircle.com/uk/
 - when: 2016 to 2019
   title: PhD
   where: University of Bristol
-  path: https://github.com/seabbs/thesis
-  description: Modelling the use of the BCG vaccine in the UK.
+  path: https://www.bristol.ac.uk
+  description: "[Modelling BCG vaccination in the UK: what is the impact of changing policy?](https://samabbott.co.uk/thesis/)"
