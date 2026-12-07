@@ -152,3 +152,27 @@ reports:
       Local area reproduction numbers in England against S-gene target
       failure as a proxy for the Alpha variant.
       Part of the analysis behind the B.1.1.7 transmissibility study.
+  - title: "Summary of current nowcasts and projections"
+    path: "https://epiforecasts.io/covid19-uk-nowcasts-projections/"
+    repo: epiforecasts/covid19-uk-nowcasts-projections
+    authors:
+      - Sam Abbott
+      - Sebastian Funk
+    year: 2022
+    day: "2022-02-18"
+    venue: "Real-time report"
+    description: >-
+      Real-time UK reproduction number estimates with projections of
+      hospital admissions, bed occupancy and deaths.
+  - title: "Reporting delays and temporal variation in transmission in China during the 2019-nCoV outbreak"
+    path: "https://cmmid.github.io/topics/covid19/reporting-delays-and-temporal-variation.html"
+    authors:
+      - Sebastian Funk
+      - Sam Abbott
+      - Stefan Flasche
+    year: 2020
+    day: "2020-01-30"
+    venue: "CMMID COVID-19 Working Group"
+    description: >-
+      Early estimates of reporting delays and changes in the reproduction
+      number in China during the first weeks of the outbreak.

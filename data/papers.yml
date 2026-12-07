@@ -1956,6 +1956,22 @@
   featured: false
   citations: 41
   cited-by: "https://openalex.org/works?filter=cites:W4213326991"
+- title: "Summary of current nowcasts and projections"
+  path: "https://epiforecasts.io/covid19-uk-nowcasts-projections/"
+  authors: "Abbott, Funk"
+  coauthors:
+    - "Sebastian Funk"
+  year: 2022
+  day: "2022-02-18"
+  type: "report"
+  venue: "Real-time report"
+  open-access: true
+  featured: false
+  citations: 0
+  description: "Real-time UK reproduction number estimates with projections of hospital admissions, bed occupancy and deaths."
+  repo: "epiforecasts/covid19-uk-nowcasts-projections"
+  stars: 4
+  people: 3
 - title: "Inference of the SARS-CoV-2 generation time using UK household data"
   path: "https://doi.org/10.7554/elife.70767"
   authors: "Hart, Abbott, Endo, et al."
@@ -4207,6 +4223,20 @@
   featured: false
   citations: 75
   cited-by: "https://openalex.org/works?filter=cites:W3004313240"
+- title: "Reporting delays and temporal variation in transmission in China during the 2019-nCoV outbreak"
+  path: "https://cmmid.github.io/topics/covid19/reporting-delays-and-temporal-variation.html"
+  authors: "Funk, Abbott, Flasche"
+  coauthors:
+    - "Sebastian Funk"
+    - "Stefan Flasche"
+  year: 2020
+  day: "2020-01-30"
+  type: "report"
+  venue: "CMMID COVID-19 Working Group"
+  open-access: true
+  featured: false
+  citations: 0
+  description: "Early estimates of reporting delays and changes in the reproduction number in China during the first weeks of the outbreak."
 - title: "Estimating the effect of the 2005 change in BCG policy in England: a retrospective cohort study, 2000 to 2015"
   path: "https://doi.org/10.2807/1560-7917.es.2019.24.49.1900220"
   authors: "Abbott, Christensen, Welton, Brooks‐Pollock"
