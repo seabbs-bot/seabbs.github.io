@@ -17,11 +17,6 @@ packages:
     path: https://samabbott.co.uk/EpiSewer.jl/
     language: Julia
     description: A port of EpiSewer by Adrian Lison and colleagues into the ComposableTuringIDModels.jl ecosystem, for estimating transmission from wastewater.
-  - title: EpidemicDates
-    repo: seabbs/EpidemicDates
-    path: https://samabbott.co.uk/EpidemicDates/
-    language: R Julia Python
-    description: What happens if you impute missing onset dates without accounting for the epidemic that generated them?
   - title: EpiSoon
     repo: epiforecasts/EpiSoon
     path: https://epiforecasts.io/EpiSoon/
@@ -60,7 +55,6 @@ packages:
 
 experiments:
   - epinowcast/coerceDT
-  - seabbs/EpidemicDates
 
 skip:
   - hashprng

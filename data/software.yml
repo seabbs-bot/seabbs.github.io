@@ -588,20 +588,6 @@
   org: "EpiAware"
   downloaders: 11
   people: 2
-- title: "EpidemicDates"
-  repo: "seabbs/EpidemicDates"
-  path: "https://samabbott.co.uk/EpidemicDates/"
-  language: "R Julia Python"
-  description: "What happens if you impute missing onset dates without accounting for the epidemic that generated them?"
-  stars: 0
-  created: "2026-10-27"
-  pushed: "2026-10-27"
-  archived: false
-  collaborators: []
-  org: "Personal"
-  experiment: true
-  status: "experimental"
-  people: 1
 - title: "ModifiedDistributions.jl"
   repo: "EpiAware/ModifiedDistributions.jl"
   path: "https://modifieddistributions.epiaware.org/dev/"
