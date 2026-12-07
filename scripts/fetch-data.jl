@@ -378,7 +378,8 @@ function last_active(repo)
         isempty(c) || push!(days, commit_day(c[1]))
     end
     isempty(days) || return maximum(days)
-    return commit_day(gh("repos/$repo/commits?per_page=1")[1])
+    latest = gh("repos/$repo/commits?per_page=1")
+    return isempty(latest) ? nothing : commit_day(latest[1])
 end
 
 "GitHub's details for a repo, fetched once."
@@ -440,7 +441,13 @@ function fetch_analyses()
         item["repo"] = name
         item["org"] = Base.get(ORGS, first(split(name, "/")), "Other")
         item["created"] = first(repo["created_at"], 10)
-        item["updated"] = last_active(name)
+        try
+            item["updated"] = last_active(name)
+        catch err
+            # GitHub refuses commit lists for empty repos. The creation date
+            # stands in below.
+            @warn "no commits for $name" err
+        end
         item["archived"] = val(repo, "archived", false) == true
         item["stars"] = val(repo, "stargazers_count", 0)
         if !item["archived"]
@@ -467,7 +474,7 @@ function fetch_analyses()
     append!(out, Item.(val(extra, "items", [])))
     for item in out
         item["description"] = something(val(item, "description"), "")
-        item["created"] = string(item["created"])
+        item["created"] = string(something(val(item, "created"), ""))
         item["updated"] = string(something(val(item, "updated"),
             item["created"]))
     end
