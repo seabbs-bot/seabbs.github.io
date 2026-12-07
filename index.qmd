@@ -6,7 +6,7 @@ include-after-body: _includes/filter.html
 listing:
   - id: orgs
     contents: data/orgs.yml
-    template: _templates/cards.ejs
+    template: _templates/orgs.ejs
     sort: false
   - id: timeline
     contents: data/timeline.yml
@@ -27,7 +27,8 @@ listing:
   <div>
     <h1>Sam Abbott</h1>
     <p class="lede">
-      I'm an infectious disease researcher interested in real-time analysis, forecasting, semi-mechanistic modelling, and open-source tool development.
+      I'm an infectious disease researcher working on real-time analysis, nowcasting and forecasting, and the open-source tools that make them usable.
+      At the moment that means composable models in Julia, fine-tuning time series foundation models on simulated outbreaks, and working out how to do research with AI agents.
     </p>
     <div class="link-row">
       <a href="research.html">Research</a>
@@ -43,9 +44,7 @@ listing:
 </div>
 ```
 
-## Where I work
-
-I split my time between [epiforecasts](https://epiforecasts.io) and [ecorecipes](https://ecorecipes.github.io/).
+## Communities and groups I work with
 
 ::: {#orgs}
 :::

@@ -13,6 +13,13 @@
 <% if (step.description) { %>
       <p class="desc"><%- step.description %></p>
 <% } %>
+<% if (step.roles) { %>
+      <ul class="roles">
+<% for (const role of step.roles) { %>
+        <li><% if (role.path) { %><a href="<%- role.path %>"><%- role.name %></a><% } else { %><strong><%- role.name %></strong><% } %>. <%- role.text %></li>
+<% } %>
+      </ul>
+<% } %>
     </div>
   </li>
 <% } %>

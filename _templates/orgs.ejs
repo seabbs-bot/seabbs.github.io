@@ -1,0 +1,20 @@
+<%
+// Logo cards for organisations and communities from data/orgs.yml.
+%>
+
+```{=html}
+<div class="card-grid">
+<% for (const org of items) { %>
+  <article class="x-card org-card accent-<%- org.accent || "teal" %>">
+    <div class="pkg-head">
+      <img class="pkg-logo" src="<%- org.logo %>" alt="<%- org.title %>" loading="lazy">
+      <div>
+        <h3><a href="<%- org.path %>"><%- org.title %></a></h3>
+        <div class="card-meta"><%- org.kicker %></div>
+      </div>
+    </div>
+    <p class="desc"><%- org.description %></p>
+  </article>
+<% } %>
+</div>
+```

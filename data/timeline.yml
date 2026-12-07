@@ -1,11 +1,28 @@
 # Career timeline shown on index.qmd, newest first.
-# when, title, where, path (optional), description (optional)
+# when, title, where, path (optional), description (optional),
+# roles (optional list of name, path (optional) and text).
 
-- when: 2024 to now
+- when: 2026 to now
   title: Assistant professor in real-time modelling of infectious disease
   where: London School of Hygiene and Tropical Medicine
   path: https://www.lshtm.ac.uk/research/centres/centre-mathematical-modelling-infectious-diseases
-  description: With Sebastian Funk in epiforecasts, and with Simon Frost on ecorecipes.
+  roles:
+    - name: HPRU in Health Analytics Modelling
+      text: Theme 2, health forecasting and scenario analysis, with Sebastian Funk in epiforecasts.
+    - name: ecorecipes
+      path: https://ecorecipes.github.io/
+      text: Julia packages for ecological modelling and decision analysis, with Simon Frost, from January 2027.
+    - name: Blueprint Biosecurity
+      path: https://blueprintbiosecurity.org/
+      text: Co-investigator on Adrian Lison's grant extending epidemiological modelling tools to metagenomic biosurveillance.
+- when: 2024 to 2026
+  title: Assistant professor in real-time modelling of infectious disease (part time)
+  where: London School of Hygiene and Tropical Medicine, with Sebastian Funk
+  path: https://epiforecasts.io
+  roles:
+    - name: epiENGAGE
+      path: https://epiengage.org/
+      text: Funded through this CDC Insight Net centre until September 2026.
 - when: 2023 to 2025
   title: Contractor
   where: US CDC Center for Forecasting and Outbreak Analytics
@@ -13,6 +30,7 @@
   title: Postdoc in real-time modelling of infectious disease
   where: London School of Hygiene and Tropical Medicine, with Sebastian Funk
   path: https://epiforecasts.io
+  description: Mostly the COVID-19 response.
 - when: 2017 to 2019
   title: Data scientist
   where: Funding Circle

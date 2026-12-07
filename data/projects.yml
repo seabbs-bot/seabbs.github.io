@@ -43,17 +43,17 @@
   links:
     - text: Read the draft
       href: https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/paper.pdf
-- title: Baseline nowcasting
-  path: https://baselinenowcast.epinowcast.org/
-  kicker: Nowcasting
-  description: Simple nowcasts to use on their own or as a baseline for more complex models. Now being evaluated on US respiratory data.
-  links:
-    - text: US evaluation
-      href: https://github.com/epinowcast/baselinenowcast-us-paper
-- title: EpidemicDates
-  path: https://samabbott.co.uk/EpidemicDates/
-  kicker: Delays
-  description: What happens if you impute missing onset dates without accounting for the epidemic that generated them? Mostly bad things.
+- title: Fine-tuning time series foundation models
+  path: https://samabbott.co.uk/bdbv-hub-modelling/
+  kicker: Machine learning for forecasting
+  description: Fine-tuning Chronos-2 on simulated outbreaks and checking whether it transfers to real ones, starting with the BDBV hub.
   links:
     - text: Code
-      href: https://github.com/seabbs/EpidemicDates
+      href: https://github.com/seabbs/bdbv-hub-modelling
+- title: BVDOutbreakSize
+  path: https://epiforecasts.io/BVDOutbreakSize/stable/
+  kicker: Outbreak response
+  description: A joint model of the 2026 DRC Bundibugyo virus outbreak that re-analyses and extends the Imperial outbreak size report, combining exports, deaths and reported cases.
+  links:
+    - text: Code
+      href: https://github.com/epiforecasts/BVDOutbreakSize
