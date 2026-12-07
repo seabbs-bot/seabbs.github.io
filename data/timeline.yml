@@ -26,7 +26,7 @@
 - when: 2023 to 2025
   title: Contractor
   where: US CDC Center for Forecasting and Outbreak Analytics
-  description: Developed open-source tools for real-time analysis, including Rt-without-renewal, which became EpiAware. Supported the centre's Rt estimation and forecasting work, including its EpiNow2 pipeline, the wastewater-informed COVID-19 model and cfa-gam-rt.
+  description: Developed open-source tools for real-time analysis, including Rt-without-renewal, which became ComposableTuringIDModels.jl. Supported the centre's Rt estimation and forecasting work, including its EpiNow2 pipeline, the wastewater-informed COVID-19 model and cfa-gam-rt.
 - when: 2020 to 2023
   title: Postdoc in real-time modelling of infectious disease
   where: London School of Hygiene and Tropical Medicine, with Sebastian Funk
