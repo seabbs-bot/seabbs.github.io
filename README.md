@@ -27,3 +27,12 @@ quarto preview
 ```
 
 If a source cannot be reached the fetch keeps the last copy in `data/`, so the site still builds.
+
+## Share images
+
+`images/share-card.png` is the card shown when the site is shared, and `images/outbreak.gif` is the home page animation on its own.
+Both are made from `_includes/nowcast.html`, so remake them after changing the animation or the intro:
+
+```sh
+./scripts/make-share-images.py
+```
