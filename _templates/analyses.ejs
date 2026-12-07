@@ -19,11 +19,8 @@ const span = (a) => {
   const to = isCurrent(a) ? "now" : yearOf(a.updated);
   return to === from ? `${from}` : `${from} to ${to}`;
 };
-// Analysis-years of work: for each analysis, the time from the repo's
-// creation to my latest commit, summed.
-const yearsActive = (a) => Math.max(0,
-  (new Date(a.updated) - new Date(a.created)) / (365.25 * 864e5));
-const analysisYears = Math.round(analyses.reduce((t, a) => t + yearsActive(a), 0));
+const currentCount = analyses.filter(isCurrent).length;
+const realtimeCount = analyses.filter((a) => a.realtime && !a.archived).length;
 const orgs = ["Personal", "epiforecasts", "epinowcast", "EpiAware", "nfidd", "US CDC", "Other"];
 const usedOrgs = orgs.filter((o) => analyses.some((a) => a.org === o));
 const topics = [...new Set(analyses.flatMap((a) => a.topic || []))].sort();
@@ -50,8 +47,11 @@ const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
 <% if (summary.people) { %>
   <span title="<%- tips.people %> on any analysis listed here"><%- fmt(summary.people) %> people opened issues or pull requests</span>
 <% } %>
-<% if (analysisYears) { %>
-  <span title="Years from each repository's creation to my latest commit, summed across analyses"><%- fmt(analysisYears) %> analysis-years of work</span>
+<% if (currentCount) { %>
+  <span title="Not archived, and updating in real time or with a commit in the last six months"><%- currentCount %> current</span>
+<% } %>
+<% if (realtimeCount) { %>
+  <span title="<%- tips.realtime %>"><%- realtimeCount %> updating in real time</span>
 <% } %>
 </span></p>
 <div class="filter-controls">
