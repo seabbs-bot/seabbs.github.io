@@ -385,32 +385,80 @@ main .x-card h3 a:hover { color: $brick; }
 
 // Software page ---------------------------------------------------------------
 
-// Three across on wide screens, so the cards have room.
-.card-grid.sw-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (max-width: 1000px) {
-  .card-grid.sw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+// Packages are tiles with a logo and name. Details pop up on hover, on
+// keyboard focus, or when a tile is tapped on a touch screen.
+.sw-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1.5rem 1rem;
+  margin: 1.25rem 0 2rem;
 }
 @media (max-width: 640px) {
-  .card-grid.sw-grid { grid-template-columns: 1fr; }
+  .sw-tiles { grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); }
 }
-.sw-grid .desc {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  overflow: hidden;
-}
-// Tooltips on the meta text sit above the link that covers the card.
-.sw-grid .card-meta > *,
-.sw-grid .card-links {
+.sw-tile {
   position: relative;
-  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 0.4rem;
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+  outline: none;
 }
-.sw-grid .card-links { opacity: 0.75; }
+.sw-tile:hover,
+.sw-tile:focus-within { background: rgba($teal, 0.07); }
+.sw-tile .pkg-logo { width: 84px; height: 84px; }
+.sw-tile .pkg-logo.blank { font-size: 2rem; }
+@media (max-width: 640px) {
+  .sw-tile .pkg-logo { width: 64px; height: 64px; }
+}
+.sw-name {
+  font-size: 0.95rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.sw-pop {
+  position: absolute;
+  top: calc(100% - 0.4rem);
+  left: 50%;
+  width: min(330px, 90vw);
+  transform: translateX(calc(-50% + var(--shift, 0px)));
+  z-index: 30;
+  padding: 0.9rem 1rem;
+  text-align: left;
+  background: $card-bg;
+  border: 1px solid $line;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease;
+  cursor: auto;
+}
+.sw-tile:hover .sw-pop,
+.sw-tile:focus-within .sw-pop {
+  opacity: 1;
+  visibility: visible;
+}
+.sw-pop h3 { font-size: 1.1rem; margin: 0 !important; }
+.sw-pop p { margin: 0; }
+.sw-pop .desc { font-size: 0.95rem; }
+.sw-pop .card-links { opacity: 0.8; }
+.sw-status-note {
+  font-family: $font-family-sans-serif;
+  font-size: 0.75rem;
+  opacity: 0.65;
+}
 // Dot-separated lines. Every item starts with a dot and the row is shifted
 // left by one dot, so a dot that starts a wrapped line is clipped.
 .sw-summary,
-.sw-grid .card-links { overflow: hidden; }
+.sw-pop .card-links { overflow: hidden; }
 .sw-row {
   display: flex;
   flex-wrap: wrap;

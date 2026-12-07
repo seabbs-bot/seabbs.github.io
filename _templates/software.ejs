@@ -55,6 +55,14 @@ const span = (pkg) => {
   const to = !pkg.archived && recent(pkg.pushed) ? "now" : lastYear(pkg);
   return to === from ? `${from}` : `${from} to ${to}`;
 };
+// Package-years of maintenance: for each package, the time from the repo's
+// creation to its latest commit (or last release if archived), summed.
+const endOf = (pkg) => pkg.archived ? (pkg.released || pkg.pushed) : pkg.pushed;
+const yearsActive = (pkg) => {
+  if (!pkg.created || !endOf(pkg)) return 0;
+  return Math.max(0, (new Date(endOf(pkg)) - new Date(pkg.created)) / (365.25 * 864e5));
+};
+const packageYears = Math.round(packages.reduce((total, p) => total + yearsActive(p), 0));
 const startedYears = [...new Set(packages.map((p) => yearOf(p.created)).filter(Boolean))].sort((a, b) => b - a);
 const updatedYears = [...new Set(packages.map(lastYear).filter(Boolean))].sort((a, b) => b - a);
 const released = (pkg) => pkg.version ?
@@ -79,8 +87,8 @@ const released = (pkg) => pkg.version ?
 <% if (summary.people) { %>
   <span title="<%- tips.people %> on any package listed here"><%- fmt(summary.people) %> people opened issues or pull requests</span>
 <% } %>
-<% if (summary.since) { %>
-  <span title="The year the oldest package listed here was started">maintaining packages since <%- summary.since %></span>
+<% if (packageYears) { %>
+  <span title="Years from each repository's creation to its latest commit, or last release if archived, summed across packages"><%- fmt(packageYears) %> package-years of maintenance</span>
 <% } %>
 </span></p>
 <div class="filter-controls">
@@ -123,52 +131,54 @@ const released = (pkg) => pkg.version ?
 <% if (section.title) { %>
 <h2><%- section.title %></h2>
 <% } %>
-<div class="card-grid sw-grid">
+<div class="sw-tiles">
 <% for (const pkg of section.list) { %>
-  <article class="x-card filter-item" id="pkg-<%- slug(pkg.title) %>" data-org="<%- pkg.org %>" data-language="<%- langsOf(pkg).join(" ") %>" data-status="<%- pkg.status || "" %>" data-started="<%- yearOf(pkg.created) || "" %>" data-updated="<%- lastYear(pkg) || "" %>">
-    <div class="pkg-head">
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-<%- slug(pkg.title) %>" data-org="<%- pkg.org %>" data-language="<%- langsOf(pkg).join(" ") %>" data-status="<%- pkg.status || "" %>" data-started="<%- yearOf(pkg.created) || "" %>" data-updated="<%- lastYear(pkg) || "" %>" aria-label="<%- pkg.title %>">
 <% if (pkg.logo) { %>
-      <img class="pkg-logo" src="<%- pkg.logo %>" alt="<%- pkg.title %>" loading="lazy">
+    <img class="pkg-logo" src="<%- pkg.logo %>" alt="" loading="lazy">
 <% } else { %>
-      <span class="pkg-logo blank"><%- pkg.title.charAt(0).toUpperCase() %></span>
+    <span class="pkg-logo blank"><%- pkg.title.charAt(0).toUpperCase() %></span>
 <% } %>
-      <div>
-        <h3><a href="<%- pkg.path %>"><%- pkg.title %></a></h3>
-        <div class="card-meta">
-          <span><%- pkg.org %></span>
+    <h3 class="sw-name"><%- pkg.title %></h3>
+    <div class="sw-pop">
+      <h3><a href="<%- pkg.path %>"><%- pkg.title %></a></h3>
+      <div class="card-meta">
+        <span><%- pkg.org %></span>
 <% for (const lang of langsOf(pkg)) { %>
-          <span class="lang-<%- lang %>"><%- lang %></span>
+        <span class="lang-<%- lang %>"><%- lang %></span>
 <% } %>
 <% if (pkg.archived) { %>
-          <span class="status-inactive" title="Archived on GitHub">archived</span>
+        <span class="status-inactive">archived</span>
 <% } else if (pkg.status) { %>
-          <span class="status-<%- pkg.status %>" title="<%- meaning[pkg.status] %>"><%- pkg.status %></span>
+        <span class="status-<%- pkg.status %>"><%- pkg.status %></span>
 <% } %>
 <% if (span(pkg)) { %>
-          <span title="From the repository's creation to its latest commit"><%- span(pkg) %></span>
+        <span><%- span(pkg) %></span>
 <% } %>
-<% if (pkg.stars) { %>
-          <a class="sw-metric" href="https://github.com/<%- pkg.repo %>/stargazers" title="<%- tips.stars %>">★ <%- fmt(pkg.stars) %></a>
-<% } %>
-        </div>
       </div>
-    </div>
-    <p class="desc"><%- pkg.description || "" %></p>
-    <p class="card-links"><span class="sw-row">
+      <p class="desc"><%- pkg.description || "" %></p>
+      <p class="card-links"><span class="sw-row">
+<% if (pkg.stars) { %>
+        <a class="sw-metric" href="https://github.com/<%- pkg.repo %>/stargazers" title="<%- tips.stars %>">★ <%- fmt(pkg.stars) %></a>
+<% } %>
 <% if (pkg.downloads) { %>
-      <a class="sw-metric" href="https://cran.r-project.org/package=<%- pkg.title %>" title="<%- tips.downloads %>"><%- fmt(pkg.downloads) %> downloads</a>
+        <a class="sw-metric" href="https://cran.r-project.org/package=<%- pkg.title %>" title="<%- tips.downloads %>"><%- fmt(pkg.downloads) %> downloads</a>
 <% } %>
 <% if (pkg.downloaders) { %>
-      <a class="sw-metric" href="https://juliahub.com/ui/Packages/General/<%- pkg.title.replace(/\.jl$/, "") %>" title="<%- tips.downloaders %>"><%- fmt(pkg.downloaders) %> downloaders</a>
+        <a class="sw-metric" href="https://juliahub.com/ui/Packages/General/<%- pkg.title.replace(/\.jl$/, "") %>" title="<%- tips.downloaders %>"><%- fmt(pkg.downloaders) %> downloaders</a>
 <% } %>
 <% if (pkg.people) { %>
-      <a class="sw-metric" href="https://github.com/<%- pkg.repo %>/issues?q=" title="<%- tips.people %>"><%- fmt(pkg.people) %> <%- pkg.people === 1 ? "person" : "people" %></a>
+        <a class="sw-metric" href="https://github.com/<%- pkg.repo %>/issues?q=" title="<%- tips.people %>"><%- fmt(pkg.people) %> <%- pkg.people === 1 ? "person" : "people" %></a>
 <% } %>
 <% if (pkg.version) { %>
-      <span title="Latest release <%- released(pkg) %>"><%- pkg.version %></span>
+        <span title="Latest release <%- released(pkg) %>"><%- pkg.version %></span>
 <% } %>
-      <a href="https://github.com/<%- pkg.repo %>">Source</a>
-    </span></p>
+      </span></p>
+      <p class="card-links"><a href="<%- pkg.path %>">Docs</a> · <a href="https://github.com/<%- pkg.repo %>">Source</a></p>
+<% if (pkg.status && !pkg.archived) { %>
+      <p class="sw-status-note"><%- meaning[pkg.status] %>.</p>
+<% } %>
+    </div>
   </article>
 <% } %>
 </div>

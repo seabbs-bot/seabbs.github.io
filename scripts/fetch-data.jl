@@ -372,8 +372,7 @@ function fetch_software()
         "updated" => string(today()),
         "stars" => sum(p -> val(p, "stars", 0), out; init = 0),
         "releases" => sum(p -> val(p, "releases", 0), out; init = 0))
-    created = filter(!isempty, [val(p, "created", "") for p in out])
-    isempty(created) || (summary["since"] = parse(Int, first(minimum(created), 4)))
+
     for (name, add) in [("CRAN downloads", cran_downloads!),
         ("Julia downloads", julia_downloads!), ("GitHub people", people!)]
         try

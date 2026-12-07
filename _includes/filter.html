@@ -90,6 +90,26 @@ document.querySelectorAll(".pub-chart .year-bar").forEach((bar) => {
   });
 });
 
+// Software tiles show their details in a pop-up. Keep it on screen for
+// tiles near the edge, and open it on tap for touch screens.
+document.querySelectorAll(".sw-tile").forEach((tile) => {
+  const pop = tile.querySelector(".sw-pop");
+  const place = () => {
+    tile.style.setProperty("--shift", "0px");
+    const box = pop.getBoundingClientRect();
+    const margin = 8;
+    let shift = 0;
+    if (box.right > window.innerWidth - margin) shift = window.innerWidth - margin - box.right;
+    if (box.left + shift < margin) shift = margin - box.left;
+    tile.style.setProperty("--shift", `${shift}px`);
+  };
+  tile.addEventListener("mouseenter", place);
+  tile.addEventListener("focusin", place);
+  tile.addEventListener("click", (e) => {
+    if (!e.target.closest("a")) tile.focus();
+  });
+});
+
 // Hide package logos that fail to load and show the initial instead.
 document.querySelectorAll("img.pkg-logo").forEach((img) => {
   const swap = () => {
