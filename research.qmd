@@ -27,27 +27,22 @@ I am committed to doing science in the open and collaboratively, with the aim of
 
 Recently this has meant the following.
 
-**Delays.**
-Most real-time estimates depend on a delay, such as an incubation period or a reporting delay.
-These are easy to get wrong because of censoring and truncation, and the errors carry through ([primarycensored](https://primarycensored.epinowcast.org/), [epidist](https://epidist.epinowcast.org/), [CensoredDistributions.jl](https://censoreddistributions.epiaware.org/), [chronodist](https://samabbott.co.uk/chronodist/)).
-
-**Nowcasting, forecasting and evaluation.**
-Correcting for data we don't have yet, predicting what happens next, and checking whether complex models beat simple baselines ([epinowcast](https://package.epinowcast.org/), [baselinenowcast](https://baselinenowcast.epinowcast.org/), [EpiNow2](https://epiforecasts.io/EpiNow2/), [scoringutils](https://epiforecasts.io/scoringutils/)).
-
-**Composable models.**
-Models built from small, tested pieces that can be swapped in and out ([EpiAware](https://epiaware.org)).
-
-**Joint Bayesian modelling and workflow.**
-Methods for modelling several data sources together, rather than chaining separate analyses ([BVDOutbreakSize](https://epiforecasts.io/BVDOutbreakSize/stable/)).
-How to build, check and change these models when the data are messy and the questions keep moving ([a workflow for infectious disease modelling](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/)).
-
-**Machine learning with domain knowledge.**
-Combining what we know about how infectious diseases spread with machine learning and neural network methods.
-One example is fine-tuning time series foundation models on simulated outbreaks ([BDBV hub modelling](https://samabbott.co.uk/bdbv-hub-modelling/)).
-
-**AI agents in modelling.**
-Most of my work is now done with coding agents.
-I am interested in how this changes modelling research ([talks](talks.qmd)).
+- **Delays.**
+  Most real-time estimates depend on a delay, such as an incubation period or a reporting delay.
+  These are easy to get wrong because of censoring and truncation, and the errors carry through ([primarycensored](https://primarycensored.epinowcast.org/), [epidist](https://epidist.epinowcast.org/), [CensoredDistributions.jl](https://censoreddistributions.epiaware.org/), [chronodist](https://samabbott.co.uk/chronodist/)).
+- **Nowcasting, forecasting and evaluation.**
+  Correcting for data we don't have yet, predicting what happens next, and checking whether complex models beat simple baselines ([epinowcast](https://package.epinowcast.org/), [baselinenowcast](https://baselinenowcast.epinowcast.org/), [EpiNow2](https://epiforecasts.io/EpiNow2/), [scoringutils](https://epiforecasts.io/scoringutils/)).
+- **Composable models.**
+  Models built from small, tested pieces that can be swapped in and out ([EpiAware](https://epiaware.org)).
+- **Joint Bayesian modelling and workflow.**
+  Methods for modelling several data sources together, rather than chaining separate analyses ([BVDOutbreakSize](https://epiforecasts.io/BVDOutbreakSize/stable/)).
+  How to build, check and change these models when the data are messy and the questions keep moving ([a workflow for infectious disease modelling](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/)).
+- **Machine learning with domain knowledge.**
+  Combining what we know about how infectious diseases spread with machine learning and neural network methods.
+  One example is fine-tuning time series foundation models on simulated outbreaks ([BDBV hub modelling](https://samabbott.co.uk/bdbv-hub-modelling/)).
+- **AI agents in modelling.**
+  Most of my work is now done with coding agents.
+  I am interested in how this changes modelling research ([talks](talks.qmd)).
 
 If interested in collaborating please reach out.
 I receive [rave reviews](https://twitter.com/johannesbracher/status/1473711507015884803) (*note may not be representative of the actual collaboration experience*).
