@@ -37,13 +37,14 @@ Recent themes include:
   Combining what we know about how infectious diseases spread with machine learning and neural network methods.
   One example is fine-tuning time series foundation models on simulated outbreaks ([BDBV hub modelling](https://samabbott.co.uk/bdbv-hub-modelling/)).
 - **AI agents in modelling.**
-  Most of my work is now done with coding agents.
-  I am interested in how this changes modelling research ([talks](talks.qmd)).
+  How coding agents change the way we build, check and maintain models ([talks](talks.qmd)).
+  This is interconnected with my work on [workflows](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/).
 
 I strongly believe that effective infectious disease modelling research is inextricably linked to high quality implementations.
 This means [software](software.qmd) is a major focus of my work.
 
 I particularly enjoy working with public health agencies and others who need to act on what models tell them.
+Much of this has gone into reports for government advisory groups such as SAGE and SPI-M-O and into forecast and nowcast hubs, which are listed with the papers below.
 If interested in collaborating please reach out.
 I receive [rave reviews](https://twitter.com/johannesbracher/status/1473711507015884803) (*note may not be representative of the actual collaboration experience*).
 
