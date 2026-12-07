@@ -38,6 +38,7 @@ Recent themes include:
   One example is fine-tuning time series foundation models on simulated outbreaks ([BDBV hub modelling](https://samabbott.co.uk/bdbv-hub-modelling/)).
 - **AI agents in modelling.**
   How coding agents change the way we build, check and maintain models ([talks](talks.qmd)).
+  This is interconnected with my work on [workflows](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/).
 
 I strongly believe that effective infectious disease modelling research is inextricably linked to high quality implementations.
 This means [software](software.qmd) is a major focus of my work.
