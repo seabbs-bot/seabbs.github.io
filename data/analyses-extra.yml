@@ -82,8 +82,6 @@ overrides:
     paper: https://doi.org/10.64898/2026.10.10.26365227
     used:
       - Public health
-      # Also used by the FCDO, not yet public. To show it, add:
-      # - FCDO
   - repo: seabbs/EpidemicDates
     topic: [delays, methods]
     kind: experiment
@@ -181,8 +179,6 @@ overrides:
     used:
       - name: ECDC
         url: https://www.ecdc.europa.eu/en/publications-data/overview-available-modelling-evidence-inform-scale-and-potential-spread
-      # Also used by the FCDO, not yet public. To show it, add:
-      # - FCDO
   - repo: epiforecasts/llm-epi-composition
     title: "Can LLMs compose epidemic models?"
     description: Evaluating LLM ability to compose epidemic models with and without validated components.
