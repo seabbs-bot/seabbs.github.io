@@ -22,6 +22,29 @@
   version: "v1.9.0"
   released: "2026-06-17"
   releases: 21
+  collaborators:
+    - "sbfnk"
+    - "jamesmbaazam"
+    - "joeHickson"
+    - "hsbadr"
+    - "pitmonticone"
+    - "ellisp"
+    - "jdmunday"
+    - "kaitejohnson"
+    - "adrian-lison"
+    - "pearsonca"
+    - "Bisaloo"
+    - "JAllen42"
+    - "jcken95"
+    - "adamkucharski"
+    - "avehtari"
+    - "andrjohns"
+    - "dannyward630"
+    - "LloydChapman"
+    - "medewitt"
+    - "nikosbosse"
+    - "sophiemeakin"
+    - "zsusswein"
   org: "epiforecasts"
   downloads: 62838
   people: 75
@@ -39,6 +62,18 @@
   version: "v2.3.0"
   released: "2026-10-26"
   releases: 12
+  collaborators:
+    - "nikosbosse"
+    - "sbfnk"
+    - "jamesmbaazam"
+    - "Bisaloo"
+    - "toshiakiasakura"
+    - "MichaelChirico"
+    - "kathsherratt"
+    - "jcken95"
+    - "athowes"
+    - "nickreich"
+    - "damonbayer"
   org: "epiforecasts"
   downloads: 71470
   people: 30
@@ -56,6 +91,25 @@
   version: "v0.7.0"
   released: "2026-07-11"
   releases: 13
+  collaborators:
+    - "adrian-lison"
+    - "sbfnk"
+    - "Bisaloo"
+    - "pearsonca"
+    - "choi-hannah-old"
+    - "medewitt"
+    - "jamesmbaazam"
+    - "pitmonticone"
+    - "jessalynnsebastian"
+    - "athowes"
+    - "kathsherratt"
+    - "barbora-sobolova"
+    - "kaitejohnson"
+    - "Lnrivas"
+    - "natemcintosh"
+    - "nikosbosse"
+    - "pratikunterwegs"
+    - "nicholasdavies"
   org: "epinowcast"
   people: 36
 - title: "covidregionaldata"
@@ -70,6 +124,28 @@
   version: "0.9.3"
   released: "2022-02-07"
   releases: 11
+  collaborators:
+    - "joseph-palmer"
+    - "kathsherratt"
+    - "RichardMN"
+    - "Jonnie-Bevan"
+    - "Bisaloo"
+    - "hamishgibbs"
+    - "sbfnk"
+    - "ffinger"
+    - "jhellewell14"
+    - "PaulC91"
+    - "biocyberman"
+    - "rboyes"
+    - "patrickbarks"
+    - "pitmonticone"
+    - "mariabnd"
+    - "arfon"
+    - "csoneson"
+    - "DavisVaughan"
+    - "Nebu1eto"
+    - "joeHickson"
+    - "sophiemeakin"
   org: "epiforecasts"
   status: "maturing"
   downloads: 16020
@@ -86,6 +162,9 @@
   version: "v0.4.0"
   released: "2020-05-19"
   releases: 4
+  collaborators:
+    - "jhellewell14"
+    - "sbfnk"
   org: "epiforecasts"
   status: "maturing"
   people: 20
@@ -103,6 +182,14 @@
   version: "v0.5.0"
   released: "2026-09-25"
   releases: 8
+  collaborators:
+    - "athowes"
+    - "parksw3"
+    - "sbfnk"
+    - "cherz4"
+    - "damonbayer"
+    - "medewitt"
+    - "kcharniga"
   org: "epinowcast"
   downloads: 920
   people: 14
@@ -118,6 +205,9 @@
   version: "v0.7.1"
   released: "2020-06-11"
   releases: 12
+  collaborators:
+    - "mariabnd"
+    - "arfon"
   org: "Personal"
   status: "inactive"
   downloads: 29383
@@ -134,6 +224,8 @@
   version: "v0.4.0"
   released: "2022-09-02"
   releases: 4
+  collaborators:
+    - "romainfrancois"
   org: "Personal"
   status: "inactive"
   downloads: 22225
@@ -152,6 +244,13 @@
   version: "v0.2.22"
   released: "2026-08-03"
   releases: 25
+  collaborators:
+    - "medewitt"
+    - "SamuelBrand1"
+    - "sbfnk"
+    - "damonbayer"
+    - "jcblemai"
+    - "Vyshnavi0702"
   org: "EpiAware"
   downloaders: 204
   people: 12
@@ -169,6 +268,11 @@
   version: "v0.2.2"
   released: "2026-11-05"
   releases: 5
+  collaborators:
+    - "kaitejohnson"
+    - "TimTaylor"
+    - "jamesmbaazam"
+    - "sbfnk"
   org: "epinowcast"
   downloads: 4586
   people: 11
@@ -186,6 +290,15 @@
   version: "v1.5.2"
   released: "2026-09-10"
   releases: 14
+  collaborators:
+    - "SamuelBrand1"
+    - "sbfnk"
+    - "athowes"
+    - "jamesmbaazam"
+    - "barbora-sobolova"
+    - "pearsonca"
+    - "kaitejohnson"
+    - "TimTaylor"
   org: "epinowcast"
   downloads: 14559
   people: 16
@@ -201,6 +314,10 @@
   version: "v0.1.0"
   released: "2021-01-18"
   releases: 1
+  collaborators:
+    - "sophiemeakin"
+    - "Bisaloo"
+    - "choi-hannah-old"
   org: "epiforecasts"
   status: "maturing"
   people: 6
@@ -216,6 +333,9 @@
   version: "v0.9.0"
   released: "2023-05-08"
   releases: 4
+  collaborators:
+    - "jbracher"
+    - "sbfnk"
   org: "epiforecasts"
   status: "maturing"
   people: 4
@@ -231,6 +351,14 @@
   version: "v0.3.2"
   released: "2025-06-19"
   releases: 5
+  collaborators:
+    - "nikosbosse"
+    - "medewitt"
+    - "andreamrau"
+    - "sbfnk"
+    - "achateigner"
+    - "jhellewell14"
+    - "maressyl"
   org: "epiforecasts"
   status: "maturing"
   people: 8
@@ -248,6 +376,7 @@
   version: "v0.1.2"
   released: "2026-08-14"
   releases: 3
+  collaborators:
   org: "EpiAware"
   downloaders: 13
   people: 5
@@ -262,6 +391,8 @@
   created: "2023-05-10"
   pushed: "2024-09-04"
   archived: false
+  collaborators:
+    - "pearsonca"
   org: "epinowcast"
   experiment: true
   people: 2
@@ -279,6 +410,8 @@
   version: "v0.3.0"
   released: "2026-08-14"
   releases: 3
+  collaborators:
+    - "medewitt"
   org: "EpiAware"
   downloaders: 6
   people: 4
@@ -296,6 +429,8 @@
   version: "v0.5.2"
   released: "2026-12-04"
   releases: 9
+  collaborators:
+    - "sbfnk"
   org: "EpiAware"
   downloaders: 72
   people: 5
@@ -308,6 +443,7 @@
   created: "2026-08-14"
   pushed: "2026-09-11"
   archived: false
+  collaborators: []
   org: "Personal"
   status: "experimental"
   people: 2
@@ -322,6 +458,7 @@
   created: "2026-12-04"
   pushed: "2026-12-07"
   archived: false
+  collaborators: []
   org: "epinowcast"
   people: 2
 - title: "ComposableRecurrences.jl"
@@ -338,6 +475,7 @@
   version: "v0.1.0"
   released: "2026-10-04"
   releases: 1
+  collaborators:
   org: "EpiAware"
   downloaders: 5
   people: 3
@@ -355,6 +493,7 @@
   version: "v0.1.1"
   released: "2026-08-03"
   releases: 2
+  collaborators:
   org: "EpiAware"
   downloaders: 14
   people: 2
@@ -372,6 +511,7 @@
   version: "v0.4.2"
   released: "2026-08-13"
   releases: 6
+  collaborators:
   org: "EpiAware"
   downloaders: 62
   people: 2
@@ -389,6 +529,7 @@
   version: "v0.2.4"
   released: "2026-11-03"
   releases: 8
+  collaborators:
   org: "EpiAware"
   downloaders: 86
   people: 5
@@ -406,6 +547,7 @@
   version: "v0.1.0"
   released: "2026-08-09"
   releases: 1
+  collaborators: []
   org: "EpiAware"
   downloaders: 3
   people: 2
@@ -420,6 +562,7 @@
   created: "2026-07-17"
   pushed: "2026-12-04"
   archived: false
+  collaborators: []
   org: "EpiAware"
   downloaders: 11
   people: 2
@@ -432,6 +575,7 @@
   created: "2026-10-27"
   pushed: "2026-10-27"
   archived: false
+  collaborators: []
   org: "Personal"
   experiment: true
   status: "experimental"
@@ -447,6 +591,7 @@
   created: "2025-08-14"
   pushed: "2026-08-12"
   archived: false
+  collaborators: []
   org: "EpiAware"
   downloaders: 5
   people: 3

@@ -33,6 +33,8 @@ const short = (d) => {
   return `${months[m - 1]} ${y}`;
 };
 const fmt = (n) => Number(n).toLocaleString("en-GB");
+// Short numbers for the tiles, e.g. 62,838 becomes 63k.
+const compact = (n) => new Intl.NumberFormat("en-GB", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 const tips = {
   stars: "GitHub stars",
   downloads: "All-time downloads from the RStudio CRAN mirror, including automated installs such as CI",
@@ -63,6 +65,18 @@ const yearsActive = (pkg) => {
   return Math.max(0, (new Date(endOf(pkg)) - new Date(pkg.created)) / (365.25 * 864e5));
 };
 const packageYears = Math.round(packages.reduce((total, p) => total + yearsActive(p), 0));
+// People who committed to the packages, ranked by how many they share.
+// The dropdown lists people with at least two.
+const collabCounts = new Map();
+for (const p of packages) {
+  for (const login of p.collaborators || []) {
+    collabCounts.set(login, (collabCounts.get(login) || 0) + 1);
+  }
+}
+const collaborators = [...collabCounts.entries()]
+  .filter(([, n]) => n >= 2)
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+const collabOf = (p) => (p.collaborators || []).map((c) => c.toLowerCase()).join(" ");
 const startedYears = [...new Set(packages.map((p) => yearOf(p.created)).filter(Boolean))].sort((a, b) => b - a);
 const updatedYears = [...new Set(packages.map(lastYear).filter(Boolean))].sort((a, b) => b - a);
 const released = (pkg) => pkg.version ?
@@ -111,6 +125,12 @@ const released = (pkg) => pkg.version ?
     <option value="<%- status %>"><%- status %></option>
 <% } %>
   </select>
+  <select class="filter-select" aria-label="Filter by collaborator" data-filter-key="collab" data-filter-param="with">
+    <option value="all">With anyone</option>
+<% for (const [login, n] of collaborators) { %>
+    <option value="<%- login.toLowerCase() %>"><%- login %> (<%- n %>)</option>
+<% } %>
+  </select>
   <select class="filter-select" aria-label="Filter by year started" data-filter-key="started" data-filter-param="started">
     <option value="all">Started any year</option>
 <% for (const y of startedYears) { %>
@@ -133,13 +153,26 @@ const released = (pkg) => pkg.version ?
 <% } %>
 <div class="sw-tiles">
 <% for (const pkg of section.list) { %>
-  <article class="sw-tile filter-item" tabindex="0" id="pkg-<%- slug(pkg.title) %>" data-org="<%- pkg.org %>" data-language="<%- langsOf(pkg).join(" ") %>" data-status="<%- pkg.status || "" %>" data-started="<%- yearOf(pkg.created) || "" %>" data-updated="<%- lastYear(pkg) || "" %>" aria-label="<%- pkg.title %>">
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-<%- slug(pkg.title) %>" data-org="<%- pkg.org %>" data-language="<%- langsOf(pkg).join(" ") %>" data-status="<%- pkg.status || "" %>" data-started="<%- yearOf(pkg.created) || "" %>" data-updated="<%- lastYear(pkg) || "" %>" data-collab="<%- collabOf(pkg) %>" aria-label="<%- pkg.title %>">
 <% if (pkg.logo) { %>
     <img class="pkg-logo" src="<%- pkg.logo %>" alt="" loading="lazy">
 <% } else { %>
     <span class="pkg-logo blank"><%- pkg.title.charAt(0).toUpperCase() %></span>
 <% } %>
     <h3 class="sw-name"><%- pkg.title %></h3>
+    <p class="sw-stats">
+<% if (pkg.stars) { %>
+      <span>★ <%- compact(pkg.stars) %></span>
+<% } %>
+<% if (pkg.downloads) { %>
+      <span><%- compact(pkg.downloads) %> downloads</span>
+<% } else if (pkg.downloaders) { %>
+      <span><%- compact(pkg.downloaders) %> downloaders</span>
+<% } %>
+<% if (pkg.people) { %>
+      <span><%- compact(pkg.people) %> <%- pkg.people === 1 ? "person" : "people" %></span>
+<% } %>
+    </p>
     <div class="sw-pop">
       <h3><a href="<%- pkg.path %>"><%- pkg.title %></a></h3>
       <div class="card-meta">

@@ -351,6 +351,7 @@ function fetch_software()
                 continue
             end
             stats = repo_stats(pkg["repo"])
+            stats["collaborators"] = committers(pkg["repo"])
         catch err
             @warn "no stats for $(pkg["repo"])" err
         end
@@ -450,8 +451,30 @@ function julia_downloads!(summary, pkgs)
         values(jl); init = 0)
 end
 
+# Automation accounts that GitHub does not mark as bots.
+const NOT_PEOPLE = Set(["claude", "copilot", "actions-user", "github-actions",
+    "web-flow", "dependabot"])
+
 isbot(user) = val(user, "type") == "Bot" ||
-              endswith(val(user, "login", ""), "[bot]")
+              endswith(val(user, "login", ""), "[bot]") ||
+              endswith(lowercase(val(user, "login", "")), "-bot") ||
+              lowercase(val(user, "login", "")) in NOT_PEOPLE
+
+"People, other than bots and me, with commits in a repo."
+function committers(repo)
+    out = String[]
+    for page in 1:5
+        people = gh("repos/$repo/contributors?per_page=100&page=$page")
+        for p in people
+            login = val(p, "login", "")
+            (isbot(p) || isempty(login) ||
+             lowercase(login) in (lowercase(USER), "seabbs-bot")) && continue
+            push!(out, login)
+        end
+        length(people) < 100 && break
+    end
+    return out
+end
 
 "GitHub users, other than bots, who opened an issue or pull request."
 function openers(repo)
