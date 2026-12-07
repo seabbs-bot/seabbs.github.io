@@ -13,9 +13,10 @@ listing:
     sort: false
 ---
 
-My main research interest is developing, evaluating, and applying methods for understanding infectious disease dynamics.
-Real-time analysis during outbreaks is one strand of this.
-My underlying focus is pathogen agnostic sparse data settings.
+My main research interest is improving the practice of infectious disease modelling.
+That covers the low-level methods we use, how we develop models, how we evaluate them, and how we connect modelling to real-world impact.
+It increasingly means understanding the role of AI and modern machine learning in all of this.
+Real-time analysis during outbreaks has been one major area of focus, mostly in pathogen agnostic sparse data settings.
 I am committed to doing science in the open and collaboratively, with the aim of producing useful and actionable output.
 
 **Delays.**
