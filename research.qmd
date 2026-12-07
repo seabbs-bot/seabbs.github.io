@@ -14,7 +14,7 @@ listing:
 ---
 
 My main research interest is improving the practice of infectious disease modelling.
-This covers the low-level methods we use, how we develop models especially for multiple or novel data sources, how we evaluate these models, how we connect modelling to real-world impact, and the role of AI and modern machine learning.
+This covers the methods we use, how we develop models especially for multiple or novel data sources, how we evaluate these models, how we connect modelling to real-world impact, and the role of AI and modern machine learning.
 A major focus of my research is real-time analysis during outbreaks, mostly in pathogen agnostic sparse data settings.
 I am committed to doing science in the open, collaboratively and kindly, with the aim of producing useful and actionable output.
 

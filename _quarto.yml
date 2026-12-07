@@ -16,7 +16,7 @@ project:
 
 website:
   title: "Sam Abbott"
-  description: "Working to improve the practice of infectious disease modelling, from the low-level methods we use to how we develop and evaluate models and connect them to real-world impact."
+  description: "Working to improve the practice of infectious disease modelling, from the methods we use to how we develop and evaluate models and connect them to real-world impact."
   site-url: https://samabbott.co.uk
   repo-url: https://github.com/seabbs/seabbs.github.io
   favicon: images/party-hat.jpg
