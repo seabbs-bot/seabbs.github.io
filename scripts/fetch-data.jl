@@ -80,6 +80,8 @@ function release_count(repo)
     return n
 end
 
+commit_day(c) = first(c["commit"]["committer"]["date"], 10)
+
 "Stars, creation, last push and releases for a GitHub repo."
 function repo_stats(repo)
     info = gh("repos/$repo")
@@ -93,8 +95,7 @@ function repo_stats(repo)
     # The last commit, as archiving a repo also updates pushed_at.
     try
         last = gh("repos/$repo/commits?per_page=1")
-        isempty(last) ||
-            (out["pushed"] = first(last[1]["commit"]["committer"]["date"], 10))
+        isempty(last) || (out["pushed"] = commit_day(last[1]))
     catch err
         @warn "no last commit for $repo" err
     end
@@ -573,11 +574,21 @@ function julia_downloads!(summary, pkgs)
                               "public_outputs/current/package_requests.csv.gz")
     try
         open(`gunzip -c $file`) do io
+            fields(line) = split(replace(line, "\"" => ""), ",")
+            head = fields(readline(io))
+            function col(name)
+                i = findfirst(==(name), head)
+                i === nothing &&
+                    error("package_requests.csv has no $name column")
+                return i
+            end
+            uuid, code, client, addrs = col.(("package_uuid", "status",
+                "client_type", "request_addrs"))
             for line in eachline(io)
-                f = split(replace(line, "\"" => ""), ",")
-                length(f) >= 11 && haskey(jl, f[1]) || continue
-                (f[2] in ("200", "302") && f[3] == "user") || continue
-                p, n = jl[f[1]], parse(Int, f[4])
+                f = fields(line)
+                length(f) == length(head) && haskey(jl, f[uuid]) || continue
+                (f[code] in ("200", "302") && f[client] == "user") || continue
+                p, n = jl[f[uuid]], parse(Int, f[addrs])
                 p["downloaders"] = max(val(p, "downloaders", 0), n)
             end
         end
@@ -592,10 +603,11 @@ end
 const NOT_PEOPLE = Set(["claude", "copilot", "actions-user", "github-actions",
     "web-flow", "dependabot"])
 
-isbot(user) = val(user, "type") == "Bot" ||
-              endswith(val(user, "login", ""), "[bot]") ||
-              endswith(lowercase(val(user, "login", "")), "-bot") ||
-              lowercase(val(user, "login", "")) in NOT_PEOPLE
+function isbot(user)
+    login = lowercase(val(user, "login", ""))
+    return val(user, "type") == "Bot" || endswith(login, "[bot]") ||
+           endswith(login, "-bot") || login in NOT_PEOPLE
+end
 
 "People, other than bots and me, with commits in a repo."
 function committers(repo)
@@ -609,6 +621,7 @@ function committers(repo)
             push!(out, login)
         end
         length(people) < 100 && break
+        page == 5 && @warn "contributor list for $repo truncated at 500"
     end
     return out
 end
@@ -628,8 +641,6 @@ function site_url(repo)
     base = Base.get(PAGES, owner, "https://$(lowercase(owner)).github.io")
     return "$base/$name/"
 end
-
-commit_day(c) = first(c["commit"]["committer"]["date"], 10)
 
 """
 Date of my last commit to a repo, or of its last commit if I have none.
@@ -721,14 +732,7 @@ function fetch_analyses()
                 @warn "no workflows for $name" err
             end
         end
-        try
-            people = openers(name)
-            isempty(people) || (item["people"] = length(people))
-            union!(everyone, people)
-        catch err
-            people_failed = true
-            @warn "no issue authors for $name" err
-        end
+        add_people!(item, name, everyone) || (people_failed = true)
         item["topic"] = String[]
         for (k, v) in over
             k == "repo" || (item[k] = v)
@@ -767,21 +771,27 @@ function openers(repo)
     return people
 end
 
+"""
+Set `people` on an item from its repo's issue openers and add them to
+`everyone`. Returns false if GitHub could not list them.
+"""
+function add_people!(item, repo, everyone)
+    try
+        people = openers(repo)
+        isempty(people) || (item["people"] = length(people))
+        union!(everyone, people)
+        return true
+    catch err
+        @warn "no issue authors for $repo" err
+        return false
+    end
+end
+
 function people!(summary, pkgs)
     everyone = Set{String}()
-    failed = false
-    for p in pkgs
-        try
-            people = openers(p["repo"])
-            isempty(people) || (p["people"] = length(people))
-            union!(everyone, people)
-        catch err
-            failed = true
-            @warn "no issue authors for $(p["repo"])" err
-        end
-    end
+    ok = all([add_people!(p, p["repo"], everyone) for p in pkgs])
     # A total from only some repos would undercount, so leave it out.
-    failed || (summary["people"] = length(everyone))
+    ok && (summary["people"] = length(everyone))
 end
 
 function main(args)
