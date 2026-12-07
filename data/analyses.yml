@@ -3,7 +3,7 @@
 - kind: "summary"
   title: "summary"
   updated: "2026-12-07"
-  stars: 246
+  stars: 256
   people: 101
 - title: "BDBV hub nowcasts and forecasts"
   description: "Nowcasts and forecasts of confirmed Bundibugyo virus disease cases for the BDBV Modeling Hub, from baselinenowcast with a random walk, with renewal model candidates, data tools and a backtest."
@@ -22,7 +22,9 @@
     - "forecasting"
   kind: "hub"
   used:
-    - "Researchers"
+    - name: "BDBV Modeling Hub"
+      full: "Bundibugyo virus disease Modeling Hub"
+      url: "https://github.com/InsightNet-US/BDBV-Modeling-Hub/tree/main/model-output/seabbs-foundation"
 - title: "Size of the 2026 DRC Bundibugyo virus outbreak"
   description: "A live re-analysis that combines exported cases, deaths and reported suspected cases in a joint Bayesian model."
   path: "https://epiforecasts.io/BVDOutbreakSize/stable/"
@@ -37,22 +39,10 @@
   topic:
     - "outbreaks"
   kind: "dashboard"
-- title: "Andes virus transmission timing and Rt"
-  description: "Joint estimation of incubation period, transmission timing, and R(t) for the Epuyén ANDV outbreak"
-  path: "https://epiforecasts.io/andv-linelist-analysis/"
-  repo: "epiforecasts/andv-linelist-analysis"
-  org: "epiforecasts"
-  created: "2026-05-11"
-  updated: "2026-05-11"
-  archived: false
-  realtime: false
-  topic:
-    - "outbreaks"
-    - "delays"
-  kind: "paper"
-  paper: "https://doi.org/10.64898/2026.10.10.26365227"
   used:
-    - "Public health"
+    - name: "ECDC"
+      full: "European Centre for Disease Prevention and Control"
+      url: "https://www.ecdc.europa.eu/en/publications-data/overview-available-modelling-evidence-inform-scale-and-potential-spread"
 - title: "Comparing methods for imputing missing symptom onsets"
   description: "Comparing methods for imputing missing symptom-onset dates, with a JavaScript module and a Python package."
   path: "https://samabbott.co.uk/EpidemicDates/"
@@ -67,8 +57,23 @@
     - "delays"
     - "methods"
   kind: "experiment"
+- title: "Andes virus transmission timing and Rt"
+  description: "Joint estimation of incubation period, transmission timing, and R(t) for the Epuyén ANDV outbreak"
+  path: "https://epiforecasts.io/andv-linelist-analysis/"
+  repo: "epiforecasts/andv-linelist-analysis"
+  org: "epiforecasts"
+  created: "2026-05-11"
+  updated: "2026-09-22"
+  archived: false
+  stars: 10
+  people: 2
+  topic:
+    - "outbreaks"
+    - "delays"
+  kind: "paper"
+  paper: "https://doi.org/10.64898/2026.10.10.26365227"
   used:
-    - "Researchers"
+    - name: "Public health"
 - title: "Multi-hub forecasting experiments"
   description: "Backtesting and model search for a forecaster that submits to several forecast hubs."
   repo: "seabbs/MultiHubForecastExperiments"
@@ -271,7 +276,7 @@
   kind: "dashboard"
   realtime: true
   used:
-    - "Public health"
+    - name: "Public health"
 - title: "UK COVID-19 crowd forecasting challenge"
   description: "Evaluation reports for the UK Covid-19 Crowd Forecasting Challenge"
   path: "https://epiforecasts.io/uk-challenge/"
@@ -476,8 +481,6 @@
     - "delays"
     - "methods"
   kind: "experiment"
-  used:
-    - "Researchers"
 - title: "Non-pharmaceutical interventions for COVID-19"
   description: "Adoption and impact of non-pharmaceutical interventions for COVID-19."
   repo: "seabbs/CovidInterventionReview"

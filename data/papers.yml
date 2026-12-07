@@ -73,9 +73,12 @@
   citations: 0
   description: "Weekly nowcasts and forecasts of cases."
   used:
-    - "BDBV Modeling Hub"
-    - "Researchers"
+    - name: "BDBV Modeling Hub"
+      full: "Bundibugyo virus disease Modeling Hub"
+      url: "https://github.com/InsightNet-US/BDBV-Modeling-Hub/tree/main/model-output/seabbs-foundation"
   repo: "seabbs/bdbv-hub-modelling"
+  stars: 2
+  people: 2
 - title: "Transmission timing and containment risk in human Andes virus outbreaks"
   path: "https://doi.org/10.64898/2026.10.10.26365227"
   authors: "Jamieson, Pasco, Abbott, et al."
@@ -151,8 +154,28 @@
   citations: 0
   description: "Outbreak size from exports, deaths and reported cases in one model."
   used:
-    - "ECDC"
+    - name: "ECDC"
+      full: "European Centre for Disease Prevention and Control"
+      url: "https://www.ecdc.europa.eu/en/publications-data/overview-available-modelling-evidence-inform-scale-and-potential-spread"
   repo: "epiforecasts/BVDOutbreakSize"
+  stars: 15
+  people: 10
+- title: "Andes virus: joint estimation of incubation, transmission timing, and R(t)"
+  path: "https://epiforecasts.io/andv-linelist-analysis/dev/"
+  authors: "Funk, Abbott"
+  coauthors:
+    - "Sebastian Funk"
+  year: 2026
+  day: "2026-05-11"
+  type: "report"
+  venue: "Real-time report"
+  open-access: true
+  featured: false
+  citations: 0
+  description: "Incubation period, transmission timing, reproduction number and offspring dispersion from the 2018-19 Epuyén Andes virus outbreak."
+  repo: "epiforecasts/andv-linelist-analysis"
+  stars: 10
+  people: 2
 - title: "A workflow for infectious disease modelling"
   path: "https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/"
   authors: "Abbott, Li, Alahakoon, et al."
@@ -185,9 +208,9 @@
   citations: 0
   description: "A Bayesian workflow for developing and checking infectious disease models, with a case study that adds data sources step by step."
   repo: "seabbs/a-workflow-for-infectious-disease-modelling"
-  cited-by: "https://openalex.org/works?filter=cites:W7139062865"
   stars: 17
   people: 6
+  cited-by: "https://openalex.org/works?filter=cites:W7139062865"
 - title: "Baseline nowcasting methods for handling delays in epidemiological data"
   path: "https://doi.org/10.12688/wellcomeopenres.25027.2"
   authors: "Johnson, Tang, Tyszka, ..., Abbott"
@@ -1337,8 +1360,11 @@
   open-access: true
   featured: false
   used:
-    - "SPI-M-O"
-    - "SAGE"
+    - name: "SPI-M-O"
+      full: "Scientific Pandemic Influenza Group on Modelling, Operational sub-group"
+      url: "https://epiforecasts.io/covid19_ct_pillar2/report.pdf"
+    - name: "SAGE"
+      full: "Scientific Advisory Group for Emergencies"
   citations: 6
   cited-by: "https://openalex.org/works?filter=cites:W4283010570"
 - title: "Human judgment forecasts of human monkeypox transmission and burden in non-endemic countries"
@@ -1521,7 +1547,8 @@
   citations: 0
   description: "An evaluation of the epinowcast models we submitted to the German COVID-19 Nowcast Hub."
   used:
-    - "German COVID-19 Nowcast Hub"
+    - name: "German COVID-19 Nowcast Hub"
+      url: "https://github.com/KITmetricslab/hospitalization-nowcast-hub/tree/main/data-processed/Epiforecasts-independent"
   repo: "epiforecasts/eval-germany-sp-nowcasting"
   stars: 3
   people: 3
@@ -2110,7 +2137,9 @@
   open-access: true
   featured: false
   used:
-    - "SPI-M-O"
+    - name: "SPI-M-O"
+      full: "Scientific Pandemic Influenza Group on Modelling, Operational sub-group"
+      url: "https://www.gov.uk/government/publications/spi-m-o-consensus-statement-on-covid-19-12-january-2022"
   citations: 67
   cited-by: "https://openalex.org/works?filter=cites:W4206542015"
 - title: "Unexposed populations and potential COVID-19 hospitalisations and deaths in European countries as per data up to 21 November 2021"
@@ -2158,8 +2187,11 @@
   citations: 0
   description: "Weekly case forecasts from an autoregressive growth rate model."
   used:
-    - "European COVID-19 Forecast Hub"
+    - name: "European COVID-19 Forecast Hub"
+      url: "https://github.com/european-modelling-hubs/covid19-forecast-hub-europe_archive/tree/main/data-processed/epiforecasts-weeklygrowth"
   repo: "seabbs/ecdc-weekly-growth-forecasts"
+  stars: 3
+  people: 4
 - title: "Real-time estimation of the time-varying transmission advantage of Omicron in England using S-gene target status as a proxy"
   path: "https://epiforecasts.io/omicron-sgtf-forecast/summary"
   authors: "Abbott, Sherratt, Funk"
@@ -2175,11 +2207,12 @@
   citations: 2
   description: "Daily estimates of Omicron and Delta growth in England during December 2021, using S-gene target failure as a proxy for variant."
   used:
-    - "SAGE"
+    - name: "SAGE"
+      full: "Scientific Advisory Group for Emergencies"
   repo: "epiforecasts/omicron-sgtf-forecast"
-  cited-by: "https://openalex.org/works?filter=cites:W6893924403"
   stars: 15
   people: 4
+  cited-by: "https://openalex.org/works?filter=cites:W6893924403"
 - title: "Bounding the levels of transmissibility & immune evasion of the Omicron variant in South Africa"
   path: "https://doi.org/10.1101/2021.12.19.21268038"
   authors: "Pearson, Silal, Li, et al. (Abbott 6th of 21)"
@@ -3079,8 +3112,11 @@
   citations: 0
   description: "Weekly crowd and model forecasts of COVID-19 cases and deaths."
   used:
-    - "European COVID-19 Forecast Hub"
+    - name: "European COVID-19 Forecast Hub"
+      url: "https://github.com/european-modelling-hubs/covid19-forecast-hub-europe_archive/tree/main/data-processed/epiforecasts-EpiExpert"
   repo: "epiforecasts/europe-covid-forecast"
+  stars: 4
+  people: 5
 - title: "Global and national estimates of the number of healthcare workers at high risk of SARS-CoV-2 infection"
   path: "https://doi.org/10.1016/j.jhin.2021.02.012"
   authors: "McCarthy, Sandmann, Eggo, et al. (Abbott 14th of 52)"
@@ -3218,11 +3254,13 @@
   citations: 5
   description: "Local area reproduction numbers in England against S-gene target failure as a proxy for the Alpha variant. Part of the analysis behind the B.1.1.7 transmissibility study."
   used:
-    - "SAGE"
+    - name: "SAGE"
+      full: "Scientific Advisory Group for Emergencies"
+      url: "https://www.gov.uk/government/publications/lshtm-local-area-reproduction-numbers-and-s-gene-positivity-1-june-2021"
   repo: "epiforecasts/covid19.sgene.utla.rt"
-  cited-by: "https://openalex.org/works?filter=cites:W3195441578|W7111646285"
   stars: 7
   people: 2
+  cited-by: "https://openalex.org/works?filter=cites:W3195441578|W7111646285"
 - title: "Reconstructing the Symptomatic-Case Epidemic from COVID-19-Related Deaths in England: A Spatiotemporal Modelling Study"
   path: "https://doi.org/10.2139/ssrn.3854027"
   authors: "Nightingale, Abbott, Russell, et al."
@@ -3601,8 +3639,11 @@
   citations: 0
   description: "Weekly crowd and model forecasts of COVID-19 cases and deaths."
   used:
-    - "German and Polish COVID-19 Forecast Hub"
+    - name: "German and Polish COVID-19 Forecast Hub"
+      url: "https://github.com/KITmetricslab/covid19-forecast-hub-de/tree/master/data-processed/epiforecasts-EpiExpert"
   repo: "epiforecasts/covid.german.forecasts"
+  stars: 5
+  people: 2
 - title: "The contribution of asymptomatic SARS-CoV-2 infections to transmission on the Diamond Princess cruise ship"
   path: "https://doi.org/10.7554/elife.58699"
   authors: "Emery, Russell, Liu, et al. (Abbott 22nd of 48)"
@@ -4036,8 +4077,11 @@
   citations: 0
   description: "Weekly ensemble forecasts of COVID-19 deaths in US states."
   used:
-    - "US COVID-19 Forecast Hub"
+    - name: "US COVID-19 Forecast Hub"
+      url: "https://github.com/reichlab/covid19-forecast-hub/tree/master/data-processed/epiforecasts-ensemble1"
   repo: "epiforecasts/covid-us-forecasts"
+  stars: 8
+  people: 4
 - title: "Network properties of the school system in England: implications for school reopening strategies"
   path: "https://www.gov.uk/government/publications/cmmid-network-properties-of-the-school-system-in-england-implications-for-the-effect-of-school-reopening-strategies-on-transmission-of-sars-cov-2"
   authors: "Munday, Sherratt, Meakin, et al. (Abbott 5th of 9)"
@@ -4059,7 +4103,9 @@
   citations: 0
   description: "How school contact networks in England could shape transmission under different reopening strategies."
   used:
-    - "SAGE"
+    - name: "SAGE"
+      full: "Scientific Advisory Group for Emergencies"
+      url: "https://www.gov.uk/government/publications/cmmid-network-properties-of-the-school-system-in-england-implications-for-the-effect-of-school-reopening-strategies-on-transmission-of-sars-cov-2"
 - title: "Effects of non-pharmaceutical interventions on COVID-19 cases, deaths, and demand for hospital services in the UK: a modelling study"
   path: "https://doi.org/10.1016/s2468-2667(20)30133-x"
   authors: "Davies, Kucharski, Eggo, et al. (Abbott 17th of 36)"
@@ -4203,7 +4249,9 @@
   citations: 0
   description: "Estimates of the share of COVID-19 cases in England that were hospital acquired."
   used:
-    - "SAGE"
+    - name: "SAGE"
+      full: "Scientific Advisory Group for Emergencies"
+      url: "https://www.gov.uk/government/publications/lshtm-estimates-of-nosocomial-and-community-transmission-of-covid-19-in-england-19-april-2020"
 - title: "Estimating the overdispersion in COVID-19 transmission using outbreak sizes outside China"
   path: "https://doi.org/10.12688/wellcomeopenres.15842.3"
   authors: "Endo, Abbott, Kucharski, Funk"
@@ -4315,8 +4363,12 @@
   citations: 0
   description: "Daily reproduction number estimates and forecasts for every country and for subnational regions in nine countries."
   used:
-    - "SPI-M-O"
+    - name: "SPI-M-O"
+      full: "Scientific Pandemic Influenza Group on Modelling, Operational sub-group"
+      url: "https://doi.org/10.1017/S0950268824000347"
   repo: "epiforecasts/covid-rt-estimates"
+  stars: 34
+  people: 17
 - title: "Early dynamics of transmission and control of COVID-19: a mathematical modelling study"
   path: "https://doi.org/10.1016/s1473-3099(20)30144-4"
   authors: "Kucharski, Russell, Diamond, et al. (Abbott 20th of 22)"

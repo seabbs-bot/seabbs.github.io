@@ -799,6 +799,16 @@ main a.cites:not(.btn):not(.anchorjs-link):not(.filter-btn):hover {
   text-decoration: underline;
 }
 
+// Used-by tags link to the evidence of that use but keep the tag look.
+main a.tag-used:not(.btn):not(.anchorjs-link):not(.filter-btn) {
+  color: $slate;
+  text-decoration: none;
+}
+main a.tag-used:not(.btn):not(.anchorjs-link):not(.filter-btn):hover {
+  border-color: $slate;
+  text-decoration: underline;
+}
+
 // Chips for multi-select filters, each removing its pick.
 .filter-chips {
   display: contents;
