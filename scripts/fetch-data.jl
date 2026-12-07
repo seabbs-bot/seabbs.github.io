@@ -197,7 +197,7 @@ function fetch_papers()
     exclude = Set(lowercase.(val(extra, "exclude", [])))
     featured = Set(lowercase.(val(extra, "featured", [])))
     fields = "id,doi,title,publication_year,publication_date,type," *
-             "primary_location,open_access,authorships"
+             "primary_location,open_access,authorships,cited_by_count"
     works, cursor = Any[], "*"
     while cursor !== nothing
         page = get_json("https://api.openalex.org/works?filter=author.id:" *
@@ -226,7 +226,9 @@ function fetch_papers()
             "venue" => venue,
             "open-access" => val(something(val(w, "open_access"), Item()),
                 "is_oa", false) == true,
-            "featured" => doi in featured)
+            "featured" => doi in featured,
+            "citations" => val(w, "cited_by_count", 0),
+            "openalex" => [last(split(w["id"], "/"))])
         key = norm(paper["title"])
         old = Base.get(papers, key, nothing)
         # Prefer the published version over a preprint of the same title.
@@ -236,11 +238,19 @@ function fetch_papers()
             keep, drop = old["type"] == "preprint" && paper["type"] == "paper" ?
                          (paper, old) : (old, paper)
             keep["featured"] = keep["featured"] || drop["featured"]
+            # Count citations of both versions, and list both in the link.
+            keep["citations"] += drop["citations"]
+            append!(keep["openalex"], drop["openalex"])
             if drop["type"] == "preprint" && keep["type"] == "paper"
                 keep["preprint"] = drop["path"]
             end
             papers[key] = keep
         end
+    end
+    # Link each citation count to the works that cite it on OpenAlex.
+    for p in values(papers)
+        ids = pop!(p, "openalex")
+        p["cited-by"] = "https://openalex.org/works?filter=cites:" * join(ids, "|")
     end
     items = sort!(collect(values(papers));
         by = p -> something(p["day"], ""), rev = true)
