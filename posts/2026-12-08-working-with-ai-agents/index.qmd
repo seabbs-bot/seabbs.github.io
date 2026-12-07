@@ -63,7 +63,7 @@ It is pushed from a bot account, [seabbs-bot](https://github.com/seabbs-bot), wh
 I start with a brief in my own words, typos and all, and then send one-line steers while it works.
 The rule I care about most is to never be the first reviewer of agent output.
 Tests, checks and a [review bot](https://github.com/apps/seabbs-review-bot) read it before I do, and colleagues review after me.
-The steering matters more than the agents.
+None of the big gains came from the agents alone.
 In chronodist the speed-ups came from my steers, such as summing over the true dates in closed form.
 In the fine-tuning work I had to stop the agents taking shortcuts, such as making the simulated outbreaks look exactly like our test scenarios, or dropping the reporting delays when we hit problems.
 In our [Bundibugyo outbreak model](https://epiforecasts.io/BVDOutbreakSize/stable/) the agents proposed observation models that did not match how the response works, so bed capacity became a walk that could only rise.
