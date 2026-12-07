@@ -1,0 +1,85 @@
+<%
+// Talks from data/talks.yml, newest first, grouped by year.
+const kinds = ["talk", "seminar"];
+const talks = [...items].sort((a, b) => String(b.day).localeCompare(String(a.day)));
+const years = [...new Set(talks.map((t) => t.year))];
+const usedKinds = kinds.filter((k) => talks.some((t) => t.kind === k));
+const capitalise = (word) => word.charAt(0).toUpperCase() + word.slice(1);
+const months = ["January", "February", "March", "April", "May", "June", "July",
+  "August", "September", "October", "November", "December"];
+const when = (d) => {
+  const [y, m, day] = String(d).slice(0, 10).split("-").map(Number);
+  return day === 1 ? `${months[m - 1]} ${y}` : `${day} ${months[m - 1]} ${y}`;
+};
+const eras = [
+  { label: "Since 2025", test: (y) => y >= 2025 },
+  { label: "2020 to 2024", test: (y) => y >= 2020 && y < 2025 },
+  { label: "Before 2020", test: (y) => y < 2020 },
+];
+%>
+
+```{=html}
+<div class="filter-wrap" data-filter-noun="talk">
+<div class="filter-controls">
+  <input type="search" class="filter-search" placeholder="Search talks" aria-label="Search talks">
+  <div class="filter-buttons" role="group" aria-label="Filter by type" data-filter-key="kind">
+    <button type="button" class="filter-btn is-active" data-value="all">Everything</button>
+<% for (const kind of usedKinds) { %>
+    <button type="button" class="filter-btn" data-value="<%- kind %>"><%- capitalise(kind) %>s</button>
+<% } %>
+  </div>
+  <div class="filter-buttons" role="group" aria-label="Filter by period" data-filter-key="era">
+    <button type="button" class="filter-btn is-active" data-value="all">Any time</button>
+<% for (const [i, era] of eras.entries()) { %>
+    <button type="button" class="filter-btn" data-value="era<%- i %>"><%- era.label %></button>
+<% } %>
+  </div>
+</div>
+<p class="filter-count" role="status" aria-live="polite"></p>
+
+<% for (const year of years) { %>
+<section class="filter-group">
+<h2 class="year-label"><%- year %></h2>
+<div class="card-grid">
+<% for (const talk of talks.filter((t) => t.year === year)) {
+     const era = eras.findIndex((e) => e.test(talk.year));
+     const archive = !talk.repo;
+%>
+  <article class="x-card filter-item" data-kind="<%- talk.kind %>" data-era="era<%- era %>">
+    <div class="thumb<%- archive ? " archive" : "" %>">
+<% if (talk.image) { %>
+      <img src="<%- talk.image %>" alt="" loading="lazy">
+<% } else { %>
+      <span class="thumb-title"><%- talk.title %></span>
+<% } %>
+    </div>
+    <div class="card-meta">
+      <span><%- when(talk.day) %></span>
+<% if (talk.kind !== "talk") { %>
+      <span class="tag tag-<%- talk.kind %>"><%- capitalise(talk.kind) %></span>
+<% } %>
+    </div>
+    <h3><a href="<%- talk.path %>"><%- talk.title %></a></h3>
+<% if (talk.venue) { %>
+    <p class="card-meta"><%- talk.venue %></p>
+<% } %>
+<% if (talk.description) { %>
+    <p class="desc"><%- talk.description %></p>
+<% } %>
+    <p class="card-links">
+      <a href="<%- talk.path %>">Slides</a>
+<% if (talk.recording) { %>
+      · <a href="<%- talk.recording %>">Recording</a>
+<% } %>
+<% if (talk.repo) { %>
+      · <a href="https://github.com/<%- talk.repo %>">Source</a>
+<% } %>
+    </p>
+  </article>
+<% } %>
+</div>
+</section>
+<% } %>
+<p class="filter-empty" hidden>No talks match those filters.</p>
+</div>
+```

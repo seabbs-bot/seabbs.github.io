@@ -1,0 +1,517 @@
+/*-- scss:defaults --*/
+
+// Colours shared with my slide decks.
+$teal: #1f6f8b;
+$slate: #4a5899;
+$brick: #b5432f;
+$ink: #1d2733;
+$paper: #fbfaf7;
+$line: #e4e1d8;
+
+$primary: $teal;
+$secondary: $slate;
+$body-bg: $paper;
+$body-color: $ink;
+$link-color: $teal;
+$border-color: $line;
+
+$navbar-bg: $paper;
+$navbar-fg: $ink;
+$navbar-hl: $brick;
+$footer-bg: $paper;
+
+$font-family-sans-serif: "Alata", system-ui, -apple-system, sans-serif;
+$font-family-serif: "Cardo", Georgia, serif;
+$font-family-base: $font-family-serif;
+$headings-font-family: $font-family-sans-serif;
+$headings-font-weight: 400;
+$font-size-root: 18px;
+
+/*-- scss:rules --*/
+
+@import url("https://fonts.googleapis.com/css2?family=Alata&family=Cardo:ital,wght@0,400;0,700;1,400&display=swap");
+
+.navbar {
+  border-bottom: 1px solid $line;
+  font-family: $font-family-sans-serif;
+}
+.navbar-brand img {
+  border-radius: 50%;
+}
+
+// Small sans text for labels, meta and controls.
+.sans,
+.tag,
+.status-pill,
+.filter-btn,
+.filter-search,
+.filter-count,
+.timeline .when,
+.card-meta,
+.showcase-tags,
+.year-label,
+.listing-date,
+.listing-categories {
+  font-family: $font-family-sans-serif;
+}
+
+// Page hero ----------------------------------------------------------------
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 2.5rem;
+  align-items: center;
+  margin: 1rem 0 2.5rem;
+}
+.hero .lede {
+  font-size: 1.2rem;
+}
+// Photo beside the intro, centred on it.
+.hero-text {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+}
+.hero-text .lede { margin: 0; }
+.hero img.portrait {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+@media (max-width: 600px) {
+  .hero-text { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero img.portrait { width: 72px; height: 72px; }
+}
+
+// Plain links separated by dots, as on my talk pages.
+.link-row {
+  margin-top: 0.75rem;
+  font-family: $font-family-sans-serif;
+  font-size: 0.95rem;
+}
+.link-row a + a::before {
+  content: "·";
+  display: inline-block;
+  margin: 0 0.55rem;
+  color: rgba($ink, 0.45);
+  text-decoration: none;
+}
+
+// Chart on the research page --------------------------------------------------
+
+.pub-chart {
+  width: 100%;
+  height: auto;
+  margin: 0.5rem 0 0.25rem;
+}
+.pub-chart text {
+  font-family: $font-family-sans-serif;
+  font-size: 11px;
+  fill: $ink;
+  opacity: 0.75;
+}
+.chart-key {
+  font-family: $font-family-sans-serif;
+  font-size: 0.8rem;
+  display: flex;
+  gap: 1rem;
+  opacity: 0.85;
+}
+.chart-key span::before {
+  content: "";
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 2px;
+  margin-right: 0.35em;
+  vertical-align: -0.05em;
+  background: var(--key);
+}
+
+// Cards -----------------------------------------------------------------------
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+  margin: 1rem 0 2rem;
+}
+// Three across, so six groups make two full rows.
+.card-grid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 900px) {
+  .card-grid.three { grid-template-columns: 1fr; }
+}
+.card-grid.wide {
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+}
+.x-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  position: relative;
+  scroll-margin-top: 5rem;
+}
+.x-card[hidden] { display: none; }
+.x-card p { margin: 0; }
+.x-card h3 {
+  font-size: 1.15rem;
+  line-height: 1.25;
+  margin: 0 !important;
+}
+// Same number of classes as the main link rule below, so this wins.
+main .x-card h3 a:not(.btn):not(.anchorjs-link):not(.filter-btn) {
+  color: $ink;
+  text-decoration: none;
+}
+main .x-card h3 a:hover { color: $brick; }
+.x-card h3 a::after {
+  // Make the whole card clickable.
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.x-card .card-meta a,
+.x-card .card-links a {
+  position: relative;
+  z-index: 1;
+}
+.x-card .desc { font-size: 0.98rem; }
+.card-meta {
+  font-size: 0.8rem;
+  opacity: 0.8;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  align-items: center;
+}
+.card-links {
+  margin-top: auto !important;
+  font-family: $font-family-sans-serif;
+  font-size: 0.8rem;
+}
+
+// Boxed logo cards, only for organisations and communities.
+.org-card {
+  background: #fff;
+  border: 1px solid $line;
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.org-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(29, 39, 51, 0.08);
+}
+.org-card h3 a::after {
+  // Make the whole card clickable.
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.accent-teal { border-top: 4px solid $teal; }
+.accent-slate { border-top: 4px solid $slate; }
+.accent-brick { border-top: 4px solid $brick; }
+
+// Talk thumbnails.
+.thumb {
+  margin-bottom: 0.35rem;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  border: 1px solid $line;
+  overflow: hidden;
+  background: linear-gradient(135deg, $teal, $slate);
+  display: flex;
+  align-items: flex-end;
+}
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.thumb .thumb-title {
+  color: #fff;
+  font-family: $font-family-sans-serif;
+  font-size: 1.3rem;
+  line-height: 1.15;
+  padding: 0.9rem 1rem;
+}
+.thumb.archive {
+  background: linear-gradient(135deg, #6f7f8c, $slate);
+}
+.thumb.archive .thumb-title { font-size: 1.05rem; }
+
+// Software logos.
+.pkg-head {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+}
+.pkg-logo {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  flex: none;
+}
+.pkg-logo.blank {
+  border-radius: 12px;
+  background: rgba($teal, 0.12);
+  color: $teal;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: $font-family-sans-serif;
+  font-size: 1.3rem;
+}
+
+// Tags and pills.
+.tag,
+.status-pill {
+  display: inline-block;
+  padding: 0.05rem 0.55rem;
+  border: 1px solid $line;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+.tag-preprint { color: $brick; border-color: rgba($brick, 0.4); }
+.tag-paper { color: $teal; border-color: rgba($teal, 0.4); }
+.tag-workshop { color: $slate; border-color: rgba($slate, 0.4); }
+.lang-R { color: #276dc3; border-color: rgba(39, 109, 195, 0.4); }
+.lang-Julia { color: #9558b2; border-color: rgba(149, 88, 178, 0.4); }
+.lang-Python { color: #3572a5; border-color: rgba(53, 114, 165, 0.4); }
+.status-experimental {
+  color: #b45309;
+  background: rgba(217, 119, 6, 0.1);
+  border-color: rgba(217, 119, 6, 0.35);
+}
+.status-maturing {
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.1);
+  border-color: rgba(37, 99, 235, 0.35);
+}
+.status-stable {
+  color: #15803d;
+  background: rgba(22, 163, 74, 0.1);
+  border-color: rgba(22, 163, 74, 0.35);
+}
+.status-inactive {
+  color: #6b7280;
+  background: rgba(107, 114, 128, 0.1);
+}
+
+// Filters ---------------------------------------------------------------------
+
+.filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: center;
+  margin: 1.25rem 0 0.5rem;
+}
+.filter-search {
+  flex: 1 1 240px;
+  min-width: 200px;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid $line;
+  border-radius: 999px;
+  background: #fff;
+  color: inherit;
+  font-size: 0.9rem;
+}
+.filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.filter-btn {
+  padding: 0.25rem 0.8rem;
+  border: 1px solid $line;
+  border-radius: 999px;
+  background: #fff;
+  color: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.filter-btn:hover { border-color: $teal; }
+.filter-btn.is-active {
+  background: $teal;
+  border-color: $teal;
+  color: #fff;
+}
+.filter-count,
+.filter-empty {
+  font-size: 0.8rem;
+  opacity: 0.7;
+  margin: 0 0 1rem;
+}
+
+// Publication list ------------------------------------------------------------
+
+.pub-list { margin: 1rem 0 2rem; }
+.pub-year {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 1rem;
+  border-top: 1px solid $line;
+  padding-top: 0.75rem;
+  margin-top: 0.75rem;
+}
+.pub-year[hidden] { display: none; }
+.year-label {
+  font-size: 1.4rem;
+  color: $teal;
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+}
+.pub {
+  padding: 0.35rem 0 0.75rem;
+}
+.pub[hidden] { display: none; }
+.pub a.pub-title {
+  color: $ink;
+  font-weight: 700;
+  text-decoration: none;
+}
+.pub a.pub-title:hover { color: $teal; }
+.pub .pub-meta {
+  font-family: $font-family-sans-serif;
+  font-size: 0.78rem;
+  opacity: 0.8;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.7rem;
+  align-items: center;
+  margin-top: 0.15rem;
+}
+@media (max-width: 600px) {
+  .pub-year { grid-template-columns: 1fr; gap: 0.25rem; }
+  .year-label { position: static; }
+}
+
+// Posts listing.
+.quarto-listing-default .listing-title { font-family: $font-family-sans-serif; }
+
+// Timeline on the home page ----------------------------------------------------
+
+.timeline {
+  list-style: none;
+  margin: 1rem 0 2rem;
+  padding: 0;
+  border-left: 2px solid $line;
+}
+.timeline > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 1rem;
+  padding: 0 0 1.4rem 1.5rem;
+}
+.timeline > li::before {
+  content: "";
+  position: absolute;
+  left: -0.45rem;
+  top: 0.35rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: $paper;
+  border: 2px solid $teal;
+}
+.timeline > li:first-child::before { background: $teal; }
+.timeline .when { color: $slate; font-size: 0.9rem; padding-top: 0.15rem; }
+.timeline h3 { font-size: 1.1rem; margin: 0; }
+.timeline p { margin: 0; }
+.timeline .where { color: rgba($ink, 0.75); }
+.timeline .desc { font-size: 0.98rem; margin-top: 0.2rem; }
+.timeline .roles {
+  margin: 0.3rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.98rem;
+}
+.timeline .roles li { padding: 0.1rem 0; }
+@media (max-width: 600px) {
+  .timeline > li { grid-template-columns: 1fr; gap: 0.2rem; }
+}
+
+// Links and headings, as on my talk pages ----------------------------------------
+
+main a:not(.btn):not(.anchorjs-link):not(.filter-btn) {
+  color: $ink;
+  text-decoration: underline;
+  text-decoration-color: rgba($ink, 0.35);
+  text-underline-offset: 0.15em;
+}
+main a:not(.btn):not(.anchorjs-link):not(.filter-btn):hover {
+  color: $brick;
+  text-decoration-color: $brick;
+}
+main h2 {
+  border-bottom: none;
+  margin-top: 2.5rem;
+}
+main h2::after {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 3px;
+  margin-top: 0.3rem;
+  background: $teal;
+}
+
+// Short lists of things: a title, then a line about it -------------------------
+
+.plain-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 2rem;
+  max-width: 52rem;
+}
+.plain-list li {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid $line;
+}
+.plain-list li:last-child { border-bottom: none; }
+.plain-list .title {
+  font-family: $font-family-sans-serif;
+}
+.plain-list .meta {
+  font-family: $font-family-sans-serif;
+  font-size: 0.8rem;
+  color: rgba($ink, 0.6);
+  margin-left: 0.35rem;
+}
+.plain-list .more {
+  font-family: $font-family-sans-serif;
+  font-size: 0.8rem;
+  margin-left: 0.35rem;
+}
+
+// Animated nowcast on the home page ----------------------------------------------
+
+.nowcast-figure { margin: 0 0 1rem; }
+.nowcast-figure canvas {
+  display: block;
+  width: 100%;
+  height: 170px;
+}
+.nowcast-figure figcaption {
+  font-family: $font-family-sans-serif;
+  font-size: 0.8rem;
+  color: rgba($ink, 0.6);
+  margin-top: 0.3rem;
+}
+
+// Bars in the papers chart link to their year.
+.pub-chart a { cursor: pointer; }
+.pub-chart a:hover rect { opacity: 0.8; }
+.year-anchor { scroll-margin-top: 6.5rem; }
+main .pub-chart a:not(.btn):not(.anchorjs-link):not(.filter-btn) { text-decoration: none; }

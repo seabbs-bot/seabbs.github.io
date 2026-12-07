@@ -1,0 +1,56 @@
+---
+pagetitle: "Sam Abbott"
+description: "Real-time infectious disease modelling, the tools that make it easier, and what AI agents change about doing it."
+page-layout: full
+include-after-body:
+  - _includes/filter.html
+  - _includes/nowcast.html
+listing:
+  - id: orgs
+    contents: data/orgs.yml
+    template: _templates/orgs.ejs
+    sort: false
+  - id: timeline
+    contents: data/timeline.yml
+    template: _templates/timeline.ejs
+    sort: false
+  # Hidden. It only exists to keep the index.xml feed that readers
+  # subscribed to before the site moved to Quarto.
+  - id: feed
+    contents: "posts/*/index.qmd"
+    sort: "date desc"
+    type: default
+    max-items: 1
+    feed: true
+---
+
+```{=html}
+<div class="hero">
+  <div class="hero-text">
+    <img class="portrait" src="images/party-hat.jpg" alt="Sam Abbott in a party hat">
+    <p class="lede">
+      I'm an infectious disease researcher working to improve the practice of infectious disease modelling, from the low-level methods we use to how we develop and evaluate models and connect them to real-world impact.
+      A major focus of my research is real-time analysis during outbreaks.
+      I aim to always work in the open, collaboratively and kindly.
+      If you work in public health, or want to collaborate, <a href="mailto:contact@samabbott.co.uk">get in touch</a>.
+    </p>
+  </div>
+  <figure class="nowcast-figure">
+    <canvas id="nowcast-anim" role="img" aria-label="An animated simulated outbreak. Reported cases fill in with a delay while sampled nowcast and forecast trajectories, infections, the reproduction number and a map of introductions update each day."></canvas>
+    <figcaption>A simulated outbreak as data come in. Points are cases reported so far. Lines are sampled trajectories for the nowcast and forecast, and the infections and reproduction number they imply. Places on the map light up as they get introductions.</figcaption>
+  </figure>
+</div>
+```
+
+## Communities and groups I work with
+
+::: {#orgs}
+:::
+
+## Bio
+
+::: {#timeline}
+:::
+
+::: {#feed .d-none}
+:::

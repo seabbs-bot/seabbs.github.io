@@ -1,0 +1,27 @@
+<%
+// Career timeline from data/timeline.yml.
+%>
+
+```{=html}
+<ol class="timeline">
+<% for (const step of items) { %>
+  <li>
+    <span class="when"><%- step.when %></span>
+    <div>
+      <h3><%- step.title %></h3>
+      <p class="where"><% if (step.path) { %><a href="<%- step.path %>"><%- step.where %></a><% } else { %><%- step.where %><% } %></p>
+<% if (step.description) { %>
+      <p class="desc"><%- step.description %></p>
+<% } %>
+<% if (step.roles) { %>
+      <ul class="roles">
+<% for (const role of step.roles) { %>
+        <li><% if (role.path) { %><a href="<%- role.path %>"><%- role.name %></a><% } else { %><strong><%- role.name %></strong><% } %>. <%- role.text %></li>
+<% } %>
+      </ul>
+<% } %>
+    </div>
+  </li>
+<% } %>
+</ol>
+```

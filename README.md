@@ -1,7 +1,29 @@
 # Personal site
 
-[![render-site](https://github.com/seabbs/seabbs.github.io/actions/workflows/render-site.yaml/badge.svg)](https://github.com/seabbs/seabbs.github.io/actions/workflows/render-site.yaml)
+[![Build and deploy](https://github.com/seabbs/seabbs.github.io/actions/workflows/render-site.yaml/badge.svg)](https://github.com/seabbs/seabbs.github.io/actions/workflows/render-site.yaml)
 
-I use this site as a central resource for Sam related news, and to host blog posts.
+The source for [samabbott.co.uk](https://samabbott.co.uk), built with [Quarto](https://quarto.org).
 
-It is made with [Distill](https://rstudio.github.io/distill/), and [Rmarkdown](https://rmarkdown.rstudio.com) using inspiration and code from the [Distillery](https://distillery.rbind.io) and [Miles Mcbain's site](https://www.milesmcbain.com).
+## What updates itself
+
+The talks, software and research pages are built from files in `data/` that `scripts/fetch-data.jl` writes.
+The site workflow runs it before every build and again every Monday, so the pages stay current without edits.
+
+| Page | Source | To add something |
+|---|---|---|
+| Talks | Repos tagged with the `talk` topic. Title, description, date and preview image come from the deployed page's metadata. | Tag the repo with `talk`. Older talks and venues go in `data/talks-extra.yml`. |
+| Software | The package lists on [epinowcast.org](https://www.epinowcast.org/packages.html) and [epiaware.org](https://epiaware.org/packages/), plus `data/software-extra.yml`. Org packages show only if I have commits in them. Stars and releases come from GitHub. | Add it to the right org list, or to `data/software-extra.yml`. |
+| Research | [OpenAlex](https://openalex.org/A5083613572), which follows my ORCID. | Nothing. Use `data/papers-extra.yml` to drop wrong matches or choose highlights. |
+
+The bio (`data/timeline.yml`), current projects (`data/projects.yml`), groups (`data/orgs.yml`) and teaching (`data/teaching.yml`) are written by hand.
+Once a month the site check workflow looks for things in these that may be out of date, such as talk repos that are not listed, projects with no recent commits, and new papers to check.
+It keeps one open issue called "Site check" with what it found, and closes it when there is nothing to flag.
+
+## Build locally
+
+```sh
+julia --project=scripts scripts/fetch-data.jl   # optional, refreshes data/
+quarto preview
+```
+
+If a source cannot be reached the fetch keeps the last copy in `data/`, so the site still builds.

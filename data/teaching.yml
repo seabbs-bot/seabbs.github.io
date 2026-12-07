@@ -1,0 +1,62 @@
+# Courses and workshops shown on teaching.qmd, newest first.
+# kind (course or workshop), title, path, kicker, description,
+# links (list of text and href)
+
+- kind: course
+  title: Nowcasting infectious disease dynamics
+  path: https://nfidd.github.io/sismid-nowcasting/
+  kicker: SISMID · 2025 and 2026 · Co-organiser
+  description: Two and a half days on delays, Rt estimation and nowcasting, from the Summer Institute in Statistics and Modeling in Infectious Diseases.
+  links:
+    - text: Code
+      href: https://github.com/nfidd/sismid-nowcasting
+- kind: course
+  title: Forecasting infectious disease dynamics
+  path: https://nfidd.github.io/sismid-forecasting/
+  kicker: SISMID · 2025 and 2026 · Co-organiser
+  description: Two and a half days on forecasting, evaluation and ensembles. Until 2026 this and the nowcasting course were one.
+  links:
+    - text: 2025 course
+      href: https://nfidd.github.io/sismid/
+    - text: Code
+      href: https://github.com/nfidd/sismid-forecasting
+- kind: course
+  title: Nowcasting and forecasting infectious disease dynamics
+  path: https://nfidd.github.io/nfidd/
+  kicker: ESPIDAM · Co-organiser
+  description: The main nfidd course, first taught at ESPIDAM. It is written so that people can work through it on their own.
+  links:
+    - text: All nfidd courses
+      href: https://nfidd.github.io/
+    - text: Code
+      href: https://github.com/nfidd/nfidd
+- kind: course
+  title: Model fitting and inference for infectious disease dynamics
+  path: https://www.lshtm.ac.uk/study/courses/short-courses/model-fitting-inference-infectious-disease-dynamics
+  kicker: LSHTM short course · Co-organiser
+  description: Fitting models to outbreak data, from likelihoods to MCMC, at the London School of Hygiene and Tropical Medicine.
+- kind: workshop
+  title: What is a forecast, and is it any good?
+  path: https://nfidd.github.io/iddconf2026/
+  kicker: IDDconf 2026
+  description: A half-day workshop with Kath Sherratt on visualising, evaluating and combining forecasts.
+- kind: workshop
+  title: Nowcasting at EMBL-EBI
+  path: https://nfidd.github.io/EMBL-EBI/
+  kicker: EMBL-EBI
+  description: Two hours on Rt estimation and nowcasting.
+- kind: workshop
+  title: Understanding, evaluating, and improving forecasts of infectious disease burden
+  path: https://nfidd.github.io/ueifid/
+  kicker: IDM 2024
+  description: A three-hour workshop on visualising forecasts, scoring them, and building ensembles.
+- kind: workshop
+  title: Estimating the effective reproduction number
+  path: https://samabbott.co.uk/cste-forecasting-workshop/
+  kicker: CSTE · 2023
+  description: An introduction to estimating Rt for any level of comfort with code.
+- kind: workshop
+  title: BIDD infectious disease modelling short course
+  path: https://bristolmathmodellers.github.io/biddmodellingcourse/
+  kicker: University of Bristol · 2017 to 2019
+  description: Slides and practicals for an introduction to infectious disease modelling.

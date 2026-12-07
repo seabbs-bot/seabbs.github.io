@@ -1,0 +1,19 @@
+<%
+// Short hand-written lists (organisations, projects, teaching).
+// Fields: title, path, description, kicker (shown after the title),
+// links (list of {text, href}).
+%>
+
+```{=html}
+<ul class="plain-list">
+<% for (const item of items) { %>
+  <li>
+    <a class="title" href="<%- item.path %>"><%- item.title %></a><% if (item.kicker) { %><span class="meta"><%- item.kicker %></span><% } %>.
+    <%- item.description %>
+<% if (item.links) { %>
+    <span class="more"><%= item.links.map((l) => `<a href="${l.href}">${l.text}</a>`).join(" · ") %></span>
+<% } %>
+  </li>
+<% } %>
+</ul>
+```

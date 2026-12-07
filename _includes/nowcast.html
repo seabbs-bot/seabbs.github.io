@@ -1,0 +1,314 @@
+<script>
+// A nowcast as data come in, for the home page.
+//
+// Infections follow a renewal process with a changing reproduction number.
+// Cases are reported with a delay, so recent days are only partly known.
+// Each step moves "today" forward a day. The panels show the cases
+// reported so far with sampled nowcast and forecast trajectories, the
+// infections and reproduction number those trajectories imply, and an
+// abstract map of introductions. Shows a still frame if motion is reduced.
+(() => {
+  const canvas = document.getElementById("nowcast-anim");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const teal = "#1f6f8b", brick = "#b5432f", ink = "#1d2733", line = "#e4e1d8";
+
+  // Seeded random numbers, so the epidemic looks the same on every visit.
+  let seed = 7;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  const normal = () => {
+    const u = Math.max(rand(), 1e-9), v = rand();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  };
+
+  // Renewal process with a gamma-like generation interval (mean about 5).
+  const days = 110;
+  const gi = Array.from({ length: 14 }, (_, i) => (i + 1) ** 3 * Math.exp(-(i + 1) / 1.4));
+  const giSum = gi.reduce((a, b) => a + b, 0);
+  // Growth, a peak, then a larger second wave.
+  const rt = (t) => 0.8 + 0.75 * Math.exp(-(((t - 8) / 20) ** 2)) +
+    0.55 * Math.exp(-(((t - 62) / 12) ** 2));
+  const inf = [];
+  for (let t = 0; t < days; t++) {
+    let force = 0;
+    for (let s = 0; s < gi.length; s++) force += (inf[t - s - 1] ?? 2) * gi[s];
+    inf.push(rt(t) * force / giSum);
+  }
+  // Cases appear an incubation period after infection.
+  const incubation = 5;
+  const cases = inf.map((_, t) =>
+    Math.max(0, inf[Math.max(0, t - incubation)] * (1 + 0.12 * normal())));
+
+  // Share of a day's cases reported d days later.
+  const reported = (d) => (d < 0 ? 0 : 1 - Math.exp(-(d + 0.5) / 4));
+  const horizon = 14, start = 36, end = days - horizon;
+  let today = start;
+
+  // Smooth noise for each trajectory, fixed per day so paths do not
+  // flicker between frames.
+  const nsamples = 24;
+  const walk = Array.from({ length: nsamples }, () => {
+    const z = [];
+    let prev = normal();
+    for (let t = 0; t < days; t++) {
+      prev = 0.85 * prev + 0.53 * normal();
+      z.push(prev);
+    }
+    return z;
+  });
+
+  // An abstract map. Places get an introduction once cumulative infections
+  // pass their threshold, seeded from the nearest place already infected.
+  const nplaces = 26;
+  const places = [{ x: 0.5, y: 0.55, at: 0, from: -1 }];
+  for (let k = 1; k < nplaces; k++) {
+    places.push({ x: 0.08 + 0.84 * rand(), y: 0.1 + 0.8 * rand(), at: Infinity, from: -1 });
+  }
+  let cum = 0;
+  const thresholds = places.map((_, k) => 30 * Math.exp(k * 0.32));
+  for (let t = 0; t < days; t++) {
+    cum += inf[t];
+    for (let k = 1; k < nplaces; k++) {
+      if (places[k].at === Infinity && cum > thresholds[k]) {
+        places[k].at = t;
+        let best = 0, dist = Infinity;
+        for (let m = 0; m < nplaces; m++) {
+          if (m === k || places[m].at > t) continue;
+          const d = Math.hypot(places[m].x - places[k].x, places[m].y - places[k].y);
+          if (d < dist) { dist = d; best = m; }
+        }
+        places[k].from = best;
+      }
+    }
+  }
+
+  const label = (text, x0, y0) => {
+    ctx.fillStyle = ink;
+    ctx.globalAlpha = 0.7;
+    ctx.font = "12px Alata, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(text, x0, y0);
+    ctx.globalAlpha = 1;
+  };
+  const todayLine = (xt, top, bottom) => {
+    ctx.strokeStyle = ink;
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 3]);
+    ctx.beginPath();
+    ctx.moveTo(xt, top);
+    ctx.lineTo(xt, bottom);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+  };
+  const baseline = (x0, x1, yb) => {
+    ctx.strokeStyle = line;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x0, yb);
+    ctx.lineTo(x1, yb);
+    ctx.stroke();
+  };
+  const paths = (series, x, y, a, b) => {
+    ctx.strokeStyle = brick;
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.28;
+    for (const p of series) {
+      ctx.beginPath();
+      for (let t = a; t <= b; t++) if (p[t] !== undefined) ctx.lineTo(x(t), y(p[t]));
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  };
+
+  // Day-to-day reporting noise for each case trajectory.
+  const obsNoise = Array.from({ length: nsamples }, () =>
+    Array.from({ length: days }, () => normal()));
+
+  // Slow, smooth noise for each reproduction number path.
+  const walkRt = Array.from({ length: nsamples }, () => {
+    const z = [];
+    let prev = normal();
+    for (let t = 0; t < days; t++) {
+      prev = 0.97 * prev + 0.243 * normal();
+      z.push(prev);
+    }
+    return z;
+  });
+
+  function frame() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth;
+    // Two by two.
+    const cols = 2, rows = 2;
+    const ph = Math.max(130, Math.min(175, w * 0.3)), gap = 18;
+    const h = rows * ph + (rows - 1) * gap;
+    if (canvas.style.height !== `${h}px`) canvas.style.height = `${h}px`;
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const pw = (w - (cols - 1) * gap) / cols;
+    const box = (i) => ({
+      x0: (i % cols) * (pw + gap),
+      y0: Math.floor(i / cols) * (ph + gap),
+    });
+
+    const obs = [];
+    for (let t = 0; t <= today; t++) obs[t] = cases[t] * reported(today - t);
+
+    // Sampled trajectories from a forward model. Each sample draws a
+    // reproduction number path, runs the renewal equation to get
+    // infections, and shifts those by the incubation period to get cases.
+    // Uncertainty in Rt is small well in the past, grows as the data that
+    // inform it are less complete, and keeps growing past today.
+    const seedFrom = Math.max(gi.length, today - 90);
+    const rtPaths = [], infPaths = [], casePaths = [];
+    for (let j = 0; j < nsamples; j++) {
+      const R = [], I = inf.slice(0, seedFrom), C = [];
+      let sdToday = 0;
+      for (let t = seedFrom; t <= today + horizon; t++) {
+        let sd, base;
+        if (t <= today) {
+          sd = 0.04 + 0.14 * (1 - reported(today - t - incubation));
+          base = rt(t);
+          sdToday = sd;
+        } else {
+          sd = sdToday + 0.008 * (t - today);
+          base = rt(today);
+        }
+        R[t] = base * Math.exp(sd * walkRt[j][t]);
+        if (t < today - 14) {
+          // Well in the past, infections stay close to what the data
+          // support, with a little lasting uncertainty.
+          I[t] = inf[t] * Math.exp(0.06 * walkRt[j][t]);
+        } else {
+          let force = 0;
+          for (let s = 0; s < gi.length; s++) force += I[t - s - 1] * gi[s];
+          I[t] = R[t] * force / giSum;
+        }
+      }
+      // Final case counts each sample expects, with reporting noise. These
+      // cover the data in the past and open into the nowcast and forecast,
+      // with recent, incomplete counts falling below them.
+      for (let t = seedFrom; t <= today + horizon; t++) {
+        C[t] = I[t - incubation] * Math.exp(0.12 * obsNoise[j][t]);
+      }
+      rtPaths.push(R);
+      infPaths.push(I);
+      casePaths.push(C);
+    }
+
+    const span = 56, lo = today - span;
+    const ymax = Math.max(...cases) * 1.3;
+    const panel = (i, title, draw) => {
+      const { x0, y0 } = box(i);
+      const top = y0 + 20, bottom = y0 + ph - 16;
+      // A rolling window of the last eight weeks plus the forecast.
+      const x = (t) => x0 + ((t - lo + 0.5) / (span + horizon)) * pw;
+      label(title, x0, y0 + 12);
+      // Clip to the panel so steep paths leave the top rather than flatten.
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x0, top - 4, pw, bottom - top + 8);
+      ctx.clip();
+      draw({ x0, x1: x0 + pw, top, bottom, x });
+      ctx.restore();
+      if (i < 3) {
+        todayLine(x(today + 0.5), top, bottom);
+        ctx.fillStyle = ink;
+        ctx.globalAlpha = 0.6;
+        ctx.font = "11px Alata, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("today", x(today + 0.5), y0 + ph - 2);
+        ctx.globalAlpha = 1;
+      }
+    };
+
+    panel(0, "Reported cases", ({ x0, x1, top, bottom, x }) => {
+      const y = (v) => bottom - (v / ymax) * (bottom - top);
+      baseline(x0, x1, bottom);
+      paths(casePaths, x, y, Math.max(seedFrom, lo), today + horizon);
+      ctx.fillStyle = teal;
+      for (let t = Math.max(0, lo); t <= today; t++) {
+        ctx.beginPath();
+        ctx.arc(x(t), y(obs[t]), 1.8, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+    });
+
+    panel(1, "Infections", ({ x0, x1, top, bottom, x }) => {
+      const y = (v) => bottom - (v / ymax) * (bottom - top);
+      baseline(x0, x1, bottom);
+      paths(infPaths, x, y, Math.max(seedFrom, lo), today + horizon);
+    });
+
+    panel(2, "Reproduction number", ({ x0, x1, top, bottom, x }) => {
+      const lo = 0.4, hi = 2;
+      const y = (v) => bottom - ((Math.max(lo, Math.min(v, hi)) - lo) / (hi - lo)) * (bottom - top);
+      baseline(x0, x1, y(1));
+      ctx.fillStyle = ink;
+      ctx.globalAlpha = 0.5;
+      ctx.font = "11px Alata, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("1", x0, y(1) - 3);
+      ctx.globalAlpha = 1;
+      paths(rtPaths, x, y, Math.max(seedFrom, lo), today + horizon);
+    });
+
+    panel(3, "Introductions", ({ x0, top, bottom }) => {
+      const mw = pw, mh = bottom - top;
+      const px = (p) => x0 + p.x * mw, py = (p) => top + p.y * mh;
+      for (const p of places) {
+        if (p.from >= 0 && p.at <= today) {
+          const q = places[p.from];
+          const fresh = today - p.at < 6;
+          ctx.strokeStyle = fresh ? brick : teal;
+          ctx.globalAlpha = fresh ? 0.8 : 0.3;
+          ctx.lineWidth = 1;
+          const mx = (px(p) + px(q)) / 2, my = (py(p) + py(q)) / 2 - 12;
+          ctx.beginPath();
+          ctx.moveTo(px(q), py(q));
+          ctx.quadraticCurveTo(mx, my, px(p), py(p));
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+      for (const p of places) {
+        const seen = p.at <= today;
+        const fresh = seen && today - p.at < 6;
+        ctx.beginPath();
+        ctx.arc(px(p), py(p), fresh ? 4 : 3, 0, 2 * Math.PI);
+        if (seen) {
+          ctx.fillStyle = fresh ? brick : teal;
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = line;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      }
+    });
+  }
+
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still) {
+    today = 62;
+    frame();
+    window.addEventListener("resize", frame);
+    return;
+  }
+  frame();
+  setInterval(() => {
+    today = today >= end ? start : today + 1;
+    frame();
+  }, 220);
+  window.addEventListener("resize", frame);
+})();
+</script>

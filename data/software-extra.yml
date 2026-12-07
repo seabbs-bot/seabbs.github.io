@@ -1,0 +1,50 @@
+# Hand-written additions to the software page.
+#
+# Packages listed on epinowcast.org/packages or epiaware.org/packages
+# appear automatically, so do not repeat them here.
+# scripts/fetch-data.py adds stars, the latest release and a status
+# (experimental, maturing, stable, or inactive after two quiet years).
+#
+# packages: title, repo (owner/name), path (docs), description,
+#           language (R, Julia, Python), logo (optional image URL)
+# skip:     titles from the org lists to leave off
+
+packages:
+  - title: Rt-without-renewal
+    repo: CDCgov/Rt-without-renewal
+    path: https://cdcgov.github.io/Rt-without-renewal/
+    language: Julia
+    description: Do we need the renewal process to estimate the reproduction number? The research project that became ComposableTuringIDModels.jl.
+  - title: EpiSewer.jl
+    repo: seabbs/EpiSewer.jl
+    path: https://samabbott.co.uk/EpiSewer.jl/
+    language: Julia
+    description: A port of EpiSewer by Adrian Lison and colleagues into the ComposableTuringIDModels.jl ecosystem, for estimating transmission from wastewater.
+  - title: nfidd
+    repo: nfidd/nfidd
+    path: https://nfidd.github.io/nfidd/
+    language: R
+    description: Course on nowcasting and forecasting infectious disease dynamics, from delays to evaluation.
+  - title: forecast.vocs
+    repo: epiforecasts/forecast.vocs
+    path: https://epiforecasts.io/forecast.vocs/
+    language: R
+    description: Forecast case counts when a new variant is taking over, using a two-strain branching process.
+  - title: covidregionaldata
+    repo: epiforecasts/covidregionaldata
+    path: https://epiforecasts.io/covidregionaldata/
+    language: R
+    description: Subnational COVID-19 case, hospital and death data from many countries in one tidy format.
+  - title: idmodelr
+    repo: seabbs/idmodelr
+    path: https://samabbott.co.uk/idmodelr/
+    language: R
+    description: A library of infectious disease models and tools to explore them.
+  - title: getTBinR
+    repo: seabbs/getTBinR
+    path: https://samabbott.co.uk/getTBinR/
+    language: R
+    description: Access and summarise World Health Organization tuberculosis data.
+
+skip:
+  - hashprng

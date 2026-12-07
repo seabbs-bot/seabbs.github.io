@@ -38,3 +38,9 @@ rsconnect/
 # Dont commit site
 _site
 _footer.html
+
+# Quarto
+/.quarto/
+**/*.quarto_ipynb
+.worktrees/
+/site-check.md

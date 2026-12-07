@@ -1,0 +1,22 @@
+---
+title: "Software"
+description: "Packages I lead or help maintain, mostly for real-time analysis of infectious disease data."
+page-layout: full
+include-after-body: _includes/filter.html
+listing:
+  id: software
+  contents: data/software.yml
+  template: _templates/software.ejs
+  sort: false
+---
+
+I like to take a method that worked in an analysis and turn it into a package other people can use.
+I mainly work in R, Stan and Julia, but also develop in Python and with a range of other probabilistic programming languages.
+Most of these are built with others in the [epinowcast](https://www.epinowcast.org/packages.html) and [EpiAware](https://epiaware.org/packages/) communities, so see their pages for the full story of how the packages fit together.
+[experimental]{.status-pill .status-experimental} has no release yet,
+[maturing]{.status-pill .status-maturing} has a release below 1.0,
+[stable]{.status-pill .status-stable} has reached 1.0, and
+[inactive]{.status-pill .status-inactive} has not changed in two years.
+
+::: {#software}
+:::

@@ -1,0 +1,43 @@
+# Career timeline shown on index.qmd, newest first.
+# when, title, where, path (optional), description (optional),
+# roles (optional list of name, path (optional) and text).
+
+- when: 2026 to now
+  title: Assistant professor in real-time modelling of infectious disease
+  where: London School of Hygiene and Tropical Medicine
+  path: https://www.lshtm.ac.uk/research/centres/centre-mathematical-modelling-infectious-diseases
+  roles:
+    - name: HPRU in Health Analytics and Modelling
+      path: https://www.lshtm.ac.uk/hpru-ham
+      text: Theme 2, health forecasting and scenario analysis, with Sebastian Funk in epiforecasts, until December 2026.
+    - name: ecorecipes
+      path: https://ecorecipes.github.io/
+      text: Julia packages for ecological modelling and decision analysis, with Simon Frost, from January 2027 when the HPRU support ends.
+    - name: Blueprint Biosecurity
+      path: https://blueprintbiosecurity.org/
+      text: Co-investigator on Adrian Lison's grant extending epidemiological modelling tools to metagenomic biosurveillance.
+- when: 2024 to 2026
+  title: Assistant professor in real-time modelling of infectious disease
+  where: London School of Hygiene and Tropical Medicine, with Sebastian Funk
+  path: https://epiforecasts.io
+  roles:
+    - name: epiENGAGE
+      path: https://epiengage.org/
+      text: Funded through this CDC Insight Net centre until September 2026.
+- when: 2023 to 2025
+  title: Contractor
+  where: US CDC Center for Forecasting and Outbreak Analytics
+  description: Developed open-source tools for real-time analysis, including Rt-without-renewal, which became ComposableTuringIDModels.jl. Supported the centre's Rt estimation and forecasting work, including its EpiNow2 pipeline, the wastewater-informed COVID-19 model and cfa-gam-rt.
+- when: 2020 to 2023
+  title: Postdoc in real-time modelling of infectious disease
+  where: London School of Hygiene and Tropical Medicine, with Sebastian Funk
+  path: https://epiforecasts.io
+  description: Mostly the COVID-19 response.
+- when: 2017 to 2019
+  title: Data scientist
+  where: Funding Circle
+- when: 2016 to 2019
+  title: PhD
+  where: University of Bristol
+  path: https://github.com/seabbs/thesis
+  description: Modelling the use of the BCG vaccine in the UK.
