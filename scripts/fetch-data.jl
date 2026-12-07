@@ -67,19 +67,40 @@ function write_yaml(path, items, header)
     println("wrote $(relpath(path, ROOT)) ($(length(items)) items)")
 end
 
-"Stars, last push and latest release for a GitHub repo."
+"Number of GitHub releases for a repo."
+function release_count(repo)
+    n = 0
+    for page in 1:20
+        batch = gh("repos/$repo/releases?per_page=100&page=$page")
+        n += length(batch)
+        length(batch) < 100 && break
+    end
+    return n
+end
+
+"Stars, creation, last push and releases for a GitHub repo."
 function repo_stats(repo)
     info = gh("repos/$repo")
     out = Item(
         "stars" => val(info, "stargazers_count", 0),
+        "created" => first(val(info, "created_at", ""), 10),
         "pushed" => first(val(info, "pushed_at", ""), 10),
         "archived" => val(info, "archived", false) == true,
         "language" => val(info, "language"),
         "github-description" => val(info, "description"))
+    # The last commit, as archiving a repo also updates pushed_at.
+    try
+        last = gh("repos/$repo/commits?per_page=1")
+        isempty(last) ||
+            (out["pushed"] = first(last[1]["commit"]["committer"]["date"], 10))
+    catch err
+        @warn "no last commit for $repo" err
+    end
     try
         rel = gh("repos/$repo/releases/latest")
         out["version"] = val(rel, "tag_name")
         out["released"] = first(val(rel, "published_at", ""), 10)
+        out["releases"] = release_count(repo)
     catch
     end
     return out
@@ -277,6 +298,7 @@ plus the ones in data/software-extra.yml, each with GitHub stats.
 function fetch_software()
     extra = read_yaml(joinpath(DATA, "software-extra.yml"))
     skip = Set(val(extra, "skip", []))
+    experiments = Set(val(extra, "experiments", []))
     items = Item[]
     for pkg in parse_yaml(raw("epinowcast/epinowcast.github.io", "packages.yml"))
         push!(items, Item(
@@ -331,13 +353,17 @@ function fetch_software()
             pkg[k] = v
         end
         pkg["org"] = Base.get(ORGS, first(split(pkg["repo"], "/")), "Other")
+        pkg["repo"] in experiments && (pkg["experiment"] = true)
         pkg["status"] = something(val(pkg, "status"), status(pkg))
         push!(out, pkg)
     end
     sort!(out; by = p -> (-val(p, "stars", 0), lowercase(p["title"])))
     summary = Item("kind" => "summary", "title" => "summary",
         "updated" => string(today()),
-        "stars" => sum(p -> val(p, "stars", 0), out; init = 0))
+        "stars" => sum(p -> val(p, "stars", 0), out; init = 0),
+        "releases" => sum(p -> val(p, "releases", 0), out; init = 0))
+    created = filter(!isempty, [val(p, "created", "") for p in out])
+    isempty(created) || (summary["since"] = parse(Int, first(minimum(created), 4)))
     for (name, add) in [("CRAN downloads", cran_downloads!),
         ("Julia downloads", julia_downloads!), ("GitHub people", people!)]
         try

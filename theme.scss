@@ -430,24 +430,8 @@ main .x-card h3 a:hover { color: $brick; }
   font-size: 0.9rem;
   margin: 1.25rem 0 0;
 }
-.sw-older[hidden] { display: none; }
-.sw-older h2 { font-size: 1.2rem; }
-.sw-older ul {
-  list-style: none;
-  padding: 0;
-  margin: 0.5rem 0 1.5rem;
-}
-.sw-older li {
-  padding: 0.3rem 0;
-  border-top: 1px solid $line;
-}
-.sw-older li[hidden] { display: none; }
-.sw-older-desc { margin-left: 0.4rem; }
-.sw-older-lang {
-  font-family: $font-family-sans-serif;
-  font-size: 0.8rem;
-  margin-left: 0.4rem;
-}
+.sw-section[hidden] { display: none; }
+.sw-section h2 { margin-top: 2rem; }
 .sw-note {
   font-family: $font-family-sans-serif;
   font-size: 0.75rem;
