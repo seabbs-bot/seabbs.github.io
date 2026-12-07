@@ -369,10 +369,27 @@ function fetch_software()
         push!(out, pkg)
     end
     sort!(out; by = p -> (-val(p, "stars", 0), lowercase(p["title"])))
+    # Display names for people who committed to two or more packages, for
+    # the collaborator filter. GitHub usernames are used if no name is set.
+    counts = Dict{String, Int}()
+    for p in out, login in val(p, "collaborators", String[])
+        counts[login] = Base.get(counts, login, 0) + 1
+    end
+    names = Item()
+    for (login, n) in counts
+        n >= 2 || continue
+        try
+            name = val(gh("users/$login"), "name")
+            name === nothing || isempty(strip(name)) || (names[login] = strip(name))
+        catch err
+            @warn "no name for $login" err
+        end
+    end
     summary = Item("kind" => "summary", "title" => "summary",
         "updated" => string(today()),
         "stars" => sum(p -> val(p, "stars", 0), out; init = 0),
-        "releases" => sum(p -> val(p, "releases", 0), out; init = 0))
+        "releases" => sum(p -> val(p, "releases", 0), out; init = 0),
+        "names" => names)
 
     for (name, add) in [("CRAN downloads", cran_downloads!),
         ("Julia downloads", julia_downloads!), ("GitHub people", people!)]

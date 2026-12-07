@@ -8,6 +8,28 @@
   downloads: 222001
   downloaders: 481
   people: 162
+  names:
+    Bisaloo: "Hugo Gruson"
+    SamuelBrand1: "Samuel Brand"
+    TimTaylor: "Tim Taylor"
+    adrian-lison: "Adrian Lison"
+    arfon: "Arfon Smith"
+    athowes: "Adam Howes"
+    barbora-sobolova: "Barbora Němcová"
+    damonbayer: "Damon Bayer"
+    jamesmbaazam: "James Azam"
+    jcken95: "Jack Kennedy"
+    jhellewell14: "Joel Hellewell"
+    joeHickson: "Joe Hickson"
+    kaitejohnson: "Kaitlyn Johnson"
+    kathsherratt: "Kath Sherratt"
+    mariabnd: "Maria"
+    medewitt: "Michael DeWitt"
+    nikosbosse: "Nikos Bosse"
+    pearsonca: "Carl A. B. Pearson"
+    pitmonticone: "Pietro Monticone"
+    sbfnk: "Sebastian Funk"
+    sophiemeakin: "Sophie Meakin"
 - title: "EpiNow2"
   repo: "epiforecasts/EpiNow2"
   path: "https://epiforecasts.io/EpiNow2/"

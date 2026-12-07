@@ -73,6 +73,7 @@ const yearsLabel = (pkg) => {
     return `${y} ${y === 1 ? "year" : "years"}`;
   }
   const m = Math.max(1, Math.round(years * 12));
+  if (m >= 12) return "1 year";
   return `${m} ${m === 1 ? "month" : "months"}`;
 };
 const longStanding = packages.filter((p) => yearsActive(p) >= 3).length;
@@ -86,7 +87,8 @@ for (const p of packages) {
 }
 const collaborators = [...collabCounts.entries()]
   .filter(([, n]) => n >= 2)
-  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  .sort((a, b) => b[1] - a[1] ||
+    ((summary.names || {})[a[0]] || a[0]).localeCompare((summary.names || {})[b[0]] || b[0]));
 const collabOf = (p) => (p.collaborators || []).map((c) => c.toLowerCase()).join(" ");
 const startedYears = [...new Set(packages.map((p) => yearOf(p.created)).filter(Boolean))].sort((a, b) => b - a);
 const updatedYears = [...new Set(packages.map(lastYear).filter(Boolean))].sort((a, b) => b - a);
@@ -139,7 +141,7 @@ const released = (pkg) => pkg.version ?
   <select class="filter-select" aria-label="Filter by collaborator" data-filter-key="collab" data-filter-param="with">
     <option value="all">With anyone</option>
 <% for (const [login, n] of collaborators) { %>
-    <option value="<%- login.toLowerCase() %>"><%- login %> (<%- n %>)</option>
+    <option value="<%- login.toLowerCase() %>"><%- (summary.names || {})[login] || login %> (<%- n %>)</option>
 <% } %>
   </select>
   <select class="filter-select" aria-label="Filter by year started" data-filter-key="started" data-filter-param="started">
@@ -181,7 +183,7 @@ const released = (pkg) => pkg.version ?
       <span><%- compact(pkg.downloaders) %> downloaders</span>
 <% } %>
 <% if (yearsLabel(pkg)) { %>
-      <span title="Time maintained, from the repository's creation to its latest commit"><%- yearsLabel(pkg) %></span>
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived"><%- yearsLabel(pkg) %></span>
 <% } %>
 <% if (pkg.people) { %>
       <span><%- compact(pkg.people) %> <%- pkg.people === 1 ? "person" : "people" %></span>
