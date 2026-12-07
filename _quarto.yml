@@ -10,6 +10,7 @@ project:
     - 404.html
     - images/share-card.png
     - images/outbreak.gif
+    - images/outbreak-dark.gif
     - BDBVHubRenewal/
     - epidemic-imputation-demonstration/
 
