@@ -756,7 +756,12 @@ function fetch_analyses()
 end
 
 "GitHub users, other than bots, who opened an issue or pull request."
-function openers(repo)
+openers(repo) = get!(() -> fetch_openers(repo), OPENERS, repo)
+
+# Repos can be both a package or report and an analysis, so each is read once.
+const OPENERS = Dict{String, Set{String}}()
+
+function fetch_openers(repo)
     people = Set{String}()
     for page in 1:50
         issues = gh("repos/$repo/issues?state=all&per_page=100&page=$page")
