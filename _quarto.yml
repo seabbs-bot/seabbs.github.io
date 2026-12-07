@@ -8,16 +8,18 @@ project:
     - CNAME
     - _redirects
     - 404.html
+    - images/share-card.png
+    - images/outbreak.gif
     - BDBVHubRenewal/
     - epidemic-imputation-demonstration/
 
 website:
   title: "Sam Abbott"
-  description: "Real-time infectious disease modelling, the tools that make it easier, and what AI agents change about doing it."
+  description: "Working to improve the practice of infectious disease modelling, from the low-level methods we use to how we develop and evaluate models and connect them to real-world impact."
   site-url: https://samabbott.co.uk
   repo-url: https://github.com/seabbs/seabbs.github.io
   favicon: images/party-hat.jpg
-  image: images/party-hat.jpg
+  image: images/share-card.png
   open-graph: true
   twitter-card: true
   navbar:

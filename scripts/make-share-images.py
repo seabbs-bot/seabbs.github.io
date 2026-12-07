@@ -1,0 +1,110 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["playwright", "pillow"]
+# ///
+"""Make the share card and animated GIF from the home page animation.
+
+Usage:
+    ./scripts/make-share-images.py
+
+Writes images/share-card.png (1200 by 630, used when the site is shared)
+and images/outbreak.gif (the animation on its own, to post elsewhere).
+Both use the same script as the home page, _includes/nowcast.html.
+The first run may need `uv run --with playwright playwright install chromium`.
+"""
+
+import io
+from pathlib import Path
+
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = (ROOT / "_includes" / "nowcast.html").read_text()
+PHOTO = (ROOT / "images" / "party-hat.jpg").as_uri()
+LEDE = (
+    "Working to improve the practice of infectious disease modelling, "
+    "from the low-level methods we use to how we develop and evaluate "
+    "models and connect them to real-world impact."
+)
+
+STYLE = """
+@import url("https://fonts.googleapis.com/css2?family=Alata&family=Cardo&display=swap");
+body { margin: 0; background: #fbfaf7; color: #1d2733; }
+.card { width: 1200px; height: 630px; box-sizing: border-box;
+  padding: 56px 60px; display: grid; gap: 48px;
+  grid-template-columns: 430px 1fr; align-items: center; }
+.who { display: flex; align-items: center; gap: 22px; margin-bottom: 28px; }
+.who img { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; }
+h1 { font-family: Alata, sans-serif; font-weight: 400; font-size: 46px;
+  margin: 0; line-height: 1.05; }
+.site { font-family: Alata, sans-serif; color: #1f6f8b; font-size: 22px;
+  margin-top: 6px; }
+p { font-family: Cardo, serif; font-size: 27px; line-height: 1.35; margin: 0; }
+.bar { width: 64px; height: 4px; background: #1f6f8b; margin: 0 0 24px; }
+canvas { display: block; width: 100%; }
+.solo { width: 720px; padding: 16px; box-sizing: border-box; }
+"""
+
+
+def page(body):
+    return f"""<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>{STYLE}</style></head><body>{body}{SCRIPT}</body></html>"""
+
+
+CARD = page(f"""
+<div class="card">
+  <div>
+    <div class="who">
+      <img src="{PHOTO}" alt="">
+      <div><h1>Sam Abbott</h1><div class="site">samabbott.co.uk</div></div>
+    </div>
+    <div class="bar"></div>
+    <p>{LEDE}</p>
+  </div>
+  <canvas id="nowcast-anim"></canvas>
+</div>""")
+
+SOLO = page('<div class="solo"><canvas id="nowcast-anim"></canvas></div>')
+
+
+def main():
+    tmp = ROOT / ".quarto" / "share"
+    tmp.mkdir(parents=True, exist_ok=True)
+    (tmp / "card.html").write_text(CARD)
+    (tmp / "solo.html").write_text(SOLO)
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+
+        # Share card from the still frame shown when motion is reduced.
+        card = browser.new_page(viewport={"width": 1200, "height": 630},
+                                reduced_motion="reduce")
+        card.goto((tmp / "card.html").as_uri(), wait_until="networkidle")
+        card.wait_for_timeout(800)
+        card.evaluate("window.dispatchEvent(new Event('resize'))")
+        card.wait_for_timeout(300)
+        card.screenshot(path=str(ROOT / "images" / "share-card.png"))
+        print("wrote images/share-card.png")
+
+        # The animation on its own, one frame per simulated day.
+        solo = browser.new_page(viewport={"width": 720, "height": 560},
+                                device_scale_factor=1)
+        solo.goto((tmp / "solo.html").as_uri(), wait_until="networkidle")
+        solo.wait_for_timeout(500)
+        canvas = solo.locator("canvas")
+        frames = []
+        for _ in range(60):
+            frames.append(Image.open(io.BytesIO(canvas.screenshot())).convert("RGB"))
+            solo.wait_for_timeout(220)
+        browser.close()
+
+    palette = frames[len(frames) // 2].quantize(colors=64)
+    gif = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
+    gif[0].save(ROOT / "images" / "outbreak.gif", save_all=True,
+                append_images=gif[1:], duration=220, loop=0, optimize=True)
+    print("wrote images/outbreak.gif")
+
+
+if __name__ == "__main__":
+    main()
