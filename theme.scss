@@ -84,8 +84,8 @@ $font-size-root: 18px;
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: 2.5rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 3rem;
   align-items: center;
   margin: 1rem 0 2.5rem;
 }
@@ -112,6 +112,22 @@ $font-size-root: 18px;
 }
 @media (max-width: 600px) {
   .hero-text { grid-template-columns: 1fr; }
+}
+// On laptops and desktops the intro and animation fill the first screen,
+// and the rest of the page starts below it.
+@media (min-width: 901px) {
+  .hero {
+    min-height: calc(100vh - 8rem);
+    margin-bottom: 1rem;
+  }
+  .hero .lede,
+  .hero-text .lede-more {
+    font-size: 1.4rem;
+  }
+  .hero img.portrait {
+    width: 170px;
+    height: 170px;
+  }
 }
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; }
