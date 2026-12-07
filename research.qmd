@@ -30,6 +30,9 @@ Recent themes include:
 - **Joint Bayesian modelling and workflow.**
   Methods for modelling several data sources together, rather than chaining separate analyses ([BVDOutbreakSize](https://epiforecasts.io/BVDOutbreakSize/stable/)).
   How to build, check and change these models when the data are messy and the questions keep moving ([a workflow for infectious disease modelling](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/)).
+- **Novel data streams.**
+  Making use of data beyond case counts, such as variant sequencing ([forecast.vocs](https://epiforecasts.io/forecast.vocs/)), prevalence surveys ([inc2prev](https://github.com/epiforecasts/inc2prev)) and wastewater ([EpiSewer.jl](https://samabbott.co.uk/EpiSewer.jl/)).
+  Most recently this means population-level metagenomics for the early investigation of novel pathogens.
 - **Machine learning with domain knowledge.**
   Combining what we know about how infectious diseases spread with machine learning and neural network methods.
   One example is fine-tuning time series foundation models on simulated outbreaks ([BDBV hub modelling](https://samabbott.co.uk/bdbv-hub-modelling/)).
