@@ -7,7 +7,8 @@
   where: London School of Hygiene and Tropical Medicine
   path: https://www.lshtm.ac.uk/research/centres/centre-mathematical-modelling-infectious-diseases
   roles:
-    - name: HPRU in Health Analytics Modelling
+    - name: HPRU in Health Analytics and Modelling
+      path: https://www.lshtm.ac.uk/hpru-ham
       text: Theme 2, health forecasting and scenario analysis, with Sebastian Funk in epiforecasts, until December 2026.
     - name: ecorecipes
       path: https://ecorecipes.github.io/
