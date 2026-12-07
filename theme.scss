@@ -1,12 +1,14 @@
 /*-- scss:defaults --*/
 
 // Colours shared with my slide decks.
-$teal: #1f6f8b;
-$slate: #4a5899;
-$brick: #b5432f;
-$ink: #1d2733;
-$paper: #fbfaf7;
-$line: #e4e1d8;
+// theme-dark.scss sets its own values for the dark theme.
+$teal: #1f6f8b !default;
+$slate: #4a5899 !default;
+$brick: #b5432f !default;
+$ink: #1d2733 !default;
+$paper: #fbfaf7 !default;
+$line: #e4e1d8 !default;
+$card-bg: #fff !default;
 
 $primary: $teal;
 $secondary: $slate;
@@ -28,6 +30,14 @@ $headings-font-weight: 400;
 $font-size-root: 18px;
 
 /*-- scss:rules --*/
+
+// Colours for the home page animation, so it follows the theme.
+:root {
+  --nc-teal: #{$teal};
+  --nc-brick: #{$brick};
+  --nc-ink: #{$ink};
+  --nc-line: #{$line};
+}
 
 @import url("https://fonts.googleapis.com/css2?family=Alata&family=Cardo:ital,wght@0,400;0,700;1,400&display=swap");
 
@@ -74,7 +84,12 @@ $font-size-root: 18px;
   gap: 1.5rem;
   align-items: center;
 }
-.hero-text .lede { margin: 0; }
+.hero-text .lede { margin: 0 0 0.9rem; }
+.hero-text .lede-more {
+  margin: 0;
+  font-size: 1.05rem;
+  color: rgba($ink, 0.8);
+}
 .hero img.portrait {
   width: 140px;
   height: 140px;
@@ -200,7 +215,7 @@ main .x-card h3 a:hover { color: $brick; }
 
 // Boxed logo cards, only for organisations and communities.
 .org-card {
-  background: #fff;
+  background: $card-bg;
   border: 1px solid $line;
   border-radius: 14px;
   padding: 1rem 1.15rem;
@@ -322,7 +337,7 @@ main .x-card h3 a:hover { color: $brick; }
   padding: 0.45rem 0.8rem;
   border: 1px solid $line;
   border-radius: 999px;
-  background: #fff;
+  background: $card-bg;
   color: inherit;
   font-size: 0.9rem;
 }
@@ -335,7 +350,7 @@ main .x-card h3 a:hover { color: $brick; }
   padding: 0.25rem 0.8rem;
   border: 1px solid $line;
   border-radius: 999px;
-  background: #fff;
+  background: $card-bg;
   color: inherit;
   font-size: 0.8rem;
   cursor: pointer;

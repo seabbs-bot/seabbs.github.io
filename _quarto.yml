@@ -10,6 +10,7 @@ project:
     - 404.html
     - images/share-card.png
     - images/outbreak.gif
+    - images/outbreak-dark.gif
     - BDBVHubRenewal/
     - epidemic-imputation-demonstration/
 
@@ -65,7 +66,9 @@ format:
   html:
     theme:
       light: [cosmo, theme.scss]
+      dark: [cosmo, theme.scss, theme-dark.scss]
     toc: false
+    respect-user-color-scheme: true
     smooth-scroll: true
     link-external-newwindow: true
     link-external-icon: false

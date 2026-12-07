@@ -11,7 +11,17 @@
   const canvas = document.getElementById("nowcast-anim");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
-  const teal = "#1f6f8b", brick = "#b5432f", ink = "#1d2733", line = "#e4e1d8";
+  // Colours come from the site theme, so the plot follows light and dark
+  // mode. These defaults are the light theme.
+  let teal = "#1f6f8b", brick = "#b5432f", ink = "#1d2733", line = "#e4e1d8";
+  const themeColours = () => {
+    const css = getComputedStyle(document.documentElement);
+    const get = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
+    teal = get("--nc-teal", "#1f6f8b");
+    brick = get("--nc-brick", "#b5432f");
+    ink = get("--nc-ink", "#1d2733");
+    line = get("--nc-line", "#e4e1d8");
+  };
 
   // Seeded random numbers, so the epidemic looks the same on every visit.
   let seed = 7;
@@ -141,6 +151,7 @@
   });
 
   function frame() {
+    themeColours();
     const dpr = window.devicePixelRatio || 1;
     const w = canvas.clientWidth;
     // Two by two.

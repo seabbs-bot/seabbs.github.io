@@ -8,8 +8,9 @@
 Usage:
     ./scripts/make-share-images.py
 
-Writes images/share-card.png (1200 by 630, used when the site is shared)
-and images/outbreak.gif (the animation on its own, to post elsewhere).
+Writes images/share-card.png (1200 by 630, used when the site is shared),
+and images/outbreak.gif and images/outbreak-dark.gif (the animation on its
+own in light and dark colours, to post elsewhere).
 Both use the same script as the home page, _includes/nowcast.html.
 The first run may need `uv run --with playwright playwright install chromium`.
 """
@@ -73,12 +74,60 @@ CARD = page(f"""
 
 SOLO = page('<div class="solo"><canvas id="nowcast-anim"></canvas></div>')
 
+# The dark theme colours from theme-dark.scss.
+DARK = page("""
+<style>
+body { background: #141a21; }
+:root { --nc-teal: #6fb3cc; --nc-brick: #e08a74; --nc-ink: #e6e2d8;
+  --nc-line: #2c3540; }
+</style>
+<div class="solo"><canvas id="nowcast-anim"></canvas></div>""")
+
+
+def frames_of(browser, url):
+    """The animation, one frame per simulated day.
+
+    A fake clock steps the animation's timer, so no day is skipped or
+    repeated however long a screenshot takes.
+    """
+    solo = browser.new_page(
+        viewport={"width": 720, "height": 560}, device_scale_factor=1
+    )
+    solo.clock.install(time=0)
+    solo.clock.pause_at(1000)
+    solo.goto(url, wait_until="networkidle")
+    # Redraw once the canvas font has loaded.
+    solo.evaluate("document.fonts.load('12px Alata')")
+    solo.evaluate("window.dispatchEvent(new Event('resize'))")
+    canvas = solo.locator("canvas")
+    frames = []
+    for _ in range(DAYS):
+        frames.append(Image.open(io.BytesIO(canvas.screenshot())).convert("RGB"))
+        solo.clock.run_for(STEP)
+    solo.close()
+    return frames
+
+
+def save_gif(frames, name):
+    palette = frames[len(frames) // 2].quantize(colors=64)
+    gif = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
+    gif[0].save(
+        ROOT / "images" / name,
+        save_all=True,
+        append_images=gif[1:],
+        duration=STEP,
+        loop=0,
+        optimize=True,
+    )
+    print(f"wrote images/{name}")
+
 
 def main():
     tmp = ROOT / ".quarto" / "share"
     tmp.mkdir(parents=True, exist_ok=True)
     (tmp / "card.html").write_text(CARD)
     (tmp / "solo.html").write_text(SOLO)
+    (tmp / "dark.html").write_text(DARK)
     with sync_playwright() as p:
         browser = p.chromium.launch()
 
@@ -93,36 +142,12 @@ def main():
         card.screenshot(path=str(ROOT / "images" / "share-card.png"))
         print("wrote images/share-card.png")
 
-        # The animation on its own, one frame per simulated day. A fake
-        # clock steps the animation's timer, so no day is skipped or
-        # repeated however long a screenshot takes.
-        solo = browser.new_page(
-            viewport={"width": 720, "height": 560}, device_scale_factor=1
-        )
-        solo.clock.install(time=0)
-        solo.clock.pause_at(1000)
-        solo.goto((tmp / "solo.html").as_uri(), wait_until="networkidle")
-        # Redraw once the canvas font has loaded.
-        solo.evaluate("document.fonts.load('12px Alata')")
-        solo.evaluate("window.dispatchEvent(new Event('resize'))")
-        canvas = solo.locator("canvas")
-        frames = []
-        for _ in range(DAYS):
-            frames.append(Image.open(io.BytesIO(canvas.screenshot())).convert("RGB"))
-            solo.clock.run_for(STEP)
+        light = frames_of(browser, (tmp / "solo.html").as_uri())
+        dark = frames_of(browser, (tmp / "dark.html").as_uri())
         browser.close()
 
-    palette = frames[len(frames) // 2].quantize(colors=64)
-    gif = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
-    gif[0].save(
-        ROOT / "images" / "outbreak.gif",
-        save_all=True,
-        append_images=gif[1:],
-        duration=STEP,
-        loop=0,
-        optimize=True,
-    )
-    print("wrote images/outbreak.gif")
+    save_gif(light, "outbreak.gif")
+    save_gif(dark, "outbreak-dark.gif")
 
 
 if __name__ == "__main__":
