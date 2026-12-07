@@ -15,6 +15,7 @@ The first run may need `uv run --with playwright playwright install chromium`.
 """
 
 import io
+import re
 from pathlib import Path
 
 from PIL import Image
@@ -29,10 +30,20 @@ LEDE = (
     "models and connect them to real-world impact."
 )
 
-# The home page animation steps one day every STEP ms and loops over
-# DAYS days (start to end in _includes/nowcast.html).
-STEP = 220
-DAYS = 61
+
+def number(pattern):
+    """Read a number from the animation script, so the GIF follows it."""
+    return int(re.search(pattern, SCRIPT).group(1))
+
+
+# The animation steps one day every STEP ms and loops from start to end.
+STEP = number(r"\}, (\d+)\);")
+DAYS = (
+    number(r"const days = (\d+);")
+    - number(r"horizon = (\d+)")
+    - number(r"start = (\d+)")
+    + 1
+)
 
 STYLE = """
 @import url("https://fonts.googleapis.com/css2?family=Alata&family=Cardo&display=swap");
