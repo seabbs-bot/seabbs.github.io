@@ -10,6 +10,16 @@
   // rest of the path.
   (function () {
     var p = location.pathname;
+    // chronodist moved to the epinowcast org with its own domain
+    var chronodist = "/chronodist";
+    if (p === chronodist || p.indexOf(chronodist + "/") === 0) {
+      location.replace(
+        "https://chronodist.epinowcast.org" +
+          (p.slice(chronodist.length) || "/") +
+          location.search + location.hash
+      );
+      return;
+    }
     var old = "/epidemic-imputation-demonstration";
     if (p.indexOf(old) !== 0) return;
     var rest = p.slice(old.length);
