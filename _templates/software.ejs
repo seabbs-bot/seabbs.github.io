@@ -64,9 +64,16 @@ const yearsActive = (pkg) => {
   if (!pkg.created || !endOf(pkg)) return 0;
   return Math.max(0, (new Date(endOf(pkg)) - new Date(pkg.created)) / (365.25 * 864e5));
 };
+// Under a year shows months, so every package has a time.
 const yearsLabel = (pkg) => {
-  const y = Math.floor(yearsActive(pkg));
-  return y < 1 ? "" : `${y} ${y === 1 ? "year" : "years"}`;
+  if (!pkg.created || !endOf(pkg)) return "";
+  const years = yearsActive(pkg);
+  if (years >= 1) {
+    const y = Math.floor(years);
+    return `${y} ${y === 1 ? "year" : "years"}`;
+  }
+  const m = Math.max(1, Math.round(years * 12));
+  return `${m} ${m === 1 ? "month" : "months"}`;
 };
 const longStanding = packages.filter((p) => yearsActive(p) >= 3).length;
 // People who committed to the packages, ranked by how many they share.
@@ -174,7 +181,7 @@ const released = (pkg) => pkg.version ?
       <span><%- compact(pkg.downloaders) %> downloaders</span>
 <% } %>
 <% if (yearsLabel(pkg)) { %>
-      <span title="Years maintained, from the repository's creation to its latest commit"><%- yearsLabel(pkg) %></span>
+      <span title="Time maintained, from the repository's creation to its latest commit"><%- yearsLabel(pkg) %></span>
 <% } %>
 <% if (pkg.people) { %>
       <span><%- compact(pkg.people) %> <%- pkg.people === 1 ? "person" : "people" %></span>
