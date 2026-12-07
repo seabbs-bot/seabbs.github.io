@@ -3,9 +3,9 @@
 //
 // Infections follow a renewal process with a changing reproduction number.
 // Cases are reported with a delay, so recent days are only partly known.
-// Each step moves "today" forward a day. Bars are the cases reported so
-// far, the solid line and band are the nowcast, and the dashed line and
-// band are a short forecast. Shows a still frame if motion is reduced.
+// Each step moves "today" forward a day. Points are the cases reported so
+// far and the thin lines are sampled nowcast and forecast trajectories.
+// Shows a still frame if motion is reduced.
 (() => {
   const canvas = document.getElementById("nowcast-anim");
   if (!canvas) return;
@@ -43,6 +43,20 @@
   const horizon = 14, start = 24, end = days - horizon;
   let today = start;
 
+  // Smooth noise for each trajectory, fixed per day so paths do not
+  // flicker between frames.
+  const nsamples = 24;
+  const walk = Array.from({ length: nsamples }, () => {
+    const z = [];
+    let prev = normal();
+    for (let t = 0; t < days; t++) {
+      prev = 0.85 * prev + 0.53 * normal();
+      z.push(prev);
+    }
+    return z;
+  });
+  const slope = Array.from({ length: nsamples }, () => normal());
+
   function frame() {
     const dpr = window.devicePixelRatio || 1;
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -53,11 +67,10 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    const shown = today + horizon + 1;
-    const ymax = Math.max(...cases) * 1.35;
-    const pad = 6, bw = (w - 2 * pad) / days;
-    const x = (t) => pad + t * bw;
-    const y = (v) => h - 18 - (v / ymax) * (h - 30);
+    const ymax = Math.max(...cases) * 1.3;
+    const pad = 6, step = (w - 2 * pad) / days;
+    const x = (t) => pad + (t + 0.5) * step;
+    const y = (v) => h - 18 - (Math.min(v, ymax) / ymax) * (h - 30);
 
     // Baseline.
     ctx.strokeStyle = line;
@@ -67,70 +80,60 @@
     ctx.lineTo(w - pad, h - 18);
     ctx.stroke();
 
-    // Cases reported by today.
+    // Nowcast and forecast trajectories. Scale up what has been reported,
+    // with more spread the less of it is in, then carry each path forward
+    // with its own growth rate.
     const obs = [];
-    for (let t = 0; t <= today; t++) {
-      obs[t] = cases[t] * reported(today - t);
-      ctx.fillStyle = teal;
-      ctx.globalAlpha = 0.85;
-      ctx.fillRect(x(t) + bw * 0.12, y(obs[t]), bw * 0.76, h - 18 - y(obs[t]));
+    for (let t = 0; t <= today; t++) obs[t] = cases[t] * reported(today - t);
+    const est = (t) => obs[t] / reported(today - t);
+    // Growth rate from three-day averages a week apart.
+    const avg = (t) => (est(t) + est(t - 1) + est(t - 2)) / 3;
+    const r = Math.log(avg(today) / avg(today - 7)) / 7;
+    const from = today - 21;
+    ctx.strokeStyle = brick;
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.28;
+    for (let j = 0; j < nsamples; j++) {
+      ctx.beginPath();
+      let last = 0;
+      for (let t = from; t <= today + horizon; t++) {
+        let v;
+        if (t <= today) {
+          const f = reported(today - t);
+          v = est(t) * Math.exp(0.3 * (1 - f) * walk[j][t]);
+          last = v;
+        } else {
+          const k = t - today;
+          v = last * Math.exp((r + 0.012 * slope[j]) * k + 0.03 * Math.sqrt(k) * walk[j][t]);
+        }
+        ctx.lineTo(x(t), y(v));
+      }
+      ctx.stroke();
     }
     ctx.globalAlpha = 1;
 
-    // Nowcast. Scale up what has been reported, with less certainty the
-    // less of it is in.
-    const est = [], lo = [], hi = [];
+    // Cases reported by today.
+    ctx.fillStyle = teal;
     for (let t = 0; t <= today; t++) {
-      const f = reported(today - t);
-      est[t] = obs[t] / f;
-      lo[t] = est[t] * (1 - 0.55 * (1 - f));
-      hi[t] = est[t] * (1 + 0.9 * (1 - f));
-    }
-    // Forecast from the growth rate over the last week of the nowcast.
-    const r = Math.log(est[today] / est[today - 7]) / 7;
-    for (let k = 1; k <= horizon; k++) {
-      const t = today + k;
-      est[t] = est[today] * Math.exp(r * k);
-      lo[t] = lo[today] * Math.exp(r * k - 0.05 * k);
-      hi[t] = hi[today] * Math.exp(r * k + 0.05 * k);
-    }
-
-    const from = today - 21;
-    const band = (a, b, colour) => {
-      ctx.fillStyle = colour;
       ctx.beginPath();
-      for (let t = a; t <= b; t++) ctx.lineTo(x(t + 0.5), y(Math.min(hi[t], ymax)));
-      for (let t = b; t >= a; t--) ctx.lineTo(x(t + 0.5), y(lo[t]));
-      ctx.closePath();
+      ctx.arc(x(t), y(obs[t]), 2.2, 0, 2 * Math.PI);
       ctx.fill();
-    };
-    const path = (a, b, dash) => {
-      ctx.setLineDash(dash);
-      ctx.strokeStyle = brick;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (let t = a; t <= b; t++) ctx.lineTo(x(t + 0.5), y(Math.min(est[t], ymax)));
-      ctx.stroke();
-      ctx.setLineDash([]);
-    };
-    band(from, today, "rgba(181, 67, 47, 0.18)");
-    band(today, today + horizon, "rgba(181, 67, 47, 0.10)");
-    path(from, today, []);
-    path(today, today + horizon, [5, 4]);
+    }
 
     // Today.
     ctx.strokeStyle = ink;
-    ctx.globalAlpha = 0.5;
-    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.45;
+    ctx.setLineDash([2, 3]);
     ctx.beginPath();
-    ctx.moveTo(x(today + 1), 8);
-    ctx.lineTo(x(today + 1), h - 18);
+    ctx.moveTo(x(today + 0.5), 8);
+    ctx.lineTo(x(today + 0.5), h - 18);
     ctx.stroke();
+    ctx.setLineDash([]);
     ctx.globalAlpha = 1;
     ctx.fillStyle = ink;
     ctx.font = "12px Alata, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("today", x(today + 1), h - 4);
+    ctx.fillText("today", x(today + 0.5), h - 4);
   }
 
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -29,17 +29,16 @@ listing:
   <div>
     <h1>Sam Abbott</h1>
     <p class="lede">
-      I'm an infectious disease researcher.
-      I want to improve the practice of infectious disease modelling, from the low-level methods we use to how we develop and evaluate models and connect them to real-world impact.
-      Real-time analysis during outbreaks has been a major focus.
+      I'm an infectious disease researcher working to improve the practice of infectious disease modelling, from the low-level methods we use to how we develop and evaluate models and connect them to real-world impact.
+      A major focus of my research is real-time analysis during outbreaks.
       I try to do this in the open, collaboratively and kindly.
     </p>
   </div>
   <img class="portrait" src="images/party-hat.jpg" alt="Sam in a party hat">
 </div>
 <figure class="nowcast-figure">
-  <canvas id="nowcast-anim" role="img" aria-label="An animated nowcast. Reported cases fill in with a delay while a nowcast and forecast update each day."></canvas>
-  <figcaption>A nowcast as data come in. Bars are cases reported so far, the line and band are the nowcast, and the dashed line is a two-week forecast.</figcaption>
+  <canvas id="nowcast-anim" role="img" aria-label="An animated nowcast. Reported cases fill in with a delay while sampled nowcast and forecast trajectories update each day."></canvas>
+  <figcaption>A nowcast as data come in. Points are cases reported so far. Lines are sampled nowcast and two-week forecast trajectories.</figcaption>
 </figure>
 ```
 
