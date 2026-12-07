@@ -3,9 +3,9 @@
 # Usage:
 #     julia --project=scripts scripts/site-check.jl [output.md]
 #
-# Writes a Markdown checklist to output.md (default site-check.md), or
-# removes it if there is nothing to flag. The site-check workflow turns
-# the file into a single issue. Run scripts/fetch-data.jl papers first so
+# Writes a Markdown checklist to output.md (default site-check.md), with
+# what the automatic checks found and a list to read through by hand.
+# The site-check workflow turns the file into a single issue. Run scripts/fetch-data.jl papers first so
 # the paper check sees the latest list.
 
 using Dates
@@ -20,6 +20,8 @@ const UA = "samabbott.co.uk site check"
 const STALE_DAYS = 120
 const NEW_PAPER_DAYS = 45
 const TALK_WORDS = r"talk|slides|presentation|seminar|keynote|webinar|lecture"i
+const ANALYSIS_WORDS =
+    r"analys|report|dashboard|estimat|forecast|nowcast|evaluat|experiment|outbreak"i
 
 function token()
     haskey(ENV, "GITHUB_TOKEN") && return ENV["GITHUB_TOKEN"]
@@ -69,6 +71,33 @@ function missing_talks()
         r["has_pages"] || continue
         desc = something(r["description"], "")
         occursin(TALK_WORDS, desc) || occursin(TALK_WORDS, r["name"]) || continue
+        push!(out, "[$name](https://github.com/$name): $desc")
+    end
+    return out
+end
+
+"""
+Analysis-like repos with a live site that the analyses page does not list.
+Repos on the talks and software pages are left out.
+"""
+function missing_analyses()
+    extra = load("analyses-extra.yml")
+    known = Set(String[val(a, "repo", "") for a in load("analyses.yml")])
+    for list in (val(extra, "repos", String[]), val(extra, "skip", String[]),
+        val(extra, "not-analyses", String[]))
+        union!(known, list)
+    end
+    for file in ("talks.yml", "software.yml")
+        union!(known, String[val(i, "repo", "") for i in load(file)])
+    end
+    out = String[]
+    for r in repos(USER)
+        name = r["full_name"]
+        (r["fork"] || r["archived"] || name in known) && continue
+        r["has_pages"] || continue
+        desc = something(r["description"], "")
+        occursin(ANALYSIS_WORDS, desc) || occursin(ANALYSIS_WORDS, r["name"]) ||
+            continue
         push!(out, "[$name](https://github.com/$name): $desc")
     end
     return out
@@ -181,6 +210,8 @@ function main(args)
     checks = [
         ("Talks not on the site", missing_talks,
          "Add the `talk` topic to the repo, or list it under `not-talks` in `data/talks-extra.yml`."),
+        ("Analyses not on the site", missing_analyses,
+         "Add the `analysis` topic to the repo, or list it under `not-analyses` in `data/analyses-extra.yml`."),
         ("Courses not on the teaching page", missing_teaching,
          "Add to `data/teaching.yml` if I taught on it."),
         ("Projects that may have finished", stale_projects,
@@ -198,13 +229,20 @@ function main(args)
         end
         n += section(io, title, items, hint)
     end
-    if n == 0
-        isfile(file) && rm(file)
-        println("nothing to flag")
-        return 0
-    end
+    # The hand-written parts get a read-through every time, whatever the
+    # automatic checks find.
+    section(io, "Read through by hand", [
+            "The home page intro and the research statement still describe my work",
+            "The bio (`data/timeline.yml`) is up to date",
+            "Current projects (`data/projects.yml`) are still current",
+            "Groups (`data/orgs.yml`) and teaching (`data/teaching.yml`) are up to date",
+            "Recent talks, reports and analyses are listed",
+        ], "Tick each once checked.")
     open(file, "w") do f
-        println(f, "Things on the site that may need a hand edit, from the monthly check on $(today()).\n")
+        println(f, "Things on the site to check, from the quarterly check on $(today()).\n")
+        if n == 0
+            println(f, "The automatic checks found nothing this time.\n")
+        end
         print(f, String(take!(io)))
         println(f, "To have an agent do this, comment `@seabbs-bot please update the site from this checklist` with any notes on what to keep.\n")
         println(f, "This was opened by a bot. Please ping @seabbs for any questions.")

@@ -10,16 +10,11 @@ $line: #2c3540;
 $card-bg: #1b232c;
 $card-shadow: rgba(0, 0, 0, 0.4);
 
-// Lighter pill colours so they stay readable on the dark page.
+// Lighter language and status colours so they stay readable on the dark page.
 $lang-r: #7fb2f0;
 $lang-julia: #c9a0e6;
 $lang-python: #8fb8e0;
 $status-experimental: #f4b46a;
-$status-experimental-tint: $status-experimental;
 $status-maturing: #93b4fb;
-$status-maturing-tint: $status-maturing;
 $status-stable: #7fd6a0;
-$status-stable-tint: $status-stable;
 $status-inactive: #a3a9b4;
-$pill-border-alpha: 0.4;
-$lang-border-alpha: 0.45;

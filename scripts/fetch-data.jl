@@ -1,9 +1,11 @@
-# Refresh the data behind the talks, software and research pages.
+# Refresh the data behind the talks, analyses, software and research pages.
 #
 # Usage:
-#     julia --project=scripts scripts/fetch-data.jl [talks] [papers] [software]
+#     julia --project=scripts scripts/fetch-data.jl [talks] [analyses] [papers]
+#         [software]
 #
-# Writes data/talks.yml, data/papers.yml and data/software.yml.
+# Writes data/talks.yml, data/analyses.yml, data/papers.yml and
+# data/software.yml.
 # Each source is fetched separately.
 # If a source fails the file it feeds is left as it was, so the site still
 # builds from the last good copy.
@@ -58,6 +60,27 @@ unescape(s) = foldl((s, p) -> replace(s, p), [
     "&lt;" => "<", "&gt;" => ">", "&quot;" => "\"", "&#39;" => "'",
     "&#x27;" => "'", "&nbsp;" => " ", "&amp;" => "&"]; init = s)
 
+# Full names for the short labels of where work was used.
+const USED_NAMES = read_yaml(joinpath(DATA, "used-names.yml"))
+
+"""
+Where work was used, from a `used` list in data/papers-extra.yml or
+data/analyses-extra.yml. Each entry is a label, or a name with the url of
+the evidence for that use. Each use gets its full name from
+data/used-names.yml where it has one.
+"""
+function uses(list)
+    out = Item[]
+    for u in something(list, [])
+        use = Item("name" => string(u isa AbstractDict ? u["name"] : u))
+        full = Base.get(USED_NAMES, use["name"], nothing)
+        full === nothing || (use["full"] = full)
+        u isa AbstractDict && haskey(u, "url") && (use["url"] = u["url"])
+        push!(out, use)
+    end
+    return out
+end
+
 function write_yaml(path, items, header)
     open(path, "w") do io
         println(io, "# $header")
@@ -67,18 +90,41 @@ function write_yaml(path, items, header)
     println("wrote $(relpath(path, ROOT)) ($(length(items)) items)")
 end
 
-"Stars, last push and latest release for a GitHub repo."
+"Number of GitHub releases for a repo."
+function release_count(repo)
+    n = 0
+    for page in 1:20
+        batch = gh("repos/$repo/releases?per_page=100&page=$page")
+        n += length(batch)
+        length(batch) < 100 && break
+    end
+    return n
+end
+
+commit_day(c) = first(c["commit"]["committer"]["date"], 10)
+
+"Stars, creation, last push and releases for a GitHub repo."
 function repo_stats(repo)
     info = gh("repos/$repo")
     out = Item(
         "stars" => val(info, "stargazers_count", 0),
+        "created" => first(val(info, "created_at", ""), 10),
         "pushed" => first(val(info, "pushed_at", ""), 10),
+        "archived" => val(info, "archived", false) == true,
         "language" => val(info, "language"),
         "github-description" => val(info, "description"))
+    # The last commit, as archiving a repo also updates pushed_at.
+    try
+        last = gh("repos/$repo/commits?per_page=1")
+        isempty(last) || (out["pushed"] = commit_day(last[1]))
+    catch err
+        @warn "no last commit for $repo" err
+    end
     try
         rel = gh("repos/$repo/releases/latest")
         out["version"] = val(rel, "tag_name")
         out["released"] = first(val(rel, "published_at", ""), 10)
+        out["releases"] = release_count(repo)
     catch
     end
     return out
@@ -174,28 +220,131 @@ end
 const KEEP_TYPES = Set(["article", "preprint", "review", "letter",
     "editorial", "data-paper", "book-chapter"])
 
-norm(title) = first(replace(lowercase(something(title, "")), r"[^a-z0-9]" => ""), 90)
+fullnorm(title) = replace(lowercase(something(title, "")), r"[^a-z0-9]" => "")
+norm(title) = first(fullnorm(title), 90)
 
-function short_authors(authorships)
-    names = [last(split(something(val(a["author"], "display_name"), "?")))
-             for a in authorships]
-    me = findfirst(a -> endswith(something(val(a["author"], "id"), ""),
-            OPENALEX_AUTHOR), authorships)
-    length(names) <= 4 && return join(names, ", ")
-    tail = me !== nothing && me >= 4 ? ", ... Abbott" : ", et al."
-    return join(names[1:3], ", ") * tail
+ordinal(n) = n % 100 in 11:13 ? "$(n)th" :
+             string(n, Base.get(Dict(1 => "st", 2 => "nd", 3 => "rd"), n % 10, "th"))
+
+"""
+Short author list that does not misstate my position.
+`names` are full names in author order and `mine` flags which are me.
+Up to four authors are all listed. Otherwise the first three are shown,
+and if I am not among them my place is stated, or shown last if I am last.
+"""
+function short_authors(names, mine)
+    surnames = [last(split(something(n, "?"))) for n in names]
+    me = findfirst(mine)
+    n = length(surnames)
+    n <= 4 && return join(surnames, ", ")
+    head = join(surnames[1:3], ", ")
+    (me === nothing || me <= 3) && return head * ", et al."
+    me == n && return head * ", ..., Abbott"
+    return head * ", et al. (Abbott $(ordinal(me)) of $n)"
 end
 
 """
-Papers and preprints from OpenAlex, deduplicated.
+Full names of every author other than me, in author order.
+`aliases` maps other spellings of a name to the one to use.
+"""
+function coauthors(names, mine; aliases = Dict())
+    out = String[]
+    for (name, me) in zip(names, mine)
+        (me || name === nothing) && continue
+        name = replace(strip(name), r"\s+" => " ")
+        name = Base.get(aliases, name, name)
+        name in out || push!(out, name)
+    end
+    return out
+end
+
+"Full names from OpenAlex authorships, and which of them are me."
+function author_list(authorships)
+    names = [val(a["author"], "display_name") for a in authorships]
+    mine = [endswith(something(val(a["author"], "id"), ""), OPENALEX_AUTHOR)
+            for a in authorships]
+    return names, mine
+end
+
+"""
+OpenAlex ids and citations for a report: by DOI if it has one, otherwise
+works whose title matches its title exactly once normalised.
+"""
+function report_citations(r)
+    fields = "id,title,cited_by_count"
+    doi = lowercase(val(r, "doi", ""))
+    works = if isempty(doi)
+        words = strip(replace(r["title"], r"[^A-Za-z0-9]+" => " "))
+        found = get_json("https://api.openalex.org/works?filter=" *
+                         "title.search:$(replace(words, " " => "%20"))" *
+                         "&per_page=50&select=$fields")
+        filter(w -> fullnorm(val(w, "title", "")) == fullnorm(r["title"]),
+            found["results"])
+    else
+        [get_json("https://api.openalex.org/works/doi:$doi?select=$fields")]
+    end
+    ids = [last(split(w["id"], "/")) for w in works]
+    return ids, sum(w -> val(w, "cited_by_count", 0), works; init = 0)
+end
+
+"""
+Reports from data/papers-extra.yml: citable work on GitHub or project
+sites that OpenAlex does not index as a paper or preprint.
+I am found in their author lists by name.
+Citations come from OpenAlex where it has the report. Reports with a
+`repo` show its stars and how many people opened issues or pull requests.
+"""
+function report(r; aliases = Dict())
+    names = String.(r["authors"])
+    mine = [norm(n) == "samabbott" for n in names]
+    any(mine) || @warn "no Sam Abbott in the authors of $(r["title"])"
+    out = Item(
+        "title" => r["title"],
+        "path" => r["path"],
+        "authors" => short_authors(names, mine),
+        "coauthors" => coauthors(names, mine; aliases),
+        "year" => r["year"],
+        "day" => string(r["day"]),
+        "type" => "report",
+        "venue" => val(r, "venue", "Report"),
+        "open-access" => true,
+        "featured" => val(r, "featured", false),
+        "citations" => val(r, "citations", 0))
+    for k in ("description", "cited-by", "used-by", "used", "repo")
+        haskey(r, k) && (out[k] = k == "used" ? uses(r[k]) : r[k])
+    end
+    try
+        ids, n = report_citations(r)
+        if !isempty(ids)
+            out["citations"] = n
+            out["openalex"] = ids
+        end
+    catch err
+        @warn "no OpenAlex citations for $(r["title"])" err
+    end
+    if haskey(r, "repo")
+        try
+            out["stars"] = val(gh("repos/$(r["repo"])"), "stargazers_count", 0)
+            out["people"] = length(openers(r["repo"]))
+        catch err
+            @warn "no GitHub stats for $(r["repo"])" err
+        end
+    end
+    return out
+end
+
+"""
+Papers and preprints from OpenAlex, deduplicated, plus reports.
 
 data/papers-extra.yml lists DOIs to drop (works OpenAlex has wrongly linked
-to me) and DOIs to feature.
+to me), DOIs to feature and reports to add.
 """
 function fetch_papers()
     extra = read_yaml(joinpath(DATA, "papers-extra.yml"))
     exclude = Set(lowercase.(val(extra, "exclude", [])))
+    aliases = Dict{String, String}(val(extra, "aliases", Dict()))
     featured = Set(lowercase.(val(extra, "featured", [])))
+    used = Dict(lowercase(k) => v for (k, v) in val(extra, "used", Item()))
     fields = "id,doi,title,publication_year,publication_date,type," *
              "primary_location,open_access,authorships,cited_by_count"
     works, cursor = Any[], "*"
@@ -215,11 +364,13 @@ function fetch_papers()
          !isempty(doi) && !(doi in exclude)) || continue
         loc = something(val(w, "primary_location"), Item())
         venue = val(something(val(loc, "source"), Item()), "display_name")
+        names, mine = author_list(val(w, "authorships", []))
         paper = Item(
             "title" => unescape(strip_tags(w["title"])),
             "path" => something(val(w, "doi"), val(loc, "landing_page_url"),
                 w["id"]),
-            "authors" => short_authors(val(w, "authorships", [])),
+            "authors" => short_authors(names, mine),
+            "coauthors" => coauthors(names, mine; aliases),
             "year" => w["publication_year"],
             "day" => w["publication_date"],
             "type" => w["type"] == "preprint" ? "preprint" : "paper",
@@ -227,6 +378,7 @@ function fetch_papers()
             "open-access" => val(something(val(w, "open_access"), Item()),
                 "is_oa", false) == true,
             "featured" => doi in featured,
+            "used" => uses(Base.get(used, doi, [])),
             "citations" => val(w, "cited_by_count", 0),
             "openalex" => [last(split(w["id"], "/"))])
         key = norm(paper["title"])
@@ -238,17 +390,33 @@ function fetch_papers()
             keep, drop = old["type"] == "preprint" && paper["type"] == "paper" ?
                          (paper, old) : (old, paper)
             keep["featured"] = keep["featured"] || drop["featured"]
+            union!(keep["used"], drop["used"])
             # Count citations of both versions, and list both in the link.
             keep["citations"] += drop["citations"]
             append!(keep["openalex"], drop["openalex"])
+            union!(keep["coauthors"], drop["coauthors"])
             if drop["type"] == "preprint" && keep["type"] == "paper"
                 keep["preprint"] = drop["path"]
             end
             papers[key] = keep
         end
     end
+    # Add reports, unless OpenAlex already has them by DOI or title.
+    dois = Set(lowercase(replace(something(val(w, "doi"), ""),
+        "https://doi.org/" => "")) for w in works)
+    for r in val(extra, "reports", [])
+        doi = lowercase(val(r, "doi", ""))
+        key = norm(r["title"])
+        if (!isempty(doi) && doi in dois) || haskey(papers, key)
+            @info "skipping report already in OpenAlex: $(r["title"])"
+            continue
+        end
+        papers[key] = report(r; aliases)
+    end
     # Link each citation count to the works that cite it on OpenAlex.
     for p in values(papers)
+        isempty(Base.get(p, "used", ["x"])) && delete!(p, "used")
+        haskey(p, "openalex") || continue
         ids = pop!(p, "openalex")
         p["cited-by"] = "https://openalex.org/works?filter=cites:" * join(ids, "|")
     end
@@ -286,6 +454,7 @@ plus the ones in data/software-extra.yml, each with GitHub stats.
 function fetch_software()
     extra = read_yaml(joinpath(DATA, "software-extra.yml"))
     skip = Set(val(extra, "skip", []))
+    experiments = Set(val(extra, "experiments", []))
     items = Item[]
     for pkg in parse_yaml(raw("epinowcast/epinowcast.github.io", "packages.yml"))
         push!(items, Item(
@@ -328,6 +497,7 @@ function fetch_software()
                 continue
             end
             stats = repo_stats(pkg["repo"])
+            stats["collaborators"] = committers(pkg["repo"])
         catch err
             @warn "no stats for $(pkg["repo"])" err
         end
@@ -340,18 +510,328 @@ function fetch_software()
             pkg[k] = v
         end
         pkg["org"] = Base.get(ORGS, first(split(pkg["repo"], "/")), "Other")
+        pkg["repo"] in experiments && (pkg["experiment"] = true)
         pkg["status"] = something(val(pkg, "status"), status(pkg))
         push!(out, pkg)
     end
     sort!(out; by = p -> (-val(p, "stars", 0), lowercase(p["title"])))
+    # Display names for people who committed to two or more packages, for
+    # the collaborator filter. GitHub usernames are used if no name is set.
+    counts = Dict{String, Int}()
+    for p in out, login in val(p, "collaborators", String[])
+        counts[login] = Base.get(counts, login, 0) + 1
+    end
+    names = Item()
+    for (login, n) in counts
+        n >= 2 || continue
+        try
+            name = val(gh("users/$login"), "name")
+            name === nothing || isempty(strip(name)) || (names[login] = strip(name))
+        catch err
+            @warn "no name for $login" err
+        end
+    end
+    summary = Item("kind" => "summary", "title" => "summary",
+        "updated" => string(today()),
+        "stars" => sum(p -> val(p, "stars", 0), out; init = 0),
+        "releases" => sum(p -> val(p, "releases", 0), out; init = 0),
+        "names" => names)
+
+    for (name, add) in [("CRAN downloads", cran_downloads!),
+        ("Julia downloads", julia_downloads!), ("GitHub people", people!)]
+        try
+            add(summary, out)
+        catch err
+            @warn "no $name" err
+        end
+    end
+    return vcat([summary], out)
+end
+
+# Usage metrics ----------------------------------------------------------------
+
+"All-time downloads from the RStudio CRAN mirror, for R packages on CRAN."
+function cran_downloads!(summary, pkgs)
+    r = filter(p -> val(p, "language") == "R", pkgs)
+    isempty(r) && return
+    names = join(unique(p["title"] for p in r), ",")
+    counts = Dict(d["package"] => d["downloads"] for d in get_json(
+        "https://cranlogs.r-pkg.org/downloads/total/2015-01-01:last-day/$names"))
+    for p in r
+        n = Base.get(counts, p["title"], 0)
+        # Packages not on CRAN come back as zero.
+        n > 0 && (p["downloads"] = n)
+    end
+    summary["downloads"] = sum(p -> val(p, "downloads", 0), r; init = 0)
+end
+
+"The uuid in a Julia package's Project.toml."
+function julia_uuid(repo)
+    for branch in ("main", "master")
+        try
+            m = match(r"^uuid\s*=\s*\"([^\"]+)\""m,
+                raw(repo, "Project.toml"; branch))
+            m === nothing || return lowercase(m[1])
+        catch err
+            @debug "no Project.toml on $branch" repo err
+        end
+    end
+    @warn "no Project.toml uuid for $repo"
+    return nothing
+end
+
+"""
+Unique downloaders of each Julia package from the package server logs,
+not counting requests flagged as CI.
+The logs give unique addresses per status code, and recent downloads are
+redirects (302) where older ones were served directly (200), so the larger
+of the two is used.
+"""
+function julia_downloads!(summary, pkgs)
+    jl = Dict{String, Item}()
+    for p in pkgs
+        val(p, "language") == "Julia" || continue
+        uuid = julia_uuid(p["repo"])
+        uuid === nothing || (jl[uuid] = p)
+    end
+    isempty(jl) && return
+    file = Downloads.download("https://julialang-logs.s3.amazonaws.com/" *
+                              "public_outputs/current/package_requests.csv.gz")
+    try
+        open(`gunzip -c $file`) do io
+            fields(line) = split(replace(line, "\"" => ""), ",")
+            head = fields(readline(io))
+            function col(name)
+                i = findfirst(==(name), head)
+                i === nothing &&
+                    error("package_requests.csv has no $name column")
+                return i
+            end
+            uuid, code, client, addrs = col.(("package_uuid", "status",
+                "client_type", "request_addrs"))
+            for line in eachline(io)
+                f = fields(line)
+                length(f) == length(head) && haskey(jl, f[uuid]) || continue
+                (f[code] in ("200", "302") && f[client] == "user") || continue
+                p, n = jl[f[uuid]], parse(Int, f[addrs])
+                p["downloaders"] = max(val(p, "downloaders", 0), n)
+            end
+        end
+    finally
+        rm(file; force = true)
+    end
+    summary["downloaders"] = sum(p -> val(p, "downloaders", 0),
+        values(jl); init = 0)
+end
+
+# Automation accounts that GitHub does not mark as bots.
+const NOT_PEOPLE = Set(["claude", "copilot", "actions-user", "github-actions",
+    "web-flow", "dependabot"])
+
+function isbot(user)
+    login = lowercase(val(user, "login", ""))
+    return val(user, "type") == "Bot" || endswith(login, "[bot]") ||
+           endswith(login, "-bot") || login in NOT_PEOPLE
+end
+
+"People, other than bots and me, with commits in a repo."
+function committers(repo)
+    out = String[]
+    for page in 1:5
+        people = gh("repos/$repo/contributors?per_page=100&page=$page")
+        for p in people
+            login = val(p, "login", "")
+            (isbot(p) || isempty(login) ||
+             lowercase(login) in (lowercase(USER), "seabbs-bot")) && continue
+            push!(out, login)
+        end
+        length(people) < 100 && break
+        page == 5 && @warn "contributor list for $repo truncated at 500"
+    end
     return out
+end
+
+# Analyses -------------------------------------------------------------------
+
+# Where each owner's GitHub Pages sites are served.
+const PAGES = Dict("seabbs" => "https://samabbott.co.uk",
+    "epiforecasts" => "https://epiforecasts.io")
+
+"The live site for a repo: its homepage, or its GitHub Pages address."
+function site_url(repo)
+    home = something(val(repo, "homepage"), "")
+    isempty(home) || return replace(home, "http://" => "https://")
+    val(repo, "has_pages", false) || return nothing
+    owner, name = split(repo["full_name"], "/")
+    base = Base.get(PAGES, owner, "https://$(lowercase(owner)).github.io")
+    return "$base/$name/"
+end
+
+"""
+Date of my last commit to a repo, or of its last commit if I have none.
+Archiving tidies make the repo's own last commit and push date too late.
+"""
+function last_active(repo)
+    days = String[]
+    for who in (USER, "$USER-bot")
+        c = gh("repos/$repo/commits?author=$who&per_page=1")
+        isempty(c) || push!(days, commit_day(c[1]))
+    end
+    isempty(days) || return maximum(days)
+    latest = gh("repos/$repo/commits?per_page=1")
+    return isempty(latest) ? nothing : commit_day(latest[1])
+end
+
+"GitHub's details for a repo, fetched once."
+const REPO_INFO = Dict{String, Any}()
+repo_info(repo) = get!(() -> gh("repos/$repo"), REPO_INFO, repo)
+
+"Whether a repo has a GitHub Actions workflow that runs on a schedule."
+function scheduled(repo)
+    flows = gh("repos/$repo/actions/workflows?per_page=100")
+    for f in val(flows, "workflows", [])
+        val(f, "state", "") == "active" || continue
+        text = raw(repo, f["path"]; branch = val(repo_info(repo),
+            "default_branch", "main"))
+        occursin(r"^\s*schedule:"m, text) && return true
+    end
+    return false
+end
+
+"""
+Analysis repos, rendered reports, dashboards, hub submissions and
+experiments.
+
+Reads repos I own with the `analysis` topic, plus the repos named in
+data/analyses-extra.yml, each from its live page and GitHub.
+The extra file can also override fields (including `topic`) keyed by
+`repo`, add `items` with no repo, and `skip` repos.
+Live repos with a scheduled workflow are marked `realtime`.
+"""
+function fetch_analyses()
+    extra = read_yaml(joinpath(DATA, "analyses-extra.yml"))
+    overrides = Dict(o["repo"] => o for o in val(extra, "overrides", []))
+    skip = Set(val(extra, "skip", []))
+    found = gh("search/repositories?q=user:$USER+topic:analysis&per_page=100")
+    names = unique(vcat([r["full_name"] for r in found["items"]],
+        val(extra, "repos", [])))
+    out = Item[]
+    everyone = Set{String}()
+    people_failed = false
+    for name in names
+        name in skip && continue
+        repo = repo_info(name)
+        item = Item("title" => repo["name"],
+            "description" => val(repo, "description"))
+        over = Base.get(overrides, name, Item())
+        url = haskey(over, "path") ? over["path"] : site_url(repo)
+        # Reports kept as PDFs or on GitHub have no page metadata to read.
+        if url !== nothing && !occursin(r"github\.com|\.pdf$", url)
+            try
+                for (k, v) in page_meta(url)
+                    k == "date" || v === nothing || isempty(v) ||
+                        (item[k] = v)
+                end
+            catch err
+                @warn "could not read $url, so no site link" err
+                url = nothing
+            end
+        end
+        url === nothing || (item["path"] = url)
+        item["repo"] = name
+        item["org"] = Base.get(ORGS, first(split(name, "/")), "Other")
+        item["created"] = first(repo["created_at"], 10)
+        try
+            item["updated"] = last_active(name)
+        catch err
+            # GitHub refuses commit lists for empty repos. The creation date
+            # stands in below.
+            @warn "no commits for $name" err
+        end
+        item["archived"] = val(repo, "archived", false) == true
+        item["stars"] = val(repo, "stargazers_count", 0)
+        if !item["archived"]
+            try
+                item["realtime"] = scheduled(name)
+            catch err
+                @warn "no workflows for $name" err
+            end
+        end
+        add_people!(item, name, everyone) || (people_failed = true)
+        item["topic"] = String[]
+        for (k, v) in over
+            k == "repo" || (item[k] = v)
+        end
+        push!(out, item)
+    end
+    append!(out, Item.(val(extra, "items", [])))
+    for item in out
+        item["description"] = something(val(item, "description"), "")
+        item["created"] = string(something(val(item, "created"), ""))
+        item["updated"] = string(something(val(item, "updated"),
+            item["created"]))
+        haskey(item, "used") && (item["used"] = uses(item["used"]))
+    end
+    sort!(out; by = a -> (a["updated"], a["created"]), rev = true)
+    summary = Item("kind" => "summary", "title" => "summary",
+        "updated" => string(today()),
+        "stars" => sum(a -> val(a, "stars", 0), out; init = 0))
+    # A total from only some repos would undercount, so leave it out.
+    people_failed || (summary["people"] = length(everyone))
+    return vcat([summary], out)
+end
+
+"GitHub users, other than bots, who opened an issue or pull request."
+openers(repo) = get!(() -> fetch_openers(repo), OPENERS, repo)
+
+# Repos can be both a package or report and an analysis, so each is read once.
+const OPENERS = Dict{String, Set{String}}()
+
+function fetch_openers(repo)
+    people = Set{String}()
+    for page in 1:50
+        issues = gh("repos/$repo/issues?state=all&per_page=100&page=$page")
+        for issue in issues
+            user = something(val(issue, "user"), Item())
+            isbot(user) || push!(people, lowercase(val(user, "login", "")))
+        end
+        length(issues) < 100 && break
+        page == 50 && @warn "issue list for $repo truncated at 5000"
+    end
+    delete!(people, "")
+    return people
+end
+
+"""
+Set `people` on an item from its repo's issue openers and add them to
+`everyone`. Returns false if GitHub could not list them.
+"""
+function add_people!(item, repo, everyone)
+    try
+        people = openers(repo)
+        isempty(people) || (item["people"] = length(people))
+        union!(everyone, people)
+        return true
+    catch err
+        @warn "no issue authors for $repo" err
+        return false
+    end
+end
+
+function people!(summary, pkgs)
+    everyone = Set{String}()
+    ok = all([add_people!(p, p["repo"], everyone) for p in pkgs])
+    # A total from only some repos would undercount, so leave it out.
+    ok && (summary["people"] = length(everyone))
 end
 
 function main(args)
     jobs = [
         ("talks", fetch_talks, "Talks shown on talks.qmd."),
+        ("analyses", fetch_analyses,
+         "Analyses, reports and experiments shown on analyses.qmd."),
         ("papers", fetch_papers,
-         "Papers and preprints shown on research.qmd, from OpenAlex."),
+         "Papers, preprints and reports shown on research.qmd."),
         ("software", fetch_software, "Packages shown on software.qmd.")]
     failed = false
     for (name, job, header) in jobs

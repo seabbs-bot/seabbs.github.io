@@ -1,10 +1,29 @@
 <%
-// Packages from data/software.yml, most starred first.
+// Packages from data/software.yml, most starred first. The first item is a
+// summary row with totals across all packages.
+const summary = items.find((item) => item.kind === "summary") || {};
+const packages = items.filter((item) => item.kind !== "summary");
+// Packages fall into three sections. Archived repos and ones untouched for
+// two years go in the archive. Repos listed as experiments in
+// data/software-extra.yml go in their own section. The rest are current.
+const isOlder = (p) => p.status === "inactive" || p.archived;
+const sections = [
+  { title: "", list: packages.filter((p) => !isOlder(p) && !p.experiment) },
+  { title: "Experiments", list: packages.filter((p) => !isOlder(p) && p.experiment) },
+  { title: "Archive", list: packages.filter(isOlder) },
+];
 const orgs = ["epinowcast", "EpiAware", "epiforecasts", "US CDC", "nfidd", "Personal", "Other"];
 const statuses = ["experimental", "maturing", "stable", "inactive"];
-const packages = items;
+const meaning = {
+  experimental: "Experimental: no release yet",
+  maturing: "Maturing: has a release below 1.0",
+  stable: "Stable: has reached 1.0",
+  inactive: "Inactive: has not changed in two years",
+};
 const usedOrgs = orgs.filter((o) => packages.some((p) => p.org === o));
-const languages = [...new Set(packages.map((p) => p.language).filter(Boolean))].sort();
+// A package can list several languages separated by spaces.
+const langsOf = (p) => String(p.language || "").split(" ").filter(Boolean);
+const languages = [...new Set(packages.flatMap(langsOf))].sort();
 const usedStatuses = statuses.filter((s) => packages.some((p) => p.status === s));
 const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -13,70 +32,211 @@ const short = (d) => {
   const [y, m] = String(d).slice(0, 10).split("-").map(Number);
   return `${months[m - 1]} ${y}`;
 };
+const fmt = (n) => Number(n).toLocaleString("en-GB");
+// Short numbers for the tiles, e.g. 62,838 becomes 63k.
+const compact = (n) => new Intl.NumberFormat("en-GB", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+const tips = {
+  stars: "GitHub stars",
+  downloads: "All-time downloads from the RStudio CRAN mirror, including automated installs such as CI",
+  downloaders: "Unique downloaders from the Julia package server, excluding installs flagged as CI",
+  people: "GitHub users, other than bots, who opened an issue or pull request",
+};
+// Years a package has been worked on, from repo creation to the latest
+// commit. Anything with a commit in the six months before the data were
+// fetched counts as current.
+const yearOf = (d) => (d ? Number(String(d).slice(0, 4)) : null);
+const fetched = summary.updated ? new Date(summary.updated) : new Date();
+const recent = (d) => d && (fetched - new Date(d)) / 864e5 < 183;
+// Archived repos often get a last commit announcing the archive, so their
+// range ends at the last release instead.
+const lastYear = (pkg) => pkg.archived ?
+  (yearOf(pkg.released) || yearOf(pkg.pushed)) : yearOf(pkg.pushed);
+const span = (pkg) => {
+  const from = yearOf(pkg.created);
+  if (!from) return "";
+  const to = !pkg.archived && recent(pkg.pushed) ? "now" : lastYear(pkg);
+  return to === from ? `${from}` : `${from} to ${to}`;
+};
+// Years maintained: for each package, the time from the repo's creation to
+// its latest commit, or last release if archived.
+const endOf = (pkg) => pkg.archived ? (pkg.released || pkg.pushed) : pkg.pushed;
+const yearsActive = (pkg) => {
+  if (!pkg.created || !endOf(pkg)) return 0;
+  return Math.max(0, (new Date(endOf(pkg)) - new Date(pkg.created)) / (365.25 * 864e5));
+};
+// Under a year shows months, so every package has a time.
+const yearsLabel = (pkg) => {
+  if (!pkg.created || !endOf(pkg)) return "";
+  const years = yearsActive(pkg);
+  if (years >= 1) {
+    const y = Math.floor(years);
+    return `${y} ${y === 1 ? "year" : "years"}`;
+  }
+  const m = Math.max(1, Math.round(years * 12));
+  if (m >= 12) return "1 year";
+  return `${m} ${m === 1 ? "month" : "months"}`;
+};
+const longStanding = packages.filter((p) => yearsActive(p) >= 3).length;
+// People who committed to the packages, ranked by how many they share.
+// The dropdown lists people with at least two.
+const collabCounts = new Map();
+for (const p of packages) {
+  for (const login of p.collaborators || []) {
+    collabCounts.set(login, (collabCounts.get(login) || 0) + 1);
+  }
+}
+const collaborators = [...collabCounts.entries()]
+  .filter(([, n]) => n >= 2)
+  .sort((a, b) => b[1] - a[1] ||
+    ((summary.names || {})[a[0]] || a[0]).localeCompare((summary.names || {})[b[0]] || b[0]));
+const collabOf = (p) => (p.collaborators || []).map((c) => c.toLowerCase()).join(" ");
+const startedYears = [...new Set(packages.map((p) => yearOf(p.created)).filter(Boolean))].sort((a, b) => b - a);
+const updatedYears = [...new Set(packages.map(lastYear).filter(Boolean))].sort((a, b) => b - a);
+const released = (pkg) => pkg.version ?
+  `${pkg.version}${pkg.released ? `, released ${short(pkg.released)}` : ""}` : "";
 %>
 
 ```{=html}
 <div class="filter-wrap" data-filter-noun="package">
+<p class="sw-summary"><span class="sw-row">
+<% if (summary.stars) { %>
+  <span title="<%- tips.stars %> across all packages listed here"><%- fmt(summary.stars) %> stars</span>
+<% } %>
+<% if (summary.releases) { %>
+  <span title="GitHub releases across all packages listed here"><%- fmt(summary.releases) %> releases</span>
+<% } %>
+<% if (summary.downloads) { %>
+  <span title="<%- tips.downloads %>, summed across packages"><%- fmt(summary.downloads) %> CRAN downloads</span>
+<% } %>
+<% if (summary.downloaders) { %>
+  <span title="<%- tips.downloaders %>, summed across packages"><%- fmt(summary.downloaders) %> Julia installs</span>
+<% } %>
+<% if (summary.people) { %>
+  <span title="<%- tips.people %> on any package listed here"><%- fmt(summary.people) %> people opened issues or pull requests</span>
+<% } %>
+<% if (longStanding) { %>
+  <span title="Packages with three or more years from the repository's creation to its latest commit, or last release if archived"><%- longStanding %> packages maintained for 3 years or more</span>
+<% } %>
+</span></p>
 <div class="filter-controls">
   <input type="search" class="filter-search" placeholder="Search packages" aria-label="Search packages">
-  <div class="filter-buttons" role="group" aria-label="Filter by organisation" data-filter-key="org" data-filter-param="org">
-    <button type="button" class="filter-btn is-active" data-value="all">All</button>
+  <select class="filter-select" aria-label="Filter by organisation" data-filter-key="org" data-filter-param="org">
+    <option value="all">Any organisation</option>
 <% for (const org of usedOrgs) { %>
-    <button type="button" class="filter-btn" data-value="<%- org %>"><%- org %></button>
+    <option value="<%- org %>"><%- org %></option>
 <% } %>
-  </div>
-  <div class="filter-buttons" role="group" aria-label="Filter by language" data-filter-key="language" data-filter-param="language">
-    <button type="button" class="filter-btn is-active" data-value="all">Any language</button>
+  </select>
+  <select class="filter-select" aria-label="Filter by language" data-filter-key="language" data-filter-param="language">
+    <option value="all">Any language</option>
 <% for (const lang of languages) { %>
-    <button type="button" class="filter-btn" data-value="<%- lang %>"><%- lang %></button>
+    <option value="<%- lang %>"><%- lang %></option>
 <% } %>
-  </div>
-  <div class="filter-buttons" role="group" aria-label="Filter by status" data-filter-key="status">
-    <button type="button" class="filter-btn is-active" data-value="all">Any status</button>
+  </select>
+  <select class="filter-select" aria-label="Filter by status" data-filter-key="status" data-filter-param="status">
+    <option value="all">Any status</option>
 <% for (const status of usedStatuses) { %>
-    <button type="button" class="filter-btn" data-value="<%- status %>"><%- status %></button>
+    <option value="<%- status %>"><%- status %></option>
 <% } %>
-  </div>
+  </select>
+  <select class="filter-select" aria-label="Add a collaborator to filter by" data-filter-key="collab" data-filter-param="with" data-filter-multi>
+    <option value="all">With anyone</option>
+<% for (const [login, n] of collaborators) { %>
+    <option value="<%- login.toLowerCase() %>"><%- (summary.names || {})[login] || login %> (<%- n %>)</option>
+<% } %>
+  </select>
+  <select class="filter-select" aria-label="Filter by year started" data-filter-key="started" data-filter-param="started">
+    <option value="all">Started any year</option>
+<% for (const y of startedYears) { %>
+    <option value="<%- y %>">Started <%- y %></option>
+<% } %>
+  </select>
+  <select class="filter-select" aria-label="Filter by year last updated" data-filter-key="updated" data-filter-param="updated">
+    <option value="all">Updated any year</option>
+<% for (const y of updatedYears) { %>
+    <option value="<%- y %>">Updated <%- y %></option>
+<% } %>
+  </select>
 </div>
 <p class="filter-count" role="status" aria-live="polite"></p>
 
-<div class="card-grid">
-<% for (const pkg of packages) { %>
-  <article class="x-card filter-item" id="pkg-<%- slug(pkg.title) %>" data-org="<%- pkg.org %>" data-language="<%- pkg.language || "" %>" data-status="<%- pkg.status || "" %>">
-    <div class="pkg-head">
+<% for (const section of sections) { if (!section.list.length) continue; %>
+<section class="filter-group sw-section">
+<% if (section.title) { %>
+<h2><%- section.title %></h2>
+<% } %>
+<div class="sw-tiles">
+<% for (const pkg of section.list) { %>
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-<%- slug(pkg.title) %>" data-org="<%- pkg.org %>" data-language="<%- langsOf(pkg).join(" ") %>" data-status="<%- pkg.status || "" %>" data-started="<%- yearOf(pkg.created) || "" %>" data-updated="<%- lastYear(pkg) || "" %>" data-collab="<%- collabOf(pkg) %>" aria-label="<%- pkg.title %>">
 <% if (pkg.logo) { %>
-      <img class="pkg-logo" src="<%- pkg.logo %>" alt="<%- pkg.title %>" loading="lazy">
+    <img class="pkg-logo" src="<%- pkg.logo %>" alt="" loading="lazy">
 <% } else { %>
-      <span class="pkg-logo blank"><%- pkg.title.charAt(0).toUpperCase() %></span>
+    <span class="pkg-logo blank"><%- pkg.title.charAt(0).toUpperCase() %></span>
 <% } %>
-      <div>
-        <h3><a href="<%- pkg.path %>"><%- pkg.title %></a></h3>
-        <div class="card-meta">
-          <span><%- pkg.org %></span>
+    <h3 class="sw-name"><%- pkg.title %></h3>
+    <p class="sw-stats">
 <% if (pkg.stars) { %>
-          <span title="GitHub stars">★ <%- pkg.stars %></span>
+      <span>★ <%- compact(pkg.stars) %></span>
 <% } %>
-        </div>
-      </div>
-    </div>
-    <div class="showcase-tags">
-<% if (pkg.language) { %>
-      <span class="tag lang-<%- pkg.language %>"><%- pkg.language %></span>
+<% if (pkg.downloads) { %>
+      <span><%- compact(pkg.downloads) %> downloads</span>
+<% } else if (pkg.downloaders) { %>
+      <span><%- compact(pkg.downloaders) %> installs</span>
 <% } %>
-<% if (pkg.status) { %>
-      <span class="status-pill status-<%- pkg.status %>"><%- pkg.status %></span>
+<% if (yearsLabel(pkg)) { %>
+      <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived"><%- yearsLabel(pkg) %></span>
 <% } %>
-    </div>
-    <p class="desc"><%- pkg.description || "" %></p>
-    <p class="card-links">
-<% if (pkg.version) { %>
-      <%- pkg.version %> · <%- short(pkg.released) %> ·
+<% if (pkg.people) { %>
+      <span><%- compact(pkg.people) %> <%- pkg.people === 1 ? "person" : "people" %></span>
 <% } %>
-      <a href="https://github.com/<%- pkg.repo %>">Source</a>
     </p>
+    <div class="sw-pop">
+      <h3><a href="<%- pkg.path %>"><%- pkg.title %></a></h3>
+      <div class="card-meta">
+        <span><%- pkg.org %></span>
+<% for (const lang of langsOf(pkg)) { %>
+        <span class="lang-<%- lang %>"><%- lang %></span>
+<% } %>
+<% if (pkg.archived) { %>
+        <span class="status-inactive">archived</span>
+<% } else if (pkg.status) { %>
+        <span class="status-<%- pkg.status %>"><%- pkg.status %></span>
+<% } %>
+<% if (span(pkg)) { %>
+        <span><%- span(pkg) %></span>
+<% } %>
+      </div>
+      <p class="desc"><%- pkg.description || "" %></p>
+      <p class="card-links"><span class="sw-row">
+<% if (pkg.stars) { %>
+        <a class="sw-metric" href="https://github.com/<%- pkg.repo %>/stargazers" title="<%- tips.stars %>">★ <%- fmt(pkg.stars) %></a>
+<% } %>
+<% if (pkg.downloads) { %>
+        <a class="sw-metric" href="https://cran.r-project.org/package=<%- pkg.title %>" title="<%- tips.downloads %>"><%- fmt(pkg.downloads) %> downloads</a>
+<% } %>
+<% if (pkg.downloaders) { %>
+        <a class="sw-metric" href="https://juliahub.com/ui/Packages/General/<%- pkg.title.replace(/\.jl$/, "") %>" title="<%- tips.downloaders %>"><%- fmt(pkg.downloaders) %> installs</a>
+<% } %>
+<% if (pkg.people) { %>
+        <a class="sw-metric" href="https://github.com/<%- pkg.repo %>/issues?q=" title="<%- tips.people %>"><%- fmt(pkg.people) %> <%- pkg.people === 1 ? "person" : "people" %></a>
+<% } %>
+<% if (pkg.version) { %>
+        <span title="Latest release <%- released(pkg) %>"><%- pkg.version %></span>
+<% } %>
+      </span></p>
+      <p class="card-links"><a href="<%- pkg.path %>">Docs</a> · <a href="https://github.com/<%- pkg.repo %>">Source</a></p>
+<% if (pkg.status && !pkg.archived) { %>
+      <p class="sw-status-note"><%- meaning[pkg.status] %>.</p>
+<% } %>
+    </div>
   </article>
 <% } %>
 </div>
+</section>
+<% } %>
 <p class="filter-empty" hidden>No packages match those filters.</p>
+<p class="sw-note">
+Download counts are rough.
+They include automated installs and miss those from R-universe and GitHub.
+</p>
 </div>
 ```

@@ -2,29 +2,36 @@
 #
 # Packages listed on epinowcast.org/packages or epiaware.org/packages
 # appear automatically, so do not repeat them here.
-# scripts/fetch-data.py adds stars, the latest release and a status
+# scripts/fetch-data.jl adds stars, the latest release and a status
 # (experimental, maturing, stable, or inactive after two quiet years).
 #
-# packages: title, repo (owner/name), path (docs), description,
-#           language (R, Julia, Python), logo (optional image URL)
-# skip:     titles from the org lists to leave off
+# packages:    title, repo (owner/name), path (docs), description,
+#              language (R, Julia, Python, or several separated by spaces),
+#              logo (optional image URL)
+# experiments: repos shown in the Experiments section rather than the grid
+# skip:        titles from the org lists to leave off
 
 packages:
-  - title: Rt-without-renewal
-    repo: CDCgov/Rt-without-renewal
-    path: https://cdcgov.github.io/Rt-without-renewal/
-    language: Julia
-    description: Do we need the renewal process to estimate the reproduction number? The research project that became ComposableTuringIDModels.jl.
   - title: EpiSewer.jl
     repo: seabbs/EpiSewer.jl
     path: https://samabbott.co.uk/EpiSewer.jl/
     language: Julia
     description: A port of EpiSewer by Adrian Lison and colleagues into the ComposableTuringIDModels.jl ecosystem, for estimating transmission from wastewater.
-  - title: nfidd
-    repo: nfidd/nfidd
-    path: https://nfidd.github.io/nfidd/
+  - title: EpiSoon
+    repo: epiforecasts/EpiSoon
+    path: https://epiforecasts.io/EpiSoon/
     language: R
-    description: Course on nowcasting and forecasting infectious disease dynamics, from delays to evaluation.
+    description: Forecast the reproduction number over short timescales, and cases from it.
+  - title: EpiNow
+    repo: epiforecasts/EpiNow
+    path: https://epiforecasts.io/EpiNow/
+    language: R
+    description: The first version of EpiNow2, used for early real-time Rt estimates of COVID-19.
+  - title: covid19.nhs.data
+    repo: epiforecasts/covid19.nhs.data
+    path: https://epiforecasts.io/covid19.nhs.data/
+    language: R
+    description: Trust-level COVID-19 hospital admissions in England, linked to local areas.
   - title: forecast.vocs
     repo: epiforecasts/forecast.vocs
     path: https://epiforecasts.io/forecast.vocs/
@@ -45,6 +52,9 @@ packages:
     path: https://samabbott.co.uk/getTBinR/
     language: R
     description: Access and summarise World Health Organization tuberculosis data.
+
+experiments:
+  - epinowcast/coerceDT
 
 skip:
   - hashprng

@@ -4,10 +4,82 @@
 # exclude:  DOIs OpenAlex has wrongly linked to me, or that I do not
 #           want listed (lower case, without https://doi.org/)
 # featured: DOIs to highlight at the top of the list
+# reports:  citable reports on GitHub or project sites that OpenAlex does
+#           not index as papers or preprints. Fields are title, path,
+#           authors (full names in order), year, day (YYYY-MM-DD), venue,
+#           and optionally doi, description, citations and cited-by.
+#           A report is dropped if OpenAlex has its DOI or title.
+#           Optional repo (owner/name) adds GitHub stars and the number of
+#           people who opened issues or pull requests. Optional used-by
+#           is a sentence on policy or response use. Optional used lists
+#           where it was used (e.g. SAGE, SPI-M-O, a forecast hub), shown
+#           as tags with a filter. Each use is a short label, or a name
+#           and the url of the evidence for that use (a SAGE paper that
+#           includes or cites it, or our submissions in a hub's repo), so
+#           the tag links to it. List only uses with evidence. Full names
+#           for the labels are in data/used-names.yml.
+# used:     where OpenAlex papers and preprints were used, keyed by DOI
+#           (lower case, without https://doi.org/), as for reports.
+# aliases:  other spellings of a co-author's name (left) and the name to
+#           list them under (right). Names that differ only in accents,
+#           case or punctuation are already merged.
 
 exclude:
   # A cardiology trial by a different Sam Abbott.
   - 10.1016/s0140-6736(20)30930-2
+
+aliases:
+  "Nicholas G. Davies": "Nicholas G. M. Davies"
+  "Nicholas G Davies": "Nicholas G. M. Davies"
+  "LSHTM CMMID COVID-19 Working Group": "CMMID COVID-19 Working Group"
+  "LSHTM CMMID COVID-19 working group": "CMMID COVID-19 Working Group"
+  "K. Abbas": "Kaja Abbas"
+  "M. V. Barbarossa": "Maria Vittoria Barbarossa"
+  "R.C. Barnard": "Rosanna C. Barnard"
+  "M. Bodych": "Marcin Bodych"
+  "Oliver Brady": "Oliver J. Brady"
+  "Lauren Castro": "Lauren A Castro"
+  "L. Castro": "Lauren A Castro"
+  "Yung-Wai D Chan": "Yung-Wai Desmond Chan"
+  "Y.-W. Desmond Chan": "Yung-Wai Desmond Chan"
+  "J. Deuschel": "Jannik Deuschel"
+  "William John Edmunds": "W. John Edmunds"
+  "John Edmunds": "W. John Edmunds"
+  "Sabine van Elsland": "Sabine L. van Elsland"
+  "Geoffrey Fairchild": "Geoffrey Colin Fairchild"
+  "S. Funk": "Sebastian Funk"
+  "T. Gneiting": "Tilmann Gneiting"
+  "K. Gogolewski": "Krzysztof Gogolewski"
+  "K. Görgen": "Konstantin Görgen"
+  "James Hay": "James A. Hay"
+  "S. Heyder": "Stefan Heyder"
+  "J. L. Ketterer": "Jakob Ketterer"
+  "Y. Kheifetz": "Yuri Kheifetz"
+  "H. Kirsten": "Holger Kirsten"
+  "M. Koltai": "Mihály Koltai"
+  "James McCaw": "James M. McCaw"
+  "Graham Medley": "Graham Francis Medley"
+  "J. H. Meinke": "Jan H. Meinke"
+  "I. J. Michaud": "Isaac J. Michaud"
+  "K. Niedzielewski": "Karol Niedzielewski"
+  "T. Ożański": "Tomasz Ożański"
+  "F. Rakowski": "Franciszek Rakowski"
+  "Tim Russell": "Timothy Russell"
+  "Timothy W. Russell": "Timothy Russell"
+  "Timothy W Russell": "Timothy Russell"
+  "M. Schienle": "Melanie Schienle"
+  "Markus R. Scholz": "Markus Scholz"
+  "M. Scholz": "Markus Scholz"
+  "Malcolm G. Semple": "Malcolm Gracie Semple"
+  "Freya Shearer": "Freya M. Shearer"
+  "Srinivasan Venkatramanan": "Srini Venkatramanan"
+  "Fiona Sun": "Fiona Yueqian Sun"
+  "Yueqian Fiona Sun": "Fiona Yueqian Sun"
+  "F.Y. Sun": "Fiona Yueqian Sun"
+  "A. Ullrich": "Alexander Ullrich"
+  "D. Wolffram": "Daniel Wolffram"
+  "Kerry LM Wong": "Kerry L. M. Wong"
+  "J. Zieliński": "Jakub Zieliński"
 
 featured:
   - 10.1371/journal.pcbi.1012520
@@ -16,3 +88,281 @@ featured:
   - 10.1371/journal.pcbi.1011394
   - 10.1371/journal.pcbi.1012021
   - 10.1371/journal.pcbi.1011393
+
+used:
+  10.1101/2022.06.13.22276321:
+    - name: SPI-M-O
+      url: https://epiforecasts.io/covid19_ct_pillar2/report.pdf
+    - SAGE
+  10.1101/2022.01.08.22268920:
+    - name: SPI-M-O
+      url: https://www.gov.uk/government/publications/spi-m-o-consensus-statement-on-covid-19-12-january-2022
+
+reports:
+  - title: "A workflow for infectious disease modelling"
+    path: "https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/"
+    repo: seabbs/a-workflow-for-infectious-disease-modelling
+    doi: 10.5281/zenodo.19097427
+    authors:
+      - Sam Abbott
+      - Xiahui Li
+      - Punya Alahakoon
+      - Dhorasso Temfack
+      - Johannes Bracher
+      - Felix Günther
+      - Sabine van Elsland
+      - Adrian Lison
+      - James Hay
+      - Oliver Eales
+      - Eben Kenah
+      - James McCaw
+      - Freya Shearer
+      - Sebastian Funk
+      - Mircea T. Sofonea
+      - Pierre Nouvellet
+      - Daniela De Angelis
+      - Michael J. Plank
+      - Anne Cori
+      - Anne Presanis
+    year: 2026
+    day: "2026-03-18"
+    venue: "Zenodo"
+    description: >-
+      A Bayesian workflow for developing and checking infectious disease
+      models, with a case study that adds data sources step by step.
+  - title: "Evaluating semi-parametric nowcasts of COVID-19 hospital admissions in Germany"
+    path: "https://epiforecasts.io/eval-germany-sp-nowcasting/"
+    repo: epiforecasts/eval-germany-sp-nowcasting
+    authors:
+      - Sam Abbott
+      - Sebastian Funk
+    year: 2022
+    day: "2022-05-15"
+    venue: "German COVID-19 Nowcast Hub"
+    used:
+      - name: German COVID-19 Nowcast Hub
+        url: https://github.com/KITmetricslab/hospitalization-nowcast-hub/tree/main/data-processed/Epiforecasts-independent
+    description: >-
+      An evaluation of the epinowcast models we submitted to the German
+      COVID-19 Nowcast Hub.
+  - title: "Real-time estimation of the time-varying transmission advantage of Omicron in England using S-gene target status as a proxy"
+    path: "https://epiforecasts.io/omicron-sgtf-forecast/summary"
+    repo: epiforecasts/omicron-sgtf-forecast
+    doi: 10.5281/zenodo.5799135
+    authors:
+      - Sam Abbott
+      - Katharine Sherratt
+      - Sebastian Funk
+    year: 2021
+    day: "2021-12-22"
+    venue: "Real-time report"
+    used:
+      - name: SAGE
+        url: https://www.gov.uk/government/publications/spi-m-o-consensus-statement-on-covid-19-12-january-2022/spi-m-o-consensus-statement-on-covid-19-12-january-2022
+    description: >-
+      Daily estimates of Omicron and Delta growth in England during
+      December 2021, using S-gene target failure as a proxy for variant.
+  - title: "Local area reproduction numbers and S-gene target failure"
+    path: "https://github.com/epiforecasts/covid19.sgene.utla.rt/blob/v1.0/report.pdf"
+    repo: epiforecasts/covid19.sgene.utla.rt
+    authors:
+      - Sam Abbott
+      - Sebastian Funk
+    year: 2021
+    day: "2021-01-04"
+    venue: "CMMID COVID-19 Working Group"
+    used:
+      - name: SAGE
+        url: https://www.gov.uk/government/publications/lshtm-local-area-reproduction-numbers-and-s-gene-positivity-1-june-2021
+    description: >-
+      Local area reproduction numbers in England against S-gene target
+      failure as a proxy for the Alpha variant.
+      Part of the analysis behind the B.1.1.7 transmissibility study.
+  - title: "Summary of current nowcasts and projections"
+    path: "https://epiforecasts.io/covid19-uk-nowcasts-projections/"
+    repo: epiforecasts/covid19-uk-nowcasts-projections
+    authors:
+      - Sam Abbott
+      - Sebastian Funk
+    year: 2022
+    day: "2022-02-18"
+    venue: "Real-time report"
+    description: >-
+      Real-time UK reproduction number estimates with projections of
+      hospital admissions, bed occupancy and deaths.
+  - title: "Reporting delays and temporal variation in transmission in China during the 2019-nCoV outbreak"
+    path: "https://cmmid.github.io/topics/covid19/reporting-delays-and-temporal-variation.html"
+    authors:
+      - Sebastian Funk
+      - Sam Abbott
+      - Stefan Flasche
+    year: 2020
+    day: "2020-01-30"
+    venue: "CMMID COVID-19 Working Group"
+    description: >-
+      Early estimates of reporting delays and changes in the reproduction
+      number in China during the first weeks of the outbreak.
+  - title: "Estimates of nosocomial and community transmission of COVID-19 in England"
+    path: "https://www.gov.uk/government/publications/lshtm-estimates-of-nosocomial-and-community-transmission-of-covid-19-in-england-19-april-2020"
+    authors:
+      - Sam Abbott
+      - Joel Hellewell
+      - Jonathan Read
+      - Nikos I. Bosse
+      - Katharine Sherratt
+      - Robin Thompson
+      - James D. Munday
+      - Sebastian Funk
+    year: 2020
+    day: "2020-04-19"
+    venue: "SAGE"
+    used:
+      - name: SAGE
+        url: https://www.gov.uk/government/publications/lshtm-estimates-of-nosocomial-and-community-transmission-of-covid-19-in-england-19-april-2020
+    description: >-
+      Estimates of the share of COVID-19 cases in England that were
+      hospital acquired.
+  - title: "Network properties of the school system in England: implications for school reopening strategies"
+    path: "https://www.gov.uk/government/publications/cmmid-network-properties-of-the-school-system-in-england-implications-for-the-effect-of-school-reopening-strategies-on-transmission-of-sars-cov-2"
+    authors:
+      - James D. Munday
+      - Katharine Sherratt
+      - Sophie Meakin
+      - Joel Hellewell
+      - Sam Abbott
+      - Nikos I. Bosse
+      - W. John Edmunds
+      - Albert Jan van Hoek
+      - Sebastian Funk
+    year: 2020
+    day: "2020-06-04"
+    venue: "SAGE"
+    used:
+      - name: SAGE
+        url: https://www.gov.uk/government/publications/cmmid-network-properties-of-the-school-system-in-england-implications-for-the-effect-of-school-reopening-strategies-on-transmission-of-sars-cov-2
+    description: >-
+      How school contact networks in England could shape transmission
+      under different reopening strategies.
+  - title: "National and subnational estimates of the time-varying reproduction number for COVID-19"
+    path: "https://epiforecasts.io/covid/"
+    repo: epiforecasts/covid-rt-estimates
+    authors:
+      - Sam Abbott
+      - Christopher Bennett
+      - Joe Hickson
+      - Jamie Allen
+      - Katharine Sherratt
+      - Sebastian Funk
+    year: 2020
+    day: "2020-03-21"
+    venue: "Real-time estimates"
+    used:
+      - name: SPI-M-O
+        url: https://doi.org/10.1017/S0950268824000347
+    description: >-
+      Daily reproduction number estimates and forecasts for every country
+      and for subnational regions in nine countries.
+  - title: "Forecasts of COVID-19 deaths in the US"
+    path: "https://github.com/epiforecasts/covid-us-forecasts"
+    repo: epiforecasts/covid-us-forecasts
+    authors:
+      - Sam Abbott
+      - Katharine Sherratt
+      - Nikos I. Bosse
+      - Sophie Meakin
+      - Sebastian Funk
+    year: 2020
+    day: "2020-06-08"
+    venue: "Forecast hub submissions"
+    used:
+      - name: US COVID-19 Forecast Hub
+        url: https://github.com/reichlab/covid19-forecast-hub/tree/master/data-processed/epiforecasts-ensemble1
+    description: >-
+      Weekly ensemble forecasts of COVID-19 deaths in US states.
+  - title: "Crowd and model forecasts of COVID-19 in Germany and Poland"
+    path: "https://github.com/epiforecasts/covid.german.forecasts"
+    repo: epiforecasts/covid.german.forecasts
+    authors:
+      - Nikos I. Bosse
+      - Sam Abbott
+      - Sebastian Funk
+    year: 2020
+    day: "2020-09-23"
+    venue: "Forecast hub submissions"
+    used:
+      - name: German and Polish COVID-19 Forecast Hub
+        url: https://github.com/KITmetricslab/covid19-forecast-hub-de/tree/master/data-processed/epiforecasts-EpiExpert
+    description: >-
+      Weekly crowd and model forecasts of COVID-19 cases and deaths.
+  - title: "Crowd and model forecasts of COVID-19 in Europe"
+    path: "https://github.com/epiforecasts/europe-covid-forecast"
+    repo: epiforecasts/europe-covid-forecast
+    authors:
+      - Nikos I. Bosse
+      - Sam Abbott
+      - Sebastian Funk
+    year: 2021
+    day: "2021-03-03"
+    venue: "Forecast hub submissions"
+    used:
+      - name: European COVID-19 Forecast Hub
+        url: https://github.com/european-modelling-hubs/covid19-forecast-hub-europe_archive/tree/main/data-processed/epiforecasts-EpiExpert
+    description: >-
+      Weekly crowd and model forecasts of COVID-19 cases and deaths.
+  - title: "Growth rate forecasts of COVID-19 cases in Europe"
+    path: "https://github.com/seabbs/ecdc-weekly-growth-forecasts"
+    repo: seabbs/ecdc-weekly-growth-forecasts
+    authors:
+      - Sam Abbott
+    year: 2021
+    day: "2021-12-30"
+    venue: "Forecast hub submissions"
+    used:
+      - name: European COVID-19 Forecast Hub
+        url: https://github.com/european-modelling-hubs/covid19-forecast-hub-europe_archive/tree/main/data-processed/epiforecasts-weeklygrowth
+    description: >-
+      Weekly case forecasts from an autoregressive growth rate model.
+  - title: "Andes virus: joint estimation of incubation, transmission timing, and R(t)"
+    path: "https://epiforecasts.io/andv-linelist-analysis/dev/"
+    repo: epiforecasts/andv-linelist-analysis
+    authors:
+      - Sebastian Funk
+      - Sam Abbott
+    year: 2026
+    day: "2026-05-11"
+    venue: "Real-time report"
+    used:
+      - FCDO
+    description: >-
+      Incubation period, transmission timing, reproduction number and
+      offspring dispersion from the 2018-19 Epuyén Andes virus outbreak.
+  - title: "Estimating the current size of the 2026 DRC Bundibugyo virus outbreak"
+    path: "https://epiforecasts.io/BVDOutbreakSize/v1/analysis"
+    repo: epiforecasts/BVDOutbreakSize
+    authors:
+      - Sam Abbott
+      - Katharine Sherratt
+      - Sam Brand
+      - Sebastian Funk
+    year: 2026
+    day: "2026-05-19"
+    venue: "Real-time report"
+    used:
+      - name: ECDC
+        url: https://www.ecdc.europa.eu/en/publications-data/overview-available-modelling-evidence-inform-scale-and-potential-spread
+      - FCDO
+    description: >-
+      Outbreak size from exports, deaths and reported cases in one model.
+  - title: "Nowcasts and forecasts of the 2026 Bundibugyo virus outbreak"
+    path: "https://samabbott.co.uk/bdbv-hub-modelling/"
+    repo: seabbs/bdbv-hub-modelling
+    authors:
+      - Sam Abbott
+    year: 2026
+    day: "2026-10-27"
+    venue: "Forecast hub submissions"
+    used:
+      - name: BDBV Modeling Hub
+        url: https://github.com/InsightNet-US/BDBV-Modeling-Hub/tree/main/model-output/seabbs-foundation
+    description: >-
+      Weekly nowcasts and forecasts of cases.

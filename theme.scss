@@ -10,20 +10,14 @@ $line: #e4e1d8 !default;
 $card-bg: #fff !default;
 $card-shadow: rgba(29, 39, 51, 0.08) !default;
 
-// Language and status pill colours. Each tint sets the pill's border and
-// background.
+// Language and status text colours on the software page.
 $lang-r: #276dc3 !default;
 $lang-julia: #9558b2 !default;
 $lang-python: #3572a5 !default;
 $status-experimental: #b45309 !default;
-$status-experimental-tint: #d97706 !default;
 $status-maturing: #1d4ed8 !default;
-$status-maturing-tint: #2563eb !default;
 $status-stable: #15803d !default;
-$status-stable-tint: #16a34a !default;
 $status-inactive: #6b7280 !default;
-$pill-border-alpha: 0.35 !default;
-$lang-border-alpha: 0.4 !default;
 
 $primary: $teal;
 $secondary: $slate;
@@ -67,13 +61,11 @@ $font-size-root: 18px;
 // Small sans text for labels, meta and controls.
 .sans,
 .tag,
-.status-pill,
 .filter-btn,
 .filter-search,
 .filter-count,
 .timeline .when,
 .card-meta,
-.showcase-tags,
 .year-label,
 .listing-date,
 .listing-categories {
@@ -162,7 +154,8 @@ $font-size-root: 18px;
   font-family: $font-family-sans-serif;
   font-size: 0.8rem;
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
   opacity: 0.85;
 }
 .chart-key span::before {
@@ -314,8 +307,7 @@ main .x-card h3 a:hover { color: $brick; }
 }
 
 // Tags and pills.
-.tag,
-.status-pill {
+.tag {
   display: inline-block;
   padding: 0.05rem 0.55rem;
   border: 1px solid $line;
@@ -326,37 +318,18 @@ main .x-card h3 a:hover { color: $brick; }
 .tag-preprint { color: $brick; border-color: rgba($brick, 0.4); }
 .tag-paper { color: $teal; border-color: rgba($teal, 0.4); }
 .tag-workshop { color: $slate; border-color: rgba($slate, 0.4); }
-.lang-R {
-  color: $lang-r;
-  border-color: rgba($lang-r, $lang-border-alpha);
-}
-.lang-Julia {
-  color: $lang-julia;
-  border-color: rgba($lang-julia, $lang-border-alpha);
-}
-.lang-Python {
-  color: $lang-python;
-  border-color: rgba($lang-python, $lang-border-alpha);
-}
-.status-experimental {
-  color: $status-experimental;
-  background: rgba($status-experimental-tint, 0.1);
-  border-color: rgba($status-experimental-tint, $pill-border-alpha);
-}
-.status-maturing {
-  color: $status-maturing;
-  background: rgba($status-maturing-tint, 0.1);
-  border-color: rgba($status-maturing-tint, $pill-border-alpha);
-}
-.status-stable {
+.tag-report {
   color: $status-stable;
-  background: rgba($status-stable-tint, 0.1);
-  border-color: rgba($status-stable-tint, $pill-border-alpha);
+  border-color: rgba($status-stable, 0.4);
 }
-.status-inactive {
-  color: $status-inactive;
-  background: rgba($status-inactive, 0.1);
-}
+.tag-used { color: $slate; border-color: rgba($slate, 0.4); }
+.lang-R { color: $lang-r; }
+.lang-Julia { color: $lang-julia; }
+.lang-Python { color: $lang-python; }
+.status-experimental { color: $status-experimental; }
+.status-maturing { color: $status-maturing; }
+.status-stable { color: $status-stable; }
+.status-inactive { color: $status-inactive; }
 
 // Filters ---------------------------------------------------------------------
 
@@ -392,6 +365,22 @@ main .x-card h3 a:hover { color: $brick; }
   cursor: pointer;
 }
 .filter-btn:hover { border-color: $teal; }
+.filter-select {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid $line;
+  border-radius: 999px;
+  background: $card-bg;
+  color: inherit;
+  font-family: $font-family-sans-serif;
+  font-size: 0.8rem;
+  cursor: pointer;
+  // Long option text, such as full names in the used-by filter, would
+  // otherwise widen the select past the screen.
+  max-width: min(100%, 20rem);
+  text-overflow: ellipsis;
+}
+.filter-select:hover,
+.filter-select:focus { border-color: $teal; }
 .filter-btn.is-active {
   background: $teal;
   border-color: $teal;
@@ -402,6 +391,197 @@ main .x-card h3 a:hover { color: $brick; }
   font-size: 0.8rem;
   opacity: 0.7;
   margin: 0 0 1rem;
+}
+
+// Software page ---------------------------------------------------------------
+
+// Packages are tiles with a logo and name. Details pop up on hover, on
+// keyboard focus, or when a tile is tapped on a touch screen.
+.sw-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1.5rem 1rem;
+  margin: 1.25rem 0 2rem;
+}
+@media (max-width: 640px) {
+  .sw-tiles { grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); }
+}
+.sw-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 0.4rem;
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+  outline: none;
+}
+.sw-tile:hover,
+.sw-tile:focus-within { background: rgba($teal, 0.07); }
+.sw-tile .pkg-logo { width: 84px; height: 84px; }
+.sw-tile .pkg-logo.blank { font-size: 2rem; }
+@media (max-width: 640px) {
+  .sw-tile .pkg-logo { width: 64px; height: 64px; }
+}
+.sw-name {
+  font-size: 0.95rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.sw-stats {
+  margin: -0.3rem 0 0;
+  font-family: $font-family-sans-serif;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: rgba($ink, 0.65);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.5rem;
+}
+.sw-pop {
+  position: absolute;
+  top: calc(100% - 0.4rem);
+  left: 50%;
+  width: min(330px, 90vw);
+  transform: translateX(calc(-50% + var(--shift, 0px)));
+  z-index: 30;
+  padding: 0.9rem 1rem;
+  text-align: left;
+  background: $card-bg;
+  border: 1px solid $line;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  // Hidden pop-ups take no space, so tiles near the edge cannot make the
+  // page scroll sideways.
+  display: none;
+  flex-direction: column;
+  gap: 0.45rem;
+  cursor: auto;
+}
+.sw-tile:hover .sw-pop,
+.sw-tile:focus-within .sw-pop {
+  display: flex;
+}
+.sw-pop h3 { font-size: 1.1rem; margin: 0 !important; }
+.sw-pop p { margin: 0; }
+.sw-pop .desc { font-size: 0.95rem; }
+.sw-pop .card-links { opacity: 0.8; }
+.sw-status-note {
+  font-family: $font-family-sans-serif;
+  font-size: 0.75rem;
+  opacity: 0.65;
+}
+// Dot-separated lines. Every item starts with a dot and the row is shifted
+// left by one dot, so a dot that starts a wrapped line is clipped.
+.sw-summary,
+.sw-pop .card-links { overflow: hidden; }
+.sw-row {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 0.2rem;
+  margin-left: -1rem;
+}
+.sw-row > *::before {
+  content: "·";
+  display: inline-block;
+  width: 1rem;
+  text-align: center;
+  opacity: 0.6;
+}
+.sw-summary {
+  font-family: $font-family-sans-serif;
+  font-size: 0.9rem;
+  margin: 1.25rem 0 0;
+}
+.sw-section[hidden] { display: none; }
+.sw-section h2 { margin-top: 2rem; }
+.sw-note {
+  font-family: $font-family-sans-serif;
+  font-size: 0.75rem;
+  opacity: 0.7;
+  max-width: 50rem;
+}
+
+
+// Analyses page ---------------------------------------------------------------
+
+// Compact cards with a preview of the site, or a title tile without one.
+.an-grid {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}
+.an-section[hidden] { display: none; }
+.an-section h2 { margin-top: 2rem; }
+.an-card { gap: 0.3rem; }
+.an-card h3 { font-size: 1.05rem; }
+.an-thumb {
+  aspect-ratio: 5 / 2;
+  position: relative;
+}
+@media (max-width: 640px) {
+  .an-thumb { aspect-ratio: 4 / 1; }
+}
+// A preview covers the repository name, which shows if it fails to load.
+.an-thumb img {
+  position: absolute;
+  inset: 0;
+}
+// Fixed colours so the white title reads in both themes.
+.an-tile { background: linear-gradient(135deg, #1f6f8b, #4a5899); }
+.an-tile-epiforecasts { background: linear-gradient(135deg, #8f3a2a, #4a5899); }
+.an-tile .thumb-title {
+  font-size: 1.05rem;
+  padding: 0.7rem 0.85rem;
+  overflow-wrap: anywhere;
+}
+.an-owner {
+  display: block;
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+.an-card .desc {
+  font-size: 0.92rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.an-stats { gap: 0.2rem 0.6rem; }
+.tag-realtime {
+  color: $brick;
+  border-color: rgba($brick, 0.4);
+  font-size: 0.7rem;
+}
+.an-kind {
+  opacity: 0.75;
+  font-size: 0.7rem;
+}
+.an-topics {
+  opacity: 0.65;
+  margin-left: 0.4rem;
+}
+// Dot-separated summary. Every item starts with a dot and the row is
+// shifted left by one dot, so a dot that starts a wrapped line is clipped.
+.an-summary {
+  overflow: hidden;
+  font-family: $font-family-sans-serif;
+  font-size: 0.9rem;
+  margin: 1.25rem 0 0;
+}
+.an-row {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 0.2rem;
+  margin-left: -1rem;
+}
+.an-row > *::before {
+  content: "·";
+  display: inline-block;
+  width: 1rem;
+  text-align: center;
+  opacity: 0.6;
 }
 
 // Publication list ------------------------------------------------------------
@@ -433,6 +613,17 @@ main .x-card h3 a:hover { color: $brick; }
   text-decoration: none;
 }
 .pub a.pub-title:hover { color: $teal; }
+.pub .pub-desc {
+  font-size: 0.88rem;
+  opacity: 0.8;
+  margin-top: 0.15rem;
+}
+.pub .pub-used {
+  font-family: $font-family-sans-serif;
+  font-size: 0.8rem;
+  opacity: 0.7;
+  margin-top: 0.15rem;
+}
 .pub .pub-meta {
   font-family: $font-family-sans-serif;
   font-size: 0.78rem;
@@ -589,6 +780,17 @@ main h2::after {
 .pub-chart .year-bar:focus rect { opacity: 0.8; }
 .year-anchor { scroll-margin-top: 6.5rem; }
 
+// Per-package counts link to their source but stay quiet until hovered.
+// Same number of classes as the main link rule, so these win.
+main a.sw-metric:not(.btn):not(.anchorjs-link):not(.filter-btn) {
+  color: inherit;
+  text-decoration: none;
+}
+main a.sw-metric:not(.btn):not(.anchorjs-link):not(.filter-btn):hover {
+  color: $brick;
+  text-decoration: underline;
+}
+
 // Citation counts on each paper link to the citing works but stay quiet.
 main a.cites:not(.btn):not(.anchorjs-link):not(.filter-btn) {
   font-family: $font-family-sans-serif;
@@ -600,3 +802,29 @@ main a.cites:not(.btn):not(.anchorjs-link):not(.filter-btn):hover {
   color: $brick;
   text-decoration: underline;
 }
+
+// Used-by tags link to the evidence of that use but keep the tag look.
+main a.tag-used:not(.btn):not(.anchorjs-link):not(.filter-btn) {
+  color: $slate;
+  text-decoration: none;
+}
+main a.tag-used:not(.btn):not(.anchorjs-link):not(.filter-btn):hover {
+  border-color: $slate;
+  text-decoration: underline;
+}
+
+// Chips for multi-select filters, each removing its pick.
+.filter-chips {
+  display: contents;
+}
+.filter-chip {
+  font-family: $font-family-sans-serif;
+  font-size: 0.8rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid $teal;
+  border-radius: 999px;
+  background: rgba($teal, 0.1);
+  color: inherit;
+  cursor: pointer;
+}
+.filter-chip:hover { border-color: $brick; color: $brick; }

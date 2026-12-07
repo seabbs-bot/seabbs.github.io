@@ -44,3 +44,11 @@
   where: University of Bristol
   path: https://www.bristol.ac.uk
   description: "[Modelling BCG vaccination in the UK: what is the impact of changing policy?](https://samabbott.co.uk/thesis/)"
+- when: 2014 to 2015
+  title: MSc Advanced Mathematical Biology
+  where: University of York
+  path: https://www.york.ac.uk
+- when: 2010 to 2014
+  title: MMath Mathematics
+  where: Durham University
+  path: https://www.durham.ac.uk
