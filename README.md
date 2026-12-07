@@ -37,3 +37,9 @@ Both are made from `_includes/nowcast.html`, so remake them after changing the a
 ```sh
 ./scripts/make-share-images.py
 ```
+
+## Previews of pull requests
+
+Each pull request opened by seabbs or seabbs-bot gets a preview at `https://samabbott.co.uk/pr-preview/pr-<number>/`, linked in a comment on the pull request.
+The build runs without write access, and `.github/workflows/pr-preview.yaml` then publishes only the built pages.
+Previews are removed when the pull request closes, and `robots.txt` keeps them out of search engines.

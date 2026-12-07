@@ -1,0 +1,34 @@
+name: PR preview cleanup
+
+# Remove a PR's preview from gh-pages when the PR closes. This uses
+# pull_request_target so it can push, and never checks out the PR's code.
+
+on:
+  pull_request_target:
+    types: [closed]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out gh-pages
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+
+      - name: Remove the preview
+        run: |
+          dir="pr-preview/pr-${{ github.event.number }}"
+          [ -d "$dir" ] || exit 0
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git rm -rq "$dir"
+          git commit -m "Remove preview for PR #${{ github.event.number }}"
+          git push origin gh-pages

@@ -1,0 +1,103 @@
+name: PR preview
+
+# Publish the site built for a pull request to
+# https://samabbott.co.uk/pr-preview/pr-<number>/ and link it in a comment.
+#
+# The build runs in "Build and deploy website" without write access, as PRs
+# come from forks. This workflow runs afterwards in this repository, takes
+# only the built pages (never the PR's code), and only for PRs opened by
+# seabbs or seabbs-bot, so nobody else can publish pages on the domain.
+
+on:
+  workflow_run:
+    workflows: ["Build and deploy website"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the PR number
+        uses: actions/download-artifact@v4
+        with:
+          name: pr
+          path: pr
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check the PR
+        id: pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          number=$(tr -dc '0-9' < pr/number)
+          author=$(gh api "repos/${{ github.repository }}/pulls/$number" --jq .user.login)
+          state=$(gh api "repos/${{ github.repository }}/pulls/$number" --jq .state)
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          if [ "$state" = "open" ] && { [ "$author" = "seabbs" ] || [ "$author" = "seabbs-bot" ]; }; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No preview for PR $number by $author ($state)"
+          fi
+
+      - name: Download the built site
+        if: steps.pr.outputs.ok == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: website
+          path: site
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check out gh-pages
+        if: steps.pr.outputs.ok == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: pages
+
+      - name: Publish the preview
+        if: steps.pr.outputs.ok == 'true'
+        run: |
+          dir="pages/pr-preview/pr-${{ steps.pr.outputs.number }}"
+          rm -rf "$dir"
+          mkdir -p "$dir"
+          cp -r site/. "$dir"/
+          cd pages
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add pr-preview
+          git commit -m "Preview for PR #${{ steps.pr.outputs.number }}" || exit 0
+          git push origin gh-pages
+
+      - name: Comment with the link
+        if: steps.pr.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          number=${{ steps.pr.outputs.number }}
+          url="https://samabbott.co.uk/pr-preview/pr-$number/"
+          sha="${{ github.event.workflow_run.head_sha }}"
+          body="Preview of this PR: $url
+
+          Built from ${sha:0:7}. It can take a minute or two to appear after GitHub Pages deploys, and it is removed when the PR closes."
+          marker="Preview of this PR:"
+          id=$(gh api "repos/${{ github.repository }}/issues/$number/comments" --paginate \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh api "repos/${{ github.repository }}/issues/$number/comments" -f body="$body" > /dev/null
+          fi
