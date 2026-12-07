@@ -109,7 +109,7 @@ const released = (pkg) => pkg.version ?
   <span title="<%- tips.downloads %>, summed across packages"><%- fmt(summary.downloads) %> CRAN downloads</span>
 <% } %>
 <% if (summary.downloaders) { %>
-  <span title="<%- tips.downloaders %>, summed across packages"><%- fmt(summary.downloaders) %> Julia downloaders</span>
+  <span title="<%- tips.downloaders %>, summed across packages"><%- fmt(summary.downloaders) %> Julia installs</span>
 <% } %>
 <% if (summary.people) { %>
   <span title="<%- tips.people %> on any package listed here"><%- fmt(summary.people) %> people opened issues or pull requests</span>
@@ -180,7 +180,7 @@ const released = (pkg) => pkg.version ?
 <% if (pkg.downloads) { %>
       <span><%- compact(pkg.downloads) %> downloads</span>
 <% } else if (pkg.downloaders) { %>
-      <span><%- compact(pkg.downloaders) %> downloaders</span>
+      <span><%- compact(pkg.downloaders) %> installs</span>
 <% } %>
 <% if (yearsLabel(pkg)) { %>
       <span title="Time maintained, from the repository's creation to its latest commit, or last release if archived"><%- yearsLabel(pkg) %></span>
@@ -214,7 +214,7 @@ const released = (pkg) => pkg.version ?
         <a class="sw-metric" href="https://cran.r-project.org/package=<%- pkg.title %>" title="<%- tips.downloads %>"><%- fmt(pkg.downloads) %> downloads</a>
 <% } %>
 <% if (pkg.downloaders) { %>
-        <a class="sw-metric" href="https://juliahub.com/ui/Packages/General/<%- pkg.title.replace(/\.jl$/, "") %>" title="<%- tips.downloaders %>"><%- fmt(pkg.downloaders) %> downloaders</a>
+        <a class="sw-metric" href="https://juliahub.com/ui/Packages/General/<%- pkg.title.replace(/\.jl$/, "") %>" title="<%- tips.downloaders %>"><%- fmt(pkg.downloaders) %> installs</a>
 <% } %>
 <% if (pkg.people) { %>
         <a class="sw-metric" href="https://github.com/<%- pkg.repo %>/issues?q=" title="<%- tips.people %>"><%- fmt(pkg.people) %> <%- pkg.people === 1 ? "person" : "people" %></a>
