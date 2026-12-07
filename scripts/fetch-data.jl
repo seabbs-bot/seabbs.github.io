@@ -176,14 +176,25 @@ const KEEP_TYPES = Set(["article", "preprint", "review", "letter",
 
 norm(title) = first(replace(lowercase(something(title, "")), r"[^a-z0-9]" => ""), 90)
 
+ordinal(n) = n % 100 in 11:13 ? "$(n)th" :
+             string(n, Base.get(Dict(1 => "st", 2 => "nd", 3 => "rd"), n % 10, "th"))
+
+"""
+Short author list that does not misstate my position.
+Up to four authors are all listed. Otherwise the first three are shown,
+and if I am not among them my place is stated, or shown last if I am last.
+"""
 function short_authors(authorships)
     names = [last(split(something(val(a["author"], "display_name"), "?")))
              for a in authorships]
     me = findfirst(a -> endswith(something(val(a["author"], "id"), ""),
             OPENALEX_AUTHOR), authorships)
-    length(names) <= 4 && return join(names, ", ")
-    tail = me !== nothing && me >= 4 ? ", ... Abbott" : ", et al."
-    return join(names[1:3], ", ") * tail
+    n = length(names)
+    n <= 4 && return join(names, ", ")
+    head = join(names[1:3], ", ")
+    (me === nothing || me <= 3) && return head * ", et al."
+    me == n && return head * ", ..., Abbott"
+    return head * ", et al. (Abbott $(ordinal(me)) of $n)"
 end
 
 """

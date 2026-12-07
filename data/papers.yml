@@ -16,7 +16,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W7242233086"
 - title: "Bayesian generative modeling for heterogeneous wastewater data applied to COVID-19 forecasting"
   path: "https://doi.org/10.1371/journal.pone.0363541"
-  authors: "Johnson, Yon, Brand, ... Abbott"
+  authors: "Johnson, Yon, Brand, et al. (Abbott 15th of 16)"
   year: 2026
   day: "2026-11-24"
   type: "paper"
@@ -49,7 +49,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W7221650937"
 - title: "A within-host-informed event-time framework linking epidemiological delay distributions"
   path: "https://doi.org/10.64898/2026.09.21.26363521"
-  authors: "Jamieson, Park, Ainslie, ... Abbott"
+  authors: "Jamieson, Park, Ainslie, ..., Abbott"
   year: 2026
   day: "2026-09-26"
   type: "preprint"
@@ -60,7 +60,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W7214442602"
 - title: "Assessing human judgment forecasts in the rapid spread of the mpox outbreak: insights and challenges for pandemic preparedness"
   path: "https://doi.org/10.1186/s12879-026-13621-y"
-  authors: "McAndrew, Majumder, Lover, ... Abbott"
+  authors: "McAndrew, Majumder, Lover, et al. (Abbott 9th of 13)"
   year: 2026
   day: "2026-06-11"
   type: "paper"
@@ -71,7 +71,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4395443280"
 - title: "Baseline nowcasting methods for handling delays in epidemiological data"
   path: "https://doi.org/10.12688/wellcomeopenres.25027.2"
-  authors: "Johnson, Tang, Tyszka, ... Abbott"
+  authors: "Johnson, Tang, Tyszka, ..., Abbott"
   year: 2025
   day: "2025-11-05"
   type: "paper"
@@ -82,7 +82,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4415926979"
 - title: "Improving modelling for epidemic response: a progress update from a community of UK infectious disease modellers"
   path: "https://doi.org/10.1098/rsfs.2025.0007"
-  authors: "Sherratt, Carnegie, Kucharski, ... Abbott"
+  authors: "Sherratt, Carnegie, Kucharski, ..., Abbott"
   year: 2025
   day: "2025-09-26"
   type: "paper"
@@ -93,7 +93,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4414547934"
 - title: "The influence of model structure and geographic specificity on predictive accuracy among European COVID-19 forecasts"
   path: "https://doi.org/10.1101/2025.04.10.25325611"
-  authors: "Sherratt, Grah, Prasse, ... Abbott"
+  authors: "Sherratt, Grah, Prasse, et al. (Abbott 6th of 7)"
   year: 2025
   day: "2025-04-11"
   type: "preprint"
@@ -115,7 +115,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4405807569"
 - title: "EpiFusion: Joint inference of the effective reproduction number by integrating phylodynamic and epidemiological modelling with particle filtering"
   path: "https://doi.org/10.1371/journal.pcbi.1012528"
-  authors: "Judge, Vaughan, Russell, ... Abbott"
+  authors: "Judge, Vaughan, Russell, et al. (Abbott 4th of 8)"
   year: 2024
   day: "2024-11-11"
   type: "paper"
@@ -126,7 +126,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4404238348"
 - title: "Best practices for estimating and reporting epidemiological delay distributions of infectious diseases"
   path: "https://doi.org/10.1371/journal.pcbi.1012520"
-  authors: "Charniga, Park, Akhmetzhanov, ... Abbott"
+  authors: "Charniga, Park, Akhmetzhanov, ..., Abbott"
   year: 2024
   day: "2024-10-28"
   type: "paper"
@@ -148,7 +148,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4394841077"
 - title: "Characterising information gains and losses when collecting multiple epidemic model outputs"
   path: "https://doi.org/10.1016/j.epidem.2024.100765"
-  authors: "Sherratt, Srivastava, Ainslie, ... Abbott"
+  authors: "Sherratt, Srivastava, Ainslie, et al. (Abbott 24th of 29)"
   year: 2024
   day: "2024-03-26"
   type: "paper"
@@ -170,7 +170,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4391343578"
 - title: "Estimating epidemiological delay distributions for infectious diseases"
   path: "https://doi.org/10.1101/2024.01.12.24301247"
-  authors: "Park, Akhmetzhanov, Charniga, ... Abbott"
+  authors: "Park, Akhmetzhanov, Charniga, ..., Abbott"
   year: 2024
   day: "2024-01-13"
   type: "preprint"
@@ -181,7 +181,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4390837495"
 - title: "Improving modelling for epidemic responses: reflections from members of the UK infectious disease modelling community on their experiences during the COVID-19 pandemic"
   path: "https://doi.org/10.12688/wellcomeopenres.19601.1"
-  authors: "Sherratt, Carnegie, Kucharski, ... Abbott"
+  authors: "Sherratt, Carnegie, Kucharski, ..., Abbott"
   year: 2024
   day: "2024-01-08"
   type: "paper"
@@ -203,7 +203,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4389167904"
 - title: "Why are different estimates of the effective reproductive number so different? A case study on COVID-19 in Germany"
   path: "https://doi.org/10.1371/journal.pcbi.1011653"
-  authors: "Brockhaus, Wolffram, Stadler, ... Abbott"
+  authors: "Brockhaus, Wolffram, Stadler, et al. (Abbott 14th of 15)"
   year: 2023
   day: "2023-11-27"
   type: "paper"
@@ -292,7 +292,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4377232480"
 - title: "Predictive performance of multi-model ensemble forecasts of COVID-19 across European nations"
   path: "https://doi.org/10.7554/elife.81916"
-  authors: "Sherratt, Gruson, Grah, ... Abbott"
+  authors: "Sherratt, Gruson, Grah, et al. (Abbott 10th of 100)"
   year: 2023
   day: "2023-04-21"
   type: "paper"
@@ -325,7 +325,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4309756861"
 - title: "National and subnational short-term forecasting of COVID-19 in Germany and Poland during early 2021"
   path: "https://doi.org/10.1038/s43856-022-00191-8"
-  authors: "Bracher, Wolffram, Deuschel, ... Abbott"
+  authors: "Bracher, Wolffram, Deuschel, et al. (Abbott 7th of 42)"
   year: 2022
   day: "2022-10-31"
   type: "paper"
@@ -380,7 +380,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4297889824"
 - title: "Simulating respiratory disease transmission within and between classrooms to assess pandemic management strategies at schools"
   path: "https://doi.org/10.1073/pnas.2203019119"
-  authors: "Endo, Group, Uchida, ... Abbott"
+  authors: "Endo, Group, Uchida, et al. (Abbott 22nd of 49)"
   year: 2022
   day: "2022-09-08"
   type: "paper"
@@ -391,7 +391,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4295088242"
 - title: "The association of COVID-19 incidence with temperature, humidity, and UV radiation – A global multi-city analysis"
   path: "https://doi.org/10.1016/j.scitotenv.2022.158636"
-  authors: "Nottmeyer, Armstrong, Lowe, ... Abbott"
+  authors: "Nottmeyer, Armstrong, Lowe, et al. (Abbott 4th of 40)"
   year: 2022
   day: "2022-09-07"
   type: "paper"
@@ -402,7 +402,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4295015662"
 - title: "Modelling the medium-term dynamics of SARS-CoV-2 transmission in England in the Omicron era"
   path: "https://doi.org/10.1038/s41467-022-32404-y"
-  authors: "Barnard, Davies, Munday, ... Abbott"
+  authors: "Barnard, Davies, Munday, et al. (Abbott 43rd of 60)"
   year: 2022
   day: "2022-08-19"
   type: "paper"
@@ -424,7 +424,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4289261700"
 - title: "Early human judgment forecasts of human monkeypox, May 2022"
   path: "https://doi.org/10.1016/s2589-7500(22)00127-3"
-  authors: "McAndrew, Majumder, Lover, ... Abbott"
+  authors: "McAndrew, Majumder, Lover, et al. (Abbott 10th of 13)"
   year: 2022
   day: "2022-07-07"
   type: "paper"
@@ -435,7 +435,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4284881001"
 - title: "The contribution of hospital-acquired infections to the COVID-19 epidemic in England in the first half of 2020"
   path: "https://doi.org/10.1186/s12879-022-07490-4"
-  authors: "Knight, Pham, Stimson, ... Abbott"
+  authors: "Knight, Pham, Stimson, et al. (Abbott 15th of 58)"
   year: 2022
   day: "2022-06-18"
   type: "paper"
@@ -457,7 +457,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4283010570"
 - title: "Human judgment forecasts of human monkeypox transmission and burden in non-endemic countries"
   path: "https://doi.org/10.31219/osf.io/xdt4k"
-  authors: "McAndrew, Majumder, Lover, ... Abbott"
+  authors: "McAndrew, Majumder, Lover, et al. (Abbott 10th of 13)"
   year: 2022
   day: "2022-05-27"
   type: "preprint"
@@ -468,7 +468,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4281984810"
 - title: "Transmission dynamics of SARS-CoV-2 in a strictly-Orthodox Jewish community in the UK"
   path: "https://doi.org/10.1038/s41598-022-12517-6"
-  authors: "Waites, Pearson, Gaskell, ... Abbott"
+  authors: "Waites, Pearson, Gaskell, et al. (Abbott 17th of 73)"
   year: 2022
   day: "2022-05-20"
   type: "paper"
@@ -479,7 +479,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4281262084"
 - title: "The impact of COVID-19 vaccination in prisons in England and Wales: a metapopulation model"
   path: "https://doi.org/10.1186/s12889-022-13219-4"
-  authors: "McCarthy, O’Mara, Leeuwen, ... Abbott"
+  authors: "McCarthy, O’Mara, Leeuwen, et al. (Abbott 28th of 50)"
   year: 2022
   day: "2022-05-18"
   type: "paper"
@@ -490,7 +490,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4280548519"
 - title: "Evaluating Forecasts with scoringutils in R"
   path: "https://doi.org/10.48550/arxiv.2205.07090"
-  authors: "Bosse, Gruson, Cori, ... Abbott"
+  authors: "Bosse, Gruson, Cori, ..., Abbott"
   year: 2022
   day: "2022-05-14"
   type: "preprint"
@@ -501,7 +501,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4280638975"
 - title: "Using high-resolution contact networks to evaluate SARS-CoV-2 transmission and control in large-scale multi-day events"
   path: "https://doi.org/10.1038/s41467-022-29522-y"
-  authors: "Pung, Firth, Spurgin, ... Abbott"
+  authors: "Pung, Firth, Spurgin, et al. (Abbott 37th of 62)"
   year: 2022
   day: "2022-04-12"
   type: "paper"
@@ -545,7 +545,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4226374971"
 - title: "Measuring the effects of COVID-19-related disruption on dengue transmission in southeast Asia and Latin America: a statistical modelling study"
   path: "https://doi.org/10.1016/s1473-3099(22)00025-1"
-  authors: "Chen, Li, Lourenço, ... Abbott"
+  authors: "Chen, Li, Lourenço, et al. (Abbott 11th of 59)"
   year: 2022
   day: "2022-03-02"
   type: "paper"
@@ -578,7 +578,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4210823650"
 - title: "Characterising within-hospital SARS-CoV-2 transmission events using epidemiological and viral genomic data across two pandemic waves"
   path: "https://doi.org/10.1038/s41467-022-28291-y"
-  authors: "Lindsey, Villabona‐Arenas, Campbell, ... Abbott"
+  authors: "Lindsey, Villabona‐Arenas, Campbell, et al. (Abbott 54th of 59)"
   year: 2022
   day: "2022-02-03"
   type: "paper"
@@ -600,7 +600,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4206542015"
 - title: "Unexposed populations and potential COVID-19 hospitalisations and deaths in European countries as per data up to 21 November 2021"
   path: "https://doi.org/10.2807/1560-7917.es.2022.27.1.2101038"
-  authors: "Chapman, Barnard, Russell, ... Abbott"
+  authors: "Chapman, Barnard, Russell, et al. (Abbott 4th of 7)"
   year: 2022
   day: "2022-01-06"
   type: "paper"
@@ -622,7 +622,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4206627327"
 - title: "Bounding the levels of transmissibility & immune evasion of the Omicron variant in South Africa"
   path: "https://doi.org/10.1101/2021.12.19.21268038"
-  authors: "Pearson, Silal, Li, ... Abbott"
+  authors: "Pearson, Silal, Li, et al. (Abbott 6th of 21)"
   year: 2021
   day: "2021-12-21"
   type: "preprint"
@@ -633,7 +633,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W4200413446"
 - title: "Tracking the emergence of disparities in the subnational spread of COVID-19 in Brazil using an online application for real-time data visualisation: A longitudinal analysis"
   path: "https://doi.org/10.1016/j.lana.2021.100119"
-  authors: "Mee, Alexander, Mayaud, ... Abbott"
+  authors: "Mee, Alexander, Mayaud, et al. (Abbott 5th of 13)"
   year: 2021
   day: "2021-12-09"
   type: "paper"
@@ -677,7 +677,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3202627776"
 - title: "Contact tracing is an imperfect tool for controlling COVID-19 transmission and relies on population adherence"
   path: "https://doi.org/10.1038/s41467-021-25531-5"
-  authors: "Davis, Lucas, Borlase, ... Abbott"
+  authors: "Davis, Lucas, Borlase, et al. (Abbott 5th of 62)"
   year: 2021
   day: "2021-09-13"
   type: "paper"
@@ -688,7 +688,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3193440959"
 - title: "Estimating the impact of reopening schools on the reproduction number of SARS-CoV-2 in England, using weekly contact survey data"
   path: "https://doi.org/10.1186/s12916-021-02107-0"
-  authors: "Munday, Jarvis, Gimma, ... Abbott"
+  authors: "Munday, Jarvis, Gimma, et al. (Abbott 46th of 49)"
   year: 2021
   day: "2021-09-10"
   type: "paper"
@@ -699,7 +699,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3135176207"
 - title: "A pre-registered short-term forecasting study of COVID-19 in Germany and Poland during the second wave"
   path: "https://doi.org/10.1038/s41467-021-25207-0"
-  authors: "Bracher, Wolffram, Deuschel, ... Abbott"
+  authors: "Bracher, Wolffram, Deuschel, et al. (Abbott 47th of 100)"
   year: 2021
   day: "2021-08-27"
   type: "paper"
@@ -710,7 +710,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3196188801"
 - title: "SARS-CoV-2 infection risk during delivery of childhood vaccination campaigns: a modelling study"
   path: "https://doi.org/10.1186/s12916-021-02072-8"
-  authors: "Procter, Abbas, Flasche, ... Abbott"
+  authors: "Procter, Abbas, Flasche, et al. (Abbott 40th of 57)"
   year: 2021
   day: "2021-08-12"
   type: "paper"
@@ -721,7 +721,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3190491770"
 - title: "covidregionaldata: Subnational data for COVID-19 epidemiology"
   path: "https://doi.org/10.21105/joss.03290"
-  authors: "Palmer, Sherratt, Martin-Nielsen, ... Abbott"
+  authors: "Palmer, Sherratt, Martin-Nielsen, ..., Abbott"
   year: 2021
   day: "2021-07-05"
   type: "paper"
@@ -755,7 +755,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3164877493|W3161111007"
 - title: "Implications of the school-household network structure on SARS-CoV-2 transmission under school reopening strategies in England"
   path: "https://doi.org/10.1038/s41467-021-22213-0"
-  authors: "Munday, Sherratt, Meakin, ... Abbott"
+  authors: "Munday, Sherratt, Meakin, et al. (Abbott 7th of 49)"
   year: 2021
   day: "2021-03-29"
   type: "paper"
@@ -788,7 +788,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3139399838"
 - title: "The potential health and economic value of SARS-CoV-2 vaccination alongside physical distancing in the UK: a transmission model-based future scenario analysis and economic evaluation"
   path: "https://doi.org/10.1016/s1473-3099(21)00079-7"
-  authors: "Sandmann, Davies, Vassall, ... Abbott"
+  authors: "Sandmann, Davies, Vassall, et al. (Abbott 42nd of 51)"
   year: 2021
   day: "2021-03-20"
   type: "paper"
@@ -810,7 +810,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3134208712"
 - title: "Global and national estimates of the number of healthcare workers at high risk of SARS-CoV-2 infection"
   path: "https://doi.org/10.1016/j.jhin.2021.02.012"
-  authors: "McCarthy, Sandmann, Eggo, ... Abbott"
+  authors: "McCarthy, Sandmann, Eggo, et al. (Abbott 14th of 52)"
   year: 2021
   day: "2021-02-21"
   type: "paper"
@@ -821,7 +821,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3131637799"
 - title: "Quarantine and testing strategies in contact tracing for SARS-CoV-2: a modelling study"
   path: "https://doi.org/10.1016/s2468-2667(20)30308-x"
-  authors: "Quilty, Clifford, Hellewell, ... Abbott"
+  authors: "Quilty, Clifford, Hellewell, et al. (Abbott 44th of 50)"
   year: 2021
   day: "2021-01-21"
   type: "paper"
@@ -843,7 +843,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3173817338"
 - title: "Practical considerations for measuring the effective reproductive number, Rt"
   path: "https://doi.org/10.1371/journal.pcbi.1008409"
-  authors: "Gostic, McGough, Baskerville, ... Abbott"
+  authors: "Gostic, McGough, Baskerville, et al. (Abbott 4th of 25)"
   year: 2020
   day: "2020-12-10"
   type: "paper"
@@ -865,7 +865,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3102097060"
 - title: "Reconstructing the early global dynamics of under-ascertained COVID-19 cases and infections"
   path: "https://doi.org/10.1186/s12916-020-01790-9"
-  authors: "Russell, Golding, Hellewell, ... Abbott"
+  authors: "Russell, Golding, Hellewell, et al. (Abbott 4th of 53)"
   year: 2020
   day: "2020-10-22"
   type: "paper"
@@ -876,7 +876,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3093931808"
 - title: "Response strategies for COVID-19 epidemics in African settings: a mathematical modelling study"
   path: "https://doi.org/10.1186/s12916-020-01789-2"
-  authors: "Zandvoort, Jarvis, Pearson, ... Abbott"
+  authors: "Zandvoort, Jarvis, Pearson, et al. (Abbott 27th of 47)"
   year: 2020
   day: "2020-10-14"
   type: "paper"
@@ -887,7 +887,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3091897486"
 - title: "Changing travel patterns in China during the early stages of the COVID-19 pandemic"
   path: "https://doi.org/10.1038/s41467-020-18783-0"
-  authors: "Gibbs, Liu, Pearson, ... Abbott"
+  authors: "Gibbs, Liu, Pearson, et al. (Abbott 25th of 49)"
   year: 2020
   day: "2020-10-06"
   type: "paper"
@@ -898,7 +898,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3092351497"
 - title: "The impact of COVID-19 control measures on social contacts and transmission in Kenyan informal settlements"
   path: "https://doi.org/10.1186/s12916-020-01779-4"
-  authors: "Quaife, Zandvoort, Gimma, ... Abbott"
+  authors: "Quaife, Zandvoort, Gimma, et al. (Abbott 31st of 58)"
   year: 2020
   day: "2020-10-05"
   type: "paper"
@@ -909,7 +909,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3089764777"
 - title: "The contribution of asymptomatic SARS-CoV-2 infections to transmission on the Diamond Princess cruise ship"
   path: "https://doi.org/10.7554/elife.58699"
-  authors: "Emery, Russell, Liu, ... Abbott"
+  authors: "Emery, Russell, Liu, et al. (Abbott 22nd of 48)"
   year: 2020
   day: "2020-08-24"
   type: "paper"
@@ -920,7 +920,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3080956330"
 - title: "The effect of travel restrictions on the geographical spread of COVID-19 between large cities in China: a modelling study"
   path: "https://doi.org/10.1186/s12916-020-01712-9"
-  authors: "Quilty, Diamond, Liu, ... Abbott"
+  authors: "Quilty, Diamond, Liu, et al. (Abbott 22nd of 37)"
   year: 2020
   day: "2020-08-19"
   type: "paper"
@@ -931,7 +931,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3049457945"
 - title: "Early analysis of the Australian COVID-19 epidemic"
   path: "https://doi.org/10.7554/elife.58785"
-  authors: "Price, Shearer, Meehan, ... Abbott"
+  authors: "Price, Shearer, Meehan, et al. (Abbott 11th of 13)"
   year: 2020
   day: "2020-08-13"
   type: "paper"
@@ -942,7 +942,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3048715833"
 - title: "Using a real-world network to model localized COVID-19 control strategies"
   path: "https://doi.org/10.1038/s41591-020-1036-8"
-  authors: "Firth, Hellewell, Klepac, ... Abbott"
+  authors: "Firth, Hellewell, Klepac, et al. (Abbott 33rd of 51)"
   year: 2020
   day: "2020-08-07"
   type: "paper"
@@ -953,7 +953,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3048238828"
 - title: "Routine childhood immunisation during the COVID-19 pandemic in Africa: a benefit–risk analysis of health benefits versus excess risk of SARS-CoV-2 infection"
   path: "https://doi.org/10.1016/s2214-109x(20)30308-9"
-  authors: "Abbas, Procter, Zandvoort, ... Abbott"
+  authors: "Abbas, Procter, Zandvoort, et al. (Abbott 35th of 46)"
   year: 2020
   day: "2020-07-17"
   type: "paper"
@@ -964,7 +964,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3042434201"
 - title: "Age-dependent effects in the transmission and control of COVID-19 epidemics"
   path: "https://doi.org/10.1038/s41591-020-0962-9"
-  authors: "Davies, Klepac, Liu, ... Abbott"
+  authors: "Davies, Klepac, Liu, et al. (Abbott 20th of 27)"
   year: 2020
   day: "2020-06-16"
   type: "paper"
@@ -975,7 +975,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3034304416"
 - title: "Effectiveness of isolation, testing, contact tracing, and physical distancing on reducing transmission of SARS-CoV-2 in different settings: a mathematical modelling study"
   path: "https://doi.org/10.1016/s1473-3099(20)30457-6"
-  authors: "Kucharski, Klepac, Conlan, ... Abbott"
+  authors: "Kucharski, Klepac, Conlan, et al. (Abbott 48th of 51)"
   year: 2020
   day: "2020-06-16"
   type: "paper"
@@ -986,7 +986,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3035693076"
 - title: "Global, regional, and national estimates of the population at increased risk of severe COVID-19 due to underlying health conditions in 2020: a modelling study"
   path: "https://doi.org/10.1016/s2214-109x(20)30264-3"
-  authors: "Clark, Jit, Warren‐Gash, ... Abbott"
+  authors: "Clark, Jit, Warren‐Gash, et al. (Abbott 50th of 55)"
   year: 2020
   day: "2020-06-15"
   type: "paper"
@@ -997,7 +997,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3034823740"
 - title: "Effects of non-pharmaceutical interventions on COVID-19 cases, deaths, and demand for hospital services in the UK: a modelling study"
   path: "https://doi.org/10.1016/s2468-2667(20)30133-x"
-  authors: "Davies, Kucharski, Eggo, ... Abbott"
+  authors: "Davies, Kucharski, Eggo, et al. (Abbott 17th of 36)"
   year: 2020
   day: "2020-06-02"
   type: "paper"
@@ -1019,7 +1019,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3031202235"
 - title: "Estimating number of cases and spread of coronavirus disease (COVID-19) using critical care admissions, United Kingdom, February to March 2020"
   path: "https://doi.org/10.2807/1560-7917.es.2020.25.18.2000632"
-  authors: "Jit, Jombart, Nightingale, ... Abbott"
+  authors: "Jit, Jombart, Nightingale, et al. (Abbott 5th of 6)"
   year: 2020
   day: "2020-05-07"
   type: "paper"
@@ -1030,7 +1030,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3020875479"
 - title: "Inferring the number of COVID-19 cases from recently reported deaths"
   path: "https://doi.org/10.12688/wellcomeopenres.15786.1"
-  authors: "Jombart, Zandvoort, Russell, ... Abbott"
+  authors: "Jombart, Zandvoort, Russell, et al. (Abbott 6th of 15)"
   year: 2020
   day: "2020-04-27"
   type: "paper"
@@ -1063,7 +1063,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3015158199"
 - title: "Estimating the infection and case fatality ratio for coronavirus disease (COVID-19) using age-adjusted data from the outbreak on the Diamond Princess cruise ship, February 2020"
   path: "https://doi.org/10.2807/1560-7917.es.2020.25.12.2000256"
-  authors: "Russell, Hellewell, Jarvis, ... Abbott"
+  authors: "Russell, Hellewell, Jarvis, et al. (Abbott 5th of 11)"
   year: 2020
   day: "2020-03-26"
   type: "paper"
@@ -1074,7 +1074,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3012883349"
 - title: "The effect of control strategies to reduce social mixing on outcomes of the COVID-19 epidemic in Wuhan, China: a modelling study"
   path: "https://doi.org/10.1016/s2468-2667(20)30073-6"
-  authors: "Prem, Liu, Russell, ... Abbott"
+  authors: "Prem, Liu, Russell, et al. (Abbott 11th of 26)"
   year: 2020
   day: "2020-03-25"
   type: "paper"
@@ -1085,7 +1085,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W3012789146"
 - title: "Early dynamics of transmission and control of COVID-19: a mathematical modelling study"
   path: "https://doi.org/10.1016/s1473-3099(20)30144-4"
-  authors: "Kucharski, Russell, Diamond, ... Abbott"
+  authors: "Kucharski, Russell, Diamond, et al. (Abbott 20th of 22)"
   year: 2020
   day: "2020-03-11"
   type: "paper"
@@ -1151,7 +1151,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W2915085648"
 - title: "Incarceration history and risk of HIV and hepatitis C virus acquisition among people who inject drugs: a systematic review and meta-analysis"
   path: "https://doi.org/10.1016/s1473-3099(18)30469-9"
-  authors: "Stone, Fraser, Lim, ... Abbott"
+  authors: "Stone, Fraser, Lim, et al. (Abbott 8th of 43)"
   year: 2018
   day: "2018-10-29"
   type: "paper"
@@ -1162,7 +1162,7 @@
   cited-by: "https://openalex.org/works?filter=cites:W2884203623"
 - title: "A systematic review and meta-analysis on the incubation period of Campylobacteriosis"
   path: "https://doi.org/10.1017/s0950268817001303"
-  authors: "Awofisayo-Okuyelu, Hall, Adak, ... Abbott"
+  authors: "Awofisayo-Okuyelu, Hall, Adak, et al. (Abbott 5th of 6)"
   year: 2017
   day: "2017-07-03"
   type: "paper"
