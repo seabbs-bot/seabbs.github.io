@@ -11,6 +11,8 @@ project:
     - images/share-card.png
     - images/outbreak.gif
     - images/outbreak-dark.gif
+    - images/outbreak.webp
+    - images/outbreak-dark.webp
     - BDBVHubRenewal/
     - epidemic-imputation-demonstration/
 
