@@ -37,18 +37,15 @@ const sy = (n) => (n / max) * (H - 2 * pad);
 <p class="chart-key"><span style="--key:#1f6f8b">Papers</span><span style="--key:#b5432f">Preprints</span><span>From OpenAlex, updated <%- summary.updated %></span></p>
 
 <h2>Highlights</h2>
-<div class="card-grid wide">
+<ul class="plain-list">
 <% for (const p of featured) { %>
-  <article class="x-card accent-<%- p.type === "preprint" ? "brick" : "teal" %>">
-    <div class="card-meta">
-      <span class="tag tag-<%- p.type %>"><%- p.type %></span>
-      <span><%- p.year %><%- p.venue ? ` · ${p.venue}` : "" %></span>
-    </div>
-    <h3><a href="<%- p.path %>"><%- p.title %></a></h3>
-    <p class="card-meta"><%- p.authors %></p>
-  </article>
+  <li>
+    <a class="title" href="<%- p.path %>"><%- p.title %></a>.
+    <%- String(p.authors).replace(/\.$/, "") %>.
+    <em><%- p.venue || p.type %></em>, <%- p.year %>.
+  </li>
 <% } %>
-</div>
+</ul>
 
 <h2>Everything</h2>
 <div class="filter-wrap" data-filter-noun="paper">

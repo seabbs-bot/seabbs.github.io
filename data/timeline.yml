@@ -1,20 +1,18 @@
 # Career timeline shown on index.qmd, newest first.
 # when, title, where, path (optional), description (optional)
 
-- when: 2025 to now
-  title: Assistant professor
+- when: 2024 to now
+  title: Assistant professor in real-time modelling of infectious disease
   where: London School of Hygiene and Tropical Medicine
   path: https://www.lshtm.ac.uk/research/centres/centre-mathematical-modelling-infectious-diseases
-  description: Real-time modelling, nowcasting and forecasting, composable models, and AI agents in modelling.
+  description: With Sebastian Funk in epiforecasts, and with Simon Frost on ecorecipes.
 - when: 2023 to 2025
   title: Contractor
   where: US CDC Center for Forecasting and Outbreak Analytics
-  description: Nowcasting, forecasting and the tools behind them, built in the open.
 - when: 2020 to 2023
-  title: Postdoc in real-time modelling
-  where: LSHTM, with Sebastian Funk
+  title: Postdoc in real-time modelling of infectious disease
+  where: London School of Hygiene and Tropical Medicine, with Sebastian Funk
   path: https://epiforecasts.io
-  description: Mostly the COVID-19 response. Rt estimates, forecasts, and the start of epinowcast.
 - when: 2017 to 2019
   title: Data scientist
   where: Funding Circle
@@ -22,4 +20,4 @@
   title: PhD
   where: University of Bristol
   path: https://github.com/seabbs/thesis
-  description: Modelling BCG vaccination in England.
+  description: Modelling the use of the BCG vaccine in the UK.

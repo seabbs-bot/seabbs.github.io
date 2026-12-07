@@ -1,6 +1,6 @@
 ---
 title: "Research"
-description: "Real-time infectious disease modelling, and making it work in practice."
+description: "Research interests, current projects, and papers."
 include-after-body: _includes/filter.html
 listing:
   - id: projects
@@ -13,8 +13,9 @@ listing:
     sort: false
 ---
 
-I work on methods for understanding infectious disease dynamics in real time, when the data are delayed, incomplete and biased.
-I care about whether these methods work, and about making them easy for other people to use.
+My main research interest is developing, evaluating, and applying methods for understanding infectious disease dynamics in real time.
+My underlying focus is pathogen agnostic sparse data settings.
+I am committed to doing science in the open and collaboratively, with the aim of producing useful and actionable output.
 
 **Delays.**
 Most real-time estimates depend on a delay, such as an incubation period or a reporting delay.
@@ -33,10 +34,10 @@ I want to know when they help and when they don't.
 
 **AI agents in modelling.**
 Most of my work is now done with coding agents.
-I am interested in what this makes possible, what it breaks, and what is left for people to do ([talks](talks.qmd)).
+I am interested in how this changes modelling research ([talks](talks.qmd)).
 
-If you have data and questions, or you build tools and want to know whether they work, get in touch.
-I receive [rave reviews](https://twitter.com/johannesbracher/status/1473711507015884803) (*may not be representative of the actual collaboration experience*).
+If interested in collaborating please reach out.
+I receive [rave reviews](https://twitter.com/johannesbracher/status/1473711507015884803) (*note may not be representative of the actual collaboration experience*).
 
 ## Current projects
 

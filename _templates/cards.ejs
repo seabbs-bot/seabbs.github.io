@@ -1,36 +1,19 @@
 <%
-// Plain cards for small hand-written lists (projects, organisations).
-// Fields: title, path, description, kicker, accent (teal, slate, brick),
-// logo, links (list of {text, href}).
+// Short hand-written lists (organisations, projects, teaching).
+// Fields: title, path, description, kicker (shown after the title),
+// links (list of {text, href}).
 %>
 
 ```{=html}
-<div class="card-grid wide">
-<% for (const card of items) { %>
-  <article class="x-card accent-<%- card.accent || "teal" %>">
-<% if (card.logo) { %>
-    <div class="pkg-head">
-      <img class="pkg-logo" src="<%- card.logo %>" alt="<%- card.title %>" loading="lazy">
-      <div>
-        <h3><a href="<%- card.path %>"><%- card.title %></a></h3>
-<% if (card.kicker) { %>
-        <div class="card-meta"><%- card.kicker %></div>
+<ul class="plain-list">
+<% for (const item of items) { %>
+  <li>
+    <a class="title" href="<%- item.path %>"><%- item.title %></a><% if (item.kicker) { %><span class="meta"><%- item.kicker %></span><% } %>.
+    <%- item.description %>
+<% if (item.links) { %>
+    <span class="more"><%= item.links.map((l) => `<a href="${l.href}">${l.text}</a>`).join(" · ") %></span>
 <% } %>
-      </div>
-    </div>
-<% } else { %>
-<% if (card.kicker) { %>
-    <div class="card-meta"><%- card.kicker %></div>
+  </li>
 <% } %>
-    <h3><a href="<%- card.path %>"><%- card.title %></a></h3>
-<% } %>
-    <p class="desc"><%- card.description %></p>
-<% if (card.links) { %>
-    <p class="card-links">
-      <%= card.links.map((l) => `<a href="${l.href}">${l.text}</a>`).join(" · ") %>
-    </p>
-<% } %>
-  </article>
-<% } %>
-</div>
+</ul>
 ```

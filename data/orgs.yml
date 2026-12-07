@@ -2,37 +2,24 @@
 
 - title: LSHTM
   path: https://cmmid.github.io
-  kicker: Assistant professor
-  logo: https://github.com/lshtm.png
-  accent: teal
-  description: I work at the London School of Hygiene and Tropical Medicine in the Centre for Mathematical Modelling of Infectious Diseases, with Sebastian Funk.
+  description: The London School of Hygiene and Tropical Medicine, in the Centre for Mathematical Modelling of Infectious Diseases.
 - title: epiforecasts
   path: https://epiforecasts.io
   kicker: Research group
-  logo: https://github.com/epiforecasts.png
-  accent: teal
-  description: Sebastian Funk's research group at LSHTM, which I am part of. Real-time analyses, forecasts and the tools behind them, like EpiNow2 and scoringutils.
+  description: Sebastian Funk's research group at LSHTM. Real-time analyses, forecasts, and tools like EpiNow2 and scoringutils.
 - title: epinowcast
   path: https://www.epinowcast.org
   kicker: Community
-  logo: https://github.com/epinowcast.png
-  accent: brick
-  description: A community building tools for real-time analysis of infectious disease data, and checking whether they work. Monthly seminars and a forum.
+  description: A community building tools for real-time analysis of infectious disease data. Monthly seminars and a forum.
 - title: EpiAware
   path: https://epiaware.org
   kicker: Community
-  logo: https://github.com/EpiAware.png
-  accent: slate
   description: Composable infectious disease modelling in Julia. Lots of small packages, mostly built and maintained with agents.
 - title: JuliaBayes
   path: https://juliabayes.org
   kicker: Community
-  logo: https://github.com/JuliaBayes.png
-  accent: slate
-  description: Bayesian modelling in Julia, built around Turing.jl.
+  description: Bayesian modelling in Julia.
 - title: ecorecipes
   path: https://ecorecipes.github.io/
   kicker: Project
-  logo: https://github.com/ecorecipes.png
-  accent: teal
-  description: Simon Frost's project building Julia packages for ecological modelling and decision analysis. I am partly funded by it.
+  description: Simon Frost's project building Julia packages for ecological modelling and decision analysis.

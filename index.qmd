@@ -25,10 +25,9 @@ listing:
 ```{=html}
 <div class="hero">
   <div>
-    <div class="section-kicker">Infectious disease modelling</div>
     <h1>Sam Abbott</h1>
     <p class="lede">
-      I build methods and tools for understanding infectious disease dynamics in real time, check whether they work, and try to make them easy for other people to use.
+      I'm an infectious disease researcher interested in real-time analysis, forecasting, semi-mechanistic modelling, and open-source tool development.
     </p>
     <div class="link-row">
       <a href="research.html">Research</a>
@@ -44,19 +43,14 @@ listing:
 </div>
 ```
 
-Most of what I do sits between statistics, software and outbreak response.
-Right now that means delays, nowcasting and forecasting, composable models, machine learning for forecasting, and working out what AI agents change about all of this.
-There is more on the [research page](research.qmd).
-
-I spend a lot of time in open source communities, as I don't think any one group can solve these problems alone.
-If any of this sounds like fun, get in touch.
-
 ## Where I work
+
+I split my time between [epiforecasts](https://epiforecasts.io) and [ecorecipes](https://ecorecipes.github.io/).
 
 ::: {#orgs}
 :::
 
-## So far
+## Bio
 
 ::: {#timeline}
 :::
