@@ -74,6 +74,7 @@
   description: "Weekly nowcasts and forecasts of cases."
   used:
     - "BDBV Modeling Hub"
+    - "Researchers"
   repo: "seabbs/bdbv-hub-modelling"
 - title: "Transmission timing and containment risk in human Andes virus outbreaks"
   path: "https://doi.org/10.64898/2026.10.10.26365227"

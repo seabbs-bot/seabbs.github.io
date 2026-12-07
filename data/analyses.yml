@@ -21,6 +21,8 @@
     - "nowcasting"
     - "forecasting"
   kind: "hub"
+  used:
+    - "Researchers"
 - title: "Size of the 2026 DRC Bundibugyo virus outbreak"
   description: "A live re-analysis that combines exported cases, deaths and reported suspected cases in a joint Bayesian model."
   path: "https://epiforecasts.io/BVDOutbreakSize/stable/"
@@ -35,6 +37,22 @@
   topic:
     - "outbreaks"
   kind: "dashboard"
+- title: "Andes virus transmission timing and Rt"
+  description: "Joint estimation of incubation period, transmission timing, and R(t) for the Epuyén ANDV outbreak"
+  path: "https://epiforecasts.io/andv-linelist-analysis/"
+  repo: "epiforecasts/andv-linelist-analysis"
+  org: "epiforecasts"
+  created: "2026-05-11"
+  updated: "2026-05-11"
+  archived: false
+  realtime: false
+  topic:
+    - "outbreaks"
+    - "delays"
+  kind: "paper"
+  paper: "https://doi.org/10.64898/2026.10.10.26365227"
+  used:
+    - "Public health"
 - title: "Comparing methods for imputing missing symptom onsets"
   description: "Comparing methods for imputing missing symptom-onset dates, with a JavaScript module and a Python package."
   path: "https://samabbott.co.uk/EpidemicDates/"
@@ -49,6 +67,8 @@
     - "delays"
     - "methods"
   kind: "experiment"
+  used:
+    - "Researchers"
 - title: "Multi-hub forecasting experiments"
   description: "Backtesting and model search for a forecaster that submits to several forecast hubs."
   repo: "seabbs/MultiHubForecastExperiments"
@@ -250,6 +270,8 @@
     - "nowcasting"
   kind: "dashboard"
   realtime: true
+  used:
+    - "Public health"
 - title: "UK COVID-19 crowd forecasting challenge"
   description: "Evaluation reports for the UK Covid-19 Crowd Forecasting Challenge"
   path: "https://epiforecasts.io/uk-challenge/"
@@ -454,6 +476,8 @@
     - "delays"
     - "methods"
   kind: "experiment"
+  used:
+    - "Researchers"
 - title: "Non-pharmaceutical interventions for COVID-19"
   description: "Adoption and impact of non-pharmaceutical interventions for COVID-19."
   repo: "seabbs/CovidInterventionReview"
