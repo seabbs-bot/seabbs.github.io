@@ -11,7 +11,17 @@
 #               `post` links a blog post about it, e.g. posts/<slug>/.
 #               `finished: true` puts it in the archive even if it has
 #               recent commits.
-#               `realtime: true` marks something that updates itself.
+#               `realtime: true` marks something that updates, or
+#               updated, itself on a schedule. Live repos with a scheduled
+#               workflow are found without it.
+#               `kind` says what it is, for the kind filter: one of
+#               `paper` (the code and analysis behind a paper or preprint),
+#               `report` (a rendered write-up or situation report),
+#               `dashboard` (a live or regularly updated estimates site),
+#               `hub` (forecast or nowcast hub submissions) or
+#               `experiment` (exploratory work, notebooks, method trials).
+#               `paper` links the paper's DOI URL, or the thesis for a
+#               thesis chapter.
 # items:        analyses without a repo, with title, path, description,
 #               created and updated (YYYY-MM-DD), org and topic.
 # skip:         repos with the topic to leave off the page.
@@ -63,164 +73,234 @@ repos:
 overrides:
   - repo: seabbs/EpidemicDates
     topic: [delays, methods]
+    kind: experiment
   - repo: seabbs/bdbv-hub-modelling
     title: BDBV hub nowcasts and forecasts
     topic: [outbreaks, nowcasting, forecasting]
+    kind: hub
   - repo: seabbs/MultiHubForecastExperiments
     title: Multi-hub forecasting experiments
     description: Backtesting and model search for a forecaster that submits to several forecast hubs.
     topic: [forecasting]
     finished: true
+    kind: experiment
   - repo: seabbs/pluto-notebooks
     title: Pluto notebooks
     description: Interactive Julia notebooks.
     topic: [methods]
+    kind: experiment
   - repo: seabbs/epinowcast-fixed-reporting-example
     title: Nowcasting with fixed reporting schedules
     description: How to modify epinowcast to work with fixed reporting schedules.
     topic: [nowcasting, delays]
+    kind: experiment
   - repo: seabbs/ecdc-weekly-growth-forecasts
     title: ECDC forecast hub growth forecasts
     description: COVID-19 case forecasts for the ECDC forecast hub.
     topic: [covid, forecasting]
+    kind: hub
+    realtime: true
+    finished: true
   - repo: seabbs/regional-secondary
     title: Forecasting secondary outcomes across regions
     description: Prototype for forecasting a secondary observation, such as deaths, from a primary one, such as cases, across regions.
     topic: [covid, forecasting]
+    kind: experiment
   - repo: seabbs/cmmid.stan.seir
     title: An SEIR model in Stan
     topic: [methods]
+    kind: experiment
   - repo: seabbs/CovidInterventionReview
     title: Non-pharmaceutical interventions for COVID-19
     description: Adoption and impact of non-pharmaceutical interventions for COVID-19.
     topic: [covid]
+    kind: paper
+    paper: https://doi.org/10.12688/wellcomeopenres.15808.1
   - repo: seabbs/exploreidmodels
     title: Explore infectious disease models
     description: A Shiny app for exploring the dynamics of simple infectious disease models.
     topic: [methods]
+    kind: experiment
   - repo: seabbs/EstZoonoticTB
     # The site's preview image is a broken link to the package logo.
     image: ""
     title: Global zoonotic TB burden
     description: Explore, visualise and estimate the global burden of zoonotic tuberculosis.
     topic: [tb]
+    kind: experiment
   - repo: seabbs/DirectEffBCGPolicyChange
     title: Direct effect of the 2005 BCG policy change
     description: A retrospective cohort study of the direct effect of ending school-age BCG vaccination in England.
     topic: [tb]
+    kind: paper
+    paper: https://doi.org/10.2807/1560-7917.es.2019.24.49.1900220
   - repo: seabbs/ExploreBCGOnOutcomes
     title: BCG vaccination and TB outcomes
     description: The association of BCG vaccination with TB outcomes.
     topic: [tb]
+    kind: paper
+    paper: https://doi.org/10.1016/j.vaccine.2019.06.056
   - repo: seabbs/ModelTBBCGEngland
     title: Modelling TB and BCG vaccination in England
     description: A dynamic model of TB, including BCG vaccination, fitted to routine surveillance data.
     topic: [tb]
+    kind: paper
+    paper: https://samabbott.co.uk/thesis/
   - repo: seabbs/AssessBCGPolicyChange
     title: Evidence for the 2005 BCG policy change
     description: A re-evaluation of the evidence used to motivate the 2005 change in BCG policy in England.
     topic: [tb]
+    kind: paper
+    paper: https://doi.org/10.1136/bmjopen-2019-031573
   - repo: seabbs/TB_England_Wales
     title: TB incidence in England and Wales
     description: Dashboards of public TB incidence data for England and Wales.
     topic: [tb]
+    kind: dashboard
   - repo: epiforecasts/BVDOutbreakSize
     title: Size of the 2026 DRC Bundibugyo virus outbreak
     description: A live re-analysis that combines exported cases, deaths and reported suspected cases in a joint Bayesian model.
     topic: [outbreaks]
+    kind: dashboard
   - repo: epiforecasts/llm-epi-composition
     title: "Can LLMs compose epidemic models?"
     description: Evaluating LLM ability to compose epidemic models with and without validated components.
     topic: [methods]
+    kind: paper
   - repo: epiforecasts/covid
     title: National and subnational COVID-19 Rt estimates
     description: Real-time estimates of the time-varying reproduction number for COVID-19 in countries and regions around the world.
     topic: [covid, rt]
     post: posts/2022-03-25-rt-reflections/
+    kind: dashboard
+    paper: https://doi.org/10.12688/wellcomeopenres.16006.2
+    realtime: true
   - repo: epiforecasts/eval-germany-sp-nowcasting
     title: Nowcasting COVID-19 hospital admissions in Germany
     description: Semi-parametric nowcasts submitted to the German COVID-19 nowcast hub, and their evaluation.
     topic: [covid, nowcasting]
+    kind: hub
+    realtime: true
   - repo: epiforecasts/covid19-uk-nowcasts-projections
     title: UK COVID-19 nowcasts and projections
     topic: [covid, nowcasting]
+    kind: dashboard
+    realtime: true
   - repo: epiforecasts/simplified-forecaster-evaluation
     title: Evaluating a simplified forecaster
     topic: [covid, forecasting]
+    kind: paper
+    paper: https://doi.org/10.1101/2022.10.12.22280917
   - repo: epiforecasts/omicron-sgtf-forecast
     title: Omicron and Delta transmission in England
     description: Real-time estimates of the Omicron transmission advantage using S-gene target failure as a proxy for variant.
     path: https://epiforecasts.io/omicron-sgtf-forecast/summary
     topic: [covid, forecasting]
+    kind: report
+    paper: https://doi.org/10.1101/2022.01.08.22268920
+    realtime: true
   - repo: epiforecasts/eval-omicron-for-case-forecasting
     title: Forecasting cases with Omicron sequence data
     description: Joint forecasts of case counts and sequence or SGTF data across countries.
     topic: [covid, forecasting]
+    kind: paper
   - repo: epiforecasts/covid19_ct_pillar2
     title: Ct values in symptomatic COVID-19 cases in England
     description: Ct values as a proxy for viral load in Pillar 2 cases, by days since onset, age, variant, vaccination and reinfection.
     path: https://epiforecasts.io/covid19_ct_pillar2/report
     topic: [covid]
+    kind: paper
+    paper: https://doi.org/10.1101/2022.06.13.22276321
   - repo: epiforecasts/transformation-forecast-evaluation
     title: Scoring forecasts on the log scale
     description: "Scoring infectious disease forecasts: to log or not."
     topic: [forecasting, methods]
+    kind: paper
+    paper: https://doi.org/10.1371/journal.pcbi.1011393
   - repo: epiforecasts/europe-covid-forecast
     title: Crowd and model forecasts for the ECDC hub
     description: Crowd sourced and model derived COVID-19 forecasts submitted each week to the European forecast hub.
     topic: [covid, forecasting]
+    kind: hub
+    realtime: true
   - repo: epiforecasts/evaluate-delta-for-forecasting
     title: "Does modelling Delta improve forecasts?"
     description: Evaluating the impact of modelling strain dynamics on short-term COVID-19 forecasts.
     topic: [covid, forecasting]
+    kind: paper
   - repo: epiforecasts/covid19.sgene.utla.rt
     title: S-gene target failure and local Rt in England
     description: Local area reproduction numbers and S-gene target failure.
     topic: [covid, rt]
+    kind: paper
+    paper: https://doi.org/10.1101/2021.11.30.21267056
   - repo: epiforecasts/covid19.lfd.england
     title: Lateral flow test positivity in England
     description: SARS-CoV-2 positivity from lateral flow testing by local authority and in schools and universities.
     topic: [covid]
+    kind: dashboard
+    realtime: true
   - repo: epiforecasts/covid19.track.severity
     title: Tracking COVID-19 severity
     description: A proof of concept for tracking COVID-19 severity measures over time.
     topic: [covid, delays]
+    kind: experiment
   - repo: epiforecasts/covid19_uk_local
     title: UK local COVID-19 analysis
     description: Local reproduction numbers across UK data sources.
     topic: [covid, rt]
+    kind: dashboard
+    realtime: true
   - repo: epiforecasts/uk-challenge
     title: UK COVID-19 crowd forecasting challenge
     topic: [covid, forecasting]
+    kind: report
+    paper: https://doi.org/10.12688/wellcomeopenres.19380.2
+    realtime: true
   - repo: epiforecasts/crowd-evaluation
     title: Crowd forecast ensembles and evaluation
     topic: [covid, forecasting]
+    kind: report
+    realtime: true
   - repo: epiforecasts/covid.german.forecasts
     title: Crowd and model forecasts for Germany and Poland
     description: Comparing crowd sourced and model derived COVID-19 forecasts for the German and Polish forecast hub.
     topic: [covid, forecasting]
+    kind: paper
+    paper: https://doi.org/10.1371/journal.pcbi.1010405
+    realtime: true
   - repo: epiforecasts/covid-us-forecasts
     title: US COVID-19 forecasts
     description: Weekly COVID-19 forecasts for the US forecast hub.
     topic: [covid, forecasting]
+    kind: hub
+    realtime: true
   - repo: epiforecasts/covid-rt-brazil-subregional
     title: Subregional COVID-19 Rt in Brazil
     topic: [covid, rt]
+    kind: dashboard
+    realtime: true
   - repo: epiforecasts/rt.validation
     title: Validating Rt estimates
     topic: [rt, methods]
+    kind: experiment
   - repo: epiforecasts/backcalc
     title: Back-calculating infections from reported cases
     description: Evaluating approaches to back-calculating case counts by date of infection from counts by date of report.
     topic: [delays, methods]
+    kind: experiment
   - repo: epiforecasts/exploreringbp
     title: Controlling 2019-nCoV by isolation and contact tracing
     description: Exploring the feasibility of controlling 2019-nCoV outbreaks by isolation of cases and contacts.
     topic: [covid, outbreaks]
+    kind: experiment
+    paper: https://doi.org/10.1016/s2214-109x(20)30074-7
   - repo: epiforecasts/WuhanSeedingVsTransmission
     title: Early transmission of 2019-nCoV in Wuhan
     description: The transmissibility of novel coronavirus in the early stages of the 2019-20 outbreak in Wuhan.
     topic: [covid, outbreaks]
+    kind: paper
+    paper: https://doi.org/10.12688/wellcomeopenres.15718.1
 
 not-analyses:
   - seabbs/seabbs.github.io

@@ -9,12 +9,15 @@ const analyses = items.filter((item) => item.kind !== "summary");
 const fetched = summary.updated ? new Date(summary.updated) : new Date();
 const recent = (d) => d && (fetched - new Date(d)) / 864e5 < 183;
 const isCurrent = (a) => !a.archived && !a.finished && (a.realtime || recent(a.updated));
-// Real-time analyses update themselves on a schedule and come first.
-const isRealtime = (a) => isCurrent(a) && a.realtime;
+// Real-time analyses update, or updated, themselves on a schedule. They come
+// first within each section.
+const realtimeFirst = (list) => [
+  ...list.filter((a) => a.realtime),
+  ...list.filter((a) => !a.realtime),
+];
 const sections = [
-  { title: "Real-time", list: analyses.filter(isRealtime) },
-  { title: "Current", list: analyses.filter((a) => isCurrent(a) && !a.realtime) },
-  { title: "Archive", list: analyses.filter((a) => !isCurrent(a)) },
+  { title: "Current", list: realtimeFirst(analyses.filter(isCurrent)) },
+  { title: "Archive", list: realtimeFirst(analyses.filter((a) => !isCurrent(a))) },
 ];
 const yearOf = (d) => (d ? Number(String(d).slice(0, 4)) : null);
 const span = (a) => {
@@ -24,7 +27,22 @@ const span = (a) => {
   return to === from ? `${from}` : `${from} to ${to}`;
 };
 const currentCount = analyses.filter(isCurrent).length;
-const realtimeCount = analyses.filter((a) => a.realtime && !a.archived).length;
+const realtimeCount = analyses.filter((a) => a.realtime && isCurrent(a)).length;
+const realtimeEver = analyses.filter((a) => a.realtime).length;
+// What each analysis is, set by `kind` in data/analyses-extra.yml.
+const kinds = [
+  { key: "paper", label: "Paper code", tag: "Paper code" },
+  { key: "report", label: "Reports", tag: "Report" },
+  { key: "dashboard", label: "Dashboards", tag: "Dashboard" },
+  { key: "hub", label: "Hub submissions", tag: "Hub submission" },
+  { key: "experiment", label: "Experiments", tag: "Experiment" },
+];
+const kindCount = (k) => analyses.filter((a) => a.kind === k).length;
+const usedKinds = kinds.filter((k) => kindCount(k.key));
+const kindTag = (a) => (kinds.find((k) => k.key === a.kind) || {}).tag;
+// Filter values for an analysis: its kind and whether it is real-time.
+const kindData = (a) => [a.kind, a.realtime ? "realtime" : ""].filter(Boolean).join(" ");
+const paperLabel = (url) => (/\/thesis\//.test(url) ? "Thesis" : "Paper");
 const orgs = ["Personal", "epiforecasts", "epinowcast", "EpiAware", "nfidd", "US CDC", "Other"];
 const usedOrgs = orgs.filter((o) => analyses.some((a) => a.org === o));
 const topics = [...new Set(analyses.flatMap((a) => a.topic || []))].sort();
@@ -39,6 +57,7 @@ const tips = {
   stars: "GitHub stars",
   people: "GitHub users, other than bots, who opened an issue or pull request",
   realtime: "Updates itself on a schedule as new data arrive",
+  realtimePast: "Updated itself on a schedule as new data arrived",
 };
 const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
 %>
@@ -62,6 +81,15 @@ const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
 </span></p>
 <div class="filter-controls">
   <input type="search" class="filter-search" placeholder="Search analyses" aria-label="Search analyses">
+  <select class="filter-select" aria-label="Filter by kind" data-filter-key="kind" data-filter-param="kind">
+    <option value="all">Any kind</option>
+<% for (const k of usedKinds) { %>
+    <option value="<%- k.key %>"><%- k.label %> (<%- kindCount(k.key) %>)</option>
+<% } %>
+<% if (realtimeEver) { %>
+    <option value="realtime">Real-time (<%- realtimeEver %>)</option>
+<% } %>
+  </select>
   <select class="filter-select" aria-label="Filter by topic" data-filter-key="topic" data-filter-param="topic">
     <option value="all">Any topic</option>
 <% for (const t of topics) { %>
@@ -97,7 +125,7 @@ const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
      const link = a.path || `https://github.com/${a.repo}`;
      const tile = `an-tile-${String(a.org).toLowerCase().replace(/[^a-z]+/g, "")}`;
 %>
-  <article class="x-card an-card filter-item" data-topic="<%- (a.topic || []).join(" ") %>" data-org="<%- a.org %>" data-started="<%- yearOf(a.created) || "" %>" data-updated="<%- yearOf(a.updated) || "" %>">
+  <article class="x-card an-card filter-item" data-kind="<%- kindData(a) %>" data-topic="<%- (a.topic || []).join(" ") %>" data-org="<%- a.org %>" data-started="<%- yearOf(a.created) || "" %>" data-updated="<%- yearOf(a.updated) || "" %>">
     <div class="thumb an-thumb an-tile <%- tile %>">
 <% if (a.repo) { %>
       <span class="thumb-title"><span class="an-owner"><%- a.repo.split("/")[0] %>/</span><%- a.repo.split("/")[1] %></span>
@@ -117,8 +145,11 @@ const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
 <% if (a.people) { %>
       <span title="<%- tips.people %>"><%- plural(a.people, "person", "people") %></span>
 <% } %>
-<% if (a.realtime && !a.archived) { %>
-      <span class="tag tag-realtime" title="<%- tips.realtime %>">Real-time</span>
+<% if (kindTag(a)) { %>
+      <span class="tag an-kind"><%- kindTag(a) %></span>
+<% } %>
+<% if (a.realtime) { %>
+      <span class="tag tag-realtime" title="<%- isCurrent(a) ? tips.realtime : tips.realtimePast %>">Real-time</span>
 <% } %>
     </p>
 <% if (a.description) { %>
@@ -130,6 +161,9 @@ const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
 <% } %>
 <% if (a.repo) { %>
       <a href="https://github.com/<%- a.repo %>">Source</a>
+<% if (a.paper) { %>
+      · <a href="<%- a.paper %>"><%- paperLabel(a.paper) %></a>
+<% } %>
 <% if (a.post) { %>
       · <a href="<%- a.post %>">Post</a>
 <% } %>
