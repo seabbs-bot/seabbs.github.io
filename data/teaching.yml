@@ -56,11 +56,6 @@
   kicker: CSTE · 2023
   description: An introduction to estimating Rt for any level of comfort with code.
 - kind: workshop
-  title: hhh4 and the endemic-epidemic framework
-  path: https://cmmid.github.io/hhh4-workshop/
-  kicker: CMMID · 2022
-  description: A workshop on hhh4 models for surveillance count data.
-- kind: workshop
   title: BIDD infectious disease modelling short course
   path: https://bristolmathmodellers.github.io/biddmodellingcourse/
   kicker: University of Bristol · 2017 to 2019
