@@ -6,6 +6,7 @@ const papers = items.filter((item) => item.kind !== "summary");
 papers.sort((a, b) => String(b.day).localeCompare(String(a.day)));
 const featured = papers.filter((p) => p.featured);
 const fmt = (n) => Number(n).toLocaleString("en-GB");
+const cites = (n) => `${fmt(n)} citation${n === 1 ? "" : "s"}`;
 const years = [...new Set(papers.map((p) => p.year))].sort((a, b) => b - a);
 
 // Papers and preprints per year as a stacked bar chart.
@@ -47,7 +48,7 @@ const sy = (n) => (n / max) * (H - 2 * pad);
     <%- String(p.authors).replace(/\.$/, "") %>.
     <em><%- p.venue || p.type %></em>, <%- p.year %>.
 <% if (p.citations) { %>
-    <a class="cites" href="<%- p["cited-by"] %>" title="Works that cite this, from OpenAlex"><%- fmt(p.citations) %> citations</a>
+    <a class="cites" href="<%- p["cited-by"] %>" title="Works that cite this, from OpenAlex"><%- cites(p.citations) %></a>
 <% } %>
   </li>
 <% } %>
@@ -83,7 +84,7 @@ const sy = (n) => (n / max) * (H - 2 * pad);
           <a href="<%- p.preprint %>">preprint</a>
 <% } %>
 <% if (p.citations) { %>
-          <a class="cites" href="<%- p["cited-by"] %>" title="Works that cite this, from OpenAlex"><%- fmt(p.citations) %> citations</a>
+          <a class="cites" href="<%- p["cited-by"] %>" title="Works that cite this, from OpenAlex"><%- cites(p.citations) %></a>
 <% } %>
         </div>
       </div>
