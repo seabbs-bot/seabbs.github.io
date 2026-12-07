@@ -43,6 +43,8 @@
     - name: "ECDC"
       full: "European Centre for Disease Prevention and Control"
       url: "https://www.ecdc.europa.eu/en/publications-data/overview-available-modelling-evidence-inform-scale-and-potential-spread"
+    - name: "FCDO"
+      full: "Foreign, Commonwealth and Development Office"
 - title: "Comparing methods for imputing missing symptom onsets"
   description: "Comparing methods for imputing missing symptom-onset dates, with a JavaScript module and a Python package."
   path: "https://samabbott.co.uk/EpidemicDates/"
@@ -73,7 +75,8 @@
   kind: "paper"
   paper: "https://doi.org/10.64898/2026.10.10.26365227"
   used:
-    - name: "Public health"
+    - name: "FCDO"
+      full: "Foreign, Commonwealth and Development Office"
 - title: "Multi-hub forecasting experiments"
   description: "Backtesting and model search for a forecaster that submits to several forecast hubs."
   repo: "seabbs/MultiHubForecastExperiments"

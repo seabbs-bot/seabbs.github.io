@@ -329,6 +329,8 @@ reports:
     year: 2026
     day: "2026-05-11"
     venue: "Real-time report"
+    used:
+      - FCDO
     description: >-
       Incubation period, transmission timing, reproduction number and
       offspring dispersion from the 2018-19 Epuyén Andes virus outbreak.
@@ -346,6 +348,7 @@ reports:
     used:
       - name: ECDC
         url: https://www.ecdc.europa.eu/en/publications-data/overview-available-modelling-evidence-inform-scale-and-potential-spread
+      - FCDO
     description: >-
       Outbreak size from exports, deaths and reported cases in one model.
   - title: "Nowcasts and forecasts of the 2026 Bundibugyo virus outbreak"
