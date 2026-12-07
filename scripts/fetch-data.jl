@@ -424,16 +424,19 @@ function julia_downloads!(summary, pkgs)
     isempty(jl) && return
     file = Downloads.download("https://julialang-logs.s3.amazonaws.com/" *
                               "public_outputs/current/package_requests.csv.gz")
-    open(`gunzip -c $file`) do io
-        for line in eachline(io)
-            f = split(replace(line, "\"" => ""), ",")
-            length(f) >= 11 && haskey(jl, f[1]) || continue
-            (f[2] in ("200", "302") && f[3] == "user") || continue
-            p, n = jl[f[1]], parse(Int, f[4])
-            p["downloaders"] = max(val(p, "downloaders", 0), n)
+    try
+        open(`gunzip -c $file`) do io
+            for line in eachline(io)
+                f = split(replace(line, "\"" => ""), ",")
+                length(f) >= 11 && haskey(jl, f[1]) || continue
+                (f[2] in ("200", "302") && f[3] == "user") || continue
+                p, n = jl[f[1]], parse(Int, f[4])
+                p["downloaders"] = max(val(p, "downloaders", 0), n)
+            end
         end
+    finally
+        rm(file; force = true)
     end
-    rm(file; force = true)
     summary["downloaders"] = sum(p -> val(p, "downloaders", 0),
         values(jl); init = 0)
 end
@@ -459,16 +462,19 @@ end
 
 function people!(summary, pkgs)
     everyone = Set{String}()
+    failed = false
     for p in pkgs
         try
             people = openers(p["repo"])
             isempty(people) || (p["people"] = length(people))
             union!(everyone, people)
         catch err
+            failed = true
             @warn "no issue authors for $(p["repo"])" err
         end
     end
-    summary["people"] = length(everyone)
+    # A total from only some repos would undercount, so leave it out.
+    failed || (summary["people"] = length(everyone))
 end
 
 function main(args)
