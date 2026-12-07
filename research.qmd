@@ -27,7 +27,10 @@ Correcting for data we don't have yet, predicting what happens next, and checkin
 
 **Composable models.**
 Models built from small, tested pieces that can be swapped in and out ([EpiAware](https://epiaware.org)).
-This is part of a wider interest in [a workflow for infectious disease modelling](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/).
+
+**Joint Bayesian modelling and workflow.**
+Methods for modelling several data sources together, rather than chaining separate analyses ([BVDOutbreakSize](https://epiforecasts.io/BVDOutbreakSize/stable/)).
+How to build, check and change these models when the data are messy and the questions keep moving ([a workflow for infectious disease modelling](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/)).
 
 **Machine learning for forecasting.**
 Fine-tuning time series foundation models on simulated and real outbreak data, and combining them with mechanistic models.
