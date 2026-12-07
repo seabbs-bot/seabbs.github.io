@@ -65,7 +65,9 @@ format:
   html:
     theme:
       light: [cosmo, theme.scss]
+      dark: [cosmo, theme.scss, theme-dark.scss]
     toc: false
+    respect-user-color-scheme: true
     smooth-scroll: true
     link-external-newwindow: true
     link-external-icon: false

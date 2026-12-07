@@ -1,0 +1,36 @@
+/*-- scss:defaults --*/
+
+// Dark versions of the colours in theme.scss.
+$teal: #6fb3cc;
+$slate: #9aa5e6;
+$brick: #e08a74;
+$ink: #e6e2d8;
+$paper: #141a21;
+$line: #2c3540;
+$card-bg: #1b232c;
+
+/*-- scss:rules --*/
+
+// Lighter tag and status colours so they stay readable on the dark page.
+.lang-R { color: #7fb2f0; border-color: rgba(127, 178, 240, 0.45); }
+.lang-Julia { color: #c9a0e6; border-color: rgba(201, 160, 230, 0.45); }
+.lang-Python { color: #8fb8e0; border-color: rgba(143, 184, 224, 0.45); }
+.status-experimental {
+  color: #f4b46a;
+  background: rgba(244, 180, 106, 0.1);
+  border-color: rgba(244, 180, 106, 0.4);
+}
+.status-maturing {
+  color: #93b4fb;
+  background: rgba(147, 180, 251, 0.1);
+  border-color: rgba(147, 180, 251, 0.4);
+}
+.status-stable {
+  color: #7fd6a0;
+  background: rgba(127, 214, 160, 0.1);
+  border-color: rgba(127, 214, 160, 0.4);
+}
+.status-inactive {
+  color: #a3a9b4;
+  background: rgba(163, 169, 180, 0.1);
+}

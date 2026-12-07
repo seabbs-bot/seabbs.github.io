@@ -29,11 +29,14 @@ listing:
 <div class="hero">
   <div class="hero-text">
     <img class="portrait" src="images/party-hat.jpg" alt="Sam Abbott in a party hat">
-    <p class="lede">
-      I'm an infectious disease researcher working to improve the practice of infectious disease modelling, from the low-level methods we use to how we develop and evaluate models and connect them to real-world impact.
-      A major focus of my research is real-time analysis during outbreaks.
-      I aim to always work in the open, collaboratively and kindly.
-    </p>
+    <div>
+      <p class="lede">
+        I'm an infectious disease researcher working to improve the practice of infectious disease modelling, from the low-level methods we use to how we develop and evaluate models and connect them to real-world impact.
+      </p>
+      <p class="lede-more">
+        I aim to always work in the open, collaboratively and kindly.
+      </p>
+    </div>
   </div>
   <figure class="nowcast-figure">
     <canvas id="nowcast-anim" role="img" aria-label="An animated simulated outbreak. Reported cases fill in with a delay while sampled nowcast and forecast trajectories, infections, the reproduction number and a map of introductions update each day."></canvas>
