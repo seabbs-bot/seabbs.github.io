@@ -181,39 +181,70 @@ ordinal(n) = n % 100 in 11:13 ? "$(n)th" :
 
 """
 Short author list that does not misstate my position.
+`names` are full names in author order and `mine` flags which are me.
 Up to four authors are all listed. Otherwise the first three are shown,
 and if I am not among them my place is stated, or shown last if I am last.
 """
-function short_authors(authorships)
-    names = [last(split(something(val(a["author"], "display_name"), "?")))
-             for a in authorships]
-    me = findfirst(a -> endswith(something(val(a["author"], "id"), ""),
-            OPENALEX_AUTHOR), authorships)
-    n = length(names)
-    n <= 4 && return join(names, ", ")
-    head = join(names[1:3], ", ")
+function short_authors(names, mine)
+    surnames = [last(split(something(n, "?"))) for n in names]
+    me = findfirst(mine)
+    n = length(surnames)
+    n <= 4 && return join(surnames, ", ")
+    head = join(surnames[1:3], ", ")
     (me === nothing || me <= 3) && return head * ", et al."
     me == n && return head * ", ..., Abbott"
     return head * ", et al. (Abbott $(ordinal(me)) of $n)"
 end
 
 "Full names of every author other than me, in author order."
-function coauthors(authorships)
-    names = String[]
-    for a in authorships
-        endswith(something(val(a["author"], "id"), ""), OPENALEX_AUTHOR) &&
-            continue
-        name = val(a["author"], "display_name")
-        name === nothing || name in names || push!(names, name)
+function coauthors(names, mine)
+    out = String[]
+    for (name, me) in zip(names, mine)
+        me || name === nothing || name in out || push!(out, name)
     end
-    return names
+    return out
+end
+
+"Full names from OpenAlex authorships, and which of them are me."
+function author_list(authorships)
+    names = [val(a["author"], "display_name") for a in authorships]
+    mine = [endswith(something(val(a["author"], "id"), ""), OPENALEX_AUTHOR)
+            for a in authorships]
+    return names, mine
 end
 
 """
-Papers and preprints from OpenAlex, deduplicated.
+Reports from data/papers-extra.yml: citable work on GitHub or project
+sites that OpenAlex does not index as a paper or preprint.
+I am found in their author lists by name.
+"""
+function report(r)
+    names = String.(r["authors"])
+    mine = [norm(n) == "samabbott" for n in names]
+    any(mine) || @warn "no Sam Abbott in the authors of $(r["title"])"
+    out = Item(
+        "title" => r["title"],
+        "path" => r["path"],
+        "authors" => short_authors(names, mine),
+        "coauthors" => coauthors(names, mine),
+        "year" => r["year"],
+        "day" => string(r["day"]),
+        "type" => "report",
+        "venue" => val(r, "venue", "Report"),
+        "open-access" => true,
+        "featured" => val(r, "featured", false),
+        "citations" => val(r, "citations", 0))
+    for k in ("description", "cited-by")
+        haskey(r, k) && (out[k] = r[k])
+    end
+    return out
+end
+
+"""
+Papers and preprints from OpenAlex, deduplicated, plus reports.
 
 data/papers-extra.yml lists DOIs to drop (works OpenAlex has wrongly linked
-to me) and DOIs to feature.
+to me), DOIs to feature and reports to add.
 """
 function fetch_papers()
     extra = read_yaml(joinpath(DATA, "papers-extra.yml"))
@@ -238,12 +269,13 @@ function fetch_papers()
          !isempty(doi) && !(doi in exclude)) || continue
         loc = something(val(w, "primary_location"), Item())
         venue = val(something(val(loc, "source"), Item()), "display_name")
+        names, mine = author_list(val(w, "authorships", []))
         paper = Item(
             "title" => unescape(strip_tags(w["title"])),
             "path" => something(val(w, "doi"), val(loc, "landing_page_url"),
                 w["id"]),
-            "authors" => short_authors(val(w, "authorships", [])),
-            "coauthors" => coauthors(val(w, "authorships", [])),
+            "authors" => short_authors(names, mine),
+            "coauthors" => coauthors(names, mine),
             "year" => w["publication_year"],
             "day" => w["publication_date"],
             "type" => w["type"] == "preprint" ? "preprint" : "paper",
@@ -272,8 +304,21 @@ function fetch_papers()
             papers[key] = keep
         end
     end
+    # Add reports, unless OpenAlex already has them by DOI or title.
+    dois = Set(lowercase(replace(something(val(w, "doi"), ""),
+        "https://doi.org/" => "")) for w in works)
+    for r in val(extra, "reports", [])
+        doi = lowercase(val(r, "doi", ""))
+        key = norm(r["title"])
+        if (!isempty(doi) && doi in dois) || haskey(papers, key)
+            @info "skipping report already in OpenAlex: $(r["title"])"
+            continue
+        end
+        papers[key] = report(r)
+    end
     # Link each citation count to the works that cite it on OpenAlex.
     for p in values(papers)
+        haskey(p, "openalex") || continue
         ids = pop!(p, "openalex")
         p["cited-by"] = "https://openalex.org/works?filter=cites:" * join(ids, "|")
     end
@@ -376,7 +421,7 @@ function main(args)
     jobs = [
         ("talks", fetch_talks, "Talks shown on talks.qmd."),
         ("papers", fetch_papers,
-         "Papers and preprints shown on research.qmd, from OpenAlex."),
+         "Papers, preprints and reports shown on research.qmd."),
         ("software", fetch_software, "Packages shown on software.qmd.")]
     failed = false
     for (name, job, header) in jobs
