@@ -20,6 +20,27 @@ const counts = span.map((y) => ({
 const W = 720, H = 170, pad = 22, bw = (W - 2 * pad) / span.length;
 const max = Math.max(...counts.map((c) => c.paper + c.preprint));
 const sy = (n) => (n / max) * (H - 2 * pad);
+
+// Co-authors with two or more joint works, most frequent first, for the
+// co-author filter. Values are slugs so they hold no spaces. Names that
+// differ only in accents, case or punctuation share a slug and count as
+// one person, labelled with their most common spelling.
+const slug = (name) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const slugs = (p) => [...new Set((p.coauthors || []).map(slug))];
+const joint = new Map(), spellings = new Map();
+for (const p of papers) {
+  for (const s of slugs(p)) joint.set(s, (joint.get(s) || 0) + 1);
+  for (const name of p.coauthors || []) {
+    const seen = spellings.get(slug(name)) || new Map();
+    seen.set(name, (seen.get(name) || 0) + 1);
+    spellings.set(slug(name), seen);
+  }
+}
+const label = (s) => [...spellings.get(s)].sort((a, b) => b[1] - a[1])[0][0];
+const people = [...joint].filter(([, n]) => n >= 2)
+  .map(([s, n]) => ({ slug: s, name: label(s), n }))
+  .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "en-GB"));
 %>
 
 ```{=html}
@@ -54,7 +75,7 @@ const sy = (n) => (n / max) * (H - 2 * pad);
 <% } %>
 </ul>
 
-<h2>Everything</h2>
+<h2>All papers and preprints</h2>
 <div class="filter-wrap" data-filter-noun="paper">
 <div class="filter-controls">
   <input type="search" class="filter-search" placeholder="Search by title, author or journal" aria-label="Search papers">
@@ -63,6 +84,12 @@ const sy = (n) => (n / max) * (H - 2 * pad);
     <button type="button" class="filter-btn" data-value="paper">Papers</button>
     <button type="button" class="filter-btn" data-value="preprint">Preprints</button>
   </div>
+  <select class="filter-select" aria-label="Filter by co-author" data-filter-key="coauthor" data-filter-param="with">
+    <option value="all">With anyone</option>
+<% for (const person of people) { %>
+    <option value="<%- person.slug %>"><%- person.name %> (<%- person.n %>)</option>
+<% } %>
+  </select>
 </div>
 <p class="filter-count" role="status" aria-live="polite"></p>
 <div class="pub-list">
@@ -72,7 +99,7 @@ const sy = (n) => (n / max) * (H - 2 * pad);
     <div class="year-label"><%- year %></div>
     <div>
 <% for (const p of papers.filter((x) => x.year === year)) { %>
-      <div class="pub filter-item" data-type="<%- p.type %>">
+      <div class="pub filter-item" data-type="<%- p.type %>" data-coauthor="<%- slugs(p).join(" ") %>">
         <a class="pub-title" href="<%- p.path %>"><%- p.title %></a>
         <div class="pub-meta">
           <span class="tag tag-<%- p.type %>"><%- p.type %></span>
@@ -87,6 +114,7 @@ const sy = (n) => (n / max) * (H - 2 * pad);
           <a class="cites" href="<%- p["cited-by"] %>" title="Works that cite this, from OpenAlex"><%- cites(p.citations) %></a>
 <% } %>
         </div>
+        <span class="pub-coauthors" hidden><%- (p.coauthors || []).join(", ") %></span>
       </div>
 <% } %>
     </div>

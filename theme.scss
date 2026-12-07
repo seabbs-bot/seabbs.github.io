@@ -70,6 +70,7 @@ $font-size-root: 18px;
 .status-pill,
 .filter-btn,
 .filter-search,
+.filter-select,
 .filter-count,
 .timeline .when,
 .card-meta,
@@ -392,6 +393,17 @@ main .x-card h3 a:hover { color: $brick; }
   cursor: pointer;
 }
 .filter-btn:hover { border-color: $teal; }
+.filter-select {
+  max-width: 100%;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid $line;
+  border-radius: 999px;
+  background: $card-bg;
+  color: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.filter-select:hover { border-color: $teal; }
 .filter-btn.is-active {
   background: $teal;
   border-color: $teal;

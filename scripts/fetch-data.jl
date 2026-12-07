@@ -197,6 +197,18 @@ function short_authors(authorships)
     return head * ", et al. (Abbott $(ordinal(me)) of $n)"
 end
 
+"Full names of every author other than me, in author order."
+function coauthors(authorships)
+    names = String[]
+    for a in authorships
+        endswith(something(val(a["author"], "id"), ""), OPENALEX_AUTHOR) &&
+            continue
+        name = val(a["author"], "display_name")
+        name === nothing || name in names || push!(names, name)
+    end
+    return names
+end
+
 """
 Papers and preprints from OpenAlex, deduplicated.
 
@@ -231,6 +243,7 @@ function fetch_papers()
             "path" => something(val(w, "doi"), val(loc, "landing_page_url"),
                 w["id"]),
             "authors" => short_authors(val(w, "authorships", [])),
+            "coauthors" => coauthors(val(w, "authorships", [])),
             "year" => w["publication_year"],
             "day" => w["publication_date"],
             "type" => w["type"] == "preprint" ? "preprint" : "paper",
@@ -252,6 +265,7 @@ function fetch_papers()
             # Count citations of both versions, and list both in the link.
             keep["citations"] += drop["citations"]
             append!(keep["openalex"], drop["openalex"])
+            union!(keep["coauthors"], drop["coauthors"])
             if drop["type"] == "preprint" && keep["type"] == "paper"
                 keep["preprint"] = drop["path"]
             end

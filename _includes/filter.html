@@ -1,15 +1,18 @@
 <script>
 // Search and button filters for the talks, software and research lists.
 // Adapted from the epinowcast.org showcase filters.
-// Each .filter-buttons group names the item data attribute it filters on
-// in data-filter-key. An item matches a group if the attribute, split on
-// spaces, contains the selected value. data-filter-param names a URL query
-// parameter that preselects a button, e.g. software.html?org=EpiAware.
+// Each .filter-buttons group or select.filter-select names the item data
+// attribute it filters on in data-filter-key. An item matches if the
+// attribute, split on spaces, contains the selected value.
+// data-filter-param names a URL query parameter that preselects a value,
+// e.g. software.html?org=EpiAware.
+// Search matches an item's full text, including hidden elements such as
+// the full co-author list on papers.
 // A .filter-group (e.g. a year of papers) hides when none of its items
 // are shown.
 document.querySelectorAll(".filter-wrap").forEach((wrap) => {
   const search = wrap.querySelector(".filter-search");
-  const groups = [...wrap.querySelectorAll(".filter-buttons")];
+  const groups = [...wrap.querySelectorAll(".filter-buttons, .filter-select")];
   const items = [...wrap.querySelectorAll(".filter-item")];
   const blocks = [...wrap.querySelectorAll(".filter-group")];
   const count = wrap.querySelector(".filter-count");
@@ -48,12 +51,24 @@ document.querySelectorAll(".filter-wrap").forEach((wrap) => {
 
   const params = new URLSearchParams(window.location.search);
   for (const group of groups) {
+    const param = group.dataset.filterParam;
+    if (group.tagName === "SELECT") {
+      group.addEventListener("change", () => {
+        selected.set(group, group.value);
+        apply();
+      });
+      const values = [...group.options].map((o) => o.value);
+      if (param && values.includes(params.get(param))) {
+        group.value = params.get(param);
+      }
+      selected.set(group, group.value);
+      continue;
+    }
     const buttons = [...group.querySelectorAll(".filter-btn")];
     buttons.forEach((button) => button.addEventListener("click", () => {
       choose(group, button);
       apply();
     }));
-    const param = group.dataset.filterParam;
     if (param && params.has(param)) {
       const match = buttons.find((b) => b.dataset.value === params.get(param));
       if (match) choose(group, match);
