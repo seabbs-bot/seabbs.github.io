@@ -1,9 +1,11 @@
-# Refresh the data behind the talks, software and research pages.
+# Refresh the data behind the talks, analyses, software and research pages.
 #
 # Usage:
-#     julia --project=scripts scripts/fetch-data.jl [talks] [papers] [software]
+#     julia --project=scripts scripts/fetch-data.jl [talks] [analyses] [papers]
+#         [software]
 #
-# Writes data/talks.yml, data/papers.yml and data/software.yml.
+# Writes data/talks.yml, data/analyses.yml, data/papers.yml and
+# data/software.yml.
 # Each source is fetched separately.
 # If a source fails the file it feeds is left as it was, so the site still
 # builds from the last good copy.
@@ -347,9 +349,167 @@ function fetch_software()
     return out
 end
 
+# Analyses -------------------------------------------------------------------
+
+# Where each owner's GitHub Pages sites are served.
+const PAGES = Dict("seabbs" => "https://samabbott.co.uk",
+    "epiforecasts" => "https://epiforecasts.io")
+
+"The live site for a repo: its homepage, or its GitHub Pages address."
+function site_url(repo)
+    home = something(val(repo, "homepage"), "")
+    isempty(home) || return replace(home, "http://" => "https://")
+    val(repo, "has_pages", false) || return nothing
+    owner, name = split(repo["full_name"], "/")
+    base = Base.get(PAGES, owner, "https://$(lowercase(owner)).github.io")
+    return "$base/$name/"
+end
+
+commit_day(c) = first(c["commit"]["committer"]["date"], 10)
+
+"""
+Date of my last commit to a repo, or of its last commit if I have none.
+Archiving tidies make the repo's own last commit and push date too late.
+"""
+function last_active(repo)
+    days = String[]
+    for who in (USER, "$USER-bot")
+        c = gh("repos/$repo/commits?author=$who&per_page=1")
+        isempty(c) || push!(days, commit_day(c[1]))
+    end
+    isempty(days) || return maximum(days)
+    return commit_day(gh("repos/$repo/commits?per_page=1")[1])
+end
+
+"GitHub's details for a repo, fetched once."
+const REPO_INFO = Dict{String, Any}()
+repo_info(repo) = get!(() -> gh("repos/$repo"), REPO_INFO, repo)
+
+"Whether a repo has a GitHub Actions workflow that runs on a schedule."
+function scheduled(repo)
+    flows = gh("repos/$repo/actions/workflows?per_page=100")
+    for f in val(flows, "workflows", [])
+        val(f, "state", "") == "active" || continue
+        text = raw(repo, f["path"]; branch = val(repo_info(repo),
+            "default_branch", "main"))
+        occursin(r"^\s*schedule:"m, text) && return true
+    end
+    return false
+end
+
+"""
+Analysis repos, rendered reports, dashboards, hub submissions and
+experiments.
+
+Reads repos I own with the `analysis` topic, plus the repos named in
+data/analyses-extra.yml, each from its live page and GitHub.
+The extra file can also override fields (including `topic`) keyed by
+`repo`, add `items` with no repo, and `skip` repos.
+Live repos with a scheduled workflow are marked `realtime`.
+"""
+function fetch_analyses()
+    extra = read_yaml(joinpath(DATA, "analyses-extra.yml"))
+    overrides = Dict(o["repo"] => o for o in val(extra, "overrides", []))
+    skip = Set(val(extra, "skip", []))
+    found = gh("search/repositories?q=user:$USER+topic:analysis&per_page=100")
+    names = unique(vcat([r["full_name"] for r in found["items"]],
+        val(extra, "repos", [])))
+    out = Item[]
+    everyone = Set{String}()
+    people_failed = false
+    for name in names
+        name in skip && continue
+        repo = repo_info(name)
+        item = Item("title" => repo["name"],
+            "description" => val(repo, "description"))
+        over = Base.get(overrides, name, Item())
+        url = haskey(over, "path") ? over["path"] : site_url(repo)
+        # Reports kept as PDFs or on GitHub have no page metadata to read.
+        if url !== nothing && !occursin(r"github\.com|\.pdf$", url)
+            try
+                for (k, v) in page_meta(url)
+                    k == "date" || v === nothing || isempty(v) ||
+                        (item[k] = v)
+                end
+            catch err
+                @warn "could not read $url, so no site link" err
+                url = nothing
+            end
+        end
+        url === nothing || (item["path"] = url)
+        item["repo"] = name
+        item["org"] = Base.get(ORGS, first(split(name, "/")), "Other")
+        item["created"] = first(repo["created_at"], 10)
+        item["updated"] = last_active(name)
+        item["archived"] = val(repo, "archived", false) == true
+        item["stars"] = val(repo, "stargazers_count", 0)
+        if !item["archived"]
+            try
+                item["realtime"] = scheduled(name)
+            catch err
+                @warn "no workflows for $name" err
+            end
+        end
+        try
+            people = openers(name)
+            isempty(people) || (item["people"] = length(people))
+            union!(everyone, people)
+        catch err
+            people_failed = true
+            @warn "no issue authors for $name" err
+        end
+        item["topic"] = String[]
+        for (k, v) in over
+            k == "repo" || (item[k] = v)
+        end
+        push!(out, item)
+    end
+    append!(out, Item.(val(extra, "items", [])))
+    for item in out
+        item["description"] = something(val(item, "description"), "")
+        item["created"] = string(item["created"])
+        item["updated"] = string(something(val(item, "updated"),
+            item["created"]))
+    end
+    sort!(out; by = a -> (a["updated"], a["created"]), rev = true)
+    summary = Item("kind" => "summary", "title" => "summary",
+        "updated" => string(today()),
+        "stars" => sum(a -> val(a, "stars", 0), out; init = 0))
+    # A total from only some repos would undercount, so leave it out.
+    people_failed || (summary["people"] = length(everyone))
+    return vcat([summary], out)
+end
+
+# Automation accounts that GitHub does not mark as bots.
+const NOT_PEOPLE = Set(["claude", "copilot", "actions-user", "github-actions",
+    "web-flow", "dependabot"])
+
+isbot(user) = val(user, "type") == "Bot" ||
+              endswith(val(user, "login", ""), "[bot]") ||
+              endswith(lowercase(val(user, "login", "")), "-bot") ||
+              lowercase(val(user, "login", "")) in NOT_PEOPLE
+
+"GitHub users, other than bots, who opened an issue or pull request."
+function openers(repo)
+    people = Set{String}()
+    for page in 1:50
+        issues = gh("repos/$repo/issues?state=all&per_page=100&page=$page")
+        for issue in issues
+            user = something(val(issue, "user"), Item())
+            isbot(user) || push!(people, lowercase(val(user, "login", "")))
+        end
+        length(issues) < 100 && break
+        page == 50 && @warn "issue list for $repo truncated at 5000"
+    end
+    delete!(people, "")
+    return people
+end
+
 function main(args)
     jobs = [
         ("talks", fetch_talks, "Talks shown on talks.qmd."),
+        ("analyses", fetch_analyses,
+         "Analyses, reports and experiments shown on analyses.qmd."),
         ("papers", fetch_papers,
          "Papers and preprints shown on research.qmd, from OpenAlex."),
         ("software", fetch_software, "Packages shown on software.qmd.")]

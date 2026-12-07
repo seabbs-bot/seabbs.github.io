@@ -1,0 +1,236 @@
+# Hand-written additions to the analyses page.
+#
+# Repos I own with the `analysis` topic need nothing here.
+# scripts/fetch-data.jl reads the title, description and preview image from
+# each repo's live site, and its dates, stars and issue authors from GitHub.
+#
+# repos:        analysis repos to include that do not have the topic,
+#               e.g. ones in an organisation.
+# overrides:    fields to replace for a repo, keyed by `repo`.
+#               `topic` is a list of tags for the topic filter.
+#               `realtime: true` marks something that updates itself.
+# items:        analyses without a repo, with title, path, description,
+#               created and updated (YYYY-MM-DD), org and topic.
+# skip:         repos with the topic to leave off the page.
+# not-analyses: repos the monthly site check should not flag as analyses.
+
+repos:
+  - seabbs/EpidemicDates
+  - seabbs/bdbv-hub-modelling
+  - seabbs/MultiHubForecastExperiments
+  - seabbs/pluto-notebooks
+  - seabbs/epinowcast-fixed-reporting-example
+  - seabbs/ecdc-weekly-growth-forecasts
+  - seabbs/regional-secondary
+  - seabbs/cmmid.stan.seir
+  - seabbs/CovidInterventionReview
+  - seabbs/exploreidmodels
+  - seabbs/EstZoonoticTB
+  - seabbs/DirectEffBCGPolicyChange
+  - seabbs/ExploreBCGOnOutcomes
+  - seabbs/ModelTBBCGEngland
+  - seabbs/AssessBCGPolicyChange
+  - seabbs/TB_England_Wales
+  - epiforecasts/BVDOutbreakSize
+  - epiforecasts/llm-epi-composition
+  - epiforecasts/covid
+  - epiforecasts/eval-germany-sp-nowcasting
+  - epiforecasts/covid19-uk-nowcasts-projections
+  - epiforecasts/simplified-forecaster-evaluation
+  - epiforecasts/omicron-sgtf-forecast
+  - epiforecasts/eval-omicron-for-case-forecasting
+  - epiforecasts/covid19_ct_pillar2
+  - epiforecasts/transformation-forecast-evaluation
+  - epiforecasts/europe-covid-forecast
+  - epiforecasts/evaluate-delta-for-forecasting
+  - epiforecasts/covid19.sgene.utla.rt
+  - epiforecasts/covid19.lfd.england
+  - epiforecasts/covid19.track.severity
+  - epiforecasts/covid19_uk_local
+  - epiforecasts/uk-challenge
+  - epiforecasts/crowd-evaluation
+  - epiforecasts/covid.german.forecasts
+  - epiforecasts/covid-us-forecasts
+  - epiforecasts/covid-rt-brazil-subregional
+  - epiforecasts/rt.validation
+  - epiforecasts/backcalc
+  - epiforecasts/exploreringbp
+  - epiforecasts/WuhanSeedingVsTransmission
+
+overrides:
+  - repo: seabbs/EpidemicDates
+    topic: [delays, methods]
+  - repo: seabbs/bdbv-hub-modelling
+    title: BDBV hub nowcasts and forecasts
+    topic: [outbreaks, nowcasting, forecasting]
+  - repo: seabbs/MultiHubForecastExperiments
+    title: Multi-hub forecasting experiments
+    description: Backtesting and model search for a forecaster that submits to several forecast hubs.
+    topic: [forecasting]
+  - repo: seabbs/pluto-notebooks
+    title: Pluto notebooks
+    description: Interactive Julia notebooks.
+    topic: [methods]
+  - repo: seabbs/epinowcast-fixed-reporting-example
+    title: Nowcasting with fixed reporting schedules
+    description: How to modify epinowcast to work with fixed reporting schedules.
+    topic: [nowcasting, delays]
+  - repo: seabbs/ecdc-weekly-growth-forecasts
+    title: ECDC forecast hub growth forecasts
+    description: COVID-19 case forecasts for the ECDC forecast hub.
+    topic: [covid, forecasting]
+  - repo: seabbs/regional-secondary
+    title: Forecasting secondary outcomes across regions
+    description: Prototype for forecasting a secondary observation, such as deaths, from a primary one, such as cases, across regions.
+    topic: [covid, forecasting]
+  - repo: seabbs/cmmid.stan.seir
+    title: An SEIR model in Stan
+    topic: [methods]
+  - repo: seabbs/CovidInterventionReview
+    title: Non-pharmaceutical interventions for COVID-19
+    description: Adoption and impact of non-pharmaceutical interventions for COVID-19.
+    topic: [covid]
+  - repo: seabbs/exploreidmodels
+    title: Explore infectious disease models
+    description: A Shiny app for exploring the dynamics of simple infectious disease models.
+    topic: [methods]
+  - repo: seabbs/EstZoonoticTB
+    # The site's preview image is a broken link to the package logo.
+    image: ""
+    title: Global zoonotic TB burden
+    description: Explore, visualise and estimate the global burden of zoonotic tuberculosis.
+    topic: [tb]
+  - repo: seabbs/DirectEffBCGPolicyChange
+    title: Direct effect of the 2005 BCG policy change
+    description: A retrospective cohort study of the direct effect of ending school-age BCG vaccination in England.
+    topic: [tb]
+  - repo: seabbs/ExploreBCGOnOutcomes
+    title: BCG vaccination and TB outcomes
+    description: The association of BCG vaccination with TB outcomes.
+    topic: [tb]
+  - repo: seabbs/ModelTBBCGEngland
+    title: Modelling TB and BCG vaccination in England
+    description: A dynamic model of TB, including BCG vaccination, fitted to routine surveillance data.
+    topic: [tb]
+  - repo: seabbs/AssessBCGPolicyChange
+    title: Evidence for the 2005 BCG policy change
+    description: A re-evaluation of the evidence used to motivate the 2005 change in BCG policy in England.
+    topic: [tb]
+  - repo: seabbs/TB_England_Wales
+    title: TB incidence in England and Wales
+    description: Dashboards of public TB incidence data for England and Wales.
+    topic: [tb]
+  - repo: epiforecasts/BVDOutbreakSize
+    title: Size of the 2026 DRC Bundibugyo virus outbreak
+    description: A live re-analysis that combines exported cases, deaths and reported suspected cases in a joint Bayesian model.
+    topic: [outbreaks]
+  - repo: epiforecasts/llm-epi-composition
+    title: "Can LLMs compose epidemic models?"
+    description: Evaluating LLM ability to compose epidemic models with and without validated components.
+    topic: [methods]
+  - repo: epiforecasts/covid
+    title: National and subnational COVID-19 Rt estimates
+    description: Real-time estimates of the time-varying reproduction number for COVID-19 in countries and regions around the world.
+    topic: [covid, rt]
+  - repo: epiforecasts/eval-germany-sp-nowcasting
+    title: Nowcasting COVID-19 hospital admissions in Germany
+    description: Semi-parametric nowcasts submitted to the German COVID-19 nowcast hub, and their evaluation.
+    topic: [covid, nowcasting]
+  - repo: epiforecasts/covid19-uk-nowcasts-projections
+    title: UK COVID-19 nowcasts and projections
+    topic: [covid, nowcasting]
+  - repo: epiforecasts/simplified-forecaster-evaluation
+    title: Evaluating a simplified forecaster
+    topic: [covid, forecasting]
+  - repo: epiforecasts/omicron-sgtf-forecast
+    title: Omicron and Delta transmission in England
+    description: Real-time estimates of the Omicron transmission advantage using S-gene target failure as a proxy for variant.
+    path: https://epiforecasts.io/omicron-sgtf-forecast/summary
+    topic: [covid, forecasting]
+  - repo: epiforecasts/eval-omicron-for-case-forecasting
+    title: Forecasting cases with Omicron sequence data
+    description: Joint forecasts of case counts and sequence or SGTF data across countries.
+    topic: [covid, forecasting]
+  - repo: epiforecasts/covid19_ct_pillar2
+    title: Ct values in symptomatic COVID-19 cases in England
+    description: Ct values as a proxy for viral load in Pillar 2 cases, by days since onset, age, variant, vaccination and reinfection.
+    path: https://epiforecasts.io/covid19_ct_pillar2/report
+    topic: [covid]
+  - repo: epiforecasts/transformation-forecast-evaluation
+    title: Scoring forecasts on the log scale
+    description: "Scoring infectious disease forecasts: to log or not."
+    topic: [forecasting, methods]
+  - repo: epiforecasts/europe-covid-forecast
+    title: Crowd and model forecasts for the ECDC hub
+    description: Crowd sourced and model derived COVID-19 forecasts submitted each week to the European forecast hub.
+    topic: [covid, forecasting]
+  - repo: epiforecasts/evaluate-delta-for-forecasting
+    title: "Does modelling Delta improve forecasts?"
+    description: Evaluating the impact of modelling strain dynamics on short-term COVID-19 forecasts.
+    topic: [covid, forecasting]
+  - repo: epiforecasts/covid19.sgene.utla.rt
+    title: S-gene target failure and local Rt in England
+    description: Local area reproduction numbers and S-gene target failure.
+    topic: [covid, rt]
+  - repo: epiforecasts/covid19.lfd.england
+    title: Lateral flow test positivity in England
+    description: SARS-CoV-2 positivity from lateral flow testing by local authority and in schools and universities.
+    topic: [covid]
+  - repo: epiforecasts/covid19.track.severity
+    title: Tracking COVID-19 severity
+    description: A proof of concept for tracking COVID-19 severity measures over time.
+    topic: [covid, delays]
+  - repo: epiforecasts/covid19_uk_local
+    title: UK local COVID-19 analysis
+    description: Local reproduction numbers across UK data sources.
+    topic: [covid, rt]
+  - repo: epiforecasts/uk-challenge
+    title: UK COVID-19 crowd forecasting challenge
+    topic: [covid, forecasting]
+  - repo: epiforecasts/crowd-evaluation
+    title: Crowd forecast ensembles and evaluation
+    topic: [covid, forecasting]
+  - repo: epiforecasts/covid.german.forecasts
+    title: Crowd and model forecasts for Germany and Poland
+    description: Comparing crowd sourced and model derived COVID-19 forecasts for the German and Polish forecast hub.
+    topic: [covid, forecasting]
+  - repo: epiforecasts/covid-us-forecasts
+    title: US COVID-19 forecasts
+    description: Weekly COVID-19 forecasts for the US forecast hub.
+    topic: [covid, forecasting]
+  - repo: epiforecasts/covid-rt-brazil-subregional
+    title: Subregional COVID-19 Rt in Brazil
+    topic: [covid, rt]
+  - repo: epiforecasts/rt.validation
+    title: Validating Rt estimates
+    topic: [rt, methods]
+  - repo: epiforecasts/backcalc
+    title: Back-calculating infections from reported cases
+    description: Evaluating approaches to back-calculating case counts by date of infection from counts by date of report.
+    topic: [delays, methods]
+  - repo: epiforecasts/exploreringbp
+    title: Controlling 2019-nCoV by isolation and contact tracing
+    description: Exploring the feasibility of controlling 2019-nCoV outbreaks by isolation of cases and contacts.
+    topic: [covid, outbreaks]
+  - repo: epiforecasts/WuhanSeedingVsTransmission
+    title: Early transmission of 2019-nCoV in Wuhan
+    description: The transmissibility of novel coronavirus in the early stages of the 2019-20 outbreak in Wuhan.
+    topic: [covid, outbreaks]
+
+not-analyses:
+  - seabbs/seabbs.github.io
+  - seabbs/blogdown-site
+  - seabbs/thesis
+  - seabbs/cv
+  - seabbs/a-workflow-for-infectious-disease-modelling
+  - seabbs/cste-forecasting-workshop
+  - seabbs/epict
+  - seabbs/ceplotr
+  - seabbs/SpeedyMarkov
+  - seabbs/prettypublisher
+  - seabbs/tbinenglanddataclean
+  - seabbs/trendsinpapers
+  - seabbs/ETSMissing
+  - seabbs/personal-server
+  - seabbs/StackTweetBot
+  - seabbs/DockerAtFC
