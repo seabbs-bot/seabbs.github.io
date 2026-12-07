@@ -5,7 +5,8 @@
 // attribute it filters on in data-filter-key. An item matches if the
 // attribute, split on spaces, contains the selected value. data-filter-param
 // names a URL query parameter that preselects a value, e.g.
-// software.html?org=EpiAware.
+// software.html?org=EpiAware, or several for a multi-select or toggle
+// group, e.g. research.html?with=sebastian-funk,nikos-i-bosse&type=paper,preprint.
 // A .filter-group (e.g. a year of papers) hides when none of its items
 // are shown.
 document.querySelectorAll(".filter-wrap").forEach((wrap) => {
@@ -16,17 +17,24 @@ document.querySelectorAll(".filter-wrap").forEach((wrap) => {
   const count = wrap.querySelector(".filter-count");
   const empty = wrap.querySelector(".filter-empty");
   const noun = wrap.dataset.filterNoun || "item";
-  const selected = new Map(groups.map((group) => [group, "all"]));
+  const plural = wrap.dataset.filterPlural || `${noun}s`;
+  // Each group holds a list of chosen values. Single filters hold one value
+  // or none. A select with data-filter-multi adds each pick to its list, shows
+  // it as a removable chip, and items must match every pick.
+  const selected = new Map(groups.map((group) => [group, []]));
 
   const apply = () => {
     const query = search ? search.value.trim().toLowerCase() : "";
     let shown = 0;
     for (const item of items) {
       const inGroups = groups.every((group) => {
-        const value = selected.get(group);
-        if (value === "all") return true;
-        const attr = item.dataset[group.dataset.filterKey] || "";
-        return attr === value || attr.split(" ").includes(value);
+        const values = selected.get(group);
+        if (!values.length) return true;
+        const attr = (item.dataset[group.dataset.filterKey] || "").split(" ");
+        // Toggle groups match any pick, multi-selects match every pick.
+        return "filterToggle" in group.dataset ?
+          values.some((value) => attr.includes(value)) :
+          values.every((value) => attr.includes(value));
       });
       const text = item.textContent.toLowerCase();
       const matches = query === "" || text.includes(query);
@@ -36,15 +44,47 @@ document.querySelectorAll(".filter-wrap").forEach((wrap) => {
     for (const block of blocks) {
       block.hidden = !block.querySelector(".filter-item:not([hidden])");
     }
-    if (count) count.textContent = `${shown} ${noun}${shown === 1 ? "" : "s"}`;
+    if (count) count.textContent = `${shown} ${shown === 1 ? noun : plural}`;
     if (empty) empty.hidden = shown !== 0;
   };
 
+  // Buttons pick one value, or with data-filter-toggle on the group each
+  // button turns on and off and items match any that are on. "All" clears.
   const choose = (group, button) => {
-    group.querySelectorAll(".filter-btn")
-      .forEach((b) => b.classList.remove("is-active"));
-    button.classList.add("is-active");
-    selected.set(group, button.dataset.value);
+    const value = button.dataset.value;
+    const all = group.querySelector('.filter-btn[data-value="all"]');
+    let values = selected.get(group);
+    if (value === "all") values = [];
+    else if ("filterToggle" in group.dataset) {
+      values = values.includes(value) ?
+        values.filter((v) => v !== value) : [...values, value];
+    } else values = [value];
+    selected.set(group, values);
+    group.querySelectorAll(".filter-btn").forEach((b) => {
+      const on = b === all ? values.length === 0 : values.includes(b.dataset.value);
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", on);
+    });
+  };
+
+  // Chips for a multi-select, each removing its pick when clicked.
+  const drawChips = (group) => {
+    const box = group.nextElementSibling;
+    box.replaceChildren();
+    for (const value of selected.get(group)) {
+      const option = [...group.options].find((o) => o.value === value);
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "filter-chip";
+      chip.textContent = `${option ? option.textContent.replace(/ \(\d+\)$/, "") : value} ×`;
+      chip.setAttribute("aria-label", `Remove ${chip.textContent.slice(0, -2)}`);
+      chip.addEventListener("click", () => {
+        selected.set(group, selected.get(group).filter((v) => v !== value));
+        drawChips(group);
+        apply();
+      });
+      box.append(chip);
+    }
   };
 
   const params = new URLSearchParams(window.location.search);
@@ -52,12 +92,29 @@ document.querySelectorAll(".filter-wrap").forEach((wrap) => {
     const param = group.dataset.filterParam;
     if (group.tagName === "SELECT") {
       const values = [...group.options].map((o) => o.value);
-      if (param && values.includes(params.get(param))) {
-        group.value = params.get(param);
+      const asked = param && params.has(param) ?
+        params.get(param).split(",").filter((v) => values.includes(v) && v !== "all") : [];
+      if ("filterMulti" in group.dataset) {
+        const box = document.createElement("div");
+        box.className = "filter-chips";
+        group.after(box);
+        selected.set(group, asked);
+        drawChips(group);
+        group.addEventListener("change", () => {
+          const value = group.value;
+          if (value !== "all" && !selected.get(group).includes(value)) {
+            selected.set(group, [...selected.get(group), value]);
+            drawChips(group);
+          }
+          group.value = "all";
+          apply();
+        });
+        continue;
       }
-      selected.set(group, group.value);
+      if (asked.length) group.value = asked[0];
+      selected.set(group, group.value === "all" ? [] : [group.value]);
       group.addEventListener("change", () => {
-        selected.set(group, group.value);
+        selected.set(group, group.value === "all" ? [] : [group.value]);
         apply();
       });
       continue;
@@ -68,8 +125,10 @@ document.querySelectorAll(".filter-wrap").forEach((wrap) => {
       apply();
     }));
     if (param && params.has(param)) {
-      const match = buttons.find((b) => b.dataset.value === params.get(param));
-      if (match) choose(group, match);
+      for (const value of params.get(param).split(",")) {
+        const match = buttons.find((b) => b.dataset.value === value);
+        if (match) choose(group, match);
+      }
     }
   }
   if (search) search.addEventListener("input", apply);

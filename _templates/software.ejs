@@ -138,7 +138,7 @@ const released = (pkg) => pkg.version ?
     <option value="<%- status %>"><%- status %></option>
 <% } %>
   </select>
-  <select class="filter-select" aria-label="Filter by collaborator" data-filter-key="collab" data-filter-param="with">
+  <select class="filter-select" aria-label="Add a collaborator to filter by" data-filter-key="collab" data-filter-param="with" data-filter-multi>
     <option value="all">With anyone</option>
 <% for (const [login, n] of collaborators) { %>
     <option value="<%- login.toLowerCase() %>"><%- (summary.names || {})[login] || login %> (<%- n %>)</option>
