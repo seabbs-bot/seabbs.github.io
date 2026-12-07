@@ -4,15 +4,6 @@
 # title, path (main link), kicker (short label), description,
 # links (list of text and href)
 
-- title: Agents in infectious disease modelling
-  path: talks.html
-  kicker: Methods for doing research
-  description: How coding agents change the way we build and check infectious disease models.
-  links:
-    - text: How I am LLM
-      href: https://samabbott.co.uk/MunsterHowILLM/
-    - text: EpiAwareAgents
-      href: https://github.com/EpiAware/EpiAwareAgents
 - title: chronodist
   path: https://samabbott.co.uk/chronodist/
   kicker: Delays
@@ -57,3 +48,12 @@
   links:
     - text: Code
       href: https://github.com/epiforecasts/BVDOutbreakSize
+- title: Agents in infectious disease modelling
+  path: talks.html
+  kicker: Methods for doing research
+  description: How coding agents change the way we build and check infectious disease models.
+  links:
+    - text: How I am LLM
+      href: https://samabbott.co.uk/MunsterHowILLM/
+    - text: EpiAwareAgents
+      href: https://github.com/EpiAware/EpiAwareAgents
