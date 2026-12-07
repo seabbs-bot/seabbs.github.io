@@ -8,10 +8,10 @@
   path: https://www.lshtm.ac.uk/research/centres/centre-mathematical-modelling-infectious-diseases
   roles:
     - name: HPRU in Health Analytics Modelling
-      text: Theme 2, health forecasting and scenario analysis, with Sebastian Funk in epiforecasts.
+      text: Theme 2, health forecasting and scenario analysis, with Sebastian Funk in epiforecasts, until December 2026.
     - name: ecorecipes
       path: https://ecorecipes.github.io/
-      text: Julia packages for ecological modelling and decision analysis, with Simon Frost, from January 2027.
+      text: Julia packages for ecological modelling and decision analysis, with Simon Frost, from January 2027 when the HPRU support ends.
     - name: Blueprint Biosecurity
       path: https://blueprintbiosecurity.org/
       text: Co-investigator on Adrian Lison's grant extending epidemiological modelling tools to metagenomic biosurveillance.
