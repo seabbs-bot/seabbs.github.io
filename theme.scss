@@ -10,20 +10,14 @@ $line: #e4e1d8 !default;
 $card-bg: #fff !default;
 $card-shadow: rgba(29, 39, 51, 0.08) !default;
 
-// Language and status pill colours. Each tint sets the pill's border and
-// background.
+// Language and status text colours on the software page.
 $lang-r: #276dc3 !default;
 $lang-julia: #9558b2 !default;
 $lang-python: #3572a5 !default;
 $status-experimental: #b45309 !default;
-$status-experimental-tint: #d97706 !default;
 $status-maturing: #1d4ed8 !default;
-$status-maturing-tint: #2563eb !default;
 $status-stable: #15803d !default;
-$status-stable-tint: #16a34a !default;
 $status-inactive: #6b7280 !default;
-$pill-border-alpha: 0.35 !default;
-$lang-border-alpha: 0.4 !default;
 
 $primary: $teal;
 $secondary: $slate;
@@ -67,7 +61,6 @@ $font-size-root: 18px;
 // Small sans text for labels, meta and controls.
 .sans,
 .tag,
-.status-pill,
 .filter-btn,
 .filter-search,
 .filter-count,
@@ -314,8 +307,7 @@ main .x-card h3 a:hover { color: $brick; }
 }
 
 // Tags and pills.
-.tag,
-.status-pill {
+.tag {
   display: inline-block;
   padding: 0.05rem 0.55rem;
   border: 1px solid $line;
@@ -326,37 +318,13 @@ main .x-card h3 a:hover { color: $brick; }
 .tag-preprint { color: $brick; border-color: rgba($brick, 0.4); }
 .tag-paper { color: $teal; border-color: rgba($teal, 0.4); }
 .tag-workshop { color: $slate; border-color: rgba($slate, 0.4); }
-.lang-R {
-  color: $lang-r;
-  border-color: rgba($lang-r, $lang-border-alpha);
-}
-.lang-Julia {
-  color: $lang-julia;
-  border-color: rgba($lang-julia, $lang-border-alpha);
-}
-.lang-Python {
-  color: $lang-python;
-  border-color: rgba($lang-python, $lang-border-alpha);
-}
-.status-experimental {
-  color: $status-experimental;
-  background: rgba($status-experimental-tint, 0.1);
-  border-color: rgba($status-experimental-tint, $pill-border-alpha);
-}
-.status-maturing {
-  color: $status-maturing;
-  background: rgba($status-maturing-tint, 0.1);
-  border-color: rgba($status-maturing-tint, $pill-border-alpha);
-}
-.status-stable {
-  color: $status-stable;
-  background: rgba($status-stable-tint, 0.1);
-  border-color: rgba($status-stable-tint, $pill-border-alpha);
-}
-.status-inactive {
-  color: $status-inactive;
-  background: rgba($status-inactive, 0.1);
-}
+.lang-R { color: $lang-r; }
+.lang-Julia { color: $lang-julia; }
+.lang-Python { color: $lang-python; }
+.status-experimental { color: $status-experimental; }
+.status-maturing { color: $status-maturing; }
+.status-stable { color: $status-stable; }
+.status-inactive { color: $status-inactive; }
 
 // Filters ---------------------------------------------------------------------
 
@@ -392,6 +360,18 @@ main .x-card h3 a:hover { color: $brick; }
   cursor: pointer;
 }
 .filter-btn:hover { border-color: $teal; }
+.filter-select {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid $line;
+  border-radius: 999px;
+  background: $card-bg;
+  color: inherit;
+  font-family: $font-family-sans-serif;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.filter-select:hover,
+.filter-select:focus { border-color: $teal; }
 .filter-btn.is-active {
   background: $teal;
   border-color: $teal;
@@ -402,6 +382,77 @@ main .x-card h3 a:hover { color: $brick; }
   font-size: 0.8rem;
   opacity: 0.7;
   margin: 0 0 1rem;
+}
+
+// Software page ---------------------------------------------------------------
+
+// Three across on wide screens, so the cards have room.
+.card-grid.sw-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1000px) {
+  .card-grid.sw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .card-grid.sw-grid { grid-template-columns: 1fr; }
+}
+.sw-grid .desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+// Tooltips on the meta text sit above the link that covers the card.
+.sw-grid .card-meta > *,
+.sw-grid .card-links {
+  position: relative;
+  z-index: 1;
+}
+.sw-grid .card-links { opacity: 0.75; }
+// Dot-separated lines. Every item starts with a dot and the row is shifted
+// left by one dot, so a dot that starts a wrapped line is clipped.
+.sw-summary,
+.sw-grid .card-links { overflow: hidden; }
+.sw-row {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 0.2rem;
+  margin-left: -1rem;
+}
+.sw-row > *::before {
+  content: "·";
+  display: inline-block;
+  width: 1rem;
+  text-align: center;
+  opacity: 0.6;
+}
+.sw-summary {
+  font-family: $font-family-sans-serif;
+  font-size: 0.9rem;
+  margin: 1.25rem 0 0;
+}
+.sw-older[hidden] { display: none; }
+.sw-older h2 { font-size: 1.2rem; }
+.sw-older ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 1.5rem;
+}
+.sw-older li {
+  padding: 0.3rem 0;
+  border-top: 1px solid $line;
+}
+.sw-older li[hidden] { display: none; }
+.sw-older-desc { margin-left: 0.4rem; }
+.sw-older-lang {
+  font-family: $font-family-sans-serif;
+  font-size: 0.8rem;
+  margin-left: 0.4rem;
+}
+.sw-note {
+  font-family: $font-family-sans-serif;
+  font-size: 0.75rem;
+  opacity: 0.7;
+  max-width: 50rem;
 }
 
 // Publication list ------------------------------------------------------------
