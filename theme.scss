@@ -92,12 +92,11 @@ $font-size-root: 18px;
 .hero .lede {
   font-size: 1.2rem;
 }
-// Photo beside the intro, centred on it.
+// Photo above the intro, so the text has the full column.
 .hero-text {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 1.5rem;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
 }
 .hero-text .lede { margin: 0 0 0.9rem; }
 .hero-text .lede-more {
@@ -109,9 +108,7 @@ $font-size-root: 18px;
   height: 140px;
   border-radius: 50%;
   object-fit: cover;
-}
-@media (max-width: 600px) {
-  .hero-text { grid-template-columns: 1fr; }
+  justify-self: center;
 }
 // On laptops and desktops the intro and animation fill the first screen,
 // and the rest of the page starts below it.
@@ -556,6 +553,34 @@ main h2::after {
   display: block;
   width: 100%;
   height: 170px;
+}
+// The full explanation shows over the animation on hover or focus, so the
+// caption under it stays short. Touch screens without hover only get the
+// short caption.
+.nowcast-figure { position: relative; }
+.nowcast-figure canvas:focus { outline: none; }
+.nowcast-explain {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2.4rem;
+  padding: 0.7rem 0.9rem;
+  font-family: $font-family-sans-serif;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  background: rgba($paper, 0.95);
+  border: 1px solid $line;
+  border-radius: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.nowcast-figure:hover .nowcast-explain,
+.nowcast-figure:focus-within .nowcast-explain {
+  opacity: 1;
+}
+@media (hover: none) {
+  .nowcast-explain { display: none; }
 }
 .nowcast-figure figcaption {
   font-family: $font-family-sans-serif;

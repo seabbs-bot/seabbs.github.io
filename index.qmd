@@ -39,8 +39,9 @@ listing:
     </div>
   </div>
   <figure class="nowcast-figure">
-    <canvas id="nowcast-anim" role="img" aria-label="An animated simulated outbreak. Reported cases fill in with a delay while sampled nowcast and forecast trajectories, infections, the reproduction number and a map of introductions update each day."></canvas>
-    <figcaption>A simulated outbreak as data come in. Points are cases reported so far. Lines are sampled trajectories for the nowcast and forecast, and the infections and reproduction number they imply. Places on the map light up as they get introductions. <a href="images/outbreak.gif" download>Download as a GIF</a>.</figcaption>
+    <canvas id="nowcast-anim" tabindex="0" role="img" aria-label="An animated simulated outbreak. Reported cases fill in with a delay while sampled nowcast and forecast trajectories, infections, the reproduction number and a map of introductions update each day."></canvas>
+    <div class="nowcast-explain" aria-hidden="true">Points are cases reported so far. Lines are sampled trajectories for the nowcast and forecast, and the infections and reproduction number they imply. Places on the map light up as they get introductions.</div>
+    <figcaption>A simulated outbreak as data come in. <a href="images/outbreak.gif" download>Download as a GIF</a>.</figcaption>
   </figure>
 </div>
 ```
