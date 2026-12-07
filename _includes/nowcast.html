@@ -137,9 +137,9 @@
   function frame() {
     const dpr = window.devicePixelRatio || 1;
     const w = canvas.clientWidth;
-    // Four panels in a row on wide screens, two by two on narrow ones.
-    const cols = w > 900 ? 4 : 2, rows = 4 / cols;
-    const ph = cols === 4 ? 170 : 150, gap = 18;
+    // Two by two.
+    const cols = 2, rows = 2;
+    const ph = Math.max(130, Math.min(175, w * 0.3)), gap = 18;
     const h = rows * ph + (rows - 1) * gap;
     if (canvas.style.height !== `${h}px`) canvas.style.height = `${h}px`;
     if (canvas.width !== w * dpr || canvas.height !== h * dpr) {

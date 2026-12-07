@@ -59,29 +59,35 @@ $font-size-root: 18px;
 
 .hero {
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 2rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 2.5rem;
   align-items: center;
   margin: 1rem 0 2.5rem;
 }
+.hero-name {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin-bottom: 1rem;
+}
 .hero h1 {
-  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  font-size: clamp(2.2rem, 4.5vw, 3.2rem);
   line-height: 1.05;
-  margin: 0 0 0.75rem;
+  margin: 0;
 }
 .hero .lede {
-  font-size: 1.25rem;
-  max-width: 38rem;
+  font-size: 1.2rem;
 }
 .hero img.portrait {
-  width: 150px;
-  height: 150px;
+  width: 96px;
+  height: 96px;
   border-radius: 50%;
   object-fit: cover;
+  flex-shrink: 0;
 }
-@media (max-width: 700px) {
+@media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; }
-  .hero img.portrait { width: 110px; height: 110px; }
+  .hero img.portrait { width: 72px; height: 72px; }
 }
 
 // Plain links separated by dots, as on my talk pages.
