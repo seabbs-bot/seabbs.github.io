@@ -1,0 +1,18 @@
+---
+title: "Analyses"
+description: "Reports, dashboards and forecast hub submissions."
+page-layout: full
+include-after-body: _includes/filter.html
+listing:
+  id: analyses
+  contents: data/analyses.yml
+  template: _templates/analyses.ejs
+  sort: false
+---
+
+Analyses, reports and experiments that live on GitHub rather than in a journal.
+Some became papers, some fed into outbreak response, and some were just questions I wanted to answer.
+Packages are on the [software page](software.qmd) and papers are on the [research page](research.qmd).
+
+::: {#analyses}
+:::

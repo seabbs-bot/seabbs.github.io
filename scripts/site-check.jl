@@ -20,6 +20,8 @@ const UA = "samabbott.co.uk site check"
 const STALE_DAYS = 120
 const NEW_PAPER_DAYS = 45
 const TALK_WORDS = r"talk|slides|presentation|seminar|keynote|webinar|lecture"i
+const ANALYSIS_WORDS =
+    r"analys|report|dashboard|estimat|forecast|nowcast|evaluat|experiment|outbreak"i
 
 function token()
     haskey(ENV, "GITHUB_TOKEN") && return ENV["GITHUB_TOKEN"]
@@ -69,6 +71,33 @@ function missing_talks()
         r["has_pages"] || continue
         desc = something(r["description"], "")
         occursin(TALK_WORDS, desc) || occursin(TALK_WORDS, r["name"]) || continue
+        push!(out, "[$name](https://github.com/$name): $desc")
+    end
+    return out
+end
+
+"""
+Analysis-like repos with a live site that the analyses page does not list.
+Repos on the talks and software pages are left out.
+"""
+function missing_analyses()
+    extra = load("analyses-extra.yml")
+    known = Set(String[val(a, "repo", "") for a in load("analyses.yml")])
+    for list in (val(extra, "repos", String[]), val(extra, "skip", String[]),
+        val(extra, "not-analyses", String[]))
+        union!(known, list)
+    end
+    for file in ("talks.yml", "software.yml")
+        union!(known, String[val(i, "repo", "") for i in load(file)])
+    end
+    out = String[]
+    for r in repos(USER)
+        name = r["full_name"]
+        (r["fork"] || r["archived"] || name in known) && continue
+        r["has_pages"] || continue
+        desc = something(r["description"], "")
+        occursin(ANALYSIS_WORDS, desc) || occursin(ANALYSIS_WORDS, r["name"]) ||
+            continue
         push!(out, "[$name](https://github.com/$name): $desc")
     end
     return out
@@ -181,6 +210,8 @@ function main(args)
     checks = [
         ("Talks not on the site", missing_talks,
          "Add the `talk` topic to the repo, or list it under `not-talks` in `data/talks-extra.yml`."),
+        ("Analyses not on the site", missing_analyses,
+         "Add the `analysis` topic to the repo, or list it under `not-analyses` in `data/analyses-extra.yml`."),
         ("Courses not on the teaching page", missing_teaching,
          "Add to `data/teaching.yml` if I taught on it."),
         ("Projects that may have finished", stale_projects,

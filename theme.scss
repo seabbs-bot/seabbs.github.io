@@ -499,6 +499,85 @@ main .x-card h3 a:hover { color: $brick; }
   max-width: 50rem;
 }
 
+
+// Analyses page ---------------------------------------------------------------
+
+// Compact cards with a preview of the site, or a title tile without one.
+.an-grid {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}
+.an-section[hidden] { display: none; }
+.an-section h2 { margin-top: 2rem; }
+.an-card { gap: 0.3rem; }
+.an-card h3 { font-size: 1.05rem; }
+.an-thumb {
+  aspect-ratio: 5 / 2;
+  position: relative;
+}
+@media (max-width: 640px) {
+  .an-thumb { aspect-ratio: 4 / 1; }
+}
+// A preview covers the repository name, which shows if it fails to load.
+.an-thumb img {
+  position: absolute;
+  inset: 0;
+}
+// Fixed colours so the white title reads in both themes.
+.an-tile { background: linear-gradient(135deg, #1f6f8b, #4a5899); }
+.an-tile-epiforecasts { background: linear-gradient(135deg, #8f3a2a, #4a5899); }
+.an-tile .thumb-title {
+  font-size: 1.05rem;
+  padding: 0.7rem 0.85rem;
+  overflow-wrap: anywhere;
+}
+.an-owner {
+  display: block;
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+.an-card .desc {
+  font-size: 0.92rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.an-stats { gap: 0.2rem 0.6rem; }
+.tag-realtime {
+  color: $brick;
+  border-color: rgba($brick, 0.4);
+  font-size: 0.7rem;
+}
+.an-kind {
+  opacity: 0.75;
+  font-size: 0.7rem;
+}
+.an-topics {
+  opacity: 0.65;
+  margin-left: 0.4rem;
+}
+// Dot-separated summary. Every item starts with a dot and the row is
+// shifted left by one dot, so a dot that starts a wrapped line is clipped.
+.an-summary {
+  overflow: hidden;
+  font-family: $font-family-sans-serif;
+  font-size: 0.9rem;
+  margin: 1.25rem 0 0;
+}
+.an-row {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 0.2rem;
+  margin-left: -1rem;
+}
+.an-row > *::before {
+  content: "·";
+  display: inline-block;
+  width: 1rem;
+  text-align: center;
+  opacity: 0.6;
+}
+
 // Publication list ------------------------------------------------------------
 
 .pub-list { margin: 1rem 0 2rem; }

@@ -34,6 +34,8 @@ website:
         href: research.qmd
       - text: Software
         href: software.qmd
+      - text: Analyses
+        href: analyses.qmd
       - text: Talks
         href: talks.qmd
       - text: Teaching

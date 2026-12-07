@@ -1,0 +1,180 @@
+<%
+// Analyses from data/analyses.yml, most recently active first. The first
+// item is a summary row with totals across all analyses.
+const summary = items.find((item) => item.kind === "summary") || {};
+const analyses = items.filter((item) => item.kind !== "summary");
+// Current analyses are live repos that update themselves or have had a
+// commit from me in the six months before the data were fetched. The rest
+// are in the archive.
+const fetched = summary.updated ? new Date(summary.updated) : new Date();
+const recent = (d) => d && (fetched - new Date(d)) / 864e5 < 183;
+const isCurrent = (a) => !a.archived && !a.finished && (a.realtime || recent(a.updated));
+// Real-time analyses update, or updated, themselves on a schedule. They come
+// first within each section.
+const realtimeFirst = (list) => [
+  ...list.filter((a) => a.realtime),
+  ...list.filter((a) => !a.realtime),
+];
+const sections = [
+  { title: "Current", list: realtimeFirst(analyses.filter(isCurrent)) },
+  { title: "Archive", list: realtimeFirst(analyses.filter((a) => !isCurrent(a))) },
+];
+const yearOf = (d) => (d ? Number(String(d).slice(0, 4)) : null);
+const span = (a) => {
+  const from = yearOf(a.created);
+  if (!from) return "";
+  const to = isCurrent(a) ? "now" : yearOf(a.updated);
+  return to === from ? `${from}` : `${from} to ${to}`;
+};
+const currentCount = analyses.filter(isCurrent).length;
+const realtimeCount = analyses.filter((a) => a.realtime && isCurrent(a)).length;
+const realtimeEver = analyses.filter((a) => a.realtime).length;
+// What each analysis is, set by `kind` in data/analyses-extra.yml.
+const kinds = [
+  { key: "paper", label: "Paper code", tag: "Paper code" },
+  { key: "report", label: "Reports", tag: "Report" },
+  { key: "dashboard", label: "Dashboards", tag: "Dashboard" },
+  { key: "hub", label: "Hub submissions", tag: "Hub submission" },
+  { key: "experiment", label: "Experiments", tag: "Experiment" },
+];
+const kindCount = (k) => analyses.filter((a) => a.kind === k).length;
+const usedKinds = kinds.filter((k) => kindCount(k.key));
+const kindTag = (a) => (kinds.find((k) => k.key === a.kind) || {}).tag;
+// Filter values for an analysis: its kind and whether it is real-time.
+const kindData = (a) => [a.kind, a.realtime ? "realtime" : ""].filter(Boolean).join(" ");
+const paperLabel = (url) => (/\/thesis\//.test(url) ? "Thesis" : "Paper");
+const orgs = ["Personal", "epiforecasts", "epinowcast", "EpiAware", "nfidd", "US CDC", "Other"];
+const usedOrgs = orgs.filter((o) => analyses.some((a) => a.org === o));
+const topics = [...new Set(analyses.flatMap((a) => a.topic || []))].sort();
+const topicNames = { covid: "COVID-19", tb: "TB", rt: "Rt" };
+const topicName = (t) => topicNames[t] || t.charAt(0).toUpperCase() + t.slice(1);
+const startedYears = [...new Set(analyses.map((a) => yearOf(a.created)).filter(Boolean))].sort((a, b) => b - a);
+const updatedYears = [...new Set(analyses.map((a) => yearOf(a.updated)).filter(Boolean))].sort((a, b) => b - a);
+const fmt = (n) => Number(n).toLocaleString("en-GB");
+// Text for a quoted attribute. <%- does not escape, so a quote would end it.
+const attr = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+const tips = {
+  stars: "GitHub stars",
+  people: "GitHub users, other than bots, who opened an issue or pull request",
+  realtime: "Updates itself on a schedule as new data arrive",
+  realtimePast: "Updated itself on a schedule as new data arrived",
+};
+const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
+%>
+
+```{=html}
+<div class="filter-wrap" data-filter-noun="analysis" data-filter-plural="analyses">
+<p class="an-summary"><span class="an-row">
+  <span><%- plural(analyses.length, "analysis", "analyses") %></span>
+<% if (summary.stars) { %>
+  <span title="<%- tips.stars %> across all analyses listed here"><%- fmt(summary.stars) %> stars</span>
+<% } %>
+<% if (summary.people) { %>
+  <span title="<%- tips.people %> on any analysis listed here"><%- fmt(summary.people) %> people opened issues or pull requests</span>
+<% } %>
+<% if (currentCount) { %>
+  <span title="Not archived, and updating in real time or with a commit in the last six months"><%- currentCount %> current</span>
+<% } %>
+<% if (realtimeCount) { %>
+  <span title="<%- tips.realtime %>"><%- realtimeCount %> updating in real time</span>
+<% } %>
+</span></p>
+<div class="filter-controls">
+  <input type="search" class="filter-search" placeholder="Search analyses" aria-label="Search analyses">
+  <select class="filter-select" aria-label="Filter by kind" data-filter-key="kind" data-filter-param="kind">
+    <option value="all">Any kind</option>
+<% for (const k of usedKinds) { %>
+    <option value="<%- k.key %>"><%- k.label %> (<%- kindCount(k.key) %>)</option>
+<% } %>
+<% if (realtimeEver) { %>
+    <option value="realtime">Real-time (<%- realtimeEver %>)</option>
+<% } %>
+  </select>
+  <select class="filter-select" aria-label="Filter by topic" data-filter-key="topic" data-filter-param="topic">
+    <option value="all">Any topic</option>
+<% for (const t of topics) { %>
+    <option value="<%- t %>"><%- topicName(t) %></option>
+<% } %>
+  </select>
+  <select class="filter-select" aria-label="Filter by organisation" data-filter-key="org" data-filter-param="org">
+    <option value="all">Any organisation</option>
+<% for (const org of usedOrgs) { %>
+    <option value="<%- org %>"><%- org %></option>
+<% } %>
+  </select>
+  <select class="filter-select" aria-label="Filter by year started" data-filter-key="started" data-filter-param="started">
+    <option value="all">Started any year</option>
+<% for (const y of startedYears) { %>
+    <option value="<%- y %>">Started <%- y %></option>
+<% } %>
+  </select>
+  <select class="filter-select" aria-label="Filter by year last updated" data-filter-key="updated" data-filter-param="updated">
+    <option value="all">Updated any year</option>
+<% for (const y of updatedYears) { %>
+    <option value="<%- y %>">Updated <%- y %></option>
+<% } %>
+  </select>
+</div>
+<p class="filter-count" role="status" aria-live="polite"></p>
+
+<% for (const section of sections) { if (!section.list.length) continue; %>
+<section class="filter-group an-section">
+<h2><%- section.title %></h2>
+<div class="card-grid an-grid">
+<% for (const a of section.list) {
+     const link = a.path || `https://github.com/${a.repo}`;
+     const tile = `an-tile-${String(a.org).toLowerCase().replace(/[^a-z]+/g, "")}`;
+%>
+  <article class="x-card an-card filter-item" data-kind="<%- kindData(a) %>" data-topic="<%- (a.topic || []).join(" ") %>" data-org="<%- a.org %>" data-started="<%- yearOf(a.created) || "" %>" data-updated="<%- yearOf(a.updated) || "" %>">
+    <div class="thumb an-thumb an-tile <%- tile %>">
+<% if (a.repo) { %>
+      <span class="thumb-title"><span class="an-owner"><%- a.repo.split("/")[0] %>/</span><%- a.repo.split("/")[1] %></span>
+<% } %>
+<% if (a.image) { %>
+      <img src="<%- a.image %>" alt="" loading="lazy" onerror="this.remove()">
+<% } %>
+    </div>
+    <h3><a href="<%- link %>"><%- a.title %></a></h3>
+    <p class="card-meta an-stats">
+<% if (span(a)) { %>
+      <span title="Years from the repository's creation to my latest commit"><%- span(a) %></span>
+<% } %>
+<% if (a.stars) { %>
+      <span title="<%- tips.stars %>">★ <%- fmt(a.stars) %></span>
+<% } %>
+<% if (a.people) { %>
+      <span title="<%- tips.people %>"><%- plural(a.people, "person", "people") %></span>
+<% } %>
+<% if (kindTag(a)) { %>
+      <span class="tag an-kind"><%- kindTag(a) %></span>
+<% } %>
+<% if (a.realtime) { %>
+      <span class="tag tag-realtime" title="<%- isCurrent(a) ? tips.realtime : tips.realtimePast %>">Real-time</span>
+<% } %>
+    </p>
+<% if (a.description) { %>
+    <p class="desc" title="<%- attr(a.description) %>"><%- a.description %></p>
+<% } %>
+    <p class="card-links">
+<% if (a.path) { %>
+      <a href="<%- a.path %>">Site</a> ·
+<% } %>
+<% if (a.repo) { %>
+      <a href="https://github.com/<%- a.repo %>">Source</a>
+<% if (a.paper) { %>
+      · <a href="<%- a.paper %>"><%- paperLabel(a.paper) %></a>
+<% } %>
+<% if (a.post) { %>
+      · <a href="<%- a.post %>">Post</a>
+<% } %>
+<% } %>
+      <span class="an-topics"><%- [a.org, ...(a.topic || []).map(topicName)].join(" · ") %></span>
+    </p>
+  </article>
+<% } %>
+</div>
+</section>
+<% } %>
+<p class="filter-empty" hidden>No analyses match those filters.</p>
+</div>
+```
