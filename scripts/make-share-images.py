@@ -101,7 +101,7 @@ PAGES = {"card": CARD, "solo": page(SOLO), "dark": page(SOLO, DARK)}
 def frames_of(browser, url, scale=1):
     """One frame per simulated day, using a fake clock so no day repeats."""
     solo = browser.new_page(
-        viewport={"width": 960, "height": 700}, device_scale_factor=scale
+        viewport={"width": 960, "height": 640}, device_scale_factor=scale
     )
     solo.clock.install(time=0)
     solo.clock.pause_at(1000)
@@ -133,7 +133,7 @@ def save_gif(frames, name):
 
 
 def save_webp(frames, name):
-    """Animated WebP, sharper and much smaller than a GIF at this size."""
+    """Animated WebP at double resolution, sharper than the GIF."""
     frames[0].save(
         ROOT / "images" / name,
         save_all=True,
@@ -167,7 +167,6 @@ def main():
 
         light = frames_of(browser, (tmp / "solo.html").as_uri())
         dark = frames_of(browser, (tmp / "dark.html").as_uri())
-        # Double resolution for the profile README.
         light_hi = frames_of(browser, (tmp / "solo.html").as_uri(), scale=2)
         dark_hi = frames_of(browser, (tmp / "dark.html").as_uri(), scale=2)
         browser.close()
