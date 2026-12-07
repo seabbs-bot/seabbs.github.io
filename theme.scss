@@ -23,6 +23,7 @@ $status-stable: #15803d !default;
 $status-stable-tint: #16a34a !default;
 $status-inactive: #6b7280 !default;
 $pill-border-alpha: 0.35 !default;
+$lang-border-alpha: 0.4 !default;
 
 $primary: $teal;
 $secondary: $slate;
@@ -315,15 +316,15 @@ main .x-card h3 a:hover { color: $brick; }
 .tag-workshop { color: $slate; border-color: rgba($slate, 0.4); }
 .lang-R {
   color: $lang-r;
-  border-color: rgba($lang-r, $pill-border-alpha + 0.05);
+  border-color: rgba($lang-r, $lang-border-alpha);
 }
 .lang-Julia {
   color: $lang-julia;
-  border-color: rgba($lang-julia, $pill-border-alpha + 0.05);
+  border-color: rgba($lang-julia, $lang-border-alpha);
 }
 .lang-Python {
   color: $lang-python;
-  border-color: rgba($lang-python, $pill-border-alpha + 0.05);
+  border-color: rgba($lang-python, $lang-border-alpha);
 }
 .status-experimental {
   color: $status-experimental;

@@ -55,8 +55,9 @@ canvas { display: block; width: 100%; }
 """
 
 
+# Reads lines of the form `$name: #hex`, so the colours used here must be
+# set as literal hex values in the theme files.
 def theme_colours(name):
-    """The hex colours set in an SCSS theme file, by variable name."""
     text = (ROOT / name).read_text()
     found = re.findall(r"^\$([\w-]+):\s*(#[0-9a-fA-F]+)", text, re.MULTILINE)
     return dict(found)
@@ -64,11 +65,13 @@ def theme_colours(name):
 
 LIGHT = theme_colours("theme.scss")
 DARK = {**LIGHT, **theme_colours("theme-dark.scss")}
+ANIMATION = ("teal", "brick", "ink", "line")
+if missing := [k for k in ("paper", *ANIMATION) if k not in LIGHT]:
+    raise SystemExit(f"theme.scss has no hex value for: {', '.join(missing)}")
 
 
 def page(body, colours=LIGHT):
-    names = ("teal", "brick", "ink", "line")
-    nc = " ".join(f"--nc-{k}: {colours[k]};" for k in names)
+    nc = " ".join(f"--nc-{k}: {colours[k]};" for k in ANIMATION)
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8">
 <style>{STYLE}
 body {{ background: {colours["paper"]}; }}
