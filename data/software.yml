@@ -5,31 +5,31 @@
   updated: "2026-12-07"
   stars: 472
   releases: 172
+  names:
+    SamuelBrand1: "Samuel Brand"
+    pitmonticone: "Pietro Monticone"
+    sophiemeakin: "Sophie Meakin"
+    sbfnk: "Sebastian Funk"
+    kathsherratt: "Kath Sherratt"
+    Bisaloo: "Hugo Gruson"
+    damonbayer: "Damon Bayer"
+    barbora-sobolova: "Barbora Němcová"
+    jcken95: "Jack Kennedy"
+    kaitejohnson: "Kaitlyn Johnson"
+    nikosbosse: "Nikos Bosse"
+    medewitt: "Michael DeWitt"
+    athowes: "Adam Howes"
+    jamesmbaazam: "James Azam"
+    joeHickson: "Joe Hickson"
+    TimTaylor: "Tim Taylor"
+    jhellewell14: "Joel Hellewell"
+    mariabnd: "Maria"
+    pearsonca: "Carl A. B. Pearson"
+    arfon: "Arfon Smith"
+    adrian-lison: "Adrian Lison"
   downloads: 222001
   downloaders: 481
-  people: 162
-  names:
-    Bisaloo: "Hugo Gruson"
-    SamuelBrand1: "Samuel Brand"
-    TimTaylor: "Tim Taylor"
-    adrian-lison: "Adrian Lison"
-    arfon: "Arfon Smith"
-    athowes: "Adam Howes"
-    barbora-sobolova: "Barbora Němcová"
-    damonbayer: "Damon Bayer"
-    jamesmbaazam: "James Azam"
-    jcken95: "Jack Kennedy"
-    jhellewell14: "Joel Hellewell"
-    joeHickson: "Joe Hickson"
-    kaitejohnson: "Kaitlyn Johnson"
-    kathsherratt: "Kath Sherratt"
-    mariabnd: "Maria"
-    medewitt: "Michael DeWitt"
-    nikosbosse: "Nikos Bosse"
-    pearsonca: "Carl A. B. Pearson"
-    pitmonticone: "Pietro Monticone"
-    sbfnk: "Sebastian Funk"
-    sophiemeakin: "Sophie Meakin"
+  people: 160
 - title: "EpiNow2"
   repo: "epiforecasts/EpiNow2"
   path: "https://epiforecasts.io/EpiNow2/"
@@ -69,7 +69,7 @@
     - "zsusswein"
   org: "epiforecasts"
   downloads: 62838
-  people: 75
+  people: 73
 - title: "scoringutils"
   repo: "epiforecasts/scoringutils"
   path: "https://epiforecasts.io/scoringutils/"
@@ -98,7 +98,7 @@
     - "damonbayer"
   org: "epiforecasts"
   downloads: 71470
-  people: 30
+  people: 28
 - title: "epinowcast"
   repo: "epinowcast/epinowcast"
   path: "https://package.epinowcast.org/"
@@ -133,7 +133,7 @@
     - "pratikunterwegs"
     - "nicholasdavies"
   org: "epinowcast"
-  people: 36
+  people: 34
 - title: "covidregionaldata"
   repo: "epiforecasts/covidregionaldata"
   path: "https://epiforecasts.io/covidregionaldata/"
@@ -214,7 +214,7 @@
     - "kcharniga"
   org: "epinowcast"
   downloads: 920
-  people: 14
+  people: 13
 - title: "getTBinR"
   repo: "seabbs/getTBinR"
   path: "https://samabbott.co.uk/getTBinR/"
@@ -275,7 +275,7 @@
     - "Vyshnavi0702"
   org: "EpiAware"
   downloaders: 204
-  people: 12
+  people: 10
 - title: "baselinenowcast"
   repo: "epinowcast/baselinenowcast"
   path: "https://baselinenowcast.epinowcast.org/"
@@ -297,7 +297,7 @@
     - "sbfnk"
   org: "epinowcast"
   downloads: 4586
-  people: 11
+  people: 10
 - title: "primarycensored"
   repo: "epinowcast/primarycensored"
   path: "https://primarycensored.epinowcast.org/"
@@ -323,7 +323,7 @@
     - "TimTaylor"
   org: "epinowcast"
   downloads: 14559
-  people: 16
+  people: 14
 - title: "covid19.nhs.data"
   repo: "epiforecasts/covid19.nhs.data"
   path: "https://epiforecasts.io/covid19.nhs.data/"
@@ -398,10 +398,10 @@
   version: "v0.1.2"
   released: "2026-08-14"
   releases: 3
-  collaborators:
+  collaborators: []
   org: "EpiAware"
   downloaders: 13
-  people: 5
+  people: 3
 - title: "coerceDT"
   repo: "epinowcast/coerceDT"
   path: "https://github.com/epinowcast/coerceDT"
@@ -436,7 +436,7 @@
     - "medewitt"
   org: "EpiAware"
   downloaders: 6
-  people: 4
+  people: 3
 - title: "EpiAwarePackageTools.jl"
   repo: "EpiAware/EpiAwarePackageTools.jl"
   path: "https://epiawarepackagetools.epiaware.org/dev/"
@@ -455,7 +455,7 @@
     - "sbfnk"
   org: "EpiAware"
   downloaders: 72
-  people: 5
+  people: 3
 - title: "EpiSewer.jl"
   repo: "seabbs/EpiSewer.jl"
   path: "https://samabbott.co.uk/EpiSewer.jl/"
@@ -468,7 +468,7 @@
   collaborators: []
   org: "Personal"
   status: "experimental"
-  people: 2
+  people: 1
 - title: "chronodist"
   repo: "epinowcast/chronodist"
   path: "https://chronodist.epinowcast.org/"
@@ -482,7 +482,7 @@
   archived: false
   collaborators: []
   org: "epinowcast"
-  people: 2
+  people: 1
 - title: "ComposableRecurrences.jl"
   repo: "EpiAware/ComposableRecurrences.jl"
   path: "https://github.com/EpiAware/ComposableRecurrences.jl"
@@ -497,10 +497,10 @@
   version: "v0.1.0"
   released: "2026-10-04"
   releases: 1
-  collaborators:
+  collaborators: []
   org: "EpiAware"
   downloaders: 5
-  people: 3
+  people: 2
 - title: "ComposedDistributions.jl"
   repo: "EpiAware/ComposedDistributions.jl"
   path: "https://composeddistributions.epiaware.org/dev/"
@@ -515,10 +515,10 @@
   version: "v0.1.1"
   released: "2026-08-03"
   releases: 2
-  collaborators:
+  collaborators: []
   org: "EpiAware"
   downloaders: 14
-  people: 2
+  people: 1
 - title: "ConvolvedDistributions.jl"
   repo: "EpiAware/ConvolvedDistributions.jl"
   path: "https://convolveddistributions.epiaware.org/dev/"
@@ -533,10 +533,10 @@
   version: "v0.4.2"
   released: "2026-08-13"
   releases: 6
-  collaborators:
+  collaborators: []
   org: "EpiAware"
   downloaders: 62
-  people: 2
+  people: 1
 - title: "EpiAwareADTools.jl"
   repo: "EpiAware/EpiAwareADTools.jl"
   path: "https://epiawareadtools.epiaware.org/dev/"
@@ -551,10 +551,10 @@
   version: "v0.2.4"
   released: "2026-11-03"
   releases: 8
-  collaborators:
+  collaborators: []
   org: "EpiAware"
   downloaders: 86
-  people: 5
+  people: 3
 - title: "LoweredDistributions.jl"
   repo: "EpiAware/LoweredDistributions.jl"
   path: "https://lowereddistributions.epiaware.org/dev/"
@@ -572,7 +572,7 @@
   collaborators: []
   org: "EpiAware"
   downloaders: 3
-  people: 2
+  people: 1
 - title: "DistributionsInference.jl"
   repo: "EpiAware/DistributionsInference.jl"
   path: "https://github.com/EpiAware/DistributionsInference.jl"
@@ -587,7 +587,7 @@
   collaborators: []
   org: "EpiAware"
   downloaders: 11
-  people: 2
+  people: 1
 - title: "ModifiedDistributions.jl"
   repo: "EpiAware/ModifiedDistributions.jl"
   path: "https://modifieddistributions.epiaware.org/dev/"
@@ -602,4 +602,4 @@
   collaborators: []
   org: "EpiAware"
   downloaders: 5
-  people: 3
+  people: 2

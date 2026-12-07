@@ -446,18 +446,16 @@ main .x-card h3 a:hover { color: $brick; }
   border: 1px solid $line;
   border-radius: 10px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
-  display: flex;
+  // Hidden pop-ups take no space, so tiles near the edge cannot make the
+  // page scroll sideways.
+  display: none;
   flex-direction: column;
   gap: 0.45rem;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.15s ease;
   cursor: auto;
 }
 .sw-tile:hover .sw-pop,
 .sw-tile:focus-within .sw-pop {
-  opacity: 1;
-  visibility: visible;
+  display: flex;
 }
 .sw-pop h3 { font-size: 1.1rem; margin: 0 !important; }
 .sw-pop p { margin: 0; }

@@ -9,7 +9,6 @@
   description: "Nowcasts and forecasts of confirmed Bundibugyo virus disease cases for the BDBV Modeling Hub, from baselinenowcast with a random walk, with renewal model candidates, data tools and a backtest."
   path: "https://samabbott.co.uk/bdbv-hub-modelling/"
   repo: "seabbs/bdbv-hub-modelling"
-  kind: "hub"
   org: "Personal"
   created: "2026-10-27"
   updated: "2026-12-07"
@@ -21,11 +20,11 @@
     - "outbreaks"
     - "nowcasting"
     - "forecasting"
+  kind: "hub"
 - title: "Size of the 2026 DRC Bundibugyo virus outbreak"
   description: "A live re-analysis that combines exported cases, deaths and reported suspected cases in a joint Bayesian model."
   path: "https://epiforecasts.io/BVDOutbreakSize/stable/"
   repo: "epiforecasts/BVDOutbreakSize"
-  kind: "dashboard"
   org: "epiforecasts"
   created: "2026-05-19"
   updated: "2026-12-07"
@@ -35,11 +34,11 @@
   people: 10
   topic:
     - "outbreaks"
+  kind: "dashboard"
 - title: "Comparing methods for imputing missing symptom onsets"
   description: "Comparing methods for imputing missing symptom-onset dates, with a JavaScript module and a Python package."
   path: "https://samabbott.co.uk/EpidemicDates/"
   repo: "seabbs/EpidemicDates"
-  kind: "experiment"
   org: "Personal"
   created: "2026-10-27"
   updated: "2026-10-27"
@@ -49,11 +48,10 @@
   topic:
     - "delays"
     - "methods"
+  kind: "experiment"
 - title: "Multi-hub forecasting experiments"
   description: "Backtesting and model search for a forecaster that submits to several forecast hubs."
   repo: "seabbs/MultiHubForecastExperiments"
-  kind: "experiment"
-  finished: true
   org: "Personal"
   created: "2026-07-18"
   updated: "2026-07-19"
@@ -62,10 +60,11 @@
   realtime: false
   topic:
     - "forecasting"
+  finished: true
+  kind: "experiment"
 - title: "Can LLMs compose epidemic models?"
   description: "Evaluating LLM ability to compose epidemic models with and without validated components."
   repo: "epiforecasts/llm-epi-composition"
-  kind: "paper"
   org: "epiforecasts"
   created: "2025-12-11"
   updated: "2026-02-06"
@@ -75,11 +74,11 @@
   people: 2
   topic:
     - "methods"
+  kind: "paper"
 - title: "Pluto notebooks"
   description: "Interactive Julia notebooks."
   path: "https://pluto.samabbott.co.uk"
   repo: "seabbs/pluto-notebooks"
-  kind: "experiment"
   org: "Personal"
   created: "2025-08-14"
   updated: "2025-08-18"
@@ -88,10 +87,10 @@
   realtime: false
   topic:
     - "methods"
+  kind: "experiment"
 - title: "Nowcasting with fixed reporting schedules"
   description: "How to modify epinowcast to work with fixed reporting schedules."
   repo: "seabbs/epinowcast-fixed-reporting-example"
-  kind: "experiment"
   org: "Personal"
   created: "2023-09-14"
   updated: "2024-06-15"
@@ -101,25 +100,25 @@
   topic:
     - "nowcasting"
     - "delays"
+  kind: "experiment"
 - title: "ECDC forecast hub growth forecasts"
   description: "COVID-19 case forecasts for the ECDC forecast hub."
   repo: "seabbs/ecdc-weekly-growth-forecasts"
-  kind: "hub"
-  realtime: true
-  finished: true
   org: "Personal"
   created: "2021-12-30"
   updated: "2023-12-10"
   archived: false
   stars: 3
+  realtime: true
   people: 4
   topic:
     - "covid"
     - "forecasting"
+  kind: "hub"
+  finished: true
 - title: "Forecasting secondary outcomes across regions"
   description: "Prototype for forecasting a secondary observation, such as deaths, from a primary one, such as cases, across regions."
   repo: "seabbs/regional-secondary"
-  kind: "experiment"
   org: "Personal"
   created: "2021-06-01"
   updated: "2023-09-04"
@@ -130,12 +129,11 @@
   topic:
     - "covid"
     - "forecasting"
+  kind: "experiment"
 - title: "Evaluating a simplified forecaster"
   description: "Evaluation of a simplified forecasting model designed to emulate the performance of the ECDC forecasting hub."
   path: "https://epiforecasts.io/simplified-forecaster-evaluation/paper.pdf"
   repo: "epiforecasts/simplified-forecaster-evaluation"
-  kind: "paper"
-  paper: "https://doi.org/10.1101/2022.10.12.22280917"
   org: "epiforecasts"
   created: "2022-05-17"
   updated: "2023-01-09"
@@ -145,12 +143,12 @@
   topic:
     - "covid"
     - "forecasting"
+  kind: "paper"
+  paper: "https://doi.org/10.1101/2022.10.12.22280917"
 - title: "Nowcasting COVID-19 hospital admissions in Germany"
   description: "Semi-parametric nowcasts submitted to the German COVID-19 nowcast hub, and their evaluation."
   path: "https://epiforecasts.io/eval-germany-sp-nowcasting/"
   repo: "epiforecasts/eval-germany-sp-nowcasting"
-  kind: "hub"
-  realtime: true
   org: "epiforecasts"
   created: "2021-10-17"
   updated: "2022-07-02"
@@ -160,11 +158,11 @@
   topic:
     - "covid"
     - "nowcasting"
+  kind: "hub"
+  realtime: true
 - title: "Crowd and model forecasts for the ECDC hub"
   description: "Crowd sourced and model derived COVID-19 forecasts submitted each week to the European forecast hub."
   repo: "epiforecasts/europe-covid-forecast"
-  kind: "hub"
-  realtime: true
   org: "epiforecasts"
   created: "2021-03-03"
   updated: "2022-06-27"
@@ -174,12 +172,11 @@
   topic:
     - "covid"
     - "forecasting"
+  kind: "hub"
+  realtime: true
 - title: "Crowd and model forecasts for Germany and Poland"
   description: "Comparing crowd sourced and model derived COVID-19 forecasts for the German and Polish forecast hub."
   repo: "epiforecasts/covid.german.forecasts"
-  kind: "paper"
-  paper: "https://doi.org/10.1371/journal.pcbi.1010405"
-  realtime: true
   org: "epiforecasts"
   created: "2020-09-23"
   updated: "2022-06-27"
@@ -189,12 +186,13 @@
   topic:
     - "covid"
     - "forecasting"
+  kind: "paper"
+  paper: "https://doi.org/10.1371/journal.pcbi.1010405"
+  realtime: true
 - title: "US COVID-19 forecasts"
   description: "Weekly COVID-19 forecasts for the US forecast hub."
   path: "https://epiforecasts.io/covid-us-forecasts/submissions/report.html"
   repo: "epiforecasts/covid-us-forecasts"
-  kind: "hub"
-  realtime: true
   org: "epiforecasts"
   created: "2020-06-08"
   updated: "2022-06-27"
@@ -204,14 +202,12 @@
   topic:
     - "covid"
     - "forecasting"
+  kind: "hub"
+  realtime: true
 - title: "National and subnational COVID-19 Rt estimates"
   description: "Real-time estimates of the time-varying reproduction number for COVID-19 in countries and regions around the world."
   path: "https://epiforecasts.io/covid/"
   repo: "epiforecasts/covid"
-  kind: "dashboard"
-  paper: "https://doi.org/10.12688/wellcomeopenres.16006.2"
-  realtime: true
-  post: "posts/2022-03-25-rt-reflections/"
   org: "epiforecasts"
   created: "2020-03-21"
   updated: "2022-05-09"
@@ -221,12 +217,14 @@
   topic:
     - "covid"
     - "rt"
+  post: "posts/2022-03-25-rt-reflections/"
+  kind: "dashboard"
+  paper: "https://doi.org/10.12688/wellcomeopenres.16006.2"
+  realtime: true
 - title: "Ct values in symptomatic COVID-19 cases in England"
   description: "Ct values as a proxy for viral load in Pillar 2 cases, by days since onset, age, variant, vaccination and reinfection."
   path: "https://epiforecasts.io/covid19_ct_pillar2/report"
   repo: "epiforecasts/covid19_ct_pillar2"
-  kind: "paper"
-  paper: "https://doi.org/10.1101/2022.06.13.22276321"
   org: "epiforecasts"
   created: "2021-06-30"
   updated: "2022-03-31"
@@ -235,12 +233,12 @@
   people: 2
   topic:
     - "covid"
+  kind: "paper"
+  paper: "https://doi.org/10.1101/2022.06.13.22276321"
 - title: "UK COVID-19 nowcasts and projections"
   description: "Nowcasts and projections of Covid-19 in the UK"
   path: "https://epiforecasts.io/covid19-uk-nowcasts-projections/"
   repo: "epiforecasts/covid19-uk-nowcasts-projections"
-  kind: "dashboard"
-  realtime: true
   org: "epiforecasts"
   created: "2022-02-18"
   updated: "2022-03-23"
@@ -250,13 +248,12 @@
   topic:
     - "covid"
     - "nowcasting"
+  kind: "dashboard"
+  realtime: true
 - title: "UK COVID-19 crowd forecasting challenge"
   description: "Evaluation reports for the UK Covid-19 Crowd Forecasting Challenge"
   path: "https://epiforecasts.io/uk-challenge/"
   repo: "epiforecasts/uk-challenge"
-  kind: "report"
-  paper: "https://doi.org/10.12688/wellcomeopenres.19380.2"
-  realtime: true
   org: "epiforecasts"
   created: "2021-05-25"
   updated: "2022-03-15"
@@ -265,10 +262,12 @@
   topic:
     - "covid"
     - "forecasting"
+  kind: "report"
+  paper: "https://doi.org/10.12688/wellcomeopenres.19380.2"
+  realtime: true
 - title: "Explore infectious disease models"
   description: "A Shiny app for exploring the dynamics of simple infectious disease models."
   repo: "seabbs/exploreidmodels"
-  kind: "experiment"
   org: "Personal"
   created: "2017-08-04"
   updated: "2022-02-08"
@@ -278,13 +277,11 @@
   people: 1
   topic:
     - "methods"
+  kind: "experiment"
 - title: "Omicron and Delta transmission in England"
   description: "Real-time estimates of the Omicron transmission advantage using S-gene target failure as a proxy for variant."
   path: "https://epiforecasts.io/omicron-sgtf-forecast/summary"
   repo: "epiforecasts/omicron-sgtf-forecast"
-  kind: "report"
-  paper: "https://doi.org/10.1101/2022.01.08.22268920"
-  realtime: true
   org: "epiforecasts"
   created: "2021-12-06"
   updated: "2022-01-18"
@@ -294,10 +291,12 @@
   topic:
     - "covid"
     - "forecasting"
+  kind: "report"
+  paper: "https://doi.org/10.1101/2022.01.08.22268920"
+  realtime: true
 - title: "Forecasting cases with Omicron sequence data"
   description: "Joint forecasts of case counts and sequence or SGTF data across countries."
   repo: "epiforecasts/eval-omicron-for-case-forecasting"
-  kind: "paper"
   org: "epiforecasts"
   created: "2021-12-06"
   updated: "2022-01-16"
@@ -306,11 +305,10 @@
   topic:
     - "covid"
     - "forecasting"
+  kind: "paper"
 - title: "Lateral flow test positivity in England"
   description: "SARS-CoV-2 positivity from lateral flow testing by local authority and in schools and universities."
   repo: "epiforecasts/covid19.lfd.england"
-  kind: "dashboard"
-  realtime: true
   org: "epiforecasts"
   created: "2021-03-04"
   updated: "2021-12-16"
@@ -319,12 +317,12 @@
   people: 2
   topic:
     - "covid"
+  kind: "dashboard"
+  realtime: true
 - title: "S-gene target failure and local Rt in England"
   description: "Local area reproduction numbers and S-gene target failure."
   path: "https://github.com/epiforecasts/covid19.sgene.utla.rt/blob/main/report.pdf"
   repo: "epiforecasts/covid19.sgene.utla.rt"
-  kind: "paper"
-  paper: "https://doi.org/10.1101/2021.11.30.21267056"
   org: "epiforecasts"
   created: "2021-01-04"
   updated: "2021-11-30"
@@ -334,12 +332,12 @@
   topic:
     - "covid"
     - "rt"
+  kind: "paper"
+  paper: "https://doi.org/10.1101/2021.11.30.21267056"
 - title: "Crowd forecast ensembles and evaluation"
   description: "Evaluation for our crowd forecasts"
   path: "https://epiforecasts.io/crowd-evaluation/"
   repo: "epiforecasts/crowd-evaluation"
-  kind: "report"
-  realtime: true
   org: "epiforecasts"
   created: "2021-04-28"
   updated: "2021-11-28"
@@ -348,10 +346,11 @@
   topic:
     - "covid"
     - "forecasting"
+  kind: "report"
+  realtime: true
 - title: "Does modelling Delta improve forecasts?"
   description: "Evaluating the impact of modelling strain dynamics on short-term COVID-19 forecasts."
   repo: "epiforecasts/evaluate-delta-for-forecasting"
-  kind: "paper"
   org: "epiforecasts"
   created: "2021-08-26"
   updated: "2021-10-17"
@@ -361,11 +360,10 @@
   topic:
     - "covid"
     - "forecasting"
+  kind: "paper"
 - title: "Scoring forecasts on the log scale"
   description: "Scoring infectious disease forecasts: to log or not."
   repo: "epiforecasts/transformation-forecast-evaluation"
-  kind: "paper"
-  paper: "https://doi.org/10.1371/journal.pcbi.1011393"
   org: "epiforecasts"
   created: "2021-09-17"
   updated: "2021-10-04"
@@ -375,11 +373,11 @@
   topic:
     - "forecasting"
     - "methods"
+  kind: "paper"
+  paper: "https://doi.org/10.1371/journal.pcbi.1011393"
 - title: "UK local COVID-19 analysis"
   description: "Local reproduction numbers across UK data sources."
   repo: "epiforecasts/covid19_uk_local"
-  kind: "dashboard"
-  realtime: true
   org: "epiforecasts"
   created: "2021-07-15"
   updated: "2021-08-05"
@@ -389,10 +387,11 @@
   topic:
     - "covid"
     - "rt"
+  kind: "dashboard"
+  realtime: true
 - title: "Tracking COVID-19 severity"
   description: "A proof of concept for tracking COVID-19 severity measures over time."
   repo: "epiforecasts/covid19.track.severity"
-  kind: "experiment"
   org: "epiforecasts"
   created: "2021-02-08"
   updated: "2021-07-01"
@@ -402,10 +401,10 @@
   topic:
     - "covid"
     - "delays"
+  kind: "experiment"
 - title: "An SEIR model in Stan"
   description: "An example SEIR model implemented in stan"
   repo: "seabbs/cmmid.stan.seir"
-  kind: "experiment"
   org: "Personal"
   created: "2021-05-31"
   updated: "2021-06-01"
@@ -414,10 +413,10 @@
   realtime: false
   topic:
     - "methods"
+  kind: "experiment"
 - title: "Validating Rt estimates"
   description: "Validation of time-varying reproduction number estimates. "
   repo: "epiforecasts/rt.validation"
-  kind: "experiment"
   org: "epiforecasts"
   created: "2020-12-09"
   updated: "2021-03-22"
@@ -426,12 +425,11 @@
   topic:
     - "rt"
     - "methods"
+  kind: "experiment"
 - title: "Subregional COVID-19 Rt in Brazil"
   description: "Subregional estimates of Rt for Covid-19 in Brazil"
   path: "https://epiforecasts.io/covid-rt-brazil-subregional/"
   repo: "epiforecasts/covid-rt-brazil-subregional"
-  kind: "dashboard"
-  realtime: true
   org: "epiforecasts"
   created: "2020-09-30"
   updated: "2020-11-24"
@@ -441,10 +439,11 @@
   topic:
     - "covid"
     - "rt"
+  kind: "dashboard"
+  realtime: true
 - title: "Back-calculating infections from reported cases"
   description: "Evaluating approaches to back-calculating case counts by date of infection from counts by date of report."
   repo: "epiforecasts/backcalc"
-  kind: "experiment"
   org: "epiforecasts"
   created: "2020-05-29"
   updated: "2020-06-17"
@@ -454,11 +453,10 @@
   topic:
     - "delays"
     - "methods"
+  kind: "experiment"
 - title: "Non-pharmaceutical interventions for COVID-19"
   description: "Adoption and impact of non-pharmaceutical interventions for COVID-19."
   repo: "seabbs/CovidInterventionReview"
-  kind: "paper"
-  paper: "https://doi.org/10.12688/wellcomeopenres.15808.1"
   org: "Personal"
   created: "2020-03-06"
   updated: "2020-04-05"
@@ -468,11 +466,11 @@
   people: 5
   topic:
     - "covid"
+  kind: "paper"
+  paper: "https://doi.org/10.12688/wellcomeopenres.15808.1"
 - title: "Controlling 2019-nCoV by isolation and contact tracing"
   description: "Exploring the feasibility of controlling 2019-nCoV outbreaks by isolation of cases and contacts."
   repo: "epiforecasts/exploreringbp"
-  kind: "experiment"
-  paper: "https://doi.org/10.1016/s2214-109x(20)30074-7"
   org: "epiforecasts"
   created: "2020-02-09"
   updated: "2020-02-17"
@@ -482,12 +480,12 @@
   topic:
     - "covid"
     - "outbreaks"
+  kind: "experiment"
+  paper: "https://doi.org/10.1016/s2214-109x(20)30074-7"
 - title: "Early transmission of 2019-nCoV in Wuhan"
   description: "The transmissibility of novel coronavirus in the early stages of the 2019-20 outbreak in Wuhan."
   path: "https://epiforecasts.io/WuhanSeedingVsTransmission"
   repo: "epiforecasts/WuhanSeedingVsTransmission"
-  kind: "paper"
-  paper: "https://doi.org/10.12688/wellcomeopenres.15718.1"
   org: "epiforecasts"
   created: "2020-01-23"
   updated: "2020-02-12"
@@ -497,12 +495,13 @@
   topic:
     - "covid"
     - "outbreaks"
+  kind: "paper"
+  paper: "https://doi.org/10.12688/wellcomeopenres.15718.1"
 - title: "Global zoonotic TB burden"
   description: "Explore, visualise and estimate the global burden of zoonotic tuberculosis."
   image: ""
   path: "https://www.samabbott.co.uk/EstZoonoticTB"
   repo: "seabbs/EstZoonoticTB"
-  kind: "experiment"
   org: "Personal"
   created: "2019-09-18"
   updated: "2020-01-12"
@@ -512,12 +511,11 @@
   people: 1
   topic:
     - "tb"
+  kind: "experiment"
 - title: "Modelling TB and BCG vaccination in England"
   description: "A dynamic model of TB, including BCG vaccination, fitted to routine surveillance data."
   path: "https://www.samabbott.co.uk/ModelTBBCGEngland/"
   repo: "seabbs/ModelTBBCGEngland"
-  kind: "paper"
-  paper: "https://samabbott.co.uk/thesis/"
   org: "Personal"
   created: "2018-07-13"
   updated: "2019-12-18"
@@ -527,12 +525,12 @@
   people: 1
   topic:
     - "tb"
+  kind: "paper"
+  paper: "https://samabbott.co.uk/thesis/"
 - title: "Evidence for the 2005 BCG policy change"
   description: "A re-evaluation of the evidence used to motivate the 2005 change in BCG policy in England."
   path: "https://www.samabbott.co.uk/AssessBCGPolicyChange"
   repo: "seabbs/AssessBCGPolicyChange"
-  kind: "paper"
-  paper: "https://doi.org/10.1136/bmjopen-2019-031573"
   org: "Personal"
   created: "2017-10-31"
   updated: "2019-12-16"
@@ -542,12 +540,12 @@
   people: 1
   topic:
     - "tb"
+  kind: "paper"
+  paper: "https://doi.org/10.1136/bmjopen-2019-031573"
 - title: "Direct effect of the 2005 BCG policy change"
   description: "A retrospective cohort study of the direct effect of ending school-age BCG vaccination in England."
   path: "https://www.samabbott.co.uk/DirectEffBCGPolicyChange/"
   repo: "seabbs/DirectEffBCGPolicyChange"
-  kind: "paper"
-  paper: "https://doi.org/10.2807/1560-7917.es.2019.24.49.1900220"
   org: "Personal"
   created: "2019-03-04"
   updated: "2019-12-13"
@@ -557,11 +555,11 @@
   people: 1
   topic:
     - "tb"
+  kind: "paper"
+  paper: "https://doi.org/10.2807/1560-7917.es.2019.24.49.1900220"
 - title: "BCG vaccination and TB outcomes"
   description: "The association of BCG vaccination with TB outcomes."
   repo: "seabbs/ExploreBCGOnOutcomes"
-  kind: "paper"
-  paper: "https://doi.org/10.1016/j.vaccine.2019.06.056"
   org: "Personal"
   created: "2018-03-28"
   updated: "2019-07-09"
@@ -570,10 +568,11 @@
   realtime: false
   topic:
     - "tb"
+  kind: "paper"
+  paper: "https://doi.org/10.1016/j.vaccine.2019.06.056"
 - title: "TB incidence in England and Wales"
   description: "Dashboards of public TB incidence data for England and Wales."
   repo: "seabbs/TB_England_Wales"
-  kind: "dashboard"
   org: "Personal"
   created: "2017-10-29"
   updated: "2018-04-28"
@@ -582,3 +581,4 @@
   realtime: false
   topic:
     - "tb"
+  kind: "dashboard"

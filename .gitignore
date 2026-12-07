@@ -44,3 +44,4 @@ _footer.html
 **/*.quarto_ipynb
 .worktrees/
 /site-check.md
+__pycache__/
