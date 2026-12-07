@@ -15,11 +15,14 @@ listing:
 
 My main research interest is improving the practice of infectious disease modelling.
 This covers the methods we use, how we develop models especially for multiple or novel data sources, how we evaluate these models, how we connect modelling to real-world impact, and the role of AI and modern machine learning.
-A major focus of my research is real-time analysis during outbreaks, mostly in pathogen agnostic sparse data settings.
+My underlying focus is pathogen agnostic sparse data settings.
 I am committed to doing science in the open, collaboratively and kindly, with the aim of producing useful and actionable output.
 
 Recent themes include:
 
+- **Real-time outbreak analysis.**
+  Analysis during outbreaks to support public health decisions.
+  This includes reports for government advisory groups such as SAGE and SPI-M-O, real-time estimates, and forecast and nowcast hub submissions ([reports](research.html?type=report), [analyses](analyses.qmd)).
 - **Delays.**
   Most real-time estimates depend on a delay, such as an incubation period or a reporting delay.
   These are easy to get wrong because of censoring and truncation, and the errors carry through ([primarycensored](https://primarycensored.epinowcast.org/), [epidist](https://epidist.epinowcast.org/), [CensoredDistributions.jl](https://censoreddistributions.epiaware.org/), [chronodist](https://samabbott.co.uk/chronodist/)).
@@ -44,7 +47,6 @@ I strongly believe that effective infectious disease modelling research is inext
 This means [software](software.qmd) is a major focus of my work.
 
 I particularly enjoy working with public health agencies and others who need to act on what models tell them.
-Much of this has gone into reports for government advisory groups such as SAGE and SPI-M-O and into forecast and nowcast hubs, which are listed with the papers below.
 If interested in collaborating please reach out.
 I receive [rave reviews](https://twitter.com/johannesbracher/status/1473711507015884803) (*note may not be representative of the actual collaboration experience*).
 
