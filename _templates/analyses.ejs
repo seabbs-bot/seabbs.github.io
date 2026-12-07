@@ -9,8 +9,11 @@ const analyses = items.filter((item) => item.kind !== "summary");
 const fetched = summary.updated ? new Date(summary.updated) : new Date();
 const recent = (d) => d && (fetched - new Date(d)) / 864e5 < 183;
 const isCurrent = (a) => !a.archived && !a.finished && (a.realtime || recent(a.updated));
+// Real-time analyses update themselves on a schedule and come first.
+const isRealtime = (a) => isCurrent(a) && a.realtime;
 const sections = [
-  { title: "Current", list: analyses.filter(isCurrent) },
+  { title: "Real-time", list: analyses.filter(isRealtime) },
+  { title: "Current", list: analyses.filter((a) => isCurrent(a) && !a.realtime) },
   { title: "Archive", list: analyses.filter((a) => !isCurrent(a)) },
 ];
 const yearOf = (d) => (d ? Number(String(d).slice(0, 4)) : null);
