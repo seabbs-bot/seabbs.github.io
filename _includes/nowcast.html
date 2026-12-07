@@ -176,7 +176,7 @@
       for (let t = seedFrom; t <= today + horizon; t++) {
         let sd, base;
         if (t <= today) {
-          sd = 0.04 + 0.1 * (1 - reported(today - t - incubation));
+          sd = 0.04 + 0.14 * (1 - reported(today - t - incubation));
           base = rt(t);
           sdToday = sd;
         } else {
@@ -194,7 +194,9 @@
           I[t] = R[t] * force / giSum;
         }
       }
-      // Cases include day-to-day reporting noise, like the data.
+      // Final case counts each sample expects, with reporting noise. These
+      // cover the data in the past and open into the nowcast and forecast,
+      // with recent, incomplete counts falling below them.
       for (let t = seedFrom; t <= today + horizon; t++) {
         C[t] = I[t - incubation] * Math.exp(0.12 * obsNoise[j][t]);
       }
