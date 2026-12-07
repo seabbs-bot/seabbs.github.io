@@ -2214,6 +2214,7 @@
   used:
     - name: "SAGE"
       full: "Scientific Advisory Group for Emergencies"
+      url: "https://www.gov.uk/government/publications/spi-m-o-consensus-statement-on-covid-19-12-january-2022/spi-m-o-consensus-statement-on-covid-19-12-january-2022"
   repo: "epiforecasts/omicron-sgtf-forecast"
   stars: 15
   people: 4

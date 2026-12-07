@@ -156,7 +156,9 @@ reports:
     year: 2021
     day: "2021-12-22"
     venue: "Real-time report"
-    used: [SAGE]
+    used:
+      - name: SAGE
+        url: https://www.gov.uk/government/publications/spi-m-o-consensus-statement-on-covid-19-12-january-2022/spi-m-o-consensus-statement-on-covid-19-12-january-2022
     description: >-
       Daily estimates of Omicron and Delta growth in England during
       December 2021, using S-gene target failure as a proxy for variant.
