@@ -59,8 +59,6 @@ website:
   page-footer:
     left: |
       If ever in Bristol let's get a coffee.
-    right: |
-      Built with [Quarto](https://quarto.org) from [seabbs/seabbs.github.io](https://github.com/seabbs/seabbs.github.io).
 
 format:
   html:
