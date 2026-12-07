@@ -17,13 +17,11 @@ Writing them has helped me work out what I think this means for us as a field, a
 The most recent was [How I am LLM](https://samabbott.co.uk/MunsterHowILLM/) in Münster on 7 December, for the Institute of Epidemiology and Social Medicine and IMMIDD.
 Before that came [How I LLM](https://samabbott.co.uk/how-I-llm) in July, [a keynote, a lecture and a panel in Brussels](https://samabbott.co.uk/AIandIDVUB/) in September, and [a talk with Sebastian Funk](https://samabbott.co.uk/HPRUNetworkAgentsandIDM/) for the HPRU network launch in November.
 
+*I used Claude Opus 5.5 to help synthesise this from my talks and other writing, and for grammar and structure.*
+
 ![My two bots and the agents they run, with the four projects below. From [How I am LLM, Münster](https://samabbott.co.uk/MunsterHowILLM/).](munster-title.png){fig-alt="Sam talks to seabbs-bot through chat bubbles, with seabbs-review-bot beside it. The bot hands work to a crowd of agents, which feed four small projects. These are a delay distribution for chronodist, Julia, Stan and R boxes flowing into Python for the Ebola hub port, a reporting triangle feeding a model block for fine-tuning, and a map of Japan with a dashed route for ComposableRecurrences."}
 
-I'm an infectious disease researcher working to improve the practice of infectious disease modelling, from the methods we use to how we develop and evaluate models and connect them to real-world impact.
-That covers how we develop models for multiple or novel data sources, how we evaluate them, and the role of AI and modern machine learning.
-A lot of my work is real-time analysis during outbreaks, mostly in pathogen agnostic sparse data settings.
-Most of it ends up as open tools through [epinowcast](https://www.epinowcast.org/), [EpiAware](https://epiaware.org) and [epiforecasts](https://epiforecasts.io).
-I aim to always work in the open, collaboratively and kindly.
+## What was wrong before agents?
 
 Infectious disease modelling had problems long before AI agents.
 Methods built for one outbreak are rarely reused for the next.
@@ -39,6 +37,7 @@ Our analogy was that firefighters do not start designing their tools when the ca
 Sebastian Funk and I made similar points [looking back on two years of $R_t$ estimates](../2022-03-25-rt-reflections/index.qmd).
 Maintenance and the skills to run models in production were the hard part, and neither was well funded.
 We did not have the capacity to inspect the data and estimates every day, so we sometimes published nonsensical estimates.
+I co-founded [epinowcast](https://www.epinowcast.org/) with colleagues as a community to build shared tools for this kind of work.
 
 A lot of our methods work is also small and poorly structured as experiments.
 A new model is tried on a data set or two, compared against little, and checked in whatever way was convenient at the time.
@@ -52,6 +51,8 @@ It builds on the Bayesian workflow but focuses on outbreaks, where questions evo
 One of its stated limitations was that we had not implemented it in practice.
 We argued that doing so would need software that composes well, with small components that join into the model a problem needs.
 
+## What are agents and how do I use them?
+
 This is where agents come in.
 My working definition of an agent is a language model, the AI behind chatbots like ChatGPT, that can also take actions.
 It can read and edit files, run code and search the web.
@@ -63,10 +64,11 @@ I was travelling a lot this summer for summer schools, teaching and workshops, s
 Since then all of my code and most of my text has been agent written.
 It is pushed from a bot account, [seabbs-bot](https://github.com/seabbs-bot), which had 4,213 pull requests merged by the start of December.
 I start with a brief in my own words, typos and all, and then send one-line steers while it works.
-The steering is the work.
 The rule I care about most is to never be the first reviewer of agent output.
 Tests, checks and a [review bot](https://github.com/apps/seabbs-review-bot) read it before I do, and colleagues review after me.
 My [setup](https://github.com/seabbs/dotfiles), the bots' prompts and the [skills](https://github.com/seabbs/skills) my agents load are all public.
+
+## What have agents made possible?
 
 This has let me do things I could not have done before.
 [chronofix](https://github.com/epic-ic/chronofix), an R package by Ed Knock and Rebecca Nash at Imperial, corrects wrong and missing dates in outbreak line lists.
@@ -76,7 +78,8 @@ With agents I tried them over a weekend, mostly whilst at the allotment, and by 
 When a forecasting hub for the Bundibugyo virus outbreak asked for nowcasts our Julia model could not produce, we ported something like it into CDC's [PyRenew](https://github.com/CDCgov/PyRenew), along with [baselinenowcast](https://github.com/epinowcast/baselinenowcast) from R.
 Our first submissions went in a week after the first commit.
 Charlotte Holt and I are fine-tuning a time series foundation model on outbreaks simulated with that port.
-In [EpiAware](https://epiaware.org), each of twelve packages has the same `AGENTS.md`, which only links to the docs we write for people.
+[EpiAware](https://epiaware.org) is our attempt at that composable software, as a set of Julia packages.
+Each of its twelve packages has the same `AGENTS.md`, which only links to the docs we write for people.
 I agreed the design and a speed target for [ComposableRecurrences.jl](https://github.com/EpiAware/ComposableRecurrences.jl), the shared engine under those packages, before a holiday in Japan, and ran the agents from my phone on trains.
 Its custom gradients are now 2.6 to 3.7 times faster than automatic ones.
 Our workflow is now the one my agents are asked to follow.
@@ -88,6 +91,8 @@ Three of these projects are side projects with no direct funding.
 None of them would exist without heavy use of agents.
 I am not sure that is how it should be.
 
+## What might this mean for us?
+
 Working together is where I have found this hardest.
 Agents make siloed work cheaper as well.
 Each of us can now spin up our own agent projects, and we get many versions of the same thing.
@@ -97,7 +102,7 @@ There are too many changes to read, and the reasoning behind them stays private.
 Outside contributions have gone right down.
 When I checked in August, nobody from outside our team had committed to EpiAware since February.
 The other party on an issue is usually one of my robots, and answering a robot is dispiriting.
-On [EpiNow2](https://epiforecasts.io/EpiNow2/) the work now runs through Sebastian's bot and mine.
+On [EpiNow2](https://epiforecasts.io/EpiNow2/), our R package for real-time estimates of $R_t$, the work now runs through Sebastian's bot and mine.
 When I build a feature, he reviews it, his comments come back to me, and I tell the agents what to change.
 Some of the time no person writes in the thread at all.
 Some things seem to help, though this is all tentative.
@@ -133,8 +138,7 @@ In the past Charlotte, a PhD student, would have implemented parts of the fine-t
 That is now for a machine guided by someone with more domain expertise.
 Her role has mostly been reviewing text and discussing ideas, and she has been very helpful.
 But it is hard to show the value of her contribution, and hard to make sure the work pauses to take her advice.
-My own part was mostly saying no.
-I would not let the simulated outbreaks be made to look exactly like our test scenarios, or let the agents drop the reporting delays when we hit problems.
+I had to stop the agents taking shortcuts, such as making the simulated outbreaks look exactly like our test scenarios, or dropping the reporting delays when we hit problems.
 I do not know what we should be training people to do if agents do the early career tasks.
 For now I think what is left for us is choosing the question, judging whether a model is fit for its use, spotting output that looks right but is wrong, and working out which ideas are good.
 I am not confident that will hold.
@@ -144,9 +148,6 @@ I am dyslexic, and drafting text is the part I am glad to hand over.
 But the words arrive already formed, and I have to push to get mine back.
 When the writer and the reader both have a language model, I keep asking myself what value I am adding.
 
-[Epinowcast](https://www.epinowcast.org/) started from the belief that the challenges of real-time analysis can only be overcome as a community.
+Epinowcast started from the belief that the challenges of real-time analysis can only be overcome as a community.
 Agents have made me believe that more.
 Before the next outbreak I would like us to agree which tools agents should build, let them build one version we all use, and review it together.
-If you want to be part of that, or you think there is something agents cannot do in our field, I would really like to hear from you at [contact@samabbott.co.uk](mailto:contact@samabbott.co.uk).
-
-<!-- check: Sam's talks disclose agent drafting. Add a line saying this post was drafted by an agent from the talk material and edited by you, if you want the same here. -->
