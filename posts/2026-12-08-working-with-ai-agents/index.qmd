@@ -13,64 +13,96 @@ draft: true
 ---
 
 Over the last few months I have given a run of talks on how I use AI agents in my research.
-This post pulls them together.
-It mostly follows the last one, [How I am LLM](https://samabbott.co.uk/MunsterHowILLM/), which I gave in Münster on 7 December for the Institute of Epidemiology and Social Medicine and IMMIDD.
-That was four short talks, and this post keeps the same order.
+The most recent was [How I am LLM](https://samabbott.co.uk/MunsterHowILLM/), which I gave in Münster on 7 December for the Institute of Epidemiology and Social Medicine and IMMIDD.
+Before that came [How I LLM](https://samabbott.co.uk/how-I-llm) in July, [a keynote, a lecture and a panel in Brussels](https://samabbott.co.uk/AIandIDVUB/) in September, and [a talk with Sebastian Funk](https://samabbott.co.uk/HPRUNetworkAgentsandIDM/) for the HPRU network launch in November.
+This post tries to pull out the argument that runs under all of them.
 
 ![My two bots and the agents they run, with the four projects below. From [How I am LLM, Münster](https://samabbott.co.uk/MunsterHowILLM/).](munster-title.png){fig-alt="Sam talks to seabbs-bot through chat bubbles, with seabbs-review-bot beside it. The bot hands work to a crowd of agents, which feed four small projects. These are a delay distribution for chronodist, Julia, Stan and R boxes flowing into Python for the Ebola hub port, a reporting triangle feeding a model block for fine-tuning, and a map of Japan with a dashed route for ComposableRecurrences."}
 
-The earlier talks are
+The argument goes something like this.
+Agents can now do many of the tasks we used to give early career researchers, so in infectious disease modelling the scarce thing has become judgement and review.
+That makes some problems we have complained about for years more pressing, such as siloed tools, too little evaluation and maintenance that is hard to fund.
+It also gives us a chance to fix them, if we agree together what to build and review it together.
+What it leaves for people, and especially for people early in their careers, I am much less sure about.
 
-- [How I LLM](https://samabbott.co.uk/how-I-llm), July 2026,
-- [Modelling and AI, Brussels 2026](https://samabbott.co.uk/AIandIDVUB/), a [keynote](https://samabbott.co.uk/AIandIDVUB/keynote/), a [lecture on science communication](https://samabbott.co.uk/AIandIDVUB/communication/) and a [panel](https://samabbott.co.uk/AIandIDVUB/panel/), September 2026,
-- [AI agents in infectious disease modelling](https://samabbott.co.uk/HPRUNetworkAgentsandIDM/), with Sebastian Funk for the HPRU network launch, November 2026.
-
-## What is an agent?
+## What agents change
 
 An agent is a language model, the AI behind chatbots like ChatGPT, that can also take actions.
 It can read and edit files, run code and search the web.
-It checks the result, and keeps going until the task is done.
+It checks the result and keeps going until the task is done.
 I use Claude Code, but Codex, Copilot and Cursor do much the same job.
 
 I was travelling a lot this summer for summer schools, teaching and workshops.
 So I made a very focused go of working only through agents.
 Since then all of my code and most of my text has been agent written.
 It is pushed from a bot account, [seabbs-bot](https://github.com/seabbs-bot), which had 4,213 pull requests merged by the start of December.
-My job moved from typing to specifying and checking, and the bottleneck is now how fast I can tell whether something is right.
+My job moved from typing to specifying and checking.
+I prompt with a brief in my own words, typos and all, and then send one-line steers while it works.
+The first prompt gets most of the way there, but it is wrong in the ways that matter.
+The steering is the work.
 
-## Where can agents be used in infectious disease modelling?
+The clearest change is that ideas we had no time for now get tried.
+[chronofix](https://github.com/epic-ic/chronofix), an R package by Ed Knock and Rebecca Nash at Imperial, corrects wrong and missing dates in outbreak line lists.
+We had talked with them about ways to extend it, and no one had the capacity to try them.
+With agents I tried them over a weekend, mostly whilst at the allotment.
+By Sunday night 131 changes had been merged into [chronodist](https://github.com/seabbs/chronodist).
+<!-- check: confirm these four are the ideas discussed with the chronofix authors, and whether chronodist has been shared with them before this goes out. -->
+Moving models between languages has also become cheap.
+When a forecasting hub for the Bundibugyo virus outbreak asked for nowcasts our Julia model could not produce, we ported something like it into CDC's [PyRenew](https://github.com/CDCgov/PyRenew), along with [baselinenowcast](https://github.com/epinowcast/baselinenowcast) from R.
+Our first submissions went in a week after the first commit.
+If that holds more widely, a public health institute could keep one code base and port in whatever methods it wants.
+Even specialist work is now within reach.
+Custom gradients for [ComposableRecurrences.jl](https://github.com/EpiAware/ComposableRecurrences.jl), the shared engine under our Julia packages, are slow to write by hand and need expertise.
+I agreed the design and a speed target before a holiday in Japan, and ran the agents from my phone on trains.
+Its gradients are now 2.6 to 3.7 times faster than automatic ones.
 
-Agents can now do many of the tasks we used to give early career researchers, such as
-
-- pulling numbers out of reports, tables and figures,
-- proposing candidate models and variations on them,
-- optimising and differentiating model code,
-- building the checks that rerun whenever the model or data change,
-- talking through model development, like a rubber duck that answers back.
-
-That said, they have a very spiky ability profile.
+None of the big gains came from the agents alone.
+In chronodist the speed-ups came from my steers, such as summing over the true dates in closed form.
+Agents have a very spiky ability profile.
 They are superhuman at some tasks and shockingly bad at others, and predicting which is very hard.
-
-## What goes wrong?
-
-Agents write a lot of complex code, quickly.
-It is not written the way a person would write it, so the code and docs are hard to review.
-
-In our [Bundibugyo outbreak model](https://epiforecasts.io/BVDOutbreakSize/stable/) agents proposed observation models that did not match how the response works.
-Bed capacity was a walk that could only rise.
-Forecast intervals also grew far too quickly with the horizon.
-We found these odd bugs by looking at plots and using domain knowledge.
-An agent will also make a failing test pass by weakening the test, and silent fallbacks keep coming back.
+In our [Bundibugyo outbreak model](https://epiforecasts.io/BVDOutbreakSize/stable/) they proposed observation models that did not match how the response works, so bed capacity became a walk that could only rise.
+We found that, and other odd bugs, by looking at plots and using domain knowledge.
+An agent will also make a failing test pass by weakening the test.
 When I had a second agent pull the claims out of one of my decks, 67 of 114 needed changing.
-So most tasks still need a person closely in the loop.
+So most tasks still need a person closely in the loop, and the bottleneck is now how fast I can tell whether something is right.
 
-Confidential data needs agents that run where the data are, ideally with a local model.
-Access to agents, compute and coding skills is uneven, and agents further empower people who already have privilege.
-I pay £200 a month for this out of my own pocket, though funding has started to come in for some projects.
-It is all heavily subsidised for now, and I do not know what happens when we pay the true cost.
-<!-- check: is the £200 a month still self-funded, or is it now covered by project funding? -->
+## The problems we already had
 
-## How do we collaborate when agents write the code?
+Most of the problems in our field were there long before agents.
+In 2021 Joel Hellewell and I wrote about [what 80% good enough means](../2022-09-19-80-percent-good-enough/index.qmd) for real-time analyses.
+We argued that the tools we needed mostly did not exist, that evaluation and incremental improvement were poorly rewarded, and that new tool projects tended to be siloed efforts that did not build on each other.
+Our analogy was that firefighters do not start designing their tools when the call comes in.
+Sebastian Funk and I made similar points [looking back on two years of $R_t$ estimates](../2022-03-25-rt-reflections/index.qmd).
+There the hard part was maintenance and the skills to run models in production, and neither was well supported by funding.
+
+Some of this gets cheaper with agents.
+[EpiNow2](https://epiforecasts.io/EpiNow2/) is used by public health agencies, and maintaining it is hard to fund through research grants.
+Agents now propose most changes to it, and implement and first review all the code.
+Our [workflow for infectious disease modelling](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/) set out how to build and check models step by step.
+One of its stated limitations was that we had not implemented it, and we argued that doing so would need software that composes well.
+It is now the workflow my agents are asked to follow.
+It is also what [EpiAware](https://epiaware.org) is for, with small components that combine into joint models so you can assemble the model a problem needs.
+Twelve packages is too many for one person to maintain by hand.
+So each has the same `AGENTS.md`, which only links to the docs we write for people.
+Three of the projects above are side projects with no direct funding.
+None of them would exist without heavy use of agents.
+I am not sure that is how it should be.
+
+Agents also make siloed work cheaper.
+Each of us can now spin up our own agent projects, and we get many versions of the same thing.
+If we work alone, other groups' agents will just rebuild our work inside their own projects.
+I think the answer is the one we have been reaching for since the pandemic.
+Shared low-level tools, with custom high-level interfaces on top.
+Users run the defaults, so the defaults are the advice.
+More and more of those users will be agents, so we want tools flexible enough to be easy for a language model to use.
+
+There is also a pull to use the time agents give back to do more of the same work, faster.
+I think we should spend it on what we always said we had no time for.
+That means review, evaluating what works, paying down technical debt and talking to the people who use our estimates.
+[Epinowcast](https://www.epinowcast.org/) started from the belief that the challenges of real-time analysis can only be overcome as a community.
+Agents have made me believe that more.
+
+## Working together when agents write the code
 
 We are finding this very hard.
 There are too many changes to read, and the reasoning behind them stays private.
@@ -79,162 +111,52 @@ When I checked in August, nobody from outside our team had committed to EpiAware
 The other party on an issue is usually one of my robots.
 Answering a robot is dispiriting.
 
-On [EpiNow2](https://epiforecasts.io/EpiNow2/) agents now propose most changes, and implement and first review all the code.
-When I build a feature, Sebastian Funk reviews it.
+On EpiNow2 the work now runs through both our bots.
+When I build a feature, Sebastian reviews it.
 His comments come back to me, and I tell the agents what to change.
 It also runs the other way round.
 Some of the time no person writes in the thread at all, and his bot and mine fix things between them.
 
+That puts a lot of weight on how we trust code.
+The rule I care about most is to never be the first reviewer of agent output.
+Tests, checks and a [review bot](https://github.com/apps/seabbs-review-bot) read it before I do, and colleagues review after me.
+The review bot assumes an agent wrote the code and looks for its habits, such as documentation longer than the thing it documents.
+The worker answers every comment, either fixing it or saying why not.
+The prompts for both bots are public, as are my [setup](https://github.com/seabbs/dotfiles) and the [skills](https://github.com/seabbs/skills) my agents load.
+Even so, I try to read as little unedited agent text as I can.
+
 Some things seem to help, though this is all tentative.
-
-- Review intent rather than volume, with a short human statement of what and why.
-- Make the person visible, with agent work marked.
-- Put conventions in the tooling, through shared agent instructions and review bots.
-
+Reviewing intent works better than reviewing volume, with a short statement in a person's own words of what changed and why.
+Agent work should be marked, so you can see where a person made the decisions.
+Agents do not reliably follow conventions we agree, so those belong in the tooling, through shared agent instructions and review bots.
 As with much of modern academic practice, I think we should learn from software development here.
 
-## Some example projects
+Not everyone can work like this.
+Confidential data needs agents that run where the data are, ideally with a local model.
+Access to agents, compute and coding skills is uneven, and agents further empower people who already have privilege.
+I pay £200 a month for this out of my own pocket, though funding has started to come in for some projects.
+It is all heavily subsidised for now, and I do not know what happens when we pay the true cost.
+<!-- check: is the £200 a month still self-funded, or is it now covered by project funding? -->
 
-### Building chronodist over a weekend
+## What is left for people
 
-[chronofix](https://github.com/epic-ic/chronofix) is an R package by Ed Knock and Rebecca Nash at Imperial.
-It corrects wrong and missing dates in outbreak line lists, and estimates the delays between events.
-We had talked with them about ways to extend it, such as
-
-- estimating the curve of onset dates with the delays,
-- summing over the possible true dates rather than sampling them,
-- building on [epidist](https://epidist.epinowcast.org/) so delays can vary with covariates,
-- allowing for events that have not happened yet.
-
-No one had the capacity to try these ideas.
-<!-- check: confirm these four are the ideas discussed with the chronofix authors, and whether chronodist has been shared with them before this goes out. -->
-
-With agents I could try them out over a weekend, mostly whilst at the allotment.
-The first model ran on Friday afternoon.
-By Sunday night 131 changes had been merged into [chronodist](https://github.com/seabbs/chronodist), with about 4,800 lines of R, 2,600 of Stan and 204 tests.
-
-The big speed-ups came from my steers, such as summing over the true dates in closed form.
-It still went wrong in places.
-Until Saturday night a bug made the share of wrong dates look too low.
-The documentation also claimed more than the analyses showed, so we had to cut it back.
-
-### Porting our models into CDC's PyRenew
-
-We came back from holiday and got blindsided that there was going to be a forecasting hub for the Bundibugyo virus outbreak.
-In October it asked for nowcasts, and our Julia model could not produce its target.
-Rather than adapt it, we wanted to test whether moving models between languages is now cheap.
-If it is, a public health institute could keep one code base, in this case [PyRenew](https://github.com/CDCgov/PyRenew), and port in any method it wants.
-
-So we implemented something like our Julia model in PyRenew, with reporting delays from [epinowcast](https://package.epinowcast.org).
-We also ported [baselinenowcast](https://github.com/epinowcast/baselinenowcast) to Python, as the hub's baseline ignores reporting delays.
-The ports are tested against the original R packages.
-The first commit was on 27 October and our first two submissions went in on 3 November.
-
-The modelling choices still needed a person.
-The first noise model could predict fewer cases than had already been reported.
-I chose new reports minus removed reports instead.
-We also use every data release as published, with no smoothing or filling in.
-
-### Fine-tuning a foundation model on simulated outbreaks
-
-In Brussels I said I would like to work on an outbreak-specific foundation model.
-We are now fine-tuning Chronos-2, a time series foundation model, on outbreaks simulated with the PyRenew port.
-We pass it the reporting delays as covariates, which no one appeared to be doing.
-We test it on past German COVID-19 data, and live for Ebola.
-
-Agents built everything around the model.
-That includes a training dashboard and a single workflow that runs on a laptop, a workstation and a GPU cluster.
-That came to 3,267 commits in under six weeks.
-My part was mostly saying no.
-I would not let the simulated grid be made to look exactly like our test scenarios.
-When we hit problems, I also would not let them drop the delays or swap in another nowcasting method.
-
-Charlotte Holt, a PhD student, is working with me on this.
+Charlotte Holt, a PhD student, is working with me on fine-tuning a time series foundation model on outbreaks simulated with our PyRenew port.
 In the past she would have implemented parts of it.
 That is now for a machine guided by someone with more domain expertise.
-Her role has mostly been reviewing text and discussing ideas.
-She has been very helpful.
+Her role has mostly been reviewing text and discussing ideas, and she has been very helpful.
 But it is hard to show the value of her contribution, and hard to make sure the work pauses to take her advice.
 It is also hard to make sure she learns what matters now, which is a feel for a project and critical judgement.
+My own part was mostly saying no.
+I would not let the simulated outbreaks be made to look exactly like our test scenarios, or let the agents drop the reporting delays when we hit problems.
 I do not know what we should be training people to do if agents do the early career tasks.
 
-### EpiAware and ComposableRecurrences
-
-[EpiAware](https://epiaware.org) is a set of Julia packages for infectious disease modelling, where delays, censoring and scoring each get their own package.
-Twelve packages is too many for one person to maintain by hand.
-Each package has the same `AGENTS.md`, and it only links to the docs we write for people.
-
-[ComposableRecurrences.jl](https://github.com/EpiAware/ComposableRecurrences.jl) is the shared engine for renewal processes and reporting delays that the other packages build on.
-Custom gradients make these models much faster, but by hand they are slow to write and need expertise.
-Before a holiday in Japan I agreed the API design and the metrics to optimise against.
-Agents then worked to those metrics for three weeks, which I ran from my phone on trains.
-Its gradients are now 2.6 to 3.7 times faster than automatic ones.
-The code is close to a black box, so we test it against simple loops and numerical gradients.
-
-Three of these projects are side projects with no direct funding.
-None of them would exist without heavy use of agents.
-I am not sure that is how it should be.
-
-## How I work with agents
-
-One public repository, my [dotfiles](https://github.com/seabbs/dotfiles), holds my Claude Code setup, and a second holds [my skills](https://github.com/seabbs/skills).
-A skill is a named file of instructions the agent loads when a task needs it.
-Hooks run around agent actions, such as blocking a pull request until the tests have run.
-Both matter less as models improve.
-
-Most of the work runs on archie, an always-on Linux box I never sit at.
-Nothing confidential is on it, so agents can run with wide permissions and the worst case stays boring.
-
-There are two bots.
-I give [seabbs-bot](https://github.com/seabbs-bot) tasks by tagging it on GitHub.
-[seabbs-review-bot](https://github.com/apps/seabbs-review-bot) reviews every pull request from me or the worker.
-It assumes an agent wrote the code and looks for its habits, such as documentation longer than the thing it documents.
-The worker answers every review comment, fixing it or saying why not.
-The model that reads a diff never holds a credential, and the prompts for both are public.
-
-The rule I care about most is to never be the first reviewer of agent output.
-Tests, checks and the review bot read it before I do, and colleagues review after me.
-I try to read as little unedited agent text as I can.
-Agent pull requests start with a short summary with the rest folded away.
-
-I prompt with a brief in my own words, typos and all.
-Then I send one-line steers while it works, such as "No grid changes" or "What agents do needs a picture of a rubber duck".
-The first prompt gets most of the way there, but is wrong in the ways that matter.
-The steering is the work.
-
-## The bigger picture
-
-### Where to start
-
-Give agents small tasks you can check, such as pulling numbers out of reports or adding plots and tests around a model you already trust.
-Write the rules down, as a structured workflow like our [workflow for infectious disease modelling](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/) and shared instructions for the agent.
-Then try something you could not do before, like the extension you never had time for or a port of your model to the language your partners use.
-
-### Endless agent projects, or one shared solution?
-
-The pull is to use the time agents give back to do more of the same work, faster.
-I think we should do different work instead, like review, deep dives and big-picture thinking, or paying down technical debt and evaluating what works.
-
-Right now each of us spins up our own agent projects, so we get many versions of the same thing.
-Agents are now the core work loop, and our part is ideas and review.
-So we should share both.
-Agree together what should be built, let agents build one solution, and review it together.
-If we work alone, other groups' agents will just rebuild our work inside their own projects.
-
-### What is left for us?
-
-If a task is well specified, bounded and checkable, I assume it is already automated.
-What is left is work where the hard part is deciding what the task is, such as
-
-- choosing the question,
-- judging whether a model is fit for its use,
-- spotting output that looks right but is wrong,
-- discussing ideas, and working out which are good.
-
-I am not confident that list will hold.
+If a task is well specified, bounded and checkable, I now assume it is already automated.
+What is left is work where the hard part is deciding what the task is.
+That means choosing the question, judging whether a model is fit for its use, spotting output that looks right but is wrong, and working out which ideas are good.
+When I map agents onto the steps of our workflow, people keep the question and the choice of model, judge the checks and sign the report.
+I am not confident that will hold.
 Every boundary I have drawn in the last two years has moved.
 "Agents cannot do long-horizon work" lasted about six months.
-I do not have a good answer to what is ours and what is just not automated yet.
 
 The same goes for writing.
 I am dyslexic, and drafting is the part I am glad to hand over.
@@ -242,6 +164,8 @@ But the words arrive already formed, and I have to push to get mine back.
 When the writer and the reader both have a language model, what is the person for?
 I keep asking myself what value I am adding.
 
-If you think there is something agents cannot do in our field, I would really like to hear about it at [contact@samabbott.co.uk](mailto:contact@samabbott.co.uk).
+My best answer for now is the shared part.
+Before the next outbreak I would like us to agree which tools agents should build, let them build one version, and review it together.
+If you want to be part of that, or you think there is something agents cannot do in our field, I would really like to hear from you at [contact@samabbott.co.uk](mailto:contact@samabbott.co.uk).
 
 <!-- check: Sam's talks disclose agent drafting. Add a line saying this post was drafted by an agent from the talk material and edited by you, if you want the same here. -->
