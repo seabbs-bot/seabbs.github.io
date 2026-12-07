@@ -1,12 +1,12 @@
 name: Site check
 
-# Once a month, look for hand-written parts of the site that may be out of
-# date and keep a single "Site check" issue with what was found. The issue
-# closes itself when there is nothing to flag.
+# Every three months, look for hand-written parts of the site that may be
+# out of date and keep a single "Site check" issue with what was found and a
+# list to read through by hand.
 
 on:
   schedule:
-    - cron: "0 8 1 * *"
+    - cron: "0 8 1 1,4,7,10 *"
   workflow_dispatch:
 
 permissions:
@@ -54,6 +54,4 @@ jobs:
             else
               gh issue create --title "$title" --body-file site-check.md
             fi
-          elif [ -n "$number" ]; then
-            gh issue close "$number" --comment "Nothing to flag this month."
           fi
