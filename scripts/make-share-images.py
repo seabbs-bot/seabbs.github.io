@@ -9,9 +9,11 @@ Usage:
     ./scripts/make-share-images.py
 
 Writes images/share-card.png (1200 by 630, used when the site is shared),
-and images/outbreak.gif and images/outbreak-dark.gif (the animation on its
-own in light and dark colours, to post elsewhere).
-Both use the same script as the home page, _includes/nowcast.html.
+images/outbreak.gif and images/outbreak-dark.gif (the animation on its own
+in light and dark colours, to post elsewhere), and double resolution
+animated WebP versions, images/outbreak.webp and images/outbreak-dark.webp,
+for the profile README.
+All use the same script as the home page, _includes/nowcast.html.
 The first run may need `uv run --with playwright playwright install chromium`.
 """
 
@@ -96,10 +98,10 @@ SOLO = '<div class="solo"><canvas id="nowcast-anim"></canvas></div>'
 PAGES = {"card": CARD, "solo": page(SOLO), "dark": page(SOLO, DARK)}
 
 
-def frames_of(browser, url):
+def frames_of(browser, url, scale=1):
     """One frame per simulated day, using a fake clock so no day repeats."""
     solo = browser.new_page(
-        viewport={"width": 960, "height": 640}, device_scale_factor=1
+        viewport={"width": 960, "height": 700}, device_scale_factor=scale
     )
     solo.clock.install(time=0)
     solo.clock.pause_at(1000)
@@ -130,6 +132,20 @@ def save_gif(frames, name):
     print(f"wrote images/{name}")
 
 
+def save_webp(frames, name):
+    """Animated WebP, sharper and much smaller than a GIF at this size."""
+    frames[0].save(
+        ROOT / "images" / name,
+        save_all=True,
+        append_images=frames[1:],
+        duration=STEP,
+        loop=0,
+        quality=80,
+        method=6,
+    )
+    print(f"wrote images/{name}")
+
+
 def main():
     tmp = ROOT / ".quarto" / "share"
     tmp.mkdir(parents=True, exist_ok=True)
@@ -151,10 +167,15 @@ def main():
 
         light = frames_of(browser, (tmp / "solo.html").as_uri())
         dark = frames_of(browser, (tmp / "dark.html").as_uri())
+        # Double resolution for the profile README.
+        light_hi = frames_of(browser, (tmp / "solo.html").as_uri(), scale=2)
+        dark_hi = frames_of(browser, (tmp / "dark.html").as_uri(), scale=2)
         browser.close()
 
     save_gif(light, "outbreak.gif")
     save_gif(dark, "outbreak-dark.gif")
+    save_webp(light_hi, "outbreak.webp")
+    save_webp(dark_hi, "outbreak-dark.webp")
 
 
 if __name__ == "__main__":

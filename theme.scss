@@ -633,11 +633,12 @@ main h2::after {
   .nowcast-explain { display: none; }
 }
 
-// Bars in the papers chart link to their year.
-.pub-chart a { cursor: pointer; }
-.pub-chart a:hover rect { opacity: 0.8; }
+// Bars in the papers chart jump to their year. They are SVG groups with a
+// small script, as Quarto's link handling breaks on SVG links.
+.pub-chart .year-bar { cursor: pointer; }
+.pub-chart .year-bar:hover rect,
+.pub-chart .year-bar:focus rect { opacity: 0.8; }
 .year-anchor { scroll-margin-top: 6.5rem; }
-main .pub-chart a:not(.btn):not(.anchorjs-link):not(.filter-btn) { text-decoration: none; }
 
 // Per-package counts link to their source but stay quiet until hovered.
 // Same number of classes as the main link rule, so these win.

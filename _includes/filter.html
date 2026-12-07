@@ -76,6 +76,20 @@ document.querySelectorAll(".filter-wrap").forEach((wrap) => {
   apply();
 });
 
+// Bars in the papers chart jump to that year's papers. This scrolls rather
+// than setting the URL hash, as Quarto's listing code reads the hash as its
+// own filter state.
+document.querySelectorAll(".pub-chart .year-bar").forEach((bar) => {
+  const go = () => {
+    const target = document.getElementById(bar.dataset.target);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  bar.addEventListener("click", go);
+  bar.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
+  });
+});
+
 // Hide package logos that fail to load and show the initial instead.
 document.querySelectorAll("img.pkg-logo").forEach((img) => {
   const swap = () => {

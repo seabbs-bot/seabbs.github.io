@@ -26,14 +26,14 @@ const sy = (n) => (n / max) * (H - 2 * pad);
      const x = pad + i * bw + bw * 0.15, w = bw * 0.7;
      const hp = sy(c.paper), hq = sy(c.preprint);
 %>
-  <a href="#year-<%- c.year %>">
+  <g class="year-bar" data-target="year-<%- c.year %>" role="link" tabindex="0" aria-label="Papers from <%- c.year %>">
   <rect x="<%- x %>" y="<%- H - pad - hp %>" width="<%- w %>" height="<%- hp %>" rx="2" fill="#1f6f8b"><title><%- c.year %>: <%- c.paper %> papers</title></rect>
   <rect x="<%- x %>" y="<%- H - pad - hp - hq %>" width="<%- w %>" height="<%- hq %>" rx="2" fill="#b5432f"><title><%- c.year %>: <%- c.preprint %> preprints</title></rect>
 <% if (c.paper + c.preprint > 0) { %>
   <text x="<%- x + w / 2 %>" y="<%- H - pad - hp - hq - 4 %>" text-anchor="middle"><%- c.paper + c.preprint %></text>
 <% } %>
   <text x="<%- x + w / 2 %>" y="<%- H - 6 %>" text-anchor="middle"><%- span.length > 12 ? "'" + String(c.year).slice(2) : c.year %></text>
-  </a>
+  </g>
 <% } %>
 </svg>
 <p class="chart-key"><span style="--key:#1f6f8b">Papers</span><span style="--key:#b5432f">Preprints</span><span>From OpenAlex, updated <%- summary.updated %></span></p>
