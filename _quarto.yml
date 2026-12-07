@@ -38,8 +38,6 @@ website:
         href: teaching.qmd
       - text: Posts
         href: posts.qmd
-      - text: Notes
-        href: https://notes.samabbott.co.uk
     right:
       - icon: mortarboard
         href: https://scholar.google.co.uk/citations?user=GqZm90IAAAAJ
