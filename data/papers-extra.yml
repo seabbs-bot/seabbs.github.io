@@ -9,10 +9,69 @@
 #           authors (full names in order), year, day (YYYY-MM-DD), venue,
 #           and optionally doi, description, citations and cited-by.
 #           A report is dropped if OpenAlex has its DOI or title.
+#           Optional repo (owner/name) adds GitHub stars and the number of
+#           people who opened issues or pull requests. Optional used-by
+#           is a sentence on policy or response use.
+# aliases:  other spellings of a co-author's name (left) and the name to
+#           list them under (right). Names that differ only in accents,
+#           case or punctuation are already merged.
 
 exclude:
   # A cardiology trial by a different Sam Abbott.
   - 10.1016/s0140-6736(20)30930-2
+
+aliases:
+  "Nicholas G. Davies": "Nicholas G. M. Davies"
+  "Nicholas G Davies": "Nicholas G. M. Davies"
+  "LSHTM CMMID COVID-19 Working Group": "CMMID COVID-19 Working Group"
+  "LSHTM CMMID COVID-19 working group": "CMMID COVID-19 Working Group"
+  "K. Abbas": "Kaja Abbas"
+  "M. V. Barbarossa": "Maria Vittoria Barbarossa"
+  "R.C. Barnard": "Rosanna C. Barnard"
+  "M. Bodych": "Marcin Bodych"
+  "Oliver Brady": "Oliver J. Brady"
+  "Lauren Castro": "Lauren A Castro"
+  "L. Castro": "Lauren A Castro"
+  "Yung-Wai D Chan": "Yung-Wai Desmond Chan"
+  "Y.-W. Desmond Chan": "Yung-Wai Desmond Chan"
+  "J. Deuschel": "Jannik Deuschel"
+  "William John Edmunds": "W. John Edmunds"
+  "John Edmunds": "W. John Edmunds"
+  "Sabine van Elsland": "Sabine L. van Elsland"
+  "Geoffrey Fairchild": "Geoffrey Colin Fairchild"
+  "S. Funk": "Sebastian Funk"
+  "T. Gneiting": "Tilmann Gneiting"
+  "K. Gogolewski": "Krzysztof Gogolewski"
+  "K. Görgen": "Konstantin Görgen"
+  "James Hay": "James A. Hay"
+  "S. Heyder": "Stefan Heyder"
+  "J. L. Ketterer": "Jakob Ketterer"
+  "Y. Kheifetz": "Yuri Kheifetz"
+  "H. Kirsten": "Holger Kirsten"
+  "M. Koltai": "Mihály Koltai"
+  "James McCaw": "James M. McCaw"
+  "Graham Medley": "Graham Francis Medley"
+  "J. H. Meinke": "Jan H. Meinke"
+  "I. J. Michaud": "Isaac J. Michaud"
+  "K. Niedzielewski": "Karol Niedzielewski"
+  "T. Ożański": "Tomasz Ożański"
+  "F. Rakowski": "Franciszek Rakowski"
+  "Tim Russell": "Timothy Russell"
+  "Timothy W. Russell": "Timothy Russell"
+  "Timothy W Russell": "Timothy Russell"
+  "M. Schienle": "Melanie Schienle"
+  "Markus R. Scholz": "Markus Scholz"
+  "M. Scholz": "Markus Scholz"
+  "Malcolm G. Semple": "Malcolm Gracie Semple"
+  "Freya Shearer": "Freya M. Shearer"
+  "Srinivasan Venkatramanan": "Srini Venkatramanan"
+  "Fiona Sun": "Fiona Yueqian Sun"
+  "Yueqian Fiona Sun": "Fiona Yueqian Sun"
+  "F.Y. Sun": "Fiona Yueqian Sun"
+  "A. Ullrich": "Alexander Ullrich"
+  "D. Wolffram": "Daniel Wolffram"
+  "Kerry LM Wong": "Kerry L. M. Wong"
+  "J. Zieliński": "Jakub Zieliński"
 
 featured:
   - 10.1371/journal.pcbi.1012520
@@ -25,6 +84,7 @@ featured:
 reports:
   - title: "A workflow for infectious disease modelling"
     path: "https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/"
+    repo: seabbs/a-workflow-for-infectious-disease-modelling
     doi: 10.5281/zenodo.19097427
     authors:
       - Sam Abbott
@@ -55,6 +115,7 @@ reports:
       models, with a case study that adds data sources step by step.
   - title: "Evaluating semi-parametric nowcasts of COVID-19 hospital admissions in Germany"
     path: "https://epiforecasts.io/eval-germany-sp-nowcasting/"
+    repo: epiforecasts/eval-germany-sp-nowcasting
     authors:
       - Sam Abbott
       - Sebastian Funk
@@ -66,6 +127,7 @@ reports:
       COVID-19 Nowcast Hub.
   - title: "Real-time estimation of the time-varying transmission advantage of Omicron in England using S-gene target status as a proxy"
     path: "https://epiforecasts.io/omicron-sgtf-forecast/summary"
+    repo: epiforecasts/omicron-sgtf-forecast
     doi: 10.5281/zenodo.5799135
     authors:
       - Sam Abbott
@@ -79,6 +141,7 @@ reports:
       December 2021, using S-gene target failure as a proxy for variant.
   - title: "Local area reproduction numbers and S-gene target failure"
     path: "https://github.com/epiforecasts/covid19.sgene.utla.rt/blob/v1.0/report.pdf"
+    repo: epiforecasts/covid19.sgene.utla.rt
     authors:
       - Sam Abbott
       - Sebastian Funk

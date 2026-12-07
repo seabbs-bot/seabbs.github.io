@@ -7,6 +7,11 @@ papers.sort((a, b) => String(b.day).localeCompare(String(a.day)));
 const featured = papers.filter((p) => p.featured);
 const fmt = (n) => Number(n).toLocaleString("en-GB");
 const cites = (n) => `${fmt(n)} citation${n === 1 ? "" : "s"}`;
+// Stars and issue or pull request authors for reports with a GitHub repo.
+const github = (p) => [
+  p.stars ? `${fmt(p.stars)} star${p.stars === 1 ? "" : "s"}` : "",
+  p.people ? `${fmt(p.people)} ${p.people === 1 ? "person" : "people"} opened issues` : "",
+].filter(Boolean).join(", ");
 const years = [...new Set(papers.map((p) => p.year))].sort((a, b) => b - a);
 
 // Papers, preprints and reports per year as a stacked bar chart.
@@ -82,13 +87,13 @@ const people = [...joint].filter(([, n]) => n >= 2)
 <div class="filter-wrap" data-filter-noun="work">
 <div class="filter-controls">
   <input type="search" class="filter-search" placeholder="Search by title, author or journal" aria-label="Search papers">
-  <div class="filter-buttons" role="group" aria-label="Filter by type" data-filter-key="type" data-filter-param="type">
+  <div class="filter-buttons" role="group" aria-label="Filter by type" data-filter-key="type" data-filter-param="type" data-filter-toggle>
     <button type="button" class="filter-btn is-active" data-value="all">All</button>
     <button type="button" class="filter-btn" data-value="paper">Papers</button>
     <button type="button" class="filter-btn" data-value="preprint">Preprints</button>
     <button type="button" class="filter-btn" data-value="report">Reports</button>
   </div>
-  <select class="filter-select" aria-label="Filter by co-author" data-filter-key="coauthor" data-filter-param="with">
+  <select class="filter-select" aria-label="Add a co-author to filter by" data-filter-key="coauthor" data-filter-param="with" data-filter-multi>
     <option value="all">With anyone</option>
 <% for (const person of people) { %>
     <option value="<%- person.slug %>"><%- person.name %> (<%- person.n %>)</option>
@@ -119,9 +124,15 @@ const people = [...joint].filter(([, n]) => n >= 2)
 <% } else if (p.citations) { %>
           <span class="cites"><%- cites(p.citations) %></span>
 <% } %>
+<% if (p.repo && (p.stars || p.people)) { %>
+          <a class="cites" href="https://github.com/<%- p.repo %>" title="GitHub stars, and people who opened issues or pull requests"><%- github(p) %></a>
+<% } %>
         </div>
 <% if (p.description) { %>
         <div class="pub-desc"><%- p.description %></div>
+<% } %>
+<% if (p["used-by"]) { %>
+        <div class="pub-used"><%- p["used-by"] %></div>
 <% } %>
         <span class="pub-coauthors" hidden><%- (p.coauthors || []).join(", ") %></span>
       </div>

@@ -174,7 +174,8 @@ end
 const KEEP_TYPES = Set(["article", "preprint", "review", "letter",
     "editorial", "data-paper", "book-chapter"])
 
-norm(title) = first(replace(lowercase(something(title, "")), r"[^a-z0-9]" => ""), 90)
+fullnorm(title) = replace(lowercase(something(title, "")), r"[^a-z0-9]" => "")
+norm(title) = first(fullnorm(title), 90)
 
 ordinal(n) = n % 100 in 11:13 ? "$(n)th" :
              string(n, Base.get(Dict(1 => "st", 2 => "nd", 3 => "rd"), n % 10, "th"))
@@ -196,11 +197,17 @@ function short_authors(names, mine)
     return head * ", et al. (Abbott $(ordinal(me)) of $n)"
 end
 
-"Full names of every author other than me, in author order."
-function coauthors(names, mine)
+"""
+Full names of every author other than me, in author order.
+`aliases` maps other spellings of a name to the one to use.
+"""
+function coauthors(names, mine; aliases = Dict())
     out = String[]
     for (name, me) in zip(names, mine)
-        me || name === nothing || name in out || push!(out, name)
+        (me || name === nothing) && continue
+        name = replace(strip(name), r"\s+" => " ")
+        name = Base.get(aliases, name, name)
+        name in out || push!(out, name)
     end
     return out
 end
@@ -214,11 +221,34 @@ function author_list(authorships)
 end
 
 """
+OpenAlex ids and citations for a report: by DOI if it has one, otherwise
+works whose title matches its title exactly once normalised.
+"""
+function report_citations(r)
+    fields = "id,title,cited_by_count"
+    doi = lowercase(val(r, "doi", ""))
+    works = if isempty(doi)
+        words = strip(replace(r["title"], r"[^A-Za-z0-9]+" => " "))
+        found = get_json("https://api.openalex.org/works?filter=" *
+                         "title.search:$(replace(words, " " => "%20"))" *
+                         "&per_page=50&select=$fields")
+        filter(w -> fullnorm(val(w, "title", "")) == fullnorm(r["title"]),
+            found["results"])
+    else
+        [get_json("https://api.openalex.org/works/doi:$doi?select=$fields")]
+    end
+    ids = [last(split(w["id"], "/")) for w in works]
+    return ids, sum(w -> val(w, "cited_by_count", 0), works; init = 0)
+end
+
+"""
 Reports from data/papers-extra.yml: citable work on GitHub or project
 sites that OpenAlex does not index as a paper or preprint.
 I am found in their author lists by name.
+Citations come from OpenAlex where it has the report. Reports with a
+`repo` show its stars and how many people opened issues or pull requests.
 """
-function report(r)
+function report(r; aliases = Dict())
     names = String.(r["authors"])
     mine = [norm(n) == "samabbott" for n in names]
     any(mine) || @warn "no Sam Abbott in the authors of $(r["title"])"
@@ -226,7 +256,7 @@ function report(r)
         "title" => r["title"],
         "path" => r["path"],
         "authors" => short_authors(names, mine),
-        "coauthors" => coauthors(names, mine),
+        "coauthors" => coauthors(names, mine; aliases),
         "year" => r["year"],
         "day" => string(r["day"]),
         "type" => "report",
@@ -234,8 +264,25 @@ function report(r)
         "open-access" => true,
         "featured" => val(r, "featured", false),
         "citations" => val(r, "citations", 0))
-    for k in ("description", "cited-by")
+    for k in ("description", "cited-by", "used-by", "repo")
         haskey(r, k) && (out[k] = r[k])
+    end
+    try
+        ids, n = report_citations(r)
+        if !isempty(ids)
+            out["citations"] = n
+            out["openalex"] = ids
+        end
+    catch err
+        @warn "no OpenAlex citations for $(r["title"])" err
+    end
+    if haskey(r, "repo")
+        try
+            out["stars"] = val(gh("repos/$(r["repo"])"), "stargazers_count", 0)
+            out["people"] = length(openers(r["repo"]))
+        catch err
+            @warn "no GitHub stats for $(r["repo"])" err
+        end
     end
     return out
 end
@@ -249,6 +296,7 @@ to me), DOIs to feature and reports to add.
 function fetch_papers()
     extra = read_yaml(joinpath(DATA, "papers-extra.yml"))
     exclude = Set(lowercase.(val(extra, "exclude", [])))
+    aliases = Dict{String, String}(val(extra, "aliases", Dict()))
     featured = Set(lowercase.(val(extra, "featured", [])))
     fields = "id,doi,title,publication_year,publication_date,type," *
              "primary_location,open_access,authorships,cited_by_count"
@@ -275,7 +323,7 @@ function fetch_papers()
             "path" => something(val(w, "doi"), val(loc, "landing_page_url"),
                 w["id"]),
             "authors" => short_authors(names, mine),
-            "coauthors" => coauthors(names, mine),
+            "coauthors" => coauthors(names, mine; aliases),
             "year" => w["publication_year"],
             "day" => w["publication_date"],
             "type" => w["type"] == "preprint" ? "preprint" : "paper",
@@ -314,7 +362,7 @@ function fetch_papers()
             @info "skipping report already in OpenAlex: $(r["title"])"
             continue
         end
-        papers[key] = report(r)
+        papers[key] = report(r; aliases)
     end
     # Link each citation count to the works that cite it on OpenAlex.
     for p in values(papers)
@@ -415,6 +463,31 @@ function fetch_software()
     end
     sort!(out; by = p -> (-val(p, "stars", 0), lowercase(p["title"])))
     return out
+end
+
+# Automation accounts that GitHub does not mark as bots.
+const NOT_PEOPLE = Set(["claude", "copilot", "actions-user", "github-actions",
+    "web-flow", "dependabot"])
+
+isbot(user) = val(user, "type") == "Bot" ||
+              endswith(val(user, "login", ""), "[bot]") ||
+              endswith(lowercase(val(user, "login", "")), "-bot") ||
+              lowercase(val(user, "login", "")) in NOT_PEOPLE
+
+"GitHub users, other than bots, who opened an issue or pull request."
+function openers(repo)
+    people = Set{String}()
+    for page in 1:50
+        issues = gh("repos/$repo/issues?state=all&per_page=100&page=$page")
+        for issue in issues
+            user = something(val(issue, "user"), Item())
+            isbot(user) || push!(people, lowercase(val(user, "login", "")))
+        end
+        length(issues) < 100 && break
+        page == 50 && @warn "issue list for $repo truncated at 5000"
+    end
+    delete!(people, "")
+    return people
 end
 
 function main(args)
