@@ -187,10 +187,12 @@ function short_authors(authorships)
 end
 
 """
-Papers and preprints from OpenAlex, deduplicated.
+Papers and preprints from OpenAlex, deduplicated, plus the reports in
+data/papers-extra.yml.
 
 data/papers-extra.yml lists DOIs to drop (works OpenAlex has wrongly linked
-to me) and DOIs to feature.
+to me), DOIs to feature, and reports (for example to SAGE or SPI-M) that
+are not in OpenAlex.
 """
 function fetch_papers()
     extra = read_yaml(joinpath(DATA, "papers-extra.yml"))
@@ -252,7 +254,16 @@ function fetch_papers()
         ids = pop!(p, "openalex")
         p["cited-by"] = "https://openalex.org/works?filter=cites:" * join(ids, "|")
     end
-    items = sort!(collect(values(papers));
+    items = collect(values(papers))
+    for r in val(extra, "reports", [])
+        report = Item(r)
+        report["day"] = string(report["day"])
+        report["year"] = parse(Int, first(report["day"], 4))
+        report["type"] = "report"
+        report["featured"] = val(report, "featured", false)
+        push!(items, report)
+    end
+    sort!(items;
         by = p -> something(p["day"], ""), rev = true)
     summary = Item("kind" => "summary", "title" => "summary",
         "updated" => string(today()))

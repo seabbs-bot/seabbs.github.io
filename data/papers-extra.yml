@@ -4,6 +4,10 @@
 # exclude:  DOIs OpenAlex has wrongly linked to me, or that I do not
 #           want listed (lower case, without https://doi.org/)
 # featured: DOIs to highlight at the top of the list
+# reports:  reports to government and advisory bodies (for example SAGE or
+#           SPI-M-O) that are not in OpenAlex. Each needs title, path,
+#           authors, day (YYYY-MM-DD) and venue (the body it went to).
+#           repo (owner/name on GitHub) and featured are optional.
 
 exclude:
   # A cardiology trial by a different Sam Abbott.
