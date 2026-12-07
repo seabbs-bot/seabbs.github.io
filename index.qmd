@@ -2,7 +2,9 @@
 pagetitle: "Sam Abbott"
 description: "Real-time infectious disease modelling, the tools that make it easier, and what AI agents change about doing it."
 page-layout: full
-include-after-body: _includes/filter.html
+include-after-body:
+  - _includes/filter.html
+  - _includes/nowcast.html
 listing:
   - id: orgs
     contents: data/orgs.yml
@@ -27,21 +29,18 @@ listing:
   <div>
     <h1>Sam Abbott</h1>
     <p class="lede">
-      I'm an infectious disease researcher working on real-time analysis, nowcasting and forecasting, and the open-source tools that make them usable.
-      At the moment that means composable models in Julia, fine-tuning time series foundation models on simulated outbreaks, and working out how to do research with AI agents.
+      I'm an infectious disease researcher working on real-time analysis.
+      I want what we estimate during an outbreak to be useful and actionable, whatever the pathogen and however sparse the data.
+      So I build methods, check them against what actually happened, and turn the ones that work into open-source tools.
+      I do this in the open and with others.
     </p>
-    <div class="link-row">
-      <a href="research.html">Research</a>
-      <a href="software.html">Software</a>
-      <a href="talks.html">Talks</a>
-      <a href="teaching.html">Teaching</a>
-      <a href="https://scholar.google.co.uk/citations?user=GqZm90IAAAAJ">Google Scholar</a>
-      <a href="https://github.com/seabbs">GitHub</a>
-      <a href="mailto:contact@samabbott.co.uk">Email</a>
-    </div>
   </div>
   <img class="portrait" src="images/party-hat.jpg" alt="Sam in a party hat">
 </div>
+<figure class="nowcast-figure">
+  <canvas id="nowcast-anim" role="img" aria-label="An animated nowcast. Reported cases fill in with a delay while a nowcast and forecast update each day."></canvas>
+  <figcaption>A nowcast as data come in. Bars are cases reported so far, the line and band are the nowcast, and the dashed line is a two-week forecast.</figcaption>
+</figure>
 ```
 
 ## Communities and groups I work with

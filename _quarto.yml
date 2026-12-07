@@ -44,6 +44,9 @@ website:
       - icon: github
         href: https://github.com/seabbs
         aria-label: GitHub
+      - icon: envelope
+        href: mailto:contact@samabbott.co.uk
+        aria-label: Email
       - icon: rss
         href: index.xml
         aria-label: Posts feed

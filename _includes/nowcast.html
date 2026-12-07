@@ -1,0 +1,150 @@
+<script>
+// A nowcast as data come in, for the home page.
+//
+// Infections follow a renewal process with a changing reproduction number.
+// Cases are reported with a delay, so recent days are only partly known.
+// Each step moves "today" forward a day. Bars are the cases reported so
+// far, the solid line and band are the nowcast, and the dashed line and
+// band are a short forecast. Shows a still frame if motion is reduced.
+(() => {
+  const canvas = document.getElementById("nowcast-anim");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const teal = "#1f6f8b", brick = "#b5432f", ink = "#1d2733", line = "#e4e1d8";
+
+  // Seeded random numbers, so the epidemic looks the same on every visit.
+  let seed = 7;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  const normal = () => {
+    const u = Math.max(rand(), 1e-9), v = rand();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  };
+
+  // Renewal process with a gamma-like generation interval (mean about 5).
+  const days = 110;
+  const gi = Array.from({ length: 14 }, (_, i) => (i + 1) ** 3 * Math.exp(-(i + 1) / 1.4));
+  const giSum = gi.reduce((a, b) => a + b, 0);
+  // Growth, a peak, then a larger second wave.
+  const rt = (t) => 0.8 + 0.75 * Math.exp(-(((t - 8) / 20) ** 2)) +
+    0.55 * Math.exp(-(((t - 62) / 12) ** 2));
+  const inf = [];
+  for (let t = 0; t < days; t++) {
+    let force = 0;
+    for (let s = 0; s < gi.length; s++) force += (inf[t - s - 1] ?? 2) * gi[s];
+    inf.push(rt(t) * force / giSum);
+  }
+  const cases = inf.map((x) => Math.max(0, x * (1 + 0.12 * normal())));
+
+  // Share of a day's cases reported d days later.
+  const reported = (d) => (d < 0 ? 0 : 1 - Math.exp(-(d + 0.5) / 4));
+  const horizon = 14, start = 24, end = days - horizon;
+  let today = start;
+
+  function frame() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (canvas.width !== w * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const shown = today + horizon + 1;
+    const ymax = Math.max(...cases) * 1.35;
+    const pad = 6, bw = (w - 2 * pad) / days;
+    const x = (t) => pad + t * bw;
+    const y = (v) => h - 18 - (v / ymax) * (h - 30);
+
+    // Baseline.
+    ctx.strokeStyle = line;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad, h - 18);
+    ctx.lineTo(w - pad, h - 18);
+    ctx.stroke();
+
+    // Cases reported by today.
+    const obs = [];
+    for (let t = 0; t <= today; t++) {
+      obs[t] = cases[t] * reported(today - t);
+      ctx.fillStyle = teal;
+      ctx.globalAlpha = 0.85;
+      ctx.fillRect(x(t) + bw * 0.12, y(obs[t]), bw * 0.76, h - 18 - y(obs[t]));
+    }
+    ctx.globalAlpha = 1;
+
+    // Nowcast. Scale up what has been reported, with less certainty the
+    // less of it is in.
+    const est = [], lo = [], hi = [];
+    for (let t = 0; t <= today; t++) {
+      const f = reported(today - t);
+      est[t] = obs[t] / f;
+      lo[t] = est[t] * (1 - 0.55 * (1 - f));
+      hi[t] = est[t] * (1 + 0.9 * (1 - f));
+    }
+    // Forecast from the growth rate over the last week of the nowcast.
+    const r = Math.log(est[today] / est[today - 7]) / 7;
+    for (let k = 1; k <= horizon; k++) {
+      const t = today + k;
+      est[t] = est[today] * Math.exp(r * k);
+      lo[t] = lo[today] * Math.exp(r * k - 0.05 * k);
+      hi[t] = hi[today] * Math.exp(r * k + 0.05 * k);
+    }
+
+    const from = today - 21;
+    const band = (a, b, colour) => {
+      ctx.fillStyle = colour;
+      ctx.beginPath();
+      for (let t = a; t <= b; t++) ctx.lineTo(x(t + 0.5), y(Math.min(hi[t], ymax)));
+      for (let t = b; t >= a; t--) ctx.lineTo(x(t + 0.5), y(lo[t]));
+      ctx.closePath();
+      ctx.fill();
+    };
+    const path = (a, b, dash) => {
+      ctx.setLineDash(dash);
+      ctx.strokeStyle = brick;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let t = a; t <= b; t++) ctx.lineTo(x(t + 0.5), y(Math.min(est[t], ymax)));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    };
+    band(from, today, "rgba(181, 67, 47, 0.18)");
+    band(today, today + horizon, "rgba(181, 67, 47, 0.10)");
+    path(from, today, []);
+    path(today, today + horizon, [5, 4]);
+
+    // Today.
+    ctx.strokeStyle = ink;
+    ctx.globalAlpha = 0.5;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x(today + 1), 8);
+    ctx.lineTo(x(today + 1), h - 18);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = ink;
+    ctx.font = "12px Alata, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("today", x(today + 1), h - 4);
+  }
+
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still) {
+    today = 62;
+    frame();
+    window.addEventListener("resize", frame);
+    return;
+  }
+  frame();
+  setInterval(() => {
+    today = today >= end ? start : today + 1;
+    frame();
+  }, 220);
+  window.addEventListener("resize", frame);
+})();
+</script>
