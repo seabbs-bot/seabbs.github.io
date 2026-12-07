@@ -196,9 +196,8 @@ function fetch_papers()
     extra = read_yaml(joinpath(DATA, "papers-extra.yml"))
     exclude = Set(lowercase.(val(extra, "exclude", [])))
     featured = Set(lowercase.(val(extra, "featured", [])))
-    author = get_json("https://api.openalex.org/authors/$OPENALEX_AUTHOR")
     fields = "id,doi,title,publication_year,publication_date,type," *
-             "primary_location,cited_by_count,open_access,authorships"
+             "primary_location,open_access,authorships"
     works, cursor = Any[], "*"
     while cursor !== nothing
         page = get_json("https://api.openalex.org/works?filter=author.id:" *
@@ -225,20 +224,17 @@ function fetch_papers()
             "day" => w["publication_date"],
             "type" => w["type"] == "preprint" ? "preprint" : "paper",
             "venue" => venue,
-            "citations" => val(w, "cited_by_count", 0),
             "open-access" => val(something(val(w, "open_access"), Item()),
                 "is_oa", false) == true,
             "featured" => doi in featured)
         key = norm(paper["title"])
         old = Base.get(papers, key, nothing)
-        # Prefer the published version over a preprint of the same title,
-        # and carry the citations of both.
+        # Prefer the published version over a preprint of the same title.
         if old === nothing
             papers[key] = paper
         else
             keep, drop = old["type"] == "preprint" && paper["type"] == "paper" ?
                          (paper, old) : (old, paper)
-            keep["citations"] += drop["citations"]
             keep["featured"] = keep["featured"] || drop["featured"]
             if drop["type"] == "preprint" && keep["type"] == "paper"
                 keep["preprint"] = drop["path"]
@@ -248,15 +244,7 @@ function fetch_papers()
     end
     items = sort!(collect(values(papers));
         by = p -> something(p["day"], ""), rev = true)
-    stats = val(author, "summary_stats", Item())
-    summary = Item(
-        "kind" => "summary",
-        "title" => "summary",
-        "works" => length(items),
-        "preprints" => count(p -> p["type"] == "preprint", items),
-        "citations" => val(author, "cited_by_count"),
-        "h-index" => val(stats, "h_index"),
-        "i10-index" => val(stats, "i10_index"),
+    summary = Item("kind" => "summary", "title" => "summary",
         "updated" => string(today()))
     return vcat([summary], items)
 end

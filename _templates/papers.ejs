@@ -1,12 +1,11 @@
 <%
-// Papers from data/papers.yml. The first item is a summary row with
-// author-level numbers from OpenAlex.
+// Papers from data/papers.yml. The first item is a summary row that
+// records when the list was last updated.
 const summary = items.find((item) => item.kind === "summary") || {};
 const papers = items.filter((item) => item.kind !== "summary");
 papers.sort((a, b) => String(b.day).localeCompare(String(a.day)));
 const featured = papers.filter((p) => p.featured);
 const years = [...new Set(papers.map((p) => p.year))].sort((a, b) => b - a);
-const fmt = (n) => Number(n || 0).toLocaleString("en-GB");
 
 // Papers and preprints per year as a stacked bar chart.
 const span = [];
@@ -22,13 +21,6 @@ const sy = (n) => (n / max) * (H - 2 * pad);
 %>
 
 ```{=html}
-<div class="stats">
-  <div class="stat"><span class="num"><%- fmt(summary.works) %></span><span class="lab">papers and preprints</span></div>
-  <div class="stat"><span class="num"><%- fmt(summary.citations) %></span><span class="lab">citations</span></div>
-  <div class="stat"><span class="num"><%- summary["h-index"] %></span><span class="lab">h-index</span></div>
-  <div class="stat"><span class="num"><%- fmt(summary.preprints) %></span><span class="lab">still preprints</span></div>
-</div>
-
 <svg class="pub-chart" viewBox="0 0 <%- W %> <%- H %>" role="img" aria-label="Papers and preprints per year">
 <% for (const [i, c] of counts.entries()) {
      const x = pad + i * bw + bw * 0.15, w = bw * 0.7;
@@ -54,9 +46,6 @@ const sy = (n) => (n / max) * (H - 2 * pad);
     </div>
     <h3><a href="<%- p.path %>"><%- p.title %></a></h3>
     <p class="card-meta"><%- p.authors %></p>
-<% if (p.citations) { %>
-    <p class="card-links cites"><%- fmt(p.citations) %> citations</p>
-<% } %>
   </article>
 <% } %>
 </div>
@@ -85,9 +74,6 @@ const sy = (n) => (n / max) * (H - 2 * pad);
           <span><%- p.authors %></span>
 <% if (p.venue) { %>
           <span><em><%- p.venue %></em></span>
-<% } %>
-<% if (p.citations) { %>
-          <span class="cites"><%- fmt(p.citations) %> citations</span>
 <% } %>
 <% if (p.preprint) { %>
           <a href="<%- p.preprint %>">preprint</a>

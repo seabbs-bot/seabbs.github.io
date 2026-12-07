@@ -9,7 +9,7 @@
 # overrides: fields to replace for a talk repo, keyed by `repo`.
 # talks:     talks without their own repo, e.g. older PDF slides.
 #   title, path, date (YYYY-MM-DD, or the first of the month when unsure),
-#   venue, description, kind (talk, workshop or seminar),
+#   venue, description, kind (talk or seminar),
 #   recording (optional link).
 
 repos:
@@ -19,7 +19,6 @@ repos:
   - seabbs/JuliaCon2026
   - seabbs/how-I-llm
   - seabbs/how-to-serial-interval
-  - seabbs/cste-forecasting-workshop
 
 overrides:
   - repo: seabbs/how-I-llm
@@ -36,11 +35,6 @@ overrides:
     date: 2026-09-14
   - repo: seabbs/JuliaCon2026
     venue: JuliaCon 2026
-  - repo: seabbs/cste-forecasting-workshop
-    title: Estimating the effective reproduction number
-    kind: workshop
-    venue: CSTE forecasting workshop
-    description: An approachable introduction to estimating the effective reproduction number, for any level of comfort with writing code.
   - repo: seabbs/what-do-we-really-know-about-bcg
     title: What do we really know about BCG?
     venue: UK Clinical Vaccine Network conference

@@ -31,6 +31,8 @@ website:
         href: software.qmd
       - text: Talks
         href: talks.qmd
+      - text: Teaching
+        href: teaching.qmd
       - text: Posts
         href: posts.qmd
       - text: Notes
@@ -59,3 +61,6 @@ format:
     smooth-scroll: true
     link-external-newwindow: true
     link-external-icon: false
+    grid:
+      body-width: 1150px
+      margin-width: 200px

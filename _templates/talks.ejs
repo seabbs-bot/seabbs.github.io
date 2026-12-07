@@ -1,6 +1,6 @@
 <%
 // Talks from data/talks.yml, newest first, grouped by year.
-const kinds = ["talk", "seminar", "workshop"];
+const kinds = ["talk", "seminar"];
 const talks = [...items].sort((a, b) => String(b.day).localeCompare(String(a.day)));
 const years = [...new Set(talks.map((t) => t.year))];
 const usedKinds = kinds.filter((k) => talks.some((t) => t.kind === k));

@@ -1,6 +1,6 @@
 ---
 title: "Talks"
-description: "Slides from talks, seminars and workshops."
+description: "Slides from talks and seminars."
 page-layout: full
 include-after-body: _includes/filter.html
 listing:
@@ -12,6 +12,7 @@ listing:
 
 Most of my recent talks have their own site with the slides, abstract and code.
 Older slides are in my [presentations repository](https://github.com/seabbs/presentations).
+Workshops and courses are on the [teaching page](teaching.qmd).
 
 ::: {#talks}
 :::

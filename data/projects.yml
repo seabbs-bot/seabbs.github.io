@@ -64,11 +64,3 @@
   links:
     - text: Code
       href: https://github.com/seabbs/EpidemicDates
-- title: Nowcasting and forecasting course
-  path: https://nfidd.github.io/nfidd/
-  kicker: Teaching
-  accent: slate
-  description: Course materials on delays, nowcasting, forecasting and evaluation, written so that people can run them on their own.
-  links:
-    - text: Code
-      href: https://github.com/nfidd/nfidd

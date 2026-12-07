@@ -62,14 +62,6 @@
   day: "2023-07-28"
   year: 2023
   kind: "talk"
-- title: "Estimating the effective reproduction number"
-  description: "An approachable introduction to estimating the effective reproduction number, for any level of comfort with writing code."
-  path: "https://samabbott.co.uk/cste-forecasting-workshop/"
-  repo: "seabbs/cste-forecasting-workshop"
-  kind: "workshop"
-  venue: "CSTE forecasting workshop"
-  day: "2023-06-20"
-  year: 2023
 - title: "Real-time analysis of infectious disease"
   path: "https://samabbott.co.uk/presentations/2023/mmed-2023-real-time-analysis-of-infectious-disease.pdf"
   venue: "Clinic on Meaningful Modeling of Epidemiological Data"

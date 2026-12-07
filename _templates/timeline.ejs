@@ -1,0 +1,20 @@
+<%
+// Career timeline from data/timeline.yml.
+%>
+
+```{=html}
+<ol class="timeline">
+<% for (const step of items) { %>
+  <li>
+    <span class="when"><%- step.when %></span>
+    <div>
+      <h3><%- step.title %></h3>
+      <p class="where"><% if (step.path) { %><a href="<%- step.path %>"><%- step.where %></a><% } else { %><%- step.where %><% } %></p>
+<% if (step.description) { %>
+      <p class="desc"><%- step.description %></p>
+<% } %>
+    </div>
+  </li>
+<% } %>
+</ol>
+```

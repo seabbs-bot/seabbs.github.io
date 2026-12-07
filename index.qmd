@@ -1,24 +1,25 @@
 ---
 pagetitle: "Sam Abbott"
 description: "Real-time infectious disease modelling, the tools that make it easier, and what AI agents change about doing it."
+page-layout: full
 include-after-body: _includes/filter.html
 listing:
   - id: orgs
     contents: data/orgs.yml
     template: _templates/cards.ejs
     sort: false
-  - id: recent-talks
-    contents: data/talks.yml
-    template: _templates/talks-recent.ejs
+  - id: timeline
+    contents: data/timeline.yml
+    template: _templates/timeline.ejs
     sort: false
-  - id: posts
+  # Hidden. It only exists to keep the index.xml feed that readers
+  # subscribed to before the site moved to Quarto.
+  - id: feed
     contents: "posts/*/index.qmd"
     sort: "date desc"
     type: default
-    max-items: 4
-    fields: [date, title]
+    max-items: 1
     feed: true
-    date-format: "D MMMM YYYY"
 ---
 
 ```{=html}
@@ -28,15 +29,14 @@ listing:
     <h1>Sam Abbott</h1>
     <p class="lede">
       I build methods and tools for understanding infectious disease dynamics in real time, check whether they work, and try to make them easy for other people to use.
-      I am an assistant professor at the London School of Hygiene and Tropical Medicine.
     </p>
     <div class="link-row">
       <a href="research.html">Research</a>
       <a href="software.html">Software</a>
       <a href="talks.html">Talks</a>
+      <a href="teaching.html">Teaching</a>
       <a href="https://scholar.google.co.uk/citations?user=GqZm90IAAAAJ">Google Scholar</a>
       <a href="https://github.com/seabbs">GitHub</a>
-      <a href="https://github.com/seabbs-bot">seabbs-bot</a>
       <a href="mailto:contact@samabbott.co.uk">Email</a>
     </div>
   </div>
@@ -45,7 +45,7 @@ listing:
 ```
 
 Most of what I do sits between statistics, software and outbreak response.
-Right now that means estimating delays properly, nowcasting and forecasting, building models from small composable pieces, and working out what AI agents change about all of this.
+Right now that means delays, nowcasting and forecasting, composable models, machine learning for forecasting, and working out what AI agents change about all of this.
 There is more on the [research page](research.qmd).
 
 I spend a lot of time in open source communities, as I don't think any one group can solve these problems alone.
@@ -56,23 +56,10 @@ If any of this sounds like fun, get in touch.
 ::: {#orgs}
 :::
 
-## Recent talks
+## So far
 
-::: {#recent-talks}
+::: {#timeline}
 :::
 
-[All talks →](talks.qmd)
-
-## Recent posts
-
-::: {#posts}
+::: {#feed .d-none}
 :::
-
-[All posts →](posts.qmd)
-
-## Before this
-
-- 2023 to 2025: contractor with the US CDC Center for Forecasting and Outbreak Analytics.
-- 2020 to 2023: postdoc in real-time modelling with [Sebastian Funk](https://www.lshtm.ac.uk/aboutus/people/funk.sebastian) at LSHTM, mostly on the COVID-19 response.
-- 2017 to 2019: data scientist at Funding Circle.
-- 2016 to 2019: [PhD](https://github.com/seabbs/thesis) at the University of Bristol on modelling BCG vaccination in England.

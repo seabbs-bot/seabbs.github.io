@@ -1,0 +1,31 @@
+---
+title: "Teaching"
+description: "Courses and workshops on modelling, nowcasting and forecasting."
+page-layout: full
+listing:
+  - id: courses
+    contents: data/teaching.yml
+    template: _templates/cards.ejs
+    include:
+      kind: course
+    sort: false
+  - id: workshops
+    contents: data/teaching.yml
+    template: _templates/cards.ejs
+    include:
+      kind: workshop
+    sort: false
+---
+
+Most of what I teach is built with others in the [nfidd](https://nfidd.github.io/) team.
+All the materials are open, so use them in your own teaching.
+
+## Courses
+
+::: {#courses}
+:::
+
+## Workshops
+
+::: {#workshops}
+:::

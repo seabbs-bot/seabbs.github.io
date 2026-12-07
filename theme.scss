@@ -46,7 +46,7 @@ $font-size-root: 18px;
 .filter-btn,
 .filter-search,
 .filter-count,
-.stat,
+.timeline .when,
 .card-meta,
 .showcase-tags,
 .year-label,
@@ -116,30 +116,8 @@ $font-size-root: 18px;
   margin-bottom: 0.25rem;
 }
 
-// Stats strip and chart on the research page ---------------------------------
+// Chart on the research page --------------------------------------------------
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 1rem;
-  margin: 1.5rem 0;
-}
-.stat {
-  background: #fff;
-  border: 1px solid $line;
-  border-radius: 14px;
-  padding: 0.9rem 1rem;
-}
-.stat .num {
-  display: block;
-  font-size: 2rem;
-  line-height: 1.1;
-  color: $teal;
-}
-.stat .lab {
-  font-size: 0.8rem;
-  opacity: 0.75;
-}
 .pub-chart {
   width: 100%;
   height: auto;
@@ -409,13 +387,46 @@ $font-size-root: 18px;
   align-items: center;
   margin-top: 0.15rem;
 }
-.cites {
-  color: $brick;
-}
 @media (max-width: 600px) {
   .pub-year { grid-template-columns: 1fr; gap: 0.25rem; }
   .year-label { position: static; }
 }
 
-// Posts listing on the home page.
+// Posts listing.
 .quarto-listing-default .listing-title { font-family: $font-family-sans-serif; }
+
+// Timeline on the home page ----------------------------------------------------
+
+.timeline {
+  list-style: none;
+  margin: 1rem 0 2rem;
+  padding: 0;
+  border-left: 2px solid $line;
+}
+.timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 1rem;
+  padding: 0 0 1.4rem 1.5rem;
+}
+.timeline li::before {
+  content: "";
+  position: absolute;
+  left: -0.45rem;
+  top: 0.35rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: $paper;
+  border: 2px solid $teal;
+}
+.timeline li:first-child::before { background: $teal; }
+.timeline .when { color: $slate; font-size: 0.9rem; padding-top: 0.15rem; }
+.timeline h3 { font-size: 1.1rem; margin: 0; }
+.timeline p { margin: 0; }
+.timeline .where { color: rgba($ink, 0.75); }
+.timeline .desc { font-size: 0.98rem; margin-top: 0.2rem; }
+@media (max-width: 600px) {
+  .timeline li { grid-template-columns: 1fr; gap: 0.2rem; }
+}

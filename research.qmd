@@ -1,6 +1,6 @@
 ---
 title: "Research"
-description: "What I work on, what I am working on now, and everything I have written."
+description: "Real-time infectious disease modelling, and making it work in practice."
 include-after-body: _includes/filter.html
 listing:
   - id: projects
@@ -14,33 +14,31 @@ listing:
 ---
 
 I work on methods for understanding infectious disease dynamics in real time, when the data are delayed, incomplete and biased.
-I build models, check whether they work, and then try to turn the useful parts into tools other people can use.
-I care a lot about doing this in the open and as part of a community.
+I care about whether these methods work, and about making them easy for other people to use.
 
-Right now that mostly means four things.
+**Delays.**
+Most real-time estimates depend on a delay, such as an incubation period or a reporting delay.
+These are easy to get wrong because of censoring and truncation, and the errors carry through ([primarycensored](https://primarycensored.epinowcast.org/), [epidist](https://epidist.epinowcast.org/), [CensoredDistributions.jl](https://censoreddistributions.epiaware.org/)).
 
-**Getting the delays right.**
-Almost every real-time estimate depends on a delay distribution, such as an incubation period, a reporting delay or a generation time.
-These are easy to get wrong because of censoring and truncation, and the errors carry through to everything built on them.
-We have been working out how to estimate them properly and how to report them ([primarycensored](https://primarycensored.epinowcast.org/), [epidist](https://epidist.epinowcast.org/), [CensoredDistributions.jl](https://censoreddistributions.epiaware.org/)).
-
-**Nowcasting and forecasting.**
-Correcting for the data we don't have yet, forecasting what happens next, and finding out whether the extra complexity is worth it compared to simple baselines ([epinowcast](https://package.epinowcast.org/), [baselinenowcast](https://baselinenowcast.epinowcast.org/), [EpiNow2](https://epiforecasts.io/EpiNow2/)).
-This is also where evaluation comes in ([scoringutils](https://epiforecasts.io/scoringutils/)), as I think we should be much more willing to find out that our methods don't work.
+**Nowcasting, forecasting and evaluation.**
+Correcting for data we don't have yet, predicting what happens next, and checking whether complex models beat simple baselines ([epinowcast](https://package.epinowcast.org/), [baselinenowcast](https://baselinenowcast.epinowcast.org/), [EpiNow2](https://epiforecasts.io/EpiNow2/), [scoringutils](https://epiforecasts.io/scoringutils/)).
 
 **Composable models.**
-Building models from small, tested pieces that can be swapped in and out, so we spend our time on the question rather than writing the same renewal process again.
-This is the [EpiAware](https://epiaware.org) work in Julia, and the reason I care about having [a workflow for infectious disease modelling](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/).
+Models built from small, tested pieces that can be swapped in and out ([EpiAware](https://epiaware.org)).
+This is part of a wider interest in [a workflow for infectious disease modelling](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/).
+
+**Machine learning for forecasting.**
+Fine-tuning time series foundation models on simulated and real outbreak data, and combining them with mechanistic models.
+I want to know when they help and when they don't.
 
 **AI agents in modelling.**
-Over the last year most of my work has moved to being done with coding agents.
-I am interested in what this makes possible (porting methods between languages, trying ideas no one had time for), what it breaks, and what is left for people to do.
-I [talk about this](talks.qmd) quite a lot.
+Most of my work is now done with coding agents.
+I am interested in what this makes possible, what it breaks, and what is left for people to do ([talks](talks.qmd)).
 
-If you have data and questions and want better tools, or you build tools and want to know whether they work, I would love to hear from you.
+If you have data and questions, or you build tools and want to know whether they work, get in touch.
 I receive [rave reviews](https://twitter.com/johannesbracher/status/1473711507015884803) (*may not be representative of the actual collaboration experience*).
 
-## What I am working on now
+## Current projects
 
 ::: {#projects}
 :::
