@@ -6,6 +6,7 @@ project:
     - "posts/*/index.qmd"
   resources:
     - CNAME
+    - robots.txt
     - _redirects
     - 404.html
     - images/share-card.png

@@ -17,8 +17,8 @@ The site workflow runs it before every build and again every Monday, so the page
 | Research | [OpenAlex](https://openalex.org/A5083613572), which follows my ORCID. | Nothing. Use `data/papers-extra.yml` to drop wrong matches or choose highlights. |
 
 The bio (`data/timeline.yml`), current projects (`data/projects.yml`), groups (`data/orgs.yml`) and teaching (`data/teaching.yml`) are written by hand.
-Once a month the site check workflow looks for things in these that may be out of date, such as talk and analysis repos that are not listed, projects with no recent commits, and new papers to check.
-It keeps one open issue called "Site check" with what it found, and closes it when there is nothing to flag.
+Every three months the site check workflow looks for things in these that may be out of date, such as talk and analysis repos that are not listed, projects with no recent commits, and new papers to check.
+It keeps one open issue called "Site check" with what it found and a short list to read through by hand.
 
 ## Build locally
 
@@ -37,3 +37,9 @@ Both are made from `_includes/nowcast.html`, so remake them after changing the a
 ```sh
 ./scripts/make-share-images.py
 ```
+
+## Previews of pull requests
+
+Each pull request opened by seabbs or seabbs-bot gets a preview at `https://samabbott.co.uk/pr-preview/pr-<number>/`, linked in a comment on the pull request.
+The build runs without write access, and `.github/workflows/pr-preview.yaml` then publishes only the built pages.
+Previews are removed when the pull request closes, and `robots.txt` keeps them out of search engines.

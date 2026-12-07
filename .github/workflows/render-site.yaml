@@ -54,15 +54,44 @@ jobs:
           retention-days: 5
           path: _site
 
+      # The PR number, for the preview workflow, which runs separately and
+      # cannot see it otherwise.
+      - name: Save the PR number
+        if: github.event_name == 'pull_request'
+        run: |
+          mkdir -p pr
+          echo "${{ github.event.number }}" > pr/number
+
+      - name: Upload the PR number
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr
+          retention-days: 5
+          path: pr
+
   publish-site:
     if: github.ref == 'refs/heads/main' && github.repository == 'seabbs/seabbs.github.io'
     needs: render-site
     runs-on: ubuntu-latest
+    # Shares a queue with the PR preview workflows, which also push to
+    # gh-pages.
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
     permissions:
       contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      # Keep the previews of open PRs, which live under pr-preview/ on the
+      # gh-pages branch.
+      - name: Save PR previews
+        run: |
+          if git fetch origin gh-pages --depth 1; then
+            git archive FETCH_HEAD pr-preview 2>/dev/null > /tmp/previews.tar || true
+          fi
 
       - name: Create clean gh-pages branch
         run: |
@@ -79,6 +108,10 @@ jobs:
         run: |
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
+
+      - name: Restore PR previews
+        run: |
+          if [ -s /tmp/previews.tar ]; then tar -xf /tmp/previews.tar; fi
 
       - name: Commit and push website
         run: |

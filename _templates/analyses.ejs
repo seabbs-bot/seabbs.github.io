@@ -61,11 +61,20 @@ const tips = {
 };
 // Who used an analysis, set by `used` in data/analyses-extra.yml.
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const usedCount = new Map();
+// Each use has a short name, and may have a full name and a link to the
+// evidence for that use.
+const full = (u) => u.full || u.name;
+const usedCount = new Map(), usedFull = new Map();
 for (const a of analyses) {
-  for (const u of a.used || []) usedCount.set(u, (usedCount.get(u) || 0) + 1);
+  for (const u of a.used || []) {
+    usedCount.set(u.name, (usedCount.get(u.name) || 0) + 1);
+    usedFull.set(u.name, full(u));
+  }
 }
 const uses = [...usedCount].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+const useOption = (u) => usedFull.get(u) === u ? u : `${u}, ${usedFull.get(u)}`;
+// Lower case a leading capital, but not an acronym such as SAGE.
+const usedBy = (name) => /^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name;
 const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
 %>
 
@@ -101,7 +110,7 @@ const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
   <select class="filter-select" aria-label="Filter by who used it" data-filter-key="used" data-filter-param="used">
     <option value="all">Used by anyone</option>
 <% for (const [u, n] of uses) { %>
-    <option value="<%- slug(u) %>"><%- u %> (<%- n %>)</option>
+    <option value="<%- slug(u) %>"><%= useOption(u) %> (<%- n %>)</option>
 <% } %>
   </select>
 <% } %>
@@ -140,7 +149,7 @@ const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
      const link = a.path || `https://github.com/${a.repo}`;
      const tile = `an-tile-${String(a.org).toLowerCase().replace(/[^a-z]+/g, "")}`;
 %>
-  <article class="x-card an-card filter-item" data-kind="<%- kindData(a) %>" data-topic="<%- (a.topic || []).join(" ") %>" data-org="<%- a.org %>" data-started="<%- yearOf(a.created) || "" %>" data-updated="<%- yearOf(a.updated) || "" %>" data-used="<%- (a.used || []).map(slug).join(" ") %>">
+  <article class="x-card an-card filter-item" data-kind="<%- kindData(a) %>" data-topic="<%- (a.topic || []).join(" ") %>" data-org="<%- a.org %>" data-started="<%- yearOf(a.created) || "" %>" data-updated="<%- yearOf(a.updated) || "" %>" data-used="<%- (a.used || []).map((u) => slug(u.name)).join(" ") %>">
     <div class="thumb an-thumb an-tile <%- tile %>">
 <% if (a.repo) { %>
       <span class="thumb-title"><span class="an-owner"><%- a.repo.split("/")[0] %>/</span><%- a.repo.split("/")[1] %></span>
@@ -164,7 +173,11 @@ const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
       <span class="tag an-kind"><%- kindTag(a) %></span>
 <% } %>
 <% for (const u of a.used || []) { %>
-      <span class="tag tag-used">Used by <%- u.toLowerCase() %></span>
+<% if (u.url) { %>
+      <a class="tag tag-used" href="<%- attr(u.url) %>" title="<%- attr(full(u)) %>">Used by <%= usedBy(u.name) %></a>
+<% } else { %>
+      <span class="tag tag-used" title="<%- attr(full(u)) %>">Used by <%= usedBy(u.name) %></span>
+<% } %>
 <% } %>
 <% if (a.realtime) { %>
       <span class="tag tag-realtime" title="<%- isCurrent(a) ? tips.realtime : tips.realtimePast %>">Real-time</span>

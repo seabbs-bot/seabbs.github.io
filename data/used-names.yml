@@ -1,0 +1,13 @@
+# Full names for the short "used" labels in data/papers-extra.yml and
+# data/analyses-extra.yml.
+#
+# Each key is a label as written there, and its value is the full name.
+# scripts/fetch-data.jl copies the full name onto each use, and the research
+# and analyses pages show it as the tag's tooltip and in the used-by filter.
+# Labels with no entry here are shown as written.
+
+SAGE: Scientific Advisory Group for Emergencies
+SPI-M-O: Scientific Pandemic Influenza Group on Modelling, Operational sub-group
+ECDC: European Centre for Disease Prevention and Control
+BDBV Modeling Hub: Bundibugyo virus disease Modeling Hub
+FCDO: Foreign, Commonwealth and Development Office

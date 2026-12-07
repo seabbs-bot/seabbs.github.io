@@ -60,6 +60,27 @@ unescape(s) = foldl((s, p) -> replace(s, p), [
     "&lt;" => "<", "&gt;" => ">", "&quot;" => "\"", "&#39;" => "'",
     "&#x27;" => "'", "&nbsp;" => " ", "&amp;" => "&"]; init = s)
 
+# Full names for the short labels of where work was used.
+const USED_NAMES = read_yaml(joinpath(DATA, "used-names.yml"))
+
+"""
+Where work was used, from a `used` list in data/papers-extra.yml or
+data/analyses-extra.yml. Each entry is a label, or a name with the url of
+the evidence for that use. Each use gets its full name from
+data/used-names.yml where it has one.
+"""
+function uses(list)
+    out = Item[]
+    for u in something(list, [])
+        use = Item("name" => string(u isa AbstractDict ? u["name"] : u))
+        full = Base.get(USED_NAMES, use["name"], nothing)
+        full === nothing || (use["full"] = full)
+        u isa AbstractDict && haskey(u, "url") && (use["url"] = u["url"])
+        push!(out, use)
+    end
+    return out
+end
+
 function write_yaml(path, items, header)
     open(path, "w") do io
         println(io, "# $header")
@@ -290,7 +311,7 @@ function report(r; aliases = Dict())
         "featured" => val(r, "featured", false),
         "citations" => val(r, "citations", 0))
     for k in ("description", "cited-by", "used-by", "used", "repo")
-        haskey(r, k) && (out[k] = r[k])
+        haskey(r, k) && (out[k] = k == "used" ? uses(r[k]) : r[k])
     end
     try
         ids, n = report_citations(r)
@@ -357,7 +378,7 @@ function fetch_papers()
             "open-access" => val(something(val(w, "open_access"), Item()),
                 "is_oa", false) == true,
             "featured" => doi in featured,
-            "used" => String.(Base.get(used, doi, String[])),
+            "used" => uses(Base.get(used, doi, [])),
             "citations" => val(w, "cited_by_count", 0),
             "openalex" => [last(split(w["id"], "/"))])
         key = norm(paper["title"])
@@ -749,6 +770,7 @@ function fetch_analyses()
         item["created"] = string(something(val(item, "created"), ""))
         item["updated"] = string(something(val(item, "updated"),
             item["created"]))
+        haskey(item, "used") && (item["used"] = uses(item["used"]))
     end
     sort!(out; by = a -> (a["updated"], a["created"]), rev = true)
     summary = Item("kind" => "summary", "title" => "summary",

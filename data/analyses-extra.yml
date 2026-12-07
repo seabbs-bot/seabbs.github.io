@@ -22,8 +22,9 @@
 #               `experiment` (exploratory work, notebooks, method trials).
 #               `paper` links the paper's DOI URL, or the thesis for a
 #               thesis chapter.
-#               `used` lists who used it (e.g. Public health,
-#               Researchers), shown as tags with a filter.
+#               `used` lists who used it, shown as tags with a filter.
+#               Each use is a short label, or a name and the url of the
+#               evidence for that use, as in data/papers-extra.yml.
 # items:        analyses without a repo, with title, path, description,
 #               created and updated (YYYY-MM-DD), org and topic.
 # skip:         repos with the topic to leave off the page.
@@ -79,16 +80,18 @@ overrides:
     topic: [outbreaks, delays]
     kind: paper
     paper: https://doi.org/10.64898/2026.10.10.26365227
-    used: [Public health]
+    used:
+      - FCDO
   - repo: seabbs/EpidemicDates
     topic: [delays, methods]
     kind: experiment
-    used: [Researchers]
   - repo: seabbs/bdbv-hub-modelling
     title: BDBV hub nowcasts and forecasts
     topic: [outbreaks, nowcasting, forecasting]
     kind: hub
-    used: [Researchers]
+    used:
+      - name: BDBV Modeling Hub
+        url: https://github.com/InsightNet-US/BDBV-Modeling-Hub/tree/main/model-output/seabbs-foundation
   - repo: seabbs/MultiHubForecastExperiments
     title: Multi-hub forecasting experiments
     description: Backtesting and model search for a forecaster that submits to several forecast hubs.
@@ -173,6 +176,10 @@ overrides:
     description: A live re-analysis that combines exported cases, deaths and reported suspected cases in a joint Bayesian model.
     topic: [outbreaks]
     kind: dashboard
+    used:
+      - name: ECDC
+        url: https://www.ecdc.europa.eu/en/publications-data/overview-available-modelling-evidence-inform-scale-and-potential-spread
+      - FCDO
   - repo: epiforecasts/llm-epi-composition
     title: "Can LLMs compose epidemic models?"
     description: Evaluating LLM ability to compose epidemic models with and without validated components.
@@ -301,7 +308,6 @@ overrides:
     description: Evaluating approaches to back-calculating case counts by date of infection from counts by date of report.
     topic: [delays, methods]
     kind: experiment
-    used: [Researchers]
   - repo: epiforecasts/exploreringbp
     title: Controlling 2019-nCoV by isolation and contact tracing
     description: Exploring the feasibility of controlling 2019-nCoV outbreaks by isolation of cases and contacts.
