@@ -334,7 +334,117 @@ function fetch_software()
         push!(out, pkg)
     end
     sort!(out; by = p -> (-val(p, "stars", 0), lowercase(p["title"])))
-    return out
+    summary = Item("kind" => "summary", "title" => "summary",
+        "updated" => string(today()),
+        "stars" => sum(p -> val(p, "stars", 0), out; init = 0))
+    for (name, add) in [("CRAN downloads", cran_downloads!),
+        ("Julia downloads", julia_downloads!), ("GitHub people", people!)]
+        try
+            add(summary, out)
+        catch err
+            @warn "no $name" err
+        end
+    end
+    return vcat([summary], out)
+end
+
+# Usage metrics ----------------------------------------------------------------
+
+"All-time downloads from the RStudio CRAN mirror, for R packages on CRAN."
+function cran_downloads!(summary, pkgs)
+    r = filter(p -> val(p, "language") == "R", pkgs)
+    isempty(r) && return
+    names = join(unique(p["title"] for p in r), ",")
+    counts = Dict(d["package"] => d["downloads"] for d in get_json(
+        "https://cranlogs.r-pkg.org/downloads/total/2015-01-01:last-day/$names"))
+    for p in r
+        n = Base.get(counts, p["title"], 0)
+        # Packages not on CRAN come back as zero.
+        n > 0 && (p["downloads"] = n)
+    end
+    summary["downloads"] = sum(p -> val(p, "downloads", 0), r; init = 0)
+end
+
+"The uuid in a Julia package's Project.toml."
+function julia_uuid(repo)
+    for branch in ("main", "master")
+        try
+            m = match(r"^uuid\s*=\s*\"([^\"]+)\""m,
+                raw(repo, "Project.toml"; branch))
+            m === nothing || return lowercase(m[1])
+        catch
+        end
+    end
+    return nothing
+end
+
+"""
+Unique downloaders of each Julia package from the package server logs,
+not counting requests flagged as CI.
+The logs give unique addresses per status code, and recent downloads are
+redirects (302) where older ones were served directly (200), so the larger
+of the two is used.
+"""
+function julia_downloads!(summary, pkgs)
+    jl = Dict{String, Item}()
+    for p in pkgs
+        val(p, "language") == "Julia" || continue
+        uuid = julia_uuid(p["repo"])
+        uuid === nothing || (jl[uuid] = p)
+    end
+    isempty(jl) && return
+    file = Downloads.download("https://julialang-logs.s3.amazonaws.com/" *
+                              "public_outputs/current/package_requests.csv.gz")
+    from, to = "9999", "0000"
+    open(`gunzip -c $file`) do io
+        for line in eachline(io)
+            f = split(replace(line, "\"" => ""), ",")
+            length(f) >= 11 && haskey(jl, f[1]) || continue
+            (f[2] in ("200", "302") && f[3] == "user") || continue
+            p, n = jl[f[1]], parse(Int, f[4])
+            p["downloaders"] = max(val(p, "downloaders", 0), n)
+            from, to = min(from, f[10]), max(to, f[11])
+        end
+    end
+    rm(file; force = true)
+    summary["downloaders"] = sum(p -> val(p, "downloaders", 0),
+        values(jl); init = 0)
+    if summary["downloaders"] > 0
+        summary["downloaders-from"] = from
+        summary["downloaders-to"] = to
+    end
+end
+
+isbot(user) = val(user, "type") == "Bot" ||
+              endswith(val(user, "login", ""), "[bot]")
+
+"GitHub users, other than bots, who opened an issue or pull request."
+function openers(repo)
+    people = Set{String}()
+    for page in 1:50
+        issues = gh("repos/$repo/issues?state=all&per_page=100&page=$page")
+        for issue in issues
+            user = something(val(issue, "user"), Item())
+            isbot(user) || push!(people, lowercase(val(user, "login", "")))
+        end
+        length(issues) < 100 && break
+    end
+    delete!(people, "")
+    return people
+end
+
+function people!(summary, pkgs)
+    everyone = Set{String}()
+    for p in pkgs
+        try
+            people = openers(p["repo"])
+            isempty(people) || (p["people"] = length(people))
+            union!(everyone, people)
+        catch err
+            @warn "no issue authors for $(p["repo"])" err
+        end
+    end
+    summary["people"] = length(everyone)
 end
 
 function main(args)
