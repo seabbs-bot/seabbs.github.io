@@ -53,13 +53,10 @@ We argued that doing so would need software that composes well, with small compo
 
 ## What are agents and how do I use them?
 
-This is where agents come in.
 My working definition of an agent is a language model, the AI behind chatbots like ChatGPT, that can also take actions.
 It can read and edit files, run code and search the web.
 It checks the result and keeps going until the task is done.
 Where it runs decides what data and tools it can reach.
-Agents can now do many of the tasks we used to give early career researchers, from reading data to optimising and reviewing models.
-That makes the work we always said we had no time for much cheaper, at least in principle.
 I was travelling a lot this summer for summer schools, teaching and workshops, so I made a very focused go of working only through agents.
 Since then all of my code and most of my text has been agent written.
 It is pushed from a bot account, [seabbs-bot](https://github.com/seabbs-bot), which had 4,213 pull requests merged by the start of December.
@@ -67,6 +64,9 @@ I start with a brief in my own words, typos and all, and then send one-line stee
 The rule I care about most is to never be the first reviewer of agent output.
 Tests, checks and a [review bot](https://github.com/apps/seabbs-review-bot) read it before I do, and colleagues review after me.
 My [setup](https://github.com/seabbs/dotfiles), the bots' prompts and the [skills](https://github.com/seabbs/skills) my agents load are all public.
+
+Agents can now do many of the tasks we used to give early career researchers, from reading data to optimising and reviewing models.
+That makes the work we always said we had no time for, like shared tools, proper evaluation and maintenance, much cheaper, at least in principle.
 
 ## What have agents made possible?
 
