@@ -31,7 +31,7 @@ Recent themes include:
   Methods for modelling several data sources together, rather than chaining separate analyses ([BVDOutbreakSize](https://epiforecasts.io/BVDOutbreakSize/stable/)).
   How to build, check and change these models when the data are messy and the questions keep moving ([a workflow for infectious disease modelling](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/)).
 - **Novel data streams.**
-  Making use of data beyond case counts, such as variant sequencing ([forecast.vocs](https://epiforecasts.io/forecast.vocs/)), prevalence surveys ([inc2prev](https://github.com/epiforecasts/inc2prev)) and wastewater ([EpiSewer.jl](https://samabbott.co.uk/EpiSewer.jl/)).
+  Making use of data beyond case counts, such as variant sequencing ([forecast.vocs](https://epiforecasts.io/forecast.vocs/)), prevalence surveys ([inc2prev](https://github.com/epiforecasts/inc2prev)) and wastewater ([EpiSewer.jl](https://samabbott.co.uk/EpiSewer.jl/), [wastewater forecasting](https://doi.org/10.1371/journal.pone.0363541)).
   Most recently this means population-level metagenomics for the early investigation of novel pathogens.
 - **Machine learning with domain knowledge.**
   Combining what we know about how infectious diseases spread with machine learning and neural network methods.
