@@ -63,6 +63,11 @@ It is pushed from a bot account, [seabbs-bot](https://github.com/seabbs-bot), wh
 I start with a brief in my own words, typos and all, and then send one-line steers while it works.
 The rule I care about most is to never be the first reviewer of agent output.
 Tests, checks and a [review bot](https://github.com/apps/seabbs-review-bot) read it before I do, and colleagues review after me.
+The steering matters more than the agents.
+In chronodist the speed-ups came from my steers, such as summing over the true dates in closed form.
+In the fine-tuning work I had to stop the agents taking shortcuts, such as making the simulated outbreaks look exactly like our test scenarios, or dropping the reporting delays when we hit problems.
+In our [Bundibugyo outbreak model](https://epiforecasts.io/BVDOutbreakSize/stable/) the agents proposed observation models that did not match how the response works, so bed capacity became a walk that could only rise.
+We found that, and other odd bugs, by looking at plots and using domain knowledge.
 My [setup](https://github.com/seabbs/dotfiles), the bots' prompts and the [skills](https://github.com/seabbs/skills) my agents load are all public.
 
 ## What have agents made possible?
@@ -82,10 +87,6 @@ Each of its twelve packages has the same `AGENTS.md`, which only links to the do
 I agreed the design and a speed target for [ComposableRecurrences.jl](https://github.com/EpiAware/ComposableRecurrences.jl), the shared engine under those packages, before a holiday in Japan, and ran the agents from my phone on trains.
 Its custom gradients are now 2.6 to 3.7 times faster than automatic ones.
 Our workflow is now the one my agents are asked to follow.
-None of the big gains came from the agents alone.
-In chronodist the speed-ups came from my steers, such as summing over the true dates in closed form.
-In our [Bundibugyo outbreak model](https://epiforecasts.io/BVDOutbreakSize/stable/) the agents proposed observation models that did not match how the response works, so bed capacity became a walk that could only rise.
-We found that, and other odd bugs, by looking at plots and using domain knowledge.
 Three of these projects are side projects with no direct funding.
 None of them would exist without heavy use of agents.
 I am not sure that is how it should be.
@@ -137,7 +138,6 @@ In the past Charlotte, a PhD student, would have implemented parts of the fine-t
 That is now for a machine guided by someone with more domain expertise.
 Her role has mostly been reviewing text and discussing ideas, and she has been very helpful.
 But it is hard to show the value of her contribution, and hard to make sure the work pauses to take her advice.
-I had to stop the agents taking shortcuts, such as making the simulated outbreaks look exactly like our test scenarios, or dropping the reporting delays when we hit problems.
 I do not know what we should be training people to do if agents do the early career tasks.
 For now I think what is left for us is choosing the question, judging whether a model is fit for its use, spotting output that looks right but is wrong, and working out which ideas are good.
 I am not confident that will hold.
@@ -149,4 +149,6 @@ When the writer and the reader both have a language model, I keep asking myself 
 
 Epinowcast started from the belief that the challenges of real-time analysis can only be overcome as a community.
 Agents have made me believe that more.
-Before the next outbreak I would like us to agree which tools agents should build, let them build one version we all use, and review it together.
+But the shape of that collaboration has changed.
+I do not yet know quite what direction it will take.
+I am hopeful it will be more likely to succeed than past efforts, which needed so much voluntary implementation work that people sacrificed their own interests to do it.
