@@ -36,6 +36,14 @@
   featured: false
   citations: 0
   cited-by: "https://openalex.org/works?filter=cites:W7225889153"
+- title: "Weekly nowcasts and forecasts of the 2026 Bundibugyo virus disease outbreak"
+  path: "https://samabbott.co.uk/bdbv-hub-modelling/"
+  day: "2026-10-27"
+  venue: "BDBV Modeling Hub"
+  repo: "seabbs/bdbv-hub-modelling"
+  year: 2026
+  type: "response"
+  featured: false
 - title: "Transmission timing and containment risk in human Andes virus outbreaks"
   path: "https://doi.org/10.64898/2026.10.10.26365227"
   authors: "Jamieson, Pasco, Abbott, et al."
@@ -69,6 +77,14 @@
   featured: false
   citations: 3
   cited-by: "https://openalex.org/works?filter=cites:W4395443280"
+- title: "Joint model of the size of the 2026 Bundibugyo virus disease outbreak in the DRC"
+  path: "https://epiforecasts.io/BVDOutbreakSize/stable/"
+  day: "2026-05-19"
+  venue: "epiforecasts.io"
+  repo: "epiforecasts/BVDOutbreakSize"
+  year: 2026
+  type: "response"
+  featured: false
 - title: "Baseline nowcasting methods for handling delays in epidemiological data"
   path: "https://doi.org/10.12688/wellcomeopenres.25027.2"
   authors: "Johnson, Tang, Tyszka, ... Abbott"
@@ -620,6 +636,14 @@
   featured: false
   citations: 1
   cited-by: "https://openalex.org/works?filter=cites:W4206627327"
+- title: "Weekly growth rate forecasts of COVID-19 cases in Europe"
+  path: "https://github.com/seabbs/ecdc-weekly-growth-forecasts"
+  day: "2021-12-30"
+  venue: "European COVID-19 Forecast Hub"
+  repo: "seabbs/ecdc-weekly-growth-forecasts"
+  year: 2021
+  type: "response"
+  featured: false
 - title: "Bounding the levels of transmissibility & immune evasion of the Omicron variant in South Africa"
   path: "https://doi.org/10.1101/2021.12.19.21268038"
   authors: "Pearson, Silal, Li, ... Abbott"
@@ -808,6 +832,15 @@
   featured: false
   citations: 2742
   cited-by: "https://openalex.org/works?filter=cites:W3134208712"
+- title: "Crowd and model forecasts of COVID-19 cases and deaths in Europe"
+  path: "https://github.com/epiforecasts/europe-covid-forecast"
+  authors: "Bosse, Abbott, Funk"
+  day: "2021-03-03"
+  venue: "European COVID-19 Forecast Hub"
+  repo: "epiforecasts/europe-covid-forecast"
+  year: 2021
+  type: "response"
+  featured: false
 - title: "Global and national estimates of the number of healthcare workers at high risk of SARS-CoV-2 infection"
   path: "https://doi.org/10.1016/j.jhin.2021.02.012"
   authors: "McCarthy, Sandmann, Eggo, ... Abbott"
@@ -841,6 +874,14 @@
   featured: false
   citations: 0
   cited-by: "https://openalex.org/works?filter=cites:W3173817338"
+- title: "Daily nowcasts of COVID-19 hospital admissions in Germany"
+  path: "https://covid19nowcasthub.de/"
+  day: "2021"
+  venue: "German COVID-19 Nowcast Hub"
+  repo: "epiforecasts/eval-germany-sp-nowcasting"
+  year: 2021
+  type: "response"
+  featured: false
 - title: "Practical considerations for measuring the effective reproductive number, Rt"
   path: "https://doi.org/10.1371/journal.pcbi.1008409"
   authors: "Gostic, McGough, Baskerville, ... Abbott"
@@ -907,6 +948,23 @@
   featured: false
   citations: 168
   cited-by: "https://openalex.org/works?filter=cites:W3089764777"
+- title: "City level estimates of the time-varying reproduction number for COVID-19 in Brazil"
+  path: "https://epiforecasts.io/covid-rt-brazil-subregional/"
+  day: "2020-09-30"
+  until: 2020
+  venue: "epiforecasts.io"
+  repo: "epiforecasts/covid-rt-brazil-subregional"
+  year: 2020
+  type: "response"
+  featured: false
+- title: "Crowd and model forecasts of COVID-19 in Germany and Poland"
+  path: "https://github.com/epiforecasts/covid.german.forecasts"
+  day: "2020-09-23"
+  venue: "German and Polish COVID-19 Forecast Hub"
+  repo: "epiforecasts/covid.german.forecasts"
+  year: 2020
+  type: "response"
+  featured: false
 - title: "The contribution of asymptomatic SARS-CoV-2 infections to transmission on the Diamond Princess cruise ship"
   path: "https://doi.org/10.7554/elife.58699"
   authors: "Emery, Russell, Liu, ... Abbott"
@@ -995,6 +1053,16 @@
   featured: false
   citations: 1404
   cited-by: "https://openalex.org/works?filter=cites:W3034823740"
+- title: "Ensemble forecasts of COVID-19 deaths in the US"
+  path: "https://github.com/epiforecasts/covid-us-forecasts"
+  authors: "Abbott, Sherratt, Bosse, Meakin, Funk"
+  day: "2020-06-08"
+  until: 2022
+  venue: "US COVID-19 Forecast Hub"
+  repo: "epiforecasts/covid-us-forecasts"
+  year: 2020
+  type: "response"
+  featured: false
 - title: "Effects of non-pharmaceutical interventions on COVID-19 cases, deaths, and demand for hospital services in the UK: a modelling study"
   path: "https://doi.org/10.1016/s2468-2667(20)30133-x"
   authors: "Davies, Kucharski, Eggo, ... Abbott"
@@ -1083,6 +1151,14 @@
   featured: false
   citations: 2358
   cited-by: "https://openalex.org/works?filter=cites:W3012789146"
+- title: "National and subnational estimates of the time-varying reproduction number for COVID-19"
+  path: "https://epiforecasts.io/covid/"
+  day: "2020-03-21"
+  venue: "epiforecasts.io"
+  repo: "epiforecasts/covid-rt-estimates"
+  year: 2020
+  type: "response"
+  featured: false
 - title: "Early dynamics of transmission and control of COVID-19: a mathematical modelling study"
   path: "https://doi.org/10.1016/s1473-3099(20)30144-4"
   authors: "Kucharski, Russell, Diamond, ... Abbott"
@@ -1116,6 +1192,15 @@
   featured: false
   citations: 75
   cited-by: "https://openalex.org/works?filter=cites:W3004313240"
+- title: "Weekly reproduction number estimates, forecasts and projections for SPI-M and SAGE"
+  path: "https://github.com/epiforecasts/covid-uk-upload"
+  day: "2020"
+  until: 2022
+  venue: "SPI-M-O and SAGE"
+  repo: "epiforecasts/covid-uk-upload"
+  year: 2020
+  type: "response"
+  featured: false
 - title: "Estimating the effect of the 2005 change in BCG policy in England: a retrospective cohort study, 2000 to 2015"
   path: "https://doi.org/10.2807/1560-7917.es.2019.24.49.1900220"
   authors: "Abbott, Christensen, Welton, Brooks‐Pollock"

@@ -1,6 +1,7 @@
 <%
-// Papers, preprints and reports from data/papers.yml. The first item is a
-// summary row that records when the list was last updated.
+// Papers, preprints, reports and outbreak response work from
+// data/papers.yml. The first item is a summary row that records when the
+// list was last updated.
 const summary = items.find((item) => item.kind === "summary") || {};
 const papers = items.filter((item) => item.kind !== "summary");
 papers.sort((a, b) => String(b.day).localeCompare(String(a.day)));
@@ -9,47 +10,62 @@ const fmt = (n) => Number(n).toLocaleString("en-GB");
 const cites = (n) => `${fmt(n)} citation${n === 1 ? "" : "s"}`;
 const years = [...new Set(papers.map((p) => p.year))].sort((a, b) => b - a);
 
-// Papers, preprints and reports per year as a stacked bar chart.
+// Each type per year as a stacked bar chart. Response work counts in the
+// year it started.
 const span = [];
 for (let y = Math.min(...years); y <= Math.max(...years); y++) span.push(y);
-const counts = span.map((y) => ({
-  year: y,
-  paper: papers.filter((p) => p.year === y && p.type === "paper").length,
-  preprint: papers.filter((p) => p.year === y && p.type === "preprint").length,
-  report: papers.filter((p) => p.year === y && p.type === "report").length,
-}));
-const total = (c) => c.paper + c.preprint + c.report;
+const types = [
+  { key: "paper", label: "Papers", colour: "#1f6f8b" },
+  { key: "preprint", label: "Preprints", colour: "#b5432f" },
+  { key: "report", label: "Reports", colour: "#4a5899" },
+  { key: "response", label: "Response", colour: "#15803d" },
+];
+const counts = span.map((y) => {
+  const c = { year: y };
+  for (const t of types) {
+    c[t.key] = papers.filter((p) => p.year === y && p.type === t.key).length;
+  }
+  return c;
+});
+const total = (c) => types.reduce((n, t) => n + c[t.key], 0);
+const span_of = (p) =>
+  p.until && p.until !== p.year ? `${p.year}–${p.until}` : p.year;
 const W = 720, H = 170, pad = 22, bw = (W - 2 * pad) / span.length;
 const max = Math.max(...counts.map(total));
 const sy = (n) => (n / max) * (H - 2 * pad);
 %>
 
 ```{=html}
-<svg class="pub-chart" viewBox="0 0 <%- W %> <%- H %>" role="img" aria-label="Papers, preprints and reports per year">
+<svg class="pub-chart" viewBox="0 0 <%- W %> <%- H %>" role="img" aria-label="Papers, preprints, reports and response work per year">
 <% for (const [i, c] of counts.entries()) {
      const x = pad + i * bw + bw * 0.15, w = bw * 0.7;
-     const hp = sy(c.paper), hq = sy(c.preprint), hr = sy(c.report);
+     let top = H - pad;
 %>
-  <g class="year-bar" data-target="year-<%- c.year %>" role="link" tabindex="0" aria-label="Papers from <%- c.year %>">
-  <rect x="<%- x %>" y="<%- H - pad - hp %>" width="<%- w %>" height="<%- hp %>" rx="2" fill="#1f6f8b"><title><%- c.year %>: <%- c.paper %> papers</title></rect>
-  <rect x="<%- x %>" y="<%- H - pad - hp - hq %>" width="<%- w %>" height="<%- hq %>" rx="2" fill="#b5432f"><title><%- c.year %>: <%- c.preprint %> preprints</title></rect>
-  <rect x="<%- x %>" y="<%- H - pad - hp - hq - hr %>" width="<%- w %>" height="<%- hr %>" rx="2" fill="#4a5899"><title><%- c.year %>: <%- c.report %> reports</title></rect>
+  <g class="year-bar" data-target="year-<%- c.year %>" role="link" tabindex="0" aria-label="Work from <%- c.year %>">
+<% for (const t of types) {
+     const h = sy(c[t.key]);
+     top -= h;
+%>
+  <rect x="<%- x %>" y="<%- top %>" width="<%- w %>" height="<%- h %>" rx="2" fill="<%- t.colour %>"><title><%- c.year %>: <%- c[t.key] %> <%- t.label.toLowerCase() %></title></rect>
+<% } %>
 <% if (total(c) > 0) { %>
-  <text x="<%- x + w / 2 %>" y="<%- H - pad - hp - hq - hr - 4 %>" text-anchor="middle"><%- total(c) %></text>
+  <text x="<%- x + w / 2 %>" y="<%- top - 4 %>" text-anchor="middle"><%- total(c) %></text>
 <% } %>
   <text x="<%- x + w / 2 %>" y="<%- H - 6 %>" text-anchor="middle"><%- span.length > 12 ? "'" + String(c.year).slice(2) : c.year %></text>
   </g>
 <% } %>
 </svg>
-<p class="chart-key"><span style="--key:#1f6f8b">Papers</span><span style="--key:#b5432f">Preprints</span><span style="--key:#4a5899">Reports</span><span>From OpenAlex plus reports listed by hand, updated <%- summary.updated %></span></p>
+<p class="chart-key"><% for (const t of types) { %><span style="--key:<%- t.colour %>"><%- t.label %></span><% } %><span>From OpenAlex plus reports and response work listed by hand, updated <%- summary.updated %></span></p>
 
 <h2>Highlights</h2>
 <ul class="plain-list">
 <% for (const p of featured) { %>
   <li>
     <a class="title" href="<%- p.path %>"><%- p.title %></a>.
+<% if (p.authors) { %>
     <%- String(p.authors).replace(/\.$/, "") %>.
-    <em><%- p.venue || p.type %></em>, <%- p.year %>.
+<% } %>
+    <em><%- p.venue || p.type %></em>, <%- span_of(p) %>.
 <% if (p.citations) { %>
     <a class="cites" href="<%- p["cited-by"] %>" title="Works that cite this, from OpenAlex"><%- cites(p.citations) %></a>
 <% } %>
@@ -66,6 +82,7 @@ const sy = (n) => (n / max) * (H - 2 * pad);
     <button type="button" class="filter-btn" data-value="paper">Papers</button>
     <button type="button" class="filter-btn" data-value="preprint">Preprints</button>
     <button type="button" class="filter-btn" data-value="report">Reports</button>
+    <button type="button" class="filter-btn" data-value="response">Response</button>
   </div>
 </div>
 <p class="filter-count" role="status" aria-live="polite"></p>
@@ -80,7 +97,12 @@ const sy = (n) => (n / max) * (H - 2 * pad);
         <a class="pub-title" href="<%- p.path %>"><%- p.title %></a>
         <div class="pub-meta">
           <span class="tag tag-<%- p.type %>"><%- p.type %></span>
+<% if (p.authors) { %>
           <span><%- p.authors %></span>
+<% } %>
+<% if (p.until && p.until !== p.year) { %>
+          <span><%- span_of(p) %></span>
+<% } %>
 <% if (p.venue) { %>
           <span><em><%- p.venue %></em></span>
 <% } %>

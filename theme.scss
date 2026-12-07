@@ -327,6 +327,10 @@ main .x-card h3 a:hover { color: $brick; }
 .tag-paper { color: $teal; border-color: rgba($teal, 0.4); }
 .tag-workshop { color: $slate; border-color: rgba($slate, 0.4); }
 .tag-report { color: $slate; border-color: rgba($slate, 0.4); }
+.tag-response {
+  color: $status-stable;
+  border-color: rgba($status-stable, 0.4);
+}
 .lang-R {
   color: $lang-r;
   border-color: rgba($lang-r, $lang-border-alpha);
@@ -340,7 +344,7 @@ main .x-card h3 a:hover { color: $brick; }
   border-color: rgba($lang-python, $lang-border-alpha);
 }
 .status-experimental {
-  color: $status-experimental;
+  color: $status-stable;
   background: rgba($status-experimental-tint, 0.1);
   border-color: rgba($status-experimental-tint, $pill-border-alpha);
 }

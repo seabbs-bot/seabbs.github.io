@@ -8,6 +8,10 @@
 #           SPI-M-O) that are not in OpenAlex. Each needs title, path,
 #           authors, day (YYYY-MM-DD) and venue (the body it went to).
 #           repo (owner/name on GitHub) and featured are optional.
+# responses: real-time outbreak response work, such as estimates or forecast
+#           hub submissions, with the same fields as reports. day is when
+#           it started (YYYY-MM-DD, or YYYY if only the year is known).
+#           until (a year) is optional, for work that has ended.
 
 exclude:
   # A cardiology trial by a different Sam Abbott.
@@ -20,3 +24,60 @@ featured:
   - 10.1371/journal.pcbi.1011394
   - 10.1371/journal.pcbi.1012021
   - 10.1371/journal.pcbi.1011393
+
+responses:
+  - title: "National and subnational estimates of the time-varying reproduction number for COVID-19"
+    path: "https://epiforecasts.io/covid/"
+    day: "2020-03-21"
+    venue: "epiforecasts.io"
+    repo: "epiforecasts/covid-rt-estimates"
+  - title: "Weekly reproduction number estimates, forecasts and projections for SPI-M and SAGE"
+    path: "https://github.com/epiforecasts/covid-uk-upload"
+    day: "2020"
+    until: 2022
+    venue: "SPI-M-O and SAGE"
+    repo: "epiforecasts/covid-uk-upload"
+  - title: "Ensemble forecasts of COVID-19 deaths in the US"
+    path: "https://github.com/epiforecasts/covid-us-forecasts"
+    authors: "Abbott, Sherratt, Bosse, Meakin, Funk"
+    day: "2020-06-08"
+    until: 2022
+    venue: "US COVID-19 Forecast Hub"
+    repo: "epiforecasts/covid-us-forecasts"
+  - title: "City level estimates of the time-varying reproduction number for COVID-19 in Brazil"
+    path: "https://epiforecasts.io/covid-rt-brazil-subregional/"
+    day: "2020-09-30"
+    until: 2020
+    venue: "epiforecasts.io"
+    repo: "epiforecasts/covid-rt-brazil-subregional"
+  - title: "Crowd and model forecasts of COVID-19 in Germany and Poland"
+    path: "https://github.com/epiforecasts/covid.german.forecasts"
+    day: "2020-09-23"
+    venue: "German and Polish COVID-19 Forecast Hub"
+    repo: "epiforecasts/covid.german.forecasts"
+  - title: "Crowd and model forecasts of COVID-19 cases and deaths in Europe"
+    path: "https://github.com/epiforecasts/europe-covid-forecast"
+    authors: "Bosse, Abbott, Funk"
+    day: "2021-03-03"
+    venue: "European COVID-19 Forecast Hub"
+    repo: "epiforecasts/europe-covid-forecast"
+  - title: "Daily nowcasts of COVID-19 hospital admissions in Germany"
+    path: "https://covid19nowcasthub.de/"
+    day: "2021"
+    venue: "German COVID-19 Nowcast Hub"
+    repo: "epiforecasts/eval-germany-sp-nowcasting"
+  - title: "Weekly growth rate forecasts of COVID-19 cases in Europe"
+    path: "https://github.com/seabbs/ecdc-weekly-growth-forecasts"
+    day: "2021-12-30"
+    venue: "European COVID-19 Forecast Hub"
+    repo: "seabbs/ecdc-weekly-growth-forecasts"
+  - title: "Joint model of the size of the 2026 Bundibugyo virus disease outbreak in the DRC"
+    path: "https://epiforecasts.io/BVDOutbreakSize/stable/"
+    day: "2026-05-19"
+    venue: "epiforecasts.io"
+    repo: "epiforecasts/BVDOutbreakSize"
+  - title: "Weekly nowcasts and forecasts of the 2026 Bundibugyo virus disease outbreak"
+    path: "https://samabbott.co.uk/bdbv-hub-modelling/"
+    day: "2026-10-27"
+    venue: "BDBV Modeling Hub"
+    repo: "seabbs/bdbv-hub-modelling"
