@@ -186,6 +186,7 @@
   description: "Real-time estimates of the time-varying reproduction number for COVID-19 in countries and regions around the world."
   path: "https://epiforecasts.io/covid/"
   repo: "epiforecasts/covid"
+  post: "posts/2022-03-25-rt-reflections/"
   org: "epiforecasts"
   created: "2020-03-21"
   updated: "2022-05-09"

@@ -8,6 +8,7 @@
 #               e.g. ones in an organisation.
 # overrides:    fields to replace for a repo, keyed by `repo`.
 #               `topic` is a list of tags for the topic filter.
+#               `post` links a blog post about it, e.g. posts/<slug>/.
 #               `realtime: true` marks something that updates itself.
 # items:        analyses without a repo, with title, path, description,
 #               created and updated (YYYY-MM-DD), org and topic.
@@ -132,6 +133,7 @@ overrides:
     title: National and subnational COVID-19 Rt estimates
     description: Real-time estimates of the time-varying reproduction number for COVID-19 in countries and regions around the world.
     topic: [covid, rt]
+    post: posts/2022-03-25-rt-reflections/
   - repo: epiforecasts/eval-germany-sp-nowcasting
     title: Nowcasting COVID-19 hospital admissions in Germany
     description: Semi-parametric nowcasts submitted to the German COVID-19 nowcast hub, and their evaluation.

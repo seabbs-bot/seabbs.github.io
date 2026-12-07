@@ -127,6 +127,9 @@ const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
 <% } %>
 <% if (a.repo) { %>
       <a href="https://github.com/<%- a.repo %>">Source</a>
+<% if (a.post) { %>
+      · <a href="<%- a.post %>">Post</a>
+<% } %>
 <% } %>
       <span class="an-topics"><%- [a.org, ...(a.topic || []).map(topicName)].join(" · ") %></span>
     </p>
