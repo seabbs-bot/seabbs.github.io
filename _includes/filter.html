@@ -30,11 +30,13 @@ document.querySelectorAll(".filter-wrap").forEach((wrap) => {
       const inGroups = groups.every((group) => {
         const values = selected.get(group);
         if (!values.length) return true;
-        const attr = (item.dataset[group.dataset.filterKey] || "").split(" ");
+        // A value can be the whole attribute (e.g. "US CDC") or one of its
+        // space-separated parts.
+        const raw = item.dataset[group.dataset.filterKey] || "";
+        const has = (value) => raw === value || raw.split(" ").includes(value);
         // Toggle groups match any pick, multi-selects match every pick.
         return "filterToggle" in group.dataset ?
-          values.some((value) => attr.includes(value)) :
-          values.every((value) => attr.includes(value));
+          values.some(has) : values.every(has);
       });
       const text = item.textContent.toLowerCase();
       const matches = query === "" || text.includes(query);
