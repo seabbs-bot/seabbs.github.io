@@ -78,8 +78,9 @@ def main():
         browser = p.chromium.launch()
 
         # Share card from the still frame shown when motion is reduced.
-        card = browser.new_page(viewport={"width": 1200, "height": 630},
-                                reduced_motion="reduce")
+        card = browser.new_page(
+            viewport={"width": 1200, "height": 630}, reduced_motion="reduce"
+        )
         card.goto((tmp / "card.html").as_uri(), wait_until="networkidle")
         card.wait_for_timeout(800)
         card.evaluate("window.dispatchEvent(new Event('resize'))")
@@ -88,8 +89,9 @@ def main():
         print("wrote images/share-card.png")
 
         # The animation on its own, one frame per simulated day.
-        solo = browser.new_page(viewport={"width": 720, "height": 560},
-                                device_scale_factor=1)
+        solo = browser.new_page(
+            viewport={"width": 720, "height": 560}, device_scale_factor=1
+        )
         solo.goto((tmp / "solo.html").as_uri(), wait_until="networkidle")
         solo.wait_for_timeout(500)
         canvas = solo.locator("canvas")
@@ -101,8 +103,14 @@ def main():
 
     palette = frames[len(frames) // 2].quantize(colors=64)
     gif = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
-    gif[0].save(ROOT / "images" / "outbreak.gif", save_all=True,
-                append_images=gif[1:], duration=220, loop=0, optimize=True)
+    gif[0].save(
+        ROOT / "images" / "outbreak.gif",
+        save_all=True,
+        append_images=gif[1:],
+        duration=220,
+        loop=0,
+        optimize=True,
+    )
     print("wrote images/outbreak.gif")
 
 
