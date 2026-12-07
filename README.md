@@ -6,17 +6,18 @@ The source for [samabbott.co.uk](https://samabbott.co.uk), built with [Quarto](h
 
 ## What updates itself
 
-The talks, software and research pages are built from files in `data/` that `scripts/fetch-data.jl` writes.
+The talks, analyses, software and research pages are built from files in `data/` that `scripts/fetch-data.jl` writes.
 The site workflow runs it before every build and again every Monday, so the pages stay current without edits.
 
 | Page | Source | To add something |
 |---|---|---|
 | Talks | Repos tagged with the `talk` topic. Title, description, date and preview image come from the deployed page's metadata. | Tag the repo with `talk`. Older talks and venues go in `data/talks-extra.yml`. |
+| Analyses | Repos tagged with the `analysis` topic, plus `data/analyses-extra.yml`. Title, description and preview image come from the live site. Dates, stars, people and whether it updates itself on a schedule come from GitHub. | Tag the repo with `analysis`. Organisation repos, topics and better titles go in `data/analyses-extra.yml`. |
 | Software | The package lists on [epinowcast.org](https://www.epinowcast.org/packages.html) and [epiaware.org](https://epiaware.org/packages/), plus `data/software-extra.yml`. Org packages show only if I have commits in them. Stars and releases come from GitHub. | Add it to the right org list, or to `data/software-extra.yml`. |
 | Research | [OpenAlex](https://openalex.org/A5083613572), which follows my ORCID. | Nothing. Use `data/papers-extra.yml` to drop wrong matches or choose highlights. |
 
 The bio (`data/timeline.yml`), current projects (`data/projects.yml`), groups (`data/orgs.yml`) and teaching (`data/teaching.yml`) are written by hand.
-Once a month the site check workflow looks for things in these that may be out of date, such as talk repos that are not listed, projects with no recent commits, and new papers to check.
+Once a month the site check workflow looks for things in these that may be out of date, such as talk and analysis repos that are not listed, projects with no recent commits, and new papers to check.
 It keeps one open issue called "Site check" with what it found, and closes it when there is nothing to flag.
 
 ## Build locally
