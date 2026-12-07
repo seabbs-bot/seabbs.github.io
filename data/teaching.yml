@@ -61,11 +61,6 @@
   kicker: University of Bristol · 2017 to 2019
   description: Slides and practicals for an introduction to infectious disease modelling.
 - kind: workshop
-  title: Generalised additive models
-  path: https://github.com/seabbs/gam-uob-course
-  kicker: University of Bristol · 2018
-  description: Notebooks and a Docker container from a GAM workshop.
-- kind: workshop
   title: Introduction to TB modelling
   path: https://github.com/seabbs/intro_to_tb_models
   kicker: Union World Conference on Lung Health · 2017
