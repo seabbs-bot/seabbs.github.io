@@ -1,7 +1,6 @@
 /*-- scss:defaults --*/
 
-// Colours shared with my slide decks.
-// theme-dark.scss sets its own values for the dark theme.
+// Light colours, shared with my slide decks. theme-dark.scss overrides them.
 $teal: #1f6f8b !default;
 $slate: #4a5899 !default;
 $brick: #b5432f !default;
@@ -9,6 +8,22 @@ $ink: #1d2733 !default;
 $paper: #fbfaf7 !default;
 $line: #e4e1d8 !default;
 $card-bg: #fff !default;
+$card-shadow: rgba(29, 39, 51, 0.08) !default;
+
+// Language and status pill colours. Each tint sets the pill's border and
+// background.
+$lang-r: #276dc3 !default;
+$lang-julia: #9558b2 !default;
+$lang-python: #3572a5 !default;
+$status-experimental: #b45309 !default;
+$status-experimental-tint: #d97706 !default;
+$status-maturing: #1d4ed8 !default;
+$status-maturing-tint: #2563eb !default;
+$status-stable: #15803d !default;
+$status-stable-tint: #16a34a !default;
+$status-inactive: #6b7280 !default;
+$pill-border-alpha: 0.35 !default;
+$lang-border-alpha: 0.4 !default;
 
 $primary: $teal;
 $secondary: $slate;
@@ -222,7 +237,7 @@ main .x-card h3 a:hover { color: $brick; }
 }
 .org-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(29, 39, 51, 0.08);
+  box-shadow: 0 8px 24px $card-shadow;
 }
 .org-card h3 a::after {
   // Make the whole card clickable.
@@ -298,27 +313,36 @@ main .x-card h3 a:hover { color: $brick; }
 .tag-preprint { color: $brick; border-color: rgba($brick, 0.4); }
 .tag-paper { color: $teal; border-color: rgba($teal, 0.4); }
 .tag-workshop { color: $slate; border-color: rgba($slate, 0.4); }
-.lang-R { color: #276dc3; border-color: rgba(39, 109, 195, 0.4); }
-.lang-Julia { color: #9558b2; border-color: rgba(149, 88, 178, 0.4); }
-.lang-Python { color: #3572a5; border-color: rgba(53, 114, 165, 0.4); }
+.lang-R {
+  color: $lang-r;
+  border-color: rgba($lang-r, $lang-border-alpha);
+}
+.lang-Julia {
+  color: $lang-julia;
+  border-color: rgba($lang-julia, $lang-border-alpha);
+}
+.lang-Python {
+  color: $lang-python;
+  border-color: rgba($lang-python, $lang-border-alpha);
+}
 .status-experimental {
-  color: #b45309;
-  background: rgba(217, 119, 6, 0.1);
-  border-color: rgba(217, 119, 6, 0.35);
+  color: $status-experimental;
+  background: rgba($status-experimental-tint, 0.1);
+  border-color: rgba($status-experimental-tint, $pill-border-alpha);
 }
 .status-maturing {
-  color: #1d4ed8;
-  background: rgba(37, 99, 235, 0.1);
-  border-color: rgba(37, 99, 235, 0.35);
+  color: $status-maturing;
+  background: rgba($status-maturing-tint, 0.1);
+  border-color: rgba($status-maturing-tint, $pill-border-alpha);
 }
 .status-stable {
-  color: #15803d;
-  background: rgba(22, 163, 74, 0.1);
-  border-color: rgba(22, 163, 74, 0.35);
+  color: $status-stable;
+  background: rgba($status-stable-tint, 0.1);
+  border-color: rgba($status-stable-tint, $pill-border-alpha);
 }
 .status-inactive {
-  color: #6b7280;
-  background: rgba(107, 114, 128, 0.1);
+  color: $status-inactive;
+  background: rgba($status-inactive, 0.1);
 }
 
 // Filters ---------------------------------------------------------------------

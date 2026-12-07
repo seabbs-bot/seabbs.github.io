@@ -16,6 +16,7 @@ The first run may need `uv run --with playwright playwright install chromium`.
 """
 
 import io
+import re
 from pathlib import Path
 
 from PIL import Image
@@ -37,7 +38,7 @@ DAYS = 61
 
 STYLE = """
 @import url("https://fonts.googleapis.com/css2?family=Alata&family=Cardo&display=swap");
-body { margin: 0; background: #fbfaf7; color: #1d2733; }
+body { margin: 0; color: #1d2733; }
 .card { width: 1200px; height: 630px; box-sizing: border-box;
   padding: 56px 60px; display: grid; gap: 48px;
   grid-template-columns: 430px 1fr; align-items: center; }
@@ -54,9 +55,28 @@ canvas { display: block; width: 100%; }
 """
 
 
-def page(body):
+# Reads lines of the form `$name: #hex`, so the colours used here must be
+# set as literal hex values in the theme files.
+def theme_colours(name):
+    text = (ROOT / name).read_text()
+    found = re.findall(r"^\$([\w-]+):\s*(#[0-9a-fA-F]+)", text, re.MULTILINE)
+    return dict(found)
+
+
+LIGHT = theme_colours("theme.scss")
+DARK = {**LIGHT, **theme_colours("theme-dark.scss")}
+ANIMATION = ("teal", "brick", "ink", "line")
+if missing := [k for k in ("paper", *ANIMATION) if k not in LIGHT]:
+    raise SystemExit(f"theme.scss has no hex value for: {', '.join(missing)}")
+
+
+def page(body, colours=LIGHT):
+    nc = " ".join(f"--nc-{k}: {colours[k]};" for k in ANIMATION)
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8">
-<style>{STYLE}</style></head><body>{body}{SCRIPT}</body></html>"""
+<style>{STYLE}
+body {{ background: {colours["paper"]}; }}
+:root {{ {nc} }}
+</style></head><body>{body}{SCRIPT}</body></html>"""
 
 
 CARD = page(f"""
@@ -72,24 +92,12 @@ CARD = page(f"""
   <canvas id="nowcast-anim"></canvas>
 </div>""")
 
-SOLO = page('<div class="solo"><canvas id="nowcast-anim"></canvas></div>')
-
-# The dark theme colours from theme-dark.scss.
-DARK = page("""
-<style>
-body { background: #141a21; }
-:root { --nc-teal: #6fb3cc; --nc-brick: #e08a74; --nc-ink: #e6e2d8;
-  --nc-line: #2c3540; }
-</style>
-<div class="solo"><canvas id="nowcast-anim"></canvas></div>""")
+SOLO = '<div class="solo"><canvas id="nowcast-anim"></canvas></div>'
+PAGES = {"card": CARD, "solo": page(SOLO), "dark": page(SOLO, DARK)}
 
 
 def frames_of(browser, url):
-    """The animation, one frame per simulated day.
-
-    A fake clock steps the animation's timer, so no day is skipped or
-    repeated however long a screenshot takes.
-    """
+    """One frame per simulated day, using a fake clock so no day repeats."""
     solo = browser.new_page(
         viewport={"width": 720, "height": 560}, device_scale_factor=1
     )
@@ -125,9 +133,8 @@ def save_gif(frames, name):
 def main():
     tmp = ROOT / ".quarto" / "share"
     tmp.mkdir(parents=True, exist_ok=True)
-    (tmp / "card.html").write_text(CARD)
-    (tmp / "solo.html").write_text(SOLO)
-    (tmp / "dark.html").write_text(DARK)
+    for name, html in PAGES.items():
+        (tmp / f"{name}.html").write_text(html)
     with sync_playwright() as p:
         browser = p.chromium.launch()
 

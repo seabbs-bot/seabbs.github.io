@@ -11,16 +11,12 @@
   const canvas = document.getElementById("nowcast-anim");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
-  // Colours come from the site theme, so the plot follows light and dark
-  // mode. These defaults are the light theme.
-  let teal = "#1f6f8b", brick = "#b5432f", ink = "#1d2733", line = "#e4e1d8";
+  // Colours come from the theme's --nc-* variables.
+  let teal, brick, ink, line;
   const themeColours = () => {
     const css = getComputedStyle(document.documentElement);
-    const get = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
-    teal = get("--nc-teal", "#1f6f8b");
-    brick = get("--nc-brick", "#b5432f");
-    ink = get("--nc-ink", "#1d2733");
-    line = get("--nc-line", "#e4e1d8");
+    [teal, brick, ink, line] = ["teal", "brick", "ink", "line"]
+      .map((name) => css.getPropertyValue(`--nc-${name}`).trim());
   };
 
   // Seeded random numbers, so the epidemic looks the same on every visit.
@@ -151,7 +147,6 @@
   });
 
   function frame() {
-    themeColours();
     const dpr = window.devicePixelRatio || 1;
     const w = canvas.clientWidth;
     // Two by two.
@@ -307,6 +302,18 @@
       }
     });
   }
+
+  // Re-read the colours when the theme switches. Quarto changes the body
+  // class, and a theme stylesheet may finish loading after that.
+  themeColours();
+  const recolour = () => {
+    themeColours();
+    frame();
+  };
+  new MutationObserver(recolour)
+    .observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  document.querySelectorAll("link.quarto-color-scheme")
+    .forEach((sheet) => sheet.addEventListener("load", recolour));
 
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (still) {
