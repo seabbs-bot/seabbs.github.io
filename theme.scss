@@ -588,3 +588,15 @@ main h2::after {
 .pub-chart .year-bar:hover rect,
 .pub-chart .year-bar:focus rect { opacity: 0.8; }
 .year-anchor { scroll-margin-top: 6.5rem; }
+
+// Citation counts on each paper link to the citing works but stay quiet.
+main a.cites:not(.btn):not(.anchorjs-link):not(.filter-btn) {
+  font-family: $font-family-sans-serif;
+  font-size: 0.8rem;
+  color: rgba($ink, 0.65);
+  text-decoration: none;
+}
+main a.cites:not(.btn):not(.anchorjs-link):not(.filter-btn):hover {
+  color: $brick;
+  text-decoration: underline;
+}

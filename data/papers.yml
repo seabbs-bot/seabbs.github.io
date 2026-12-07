@@ -12,6 +12,8 @@
   venue: "medRxiv"
   open-access: true
   featured: false
+  citations: 0
+  cited-by: "https://openalex.org/works?filter=cites:W7242233086"
 - title: "Bayesian generative modeling for heterogeneous wastewater data applied to COVID-19 forecasting"
   path: "https://doi.org/10.1371/journal.pone.0363541"
   authors: "Johnson, Yon, Brand, ... Abbott"
@@ -21,6 +23,8 @@
   venue: "PLoS ONE"
   open-access: true
   featured: false
+  citations: 5
+  cited-by: "https://openalex.org/works?filter=cites:W7131313957"
 - title: "Discrete dynamic survival analysis of epidemic case line lists"
   path: "https://doi.org/10.64898/2026.11.10.26367756"
   authors: "Montes-Olivas, Abbott, Funk, et al."
@@ -30,6 +34,8 @@
   venue: "medRxiv"
   open-access: true
   featured: false
+  citations: 0
+  cited-by: "https://openalex.org/works?filter=cites:W7225889153"
 - title: "Transmission timing and containment risk in human Andes virus outbreaks"
   path: "https://doi.org/10.64898/2026.10.10.26365227"
   authors: "Jamieson, Pasco, Abbott, et al."
@@ -39,6 +45,8 @@
   venue: "medRxiv"
   open-access: true
   featured: false
+  citations: 0
+  cited-by: "https://openalex.org/works?filter=cites:W7221650937"
 - title: "A within-host-informed event-time framework linking epidemiological delay distributions"
   path: "https://doi.org/10.64898/2026.09.21.26363521"
   authors: "Jamieson, Park, Ainslie, ... Abbott"
@@ -48,6 +56,8 @@
   venue: "medRxiv"
   open-access: true
   featured: false
+  citations: 1
+  cited-by: "https://openalex.org/works?filter=cites:W7214442602"
 - title: "Assessing human judgment forecasts in the rapid spread of the mpox outbreak: insights and challenges for pandemic preparedness"
   path: "https://doi.org/10.1186/s12879-026-13621-y"
   authors: "McAndrew, Majumder, Lover, ... Abbott"
@@ -57,6 +67,8 @@
   venue: "BMC Infectious Diseases"
   open-access: true
   featured: false
+  citations: 3
+  cited-by: "https://openalex.org/works?filter=cites:W4395443280"
 - title: "Baseline nowcasting methods for handling delays in epidemiological data"
   path: "https://doi.org/10.12688/wellcomeopenres.25027.2"
   authors: "Johnson, Tang, Tyszka, ... Abbott"
@@ -66,6 +78,8 @@
   venue: "Wellcome Open Research"
   open-access: true
   featured: true
+  citations: 7
+  cited-by: "https://openalex.org/works?filter=cites:W4415926979"
 - title: "Improving modelling for epidemic response: a progress update from a community of UK infectious disease modellers"
   path: "https://doi.org/10.1098/rsfs.2025.0007"
   authors: "Sherratt, Carnegie, Kucharski, ... Abbott"
@@ -75,6 +89,8 @@
   venue: "Interface Focus"
   open-access: true
   featured: false
+  citations: 2
+  cited-by: "https://openalex.org/works?filter=cites:W4414547934"
 - title: "The influence of model structure and geographic specificity on predictive accuracy among European COVID-19 forecasts"
   path: "https://doi.org/10.1101/2025.04.10.25325611"
   authors: "Sherratt, Grah, Prasse, ... Abbott"
@@ -84,6 +100,8 @@
   venue: "medRxiv"
   open-access: true
   featured: false
+  citations: 4
+  cited-by: "https://openalex.org/works?filter=cites:W4409352723"
 - title: "The Impact of Public Health and Social Measures (PHSMs) on SARS‐CoV‐2 Transmission in the WHO European Region (2020–2022)"
   path: "https://doi.org/10.1111/irv.70036"
   authors: "Liu, Diamond, Abbott, et al."
@@ -93,6 +111,8 @@
   venue: "Influenza and Other Respiratory Viruses"
   open-access: true
   featured: false
+  citations: 6
+  cited-by: "https://openalex.org/works?filter=cites:W4405807569"
 - title: "EpiFusion: Joint inference of the effective reproduction number by integrating phylodynamic and epidemiological modelling with particle filtering"
   path: "https://doi.org/10.1371/journal.pcbi.1012528"
   authors: "Judge, Vaughan, Russell, ... Abbott"
@@ -102,6 +122,8 @@
   venue: "PLoS Computational Biology"
   open-access: true
   featured: false
+  citations: 16
+  cited-by: "https://openalex.org/works?filter=cites:W4404238348"
 - title: "Best practices for estimating and reporting epidemiological delay distributions of infectious diseases"
   path: "https://doi.org/10.1371/journal.pcbi.1012520"
   authors: "Charniga, Park, Akhmetzhanov, ... Abbott"
@@ -111,6 +133,8 @@
   venue: "PLoS Computational Biology"
   open-access: true
   featured: true
+  citations: 51
+  cited-by: "https://openalex.org/works?filter=cites:W4403362681"
 - title: "Generative Bayesian modeling to nowcast the effective reproduction number from line list data with missing symptom onset dates"
   path: "https://doi.org/10.1371/journal.pcbi.1012021"
   authors: "Lison, Abbott, Huisman, Stadler"
@@ -120,6 +144,8 @@
   venue: "PLoS Computational Biology"
   open-access: true
   featured: true
+  citations: 26
+  cited-by: "https://openalex.org/works?filter=cites:W4394841077"
 - title: "Characterising information gains and losses when collecting multiple epidemic model outputs"
   path: "https://doi.org/10.1016/j.epidem.2024.100765"
   authors: "Sherratt, Srivastava, Ainslie, ... Abbott"
@@ -129,6 +155,8 @@
   venue: "Epidemics"
   open-access: true
   featured: false
+  citations: 13
+  cited-by: "https://openalex.org/works?filter=cites:W4393230732"
 - title: "Combined analyses of within-host SARS-CoV-2 viral kinetics and information on past exposures to the virus in a human cohort identifies intrinsic differences of Omicron and Delta variants"
   path: "https://doi.org/10.1371/journal.pbio.3002463"
   authors: "Russell, Townsley, Abbott, et al."
@@ -138,6 +166,8 @@
   venue: "PLoS Biology"
   open-access: true
   featured: false
+  citations: 27
+  cited-by: "https://openalex.org/works?filter=cites:W4391343578"
 - title: "Estimating epidemiological delay distributions for infectious diseases"
   path: "https://doi.org/10.1101/2024.01.12.24301247"
   authors: "Park, Akhmetzhanov, Charniga, ... Abbott"
@@ -147,6 +177,8 @@
   venue: "medRxiv"
   open-access: true
   featured: false
+  citations: 19
+  cited-by: "https://openalex.org/works?filter=cites:W4390837495"
 - title: "Improving modelling for epidemic responses: reflections from members of the UK infectious disease modelling community on their experiences during the COVID-19 pandemic"
   path: "https://doi.org/10.12688/wellcomeopenres.19601.1"
   authors: "Sherratt, Carnegie, Kucharski, ... Abbott"
@@ -156,6 +188,8 @@
   venue: "Wellcome Open Research"
   open-access: true
   featured: false
+  citations: 13
+  cited-by: "https://openalex.org/works?filter=cites:W4390658765"
 - title: "The importance of investing in data, models, experiments, team science, and public trust to help policymakers prepare for the next pandemic"
   path: "https://doi.org/10.1371/journal.pgph.0002601"
   authors: "Grieve, Yang, Abbott, et al."
@@ -165,6 +199,8 @@
   venue: "PLOS Global Public Health"
   open-access: true
   featured: false
+  citations: 28
+  cited-by: "https://openalex.org/works?filter=cites:W4389167904"
 - title: "Why are different estimates of the effective reproductive number so different? A case study on COVID-19 in Germany"
   path: "https://doi.org/10.1371/journal.pcbi.1011653"
   authors: "Brockhaus, Wolffram, Stadler, ... Abbott"
@@ -174,7 +210,9 @@
   venue: "PLoS Computational Biology"
   open-access: true
   featured: false
+  citations: 21
   preprint: "https://doi.org/10.1101/2023.04.27.23289109"
+  cited-by: "https://openalex.org/works?filter=cites:W4389042267|W4367680678"
 - title: "Human judgement forecasting of COVID-19 in the UK"
   path: "https://doi.org/10.12688/wellcomeopenres.19380.2"
   authors: "Bosse, Abbott, Bracher, et al."
@@ -184,6 +222,8 @@
   venue: "Wellcome Open Research"
   open-access: true
   featured: false
+  citations: 6
+  cited-by: "https://openalex.org/works?filter=cites:W4386844099"
 - title: "Nowcasting the 2022 mpox outbreak in England"
   path: "https://doi.org/10.1371/journal.pcbi.1011463"
   authors: "Overton, Abbott, Christie, et al."
@@ -193,6 +233,8 @@
   venue: "PLoS Computational Biology"
   open-access: true
   featured: false
+  citations: 25
+  cited-by: "https://openalex.org/works?filter=cites:W4386825705"
 - title: "Evaluating the use of social contact data to produce age-specific short-term forecasts of SARS-CoV-2 incidence in England"
   path: "https://doi.org/10.1371/journal.pcbi.1011453"
   authors: "Munday, Abbott, Meakin, Funk"
@@ -202,6 +244,8 @@
   venue: "PLoS Computational Biology"
   open-access: true
   featured: false
+  citations: 18
+  cited-by: "https://openalex.org/works?filter=cites:W4386634689"
 - title: "Scoring epidemiological forecasts on transformed scales"
   path: "https://doi.org/10.1371/journal.pcbi.1011393"
   authors: "Bosse, Abbott, Cori, et al."
@@ -211,6 +255,8 @@
   venue: "PLoS Computational Biology"
   open-access: true
   featured: true
+  citations: 80
+  cited-by: "https://openalex.org/works?filter=cites:W4386249248"
 - title: "Collaborative nowcasting of COVID-19 hospitalization incidences in Germany"
   path: "https://doi.org/10.1371/journal.pcbi.1011394"
   authors: "Wolffram, Abbott, Heiden, et al."
@@ -220,6 +266,8 @@
   venue: "PLoS Computational Biology"
   open-access: true
   featured: true
+  citations: 34
+  cited-by: "https://openalex.org/works?filter=cites:W4385754098"
 - title: "Accumulation of Immunity in Heavy-Tailed Sexual Contact Networks Shapes Mpox Outbreak Sizes"
   path: "https://doi.org/10.1093/infdis/jiad254"
   authors: "Murayama, Pearson, Abbott, et al."
@@ -229,6 +277,8 @@
   venue: "The Journal of Infectious Diseases"
   open-access: true
   featured: false
+  citations: 54
+  cited-by: "https://openalex.org/works?filter=cites:W4383186636"
 - title: "Inferring the differences in incubation-period and generation-interval distributions of the Delta and Omicron variants of SARS-CoV-2"
   path: "https://doi.org/10.1073/pnas.2221887120"
   authors: "Park, Sun, Abbott, et al."
@@ -238,6 +288,8 @@
   venue: "Proceedings of the National Academy of Sciences"
   open-access: true
   featured: false
+  citations: 67
+  cited-by: "https://openalex.org/works?filter=cites:W4377232480"
 - title: "Predictive performance of multi-model ensemble forecasts of COVID-19 across European nations"
   path: "https://doi.org/10.7554/elife.81916"
   authors: "Sherratt, Gruson, Grah, ... Abbott"
@@ -247,6 +299,8 @@
   venue: "eLife"
   open-access: true
   featured: false
+  citations: 155
+  cited-by: "https://openalex.org/works?filter=cites:W4366602904"
 - title: "The dynamics of monkeypox transmission"
   path: "https://doi.org/10.1136/bmj.o2504"
   authors: "Freeman, Abbott, Kurpiel, Okwor"
@@ -256,6 +310,8 @@
   venue: "BMJ"
   open-access: true
   featured: false
+  citations: 12
+  cited-by: "https://openalex.org/works?filter=cites:W4307977582"
 - title: "Sebastian Funk, Sam Abbott and Johannes Bracher’s Discussion Contribution to the Papers in Session 2 of The Royal Statistical Society’s Special Topic Meeting on Covid-19 Transmission: 11 June 2021"
   path: "https://doi.org/10.1111/rssa.12974"
   authors: "Funk, Abbott, Bracher"
@@ -265,6 +321,8 @@
   venue: "Journal of the Royal Statistical Society Series A (Statistics in Society)"
   open-access: true
   featured: false
+  citations: 4
+  cited-by: "https://openalex.org/works?filter=cites:W4309756861"
 - title: "National and subnational short-term forecasting of COVID-19 in Germany and Poland during early 2021"
   path: "https://doi.org/10.1038/s43856-022-00191-8"
   authors: "Bracher, Wolffram, Deuschel, ... Abbott"
@@ -274,6 +332,8 @@
   venue: "Communications Medicine"
   open-access: true
   featured: false
+  citations: 24
+  cited-by: "https://openalex.org/works?filter=cites:W4307896718"
 - title: "Evaluating an epidemiologically motivated surrogate model of a multi-model ensemble"
   path: "https://doi.org/10.1101/2022.10.12.22280917"
   authors: "Abbott, Sherratt, Bosse, et al."
@@ -283,6 +343,8 @@
   venue: "medRxiv"
   open-access: true
   featured: false
+  citations: 4
+  cited-by: "https://openalex.org/works?filter=cites:W4305071852"
 - title: "Heavy-tailed sexual contact networks and monkeypox epidemiology in the global outbreak, 2022"
   path: "https://doi.org/10.1126/science.add4507"
   authors: "Endo, Murayama, Abbott, et al."
@@ -292,6 +354,8 @@
   venue: "Science"
   open-access: true
   featured: false
+  citations: 229
+  cited-by: "https://openalex.org/works?filter=cites:W4296804257"
 - title: "Comparing human and model-based forecasts of COVID-19 in Germany and Poland"
   path: "https://doi.org/10.1371/journal.pcbi.1010405"
   authors: "Bosse, Abbott, Bracher, et al."
@@ -301,6 +365,8 @@
   venue: "PLoS Computational Biology"
   open-access: true
   featured: false
+  citations: 32
+  cited-by: "https://openalex.org/works?filter=cites:W4296322453"
 - title: "Association between mobility, non-pharmaceutical interventions, and COVID-19 transmission in Ghana: A modelling study using mobile phone data"
   path: "https://doi.org/10.1371/journal.pgph.0000502"
   authors: "Gibbs, Liu, Abbott, et al."
@@ -310,6 +376,8 @@
   venue: "PLOS Global Public Health"
   open-access: true
   featured: false
+  citations: 15
+  cited-by: "https://openalex.org/works?filter=cites:W4297889824"
 - title: "Simulating respiratory disease transmission within and between classrooms to assess pandemic management strategies at schools"
   path: "https://doi.org/10.1073/pnas.2203019119"
   authors: "Endo, Group, Uchida, ... Abbott"
@@ -319,6 +387,8 @@
   venue: "Proceedings of the National Academy of Sciences"
   open-access: true
   featured: false
+  citations: 15
+  cited-by: "https://openalex.org/works?filter=cites:W4295088242"
 - title: "The association of COVID-19 incidence with temperature, humidity, and UV radiation – A global multi-city analysis"
   path: "https://doi.org/10.1016/j.scitotenv.2022.158636"
   authors: "Nottmeyer, Armstrong, Lowe, ... Abbott"
@@ -328,6 +398,8 @@
   venue: "The Science of The Total Environment"
   open-access: true
   featured: false
+  citations: 88
+  cited-by: "https://openalex.org/works?filter=cites:W4295015662"
 - title: "Modelling the medium-term dynamics of SARS-CoV-2 transmission in England in the Omicron era"
   path: "https://doi.org/10.1038/s41467-022-32404-y"
   authors: "Barnard, Davies, Munday, ... Abbott"
@@ -337,6 +409,8 @@
   venue: "Nature Communications"
   open-access: true
   featured: false
+  citations: 67
+  cited-by: "https://openalex.org/works?filter=cites:W4292315763"
 - title: "The United States COVID-19 Forecast Hub dataset"
   path: "https://doi.org/10.1038/s41597-022-01517-w"
   authors: "Cramer, Huang, Wang, et al."
@@ -346,6 +420,8 @@
   venue: "Scientific Data"
   open-access: true
   featured: false
+  citations: 217
+  cited-by: "https://openalex.org/works?filter=cites:W4289261700"
 - title: "Early human judgment forecasts of human monkeypox, May 2022"
   path: "https://doi.org/10.1016/s2589-7500(22)00127-3"
   authors: "McAndrew, Majumder, Lover, ... Abbott"
@@ -355,6 +431,8 @@
   venue: "The Lancet Digital Health"
   open-access: true
   featured: false
+  citations: 28
+  cited-by: "https://openalex.org/works?filter=cites:W4284881001"
 - title: "The contribution of hospital-acquired infections to the COVID-19 epidemic in England in the first half of 2020"
   path: "https://doi.org/10.1186/s12879-022-07490-4"
   authors: "Knight, Pham, Stimson, ... Abbott"
@@ -364,6 +442,8 @@
   venue: "BMC Infectious Diseases"
   open-access: true
   featured: false
+  citations: 56
+  cited-by: "https://openalex.org/works?filter=cites:W4283076680"
 - title: "Cycle threshold values in symptomatic COVID-19 cases in England"
   path: "https://doi.org/10.1101/2022.06.13.22276321"
   authors: "Funk, Abbott"
@@ -373,6 +453,8 @@
   venue: "medRxiv"
   open-access: true
   featured: false
+  citations: 6
+  cited-by: "https://openalex.org/works?filter=cites:W4283010570"
 - title: "Human judgment forecasts of human monkeypox transmission and burden in non-endemic countries"
   path: "https://doi.org/10.31219/osf.io/xdt4k"
   authors: "McAndrew, Majumder, Lover, ... Abbott"
@@ -382,6 +464,8 @@
   venue: "OSF Preprints (OSF Preprints)"
   open-access: true
   featured: false
+  citations: 5
+  cited-by: "https://openalex.org/works?filter=cites:W4281984810"
 - title: "Transmission dynamics of SARS-CoV-2 in a strictly-Orthodox Jewish community in the UK"
   path: "https://doi.org/10.1038/s41598-022-12517-6"
   authors: "Waites, Pearson, Gaskell, ... Abbott"
@@ -391,6 +475,8 @@
   venue: "Scientific Reports"
   open-access: true
   featured: false
+  citations: 5
+  cited-by: "https://openalex.org/works?filter=cites:W4281262084"
 - title: "The impact of COVID-19 vaccination in prisons in England and Wales: a metapopulation model"
   path: "https://doi.org/10.1186/s12889-022-13219-4"
   authors: "McCarthy, O’Mara, Leeuwen, ... Abbott"
@@ -400,6 +486,8 @@
   venue: "BMC Public Health"
   open-access: true
   featured: false
+  citations: 29
+  cited-by: "https://openalex.org/works?filter=cites:W4280548519"
 - title: "Evaluating Forecasts with scoringutils in R"
   path: "https://doi.org/10.48550/arxiv.2205.07090"
   authors: "Bosse, Gruson, Cori, ... Abbott"
@@ -409,6 +497,8 @@
   venue: "arXiv"
   open-access: true
   featured: false
+  citations: 66
+  cited-by: "https://openalex.org/works?filter=cites:W4280638975"
 - title: "Using high-resolution contact networks to evaluate SARS-CoV-2 transmission and control in large-scale multi-day events"
   path: "https://doi.org/10.1038/s41467-022-29522-y"
   authors: "Pung, Firth, Spurgin, ... Abbott"
@@ -418,6 +508,8 @@
   venue: "Nature Communications"
   open-access: true
   featured: false
+  citations: 35
+  cited-by: "https://openalex.org/works?filter=cites:W4225410778"
 - title: "The local burden of disease during the first wave of the COVID-19 epidemic in England: estimation using different data sources from changing surveillance practices"
   path: "https://doi.org/10.1186/s12889-022-13069-0"
   authors: "Nightingale, Abbott, Russell, et al."
@@ -427,6 +519,8 @@
   venue: "BMC Public Health"
   open-access: true
   featured: false
+  citations: 12
+  cited-by: "https://openalex.org/works?filter=cites:W4223435185"
 - title: "Evaluation of individual and ensemble probabilistic forecasts of COVID-19 mortality in the United States"
   path: "https://doi.org/10.1073/pnas.2113561119"
   authors: "Cramer, Ray, Lopez, et al."
@@ -436,6 +530,8 @@
   venue: "Proceedings of the National Academy of Sciences"
   open-access: true
   featured: false
+  citations: 486
+  cited-by: "https://openalex.org/works?filter=cites:W4223487063|W7213434350"
 - title: "Estimating epidemiological quantities from repeated cross-sectional prevalence measurements"
   path: "https://doi.org/10.1101/2022.03.29.22273101"
   authors: "Abbott, Funk"
@@ -445,6 +541,8 @@
   venue: "medRxiv"
   open-access: true
   featured: false
+  citations: 14
+  cited-by: "https://openalex.org/works?filter=cites:W4226374971"
 - title: "Measuring the effects of COVID-19-related disruption on dengue transmission in southeast Asia and Latin America: a statistical modelling study"
   path: "https://doi.org/10.1016/s1473-3099(22)00025-1"
   authors: "Chen, Li, Lourenço, ... Abbott"
@@ -454,6 +552,8 @@
   venue: "The Lancet Infectious Diseases"
   open-access: true
   featured: false
+  citations: 204
+  cited-by: "https://openalex.org/works?filter=cites:W4214879521"
 - title: "Comparative assessment of methods for short-term forecasts of COVID-19 hospital admissions in England at the local level"
   path: "https://doi.org/10.1186/s12916-022-02271-x"
   authors: "Meakin, Abbott, Bosse, et al."
@@ -463,6 +563,8 @@
   venue: "BMC Medicine"
   open-access: true
   featured: false
+  citations: 41
+  cited-by: "https://openalex.org/works?filter=cites:W4213326991"
 - title: "Inference of the SARS-CoV-2 generation time using UK household data"
   path: "https://doi.org/10.7554/elife.70767"
   authors: "Hart, Abbott, Endo, et al."
@@ -472,6 +574,8 @@
   venue: "eLife"
   open-access: true
   featured: false
+  citations: 81
+  cited-by: "https://openalex.org/works?filter=cites:W4210823650"
 - title: "Characterising within-hospital SARS-CoV-2 transmission events using epidemiological and viral genomic data across two pandemic waves"
   path: "https://doi.org/10.1038/s41467-022-28291-y"
   authors: "Lindsey, Villabona‐Arenas, Campbell, ... Abbott"
@@ -481,6 +585,8 @@
   venue: "Nature Communications"
   open-access: true
   featured: false
+  citations: 88
+  cited-by: "https://openalex.org/works?filter=cites:W4210546120"
 - title: "Estimation of the test to test distribution as a proxy for generation interval distribution for the Omicron variant in England"
   path: "https://doi.org/10.1101/2022.01.08.22268920"
   authors: "Abbott, Sherratt, Gerstung, Funk"
@@ -490,6 +596,8 @@
   venue: "medRxiv"
   open-access: true
   featured: false
+  citations: 67
+  cited-by: "https://openalex.org/works?filter=cites:W4206542015"
 - title: "Unexposed populations and potential COVID-19 hospitalisations and deaths in European countries as per data up to 21 November 2021"
   path: "https://doi.org/10.2807/1560-7917.es.2022.27.1.2101038"
   authors: "Chapman, Barnard, Russell, ... Abbott"
@@ -499,6 +607,8 @@
   venue: "Eurosurveillance"
   open-access: true
   featured: false
+  citations: 16
+  cited-by: "https://openalex.org/works?filter=cites:W4205893302"
 - title: "Reassessing the evidence for universal school-age BCG vaccination in England and Wales: re-evaluating and updating a modelling study"
   path: "https://doi.org/10.1136/bmjopen-2019-031573"
   authors: "Abbott, Christensen, Brooks‐Pollock"
@@ -508,6 +618,8 @@
   venue: "BMJ Open"
   open-access: true
   featured: false
+  citations: 1
+  cited-by: "https://openalex.org/works?filter=cites:W4206627327"
 - title: "Bounding the levels of transmissibility & immune evasion of the Omicron variant in South Africa"
   path: "https://doi.org/10.1101/2021.12.19.21268038"
   authors: "Pearson, Silal, Li, ... Abbott"
@@ -517,6 +629,8 @@
   venue: "medRxiv"
   open-access: true
   featured: false
+  citations: 53
+  cited-by: "https://openalex.org/works?filter=cites:W4200413446"
 - title: "Tracking the emergence of disparities in the subnational spread of COVID-19 in Brazil using an online application for real-time data visualisation: A longitudinal analysis"
   path: "https://doi.org/10.1016/j.lana.2021.100119"
   authors: "Mee, Alexander, Mayaud, ... Abbott"
@@ -526,6 +640,8 @@
   venue: "The Lancet Regional Health - Americas"
   open-access: true
   featured: false
+  citations: 14
+  cited-by: "https://openalex.org/works?filter=cites:W4200551366"
 - title: "Estimating the increase in reproduction number associated with the Delta variant using local area dynamics in England"
   path: "https://doi.org/10.1101/2021.11.30.21267056"
   authors: "Abbott, Group, Kucharski, Funk"
@@ -535,6 +651,8 @@
   venue: "medRxiv"
   open-access: true
   featured: false
+  citations: 7
+  cited-by: "https://openalex.org/works?filter=cites:W4226144738|W3196037189"
 - title: "A cross-sectional analysis of meteorological factors and SARS-CoV-2 transmission in 409 cities across 26 countries"
   path: "https://doi.org/10.1038/s41467-021-25914-8"
   authors: "Sera, Armstrong, Abbott, et al."
@@ -544,6 +662,8 @@
   venue: "Nature Communications"
   open-access: true
   featured: false
+  citations: 96
+  cited-by: "https://openalex.org/works?filter=cites:W3206422332"
 - title: "Commentary on the use of the reproduction number R during the COVID-19 pandemic"
   path: "https://doi.org/10.1177/09622802211037079"
   authors: "Vegvari, Abbott, Ball, et al."
@@ -553,6 +673,8 @@
   venue: "Statistical Methods in Medical Research"
   open-access: true
   featured: false
+  citations: 57
+  cited-by: "https://openalex.org/works?filter=cites:W3202627776"
 - title: "Contact tracing is an imperfect tool for controlling COVID-19 transmission and relies on population adherence"
   path: "https://doi.org/10.1038/s41467-021-25531-5"
   authors: "Davis, Lucas, Borlase, ... Abbott"
@@ -562,6 +684,8 @@
   venue: "Nature Communications"
   open-access: true
   featured: false
+  citations: 88
+  cited-by: "https://openalex.org/works?filter=cites:W3193440959"
 - title: "Estimating the impact of reopening schools on the reproduction number of SARS-CoV-2 in England, using weekly contact survey data"
   path: "https://doi.org/10.1186/s12916-021-02107-0"
   authors: "Munday, Jarvis, Gimma, ... Abbott"
@@ -571,6 +695,8 @@
   venue: "BMC Medicine"
   open-access: true
   featured: false
+  citations: 54
+  cited-by: "https://openalex.org/works?filter=cites:W3135176207"
 - title: "A pre-registered short-term forecasting study of COVID-19 in Germany and Poland during the second wave"
   path: "https://doi.org/10.1038/s41467-021-25207-0"
   authors: "Bracher, Wolffram, Deuschel, ... Abbott"
@@ -580,6 +706,8 @@
   venue: "Nature Communications"
   open-access: true
   featured: false
+  citations: 99
+  cited-by: "https://openalex.org/works?filter=cites:W3196188801"
 - title: "SARS-CoV-2 infection risk during delivery of childhood vaccination campaigns: a modelling study"
   path: "https://doi.org/10.1186/s12916-021-02072-8"
   authors: "Procter, Abbas, Flasche, ... Abbott"
@@ -589,6 +717,8 @@
   venue: "BMC Medicine"
   open-access: true
   featured: false
+  citations: 14
+  cited-by: "https://openalex.org/works?filter=cites:W3190491770"
 - title: "covidregionaldata: Subnational data for COVID-19 epidemiology"
   path: "https://doi.org/10.21105/joss.03290"
   authors: "Palmer, Sherratt, Martin-Nielsen, ... Abbott"
@@ -598,6 +728,8 @@
   venue: "The Journal of Open Source Software"
   open-access: true
   featured: false
+  citations: 11
+  cited-by: "https://openalex.org/works?filter=cites:W3179966382"
 - title: "Importance of patient bed pathways and length of stay differences in predicting COVID-19 hospital bed occupancy in England"
   path: "https://doi.org/10.1186/s12913-021-06509-x"
   authors: "Leclerc, Fuller, Keogh, et al."
@@ -607,6 +739,8 @@
   venue: "BMC Health Services Research"
   open-access: true
   featured: false
+  citations: 42
+  cited-by: "https://openalex.org/works?filter=cites:W3169790219"
 - title: "Exploring surveillance data biases when estimating the reproduction number: with insights into subpopulation transmission of COVID-19 in England"
   path: "https://doi.org/10.1098/rstb.2020.0283"
   authors: "Sherratt, Abbott, Meakin, et al."
@@ -616,7 +750,9 @@
   venue: "Philosophical Transactions of the Royal Society B Biological Sciences"
   open-access: true
   featured: false
+  citations: 62
   preprint: "https://doi.org/10.1101/2020.10.18.20214585"
+  cited-by: "https://openalex.org/works?filter=cites:W3164877493|W3161111007"
 - title: "Implications of the school-household network structure on SARS-CoV-2 transmission under school reopening strategies in England"
   path: "https://doi.org/10.1038/s41467-021-22213-0"
   authors: "Munday, Sherratt, Meakin, ... Abbott"
@@ -626,6 +762,8 @@
   venue: "Nature Communications"
   open-access: true
   featured: false
+  citations: 46
+  cited-by: "https://openalex.org/works?filter=cites:W3147662516"
 - title: "Analysis of temporal trends in potential COVID-19 cases reported through NHS Pathways England"
   path: "https://doi.org/10.1038/s41598-021-86266-3"
   authors: "Leclerc, Nightingale, Abbott, et al."
@@ -635,6 +773,8 @@
   venue: "Scientific Reports"
   open-access: true
   featured: false
+  citations: 7
+  cited-by: "https://openalex.org/works?filter=cites:W3144650504"
 - title: "The impact of population-wide rapid antigen testing on SARS-CoV-2 prevalence in Slovakia"
   path: "https://doi.org/10.1126/science.abf9648"
   authors: "Pavelka, Zandvoort, Abbott, et al."
@@ -644,6 +784,8 @@
   venue: "Science"
   open-access: true
   featured: false
+  citations: 211
+  cited-by: "https://openalex.org/works?filter=cites:W3139399838"
 - title: "The potential health and economic value of SARS-CoV-2 vaccination alongside physical distancing in the UK: a transmission model-based future scenario analysis and economic evaluation"
   path: "https://doi.org/10.1016/s1473-3099(21)00079-7"
   authors: "Sandmann, Davies, Vassall, ... Abbott"
@@ -653,6 +795,8 @@
   venue: "The Lancet Infectious Diseases"
   open-access: true
   featured: false
+  citations: 188
+  cited-by: "https://openalex.org/works?filter=cites:W3088660694"
 - title: "Estimated transmissibility and impact of SARS-CoV-2 lineage B.1.1.7 in England"
   path: "https://doi.org/10.1126/science.abg3055"
   authors: "Davies, Abbott, Barnard, et al."
@@ -662,6 +806,8 @@
   venue: "Science"
   open-access: true
   featured: false
+  citations: 2742
+  cited-by: "https://openalex.org/works?filter=cites:W3134208712"
 - title: "Global and national estimates of the number of healthcare workers at high risk of SARS-CoV-2 infection"
   path: "https://doi.org/10.1016/j.jhin.2021.02.012"
   authors: "McCarthy, Sandmann, Eggo, ... Abbott"
@@ -671,6 +817,8 @@
   venue: "Journal of Hospital Infection"
   open-access: true
   featured: false
+  citations: 1
+  cited-by: "https://openalex.org/works?filter=cites:W3131637799"
 - title: "Quarantine and testing strategies in contact tracing for SARS-CoV-2: a modelling study"
   path: "https://doi.org/10.1016/s2468-2667(20)30308-x"
   authors: "Quilty, Clifford, Hellewell, ... Abbott"
@@ -680,6 +828,8 @@
   venue: "The Lancet Public Health"
   open-access: true
   featured: false
+  citations: 231
+  cited-by: "https://openalex.org/works?filter=cites:W3124824851"
 - title: "Reconstructing the Symptomatic-Case Epidemic from COVID-19-Related Deaths in England: A Spatiotemporal Modelling Study"
   path: "https://doi.org/10.2139/ssrn.3854027"
   authors: "Nightingale, Abbott, Russell, et al."
@@ -689,6 +839,8 @@
   venue: "SSRN Electronic Journal"
   open-access: true
   featured: false
+  citations: 0
+  cited-by: "https://openalex.org/works?filter=cites:W3173817338"
 - title: "Practical considerations for measuring the effective reproductive number, Rt"
   path: "https://doi.org/10.1371/journal.pcbi.1008409"
   authors: "Gostic, McGough, Baskerville, ... Abbott"
@@ -698,6 +850,8 @@
   venue: "PLoS Computational Biology"
   open-access: true
   featured: false
+  citations: 652
+  cited-by: "https://openalex.org/works?filter=cites:W3111883190"
 - title: "Short-term forecasts to inform the response to the Covid-19 epidemic in the UK"
   path: "https://doi.org/10.1101/2020.11.11.20220962"
   authors: "Funk, Abbott, Atkins, et al."
@@ -707,6 +861,8 @@
   venue: "medRxiv"
   open-access: true
   featured: false
+  citations: 52
+  cited-by: "https://openalex.org/works?filter=cites:W3102097060"
 - title: "Reconstructing the early global dynamics of under-ascertained COVID-19 cases and infections"
   path: "https://doi.org/10.1186/s12916-020-01790-9"
   authors: "Russell, Golding, Hellewell, ... Abbott"
@@ -716,6 +872,8 @@
   venue: "BMC Medicine"
   open-access: true
   featured: false
+  citations: 219
+  cited-by: "https://openalex.org/works?filter=cites:W3093931808"
 - title: "Response strategies for COVID-19 epidemics in African settings: a mathematical modelling study"
   path: "https://doi.org/10.1186/s12916-020-01789-2"
   authors: "Zandvoort, Jarvis, Pearson, ... Abbott"
@@ -725,6 +883,8 @@
   venue: "BMC Medicine"
   open-access: true
   featured: false
+  citations: 116
+  cited-by: "https://openalex.org/works?filter=cites:W3091897486"
 - title: "Changing travel patterns in China during the early stages of the COVID-19 pandemic"
   path: "https://doi.org/10.1038/s41467-020-18783-0"
   authors: "Gibbs, Liu, Pearson, ... Abbott"
@@ -734,6 +894,8 @@
   venue: "Nature Communications"
   open-access: true
   featured: false
+  citations: 165
+  cited-by: "https://openalex.org/works?filter=cites:W3092351497"
 - title: "The impact of COVID-19 control measures on social contacts and transmission in Kenyan informal settlements"
   path: "https://doi.org/10.1186/s12916-020-01779-4"
   authors: "Quaife, Zandvoort, Gimma, ... Abbott"
@@ -743,6 +905,8 @@
   venue: "BMC Medicine"
   open-access: true
   featured: false
+  citations: 168
+  cited-by: "https://openalex.org/works?filter=cites:W3089764777"
 - title: "The contribution of asymptomatic SARS-CoV-2 infections to transmission on the Diamond Princess cruise ship"
   path: "https://doi.org/10.7554/elife.58699"
   authors: "Emery, Russell, Liu, ... Abbott"
@@ -752,6 +916,8 @@
   venue: "eLife"
   open-access: true
   featured: false
+  citations: 109
+  cited-by: "https://openalex.org/works?filter=cites:W3080956330"
 - title: "The effect of travel restrictions on the geographical spread of COVID-19 between large cities in China: a modelling study"
   path: "https://doi.org/10.1186/s12916-020-01712-9"
   authors: "Quilty, Diamond, Liu, ... Abbott"
@@ -761,6 +927,8 @@
   venue: "BMC Medicine"
   open-access: true
   featured: false
+  citations: 61
+  cited-by: "https://openalex.org/works?filter=cites:W3049457945"
 - title: "Early analysis of the Australian COVID-19 epidemic"
   path: "https://doi.org/10.7554/elife.58785"
   authors: "Price, Shearer, Meehan, ... Abbott"
@@ -770,6 +938,8 @@
   venue: "eLife"
   open-access: true
   featured: false
+  citations: 95
+  cited-by: "https://openalex.org/works?filter=cites:W3048715833"
 - title: "Using a real-world network to model localized COVID-19 control strategies"
   path: "https://doi.org/10.1038/s41591-020-1036-8"
   authors: "Firth, Hellewell, Klepac, ... Abbott"
@@ -779,6 +949,8 @@
   venue: "Nature Medicine"
   open-access: true
   featured: false
+  citations: 303
+  cited-by: "https://openalex.org/works?filter=cites:W3048238828"
 - title: "Routine childhood immunisation during the COVID-19 pandemic in Africa: a benefit–risk analysis of health benefits versus excess risk of SARS-CoV-2 infection"
   path: "https://doi.org/10.1016/s2214-109x(20)30308-9"
   authors: "Abbas, Procter, Zandvoort, ... Abbott"
@@ -788,6 +960,8 @@
   venue: "The Lancet Global Health"
   open-access: true
   featured: false
+  citations: 422
+  cited-by: "https://openalex.org/works?filter=cites:W3042434201"
 - title: "Age-dependent effects in the transmission and control of COVID-19 epidemics"
   path: "https://doi.org/10.1038/s41591-020-0962-9"
   authors: "Davies, Klepac, Liu, ... Abbott"
@@ -797,6 +971,8 @@
   venue: "Nature Medicine"
   open-access: true
   featured: false
+  citations: 1936
+  cited-by: "https://openalex.org/works?filter=cites:W3034304416"
 - title: "Effectiveness of isolation, testing, contact tracing, and physical distancing on reducing transmission of SARS-CoV-2 in different settings: a mathematical modelling study"
   path: "https://doi.org/10.1016/s1473-3099(20)30457-6"
   authors: "Kucharski, Klepac, Conlan, ... Abbott"
@@ -806,6 +982,8 @@
   venue: "The Lancet Infectious Diseases"
   open-access: true
   featured: false
+  citations: 1029
+  cited-by: "https://openalex.org/works?filter=cites:W3035693076"
 - title: "Global, regional, and national estimates of the population at increased risk of severe COVID-19 due to underlying health conditions in 2020: a modelling study"
   path: "https://doi.org/10.1016/s2214-109x(20)30264-3"
   authors: "Clark, Jit, Warren‐Gash, ... Abbott"
@@ -815,6 +993,8 @@
   venue: "The Lancet Global Health"
   open-access: true
   featured: false
+  citations: 1404
+  cited-by: "https://openalex.org/works?filter=cites:W3034823740"
 - title: "Effects of non-pharmaceutical interventions on COVID-19 cases, deaths, and demand for hospital services in the UK: a modelling study"
   path: "https://doi.org/10.1016/s2468-2667(20)30133-x"
   authors: "Davies, Kucharski, Eggo, ... Abbott"
@@ -824,6 +1004,8 @@
   venue: "The Lancet Public Health"
   open-access: true
   featured: false
+  citations: 950
+  cited-by: "https://openalex.org/works?filter=cites:W3032725243"
 - title: "Estimating the time-varying reproduction number of SARS-CoV-2 using national and subnational case counts"
   path: "https://doi.org/10.12688/wellcomeopenres.16006.2"
   authors: "Abbott, Hellewell, Thompson, et al."
@@ -833,6 +1015,8 @@
   venue: "Wellcome Open Research"
   open-access: true
   featured: true
+  citations: 384
+  cited-by: "https://openalex.org/works?filter=cites:W3031202235"
 - title: "Estimating number of cases and spread of coronavirus disease (COVID-19) using critical care admissions, United Kingdom, February to March 2020"
   path: "https://doi.org/10.2807/1560-7917.es.2020.25.18.2000632"
   authors: "Jit, Jombart, Nightingale, ... Abbott"
@@ -842,6 +1026,8 @@
   venue: "Eurosurveillance"
   open-access: true
   featured: false
+  citations: 41
+  cited-by: "https://openalex.org/works?filter=cites:W3020875479"
 - title: "Inferring the number of COVID-19 cases from recently reported deaths"
   path: "https://doi.org/10.12688/wellcomeopenres.15786.1"
   authors: "Jombart, Zandvoort, Russell, ... Abbott"
@@ -851,6 +1037,8 @@
   venue: "Wellcome Open Research"
   open-access: true
   featured: false
+  citations: 40
+  cited-by: "https://openalex.org/works?filter=cites:W3018970359"
 - title: "Estimating the overdispersion in COVID-19 transmission using outbreak sizes outside China"
   path: "https://doi.org/10.12688/wellcomeopenres.15842.3"
   authors: "Endo, Abbott, Kucharski, Funk"
@@ -860,6 +1048,8 @@
   venue: "Wellcome Open Research"
   open-access: true
   featured: false
+  citations: 688
+  cited-by: "https://openalex.org/works?filter=cites:W3015538318"
 - title: "Adoption and impact of non-pharmaceutical interventions for COVID-19"
   path: "https://doi.org/10.12688/wellcomeopenres.15808.1"
   authors: "Imai, Gaythorpe, Abbott, et al."
@@ -869,6 +1059,8 @@
   venue: "Wellcome Open Research"
   open-access: true
   featured: false
+  citations: 153
+  cited-by: "https://openalex.org/works?filter=cites:W3015158199"
 - title: "Estimating the infection and case fatality ratio for coronavirus disease (COVID-19) using age-adjusted data from the outbreak on the Diamond Princess cruise ship, February 2020"
   path: "https://doi.org/10.2807/1560-7917.es.2020.25.12.2000256"
   authors: "Russell, Hellewell, Jarvis, ... Abbott"
@@ -878,6 +1070,8 @@
   venue: "Eurosurveillance"
   open-access: true
   featured: false
+  citations: 499
+  cited-by: "https://openalex.org/works?filter=cites:W3012883349"
 - title: "The effect of control strategies to reduce social mixing on outcomes of the COVID-19 epidemic in Wuhan, China: a modelling study"
   path: "https://doi.org/10.1016/s2468-2667(20)30073-6"
   authors: "Prem, Liu, Russell, ... Abbott"
@@ -887,6 +1081,8 @@
   venue: "The Lancet Public Health"
   open-access: true
   featured: false
+  citations: 2358
+  cited-by: "https://openalex.org/works?filter=cites:W3012789146"
 - title: "Early dynamics of transmission and control of COVID-19: a mathematical modelling study"
   path: "https://doi.org/10.1016/s1473-3099(20)30144-4"
   authors: "Kucharski, Russell, Diamond, ... Abbott"
@@ -896,6 +1092,8 @@
   venue: "The Lancet Infectious Diseases"
   open-access: true
   featured: false
+  citations: 2964
+  cited-by: "https://openalex.org/works?filter=cites:W3009468976"
 - title: "Feasibility of controlling COVID-19 outbreaks by isolation of cases and contacts"
   path: "https://doi.org/10.1016/s2214-109x(20)30074-7"
   authors: "Hellewell, Abbott, Gimma, et al."
@@ -905,6 +1103,8 @@
   venue: "The Lancet Global Health"
   open-access: true
   featured: false
+  citations: 2829
+  cited-by: "https://openalex.org/works?filter=cites:W3008294222"
 - title: "The transmissibility of novel Coronavirus in the early stages of the 2019-20 outbreak in Wuhan: Exploring initial point-source exposure sizes and durations using scenario analysis"
   path: "https://doi.org/10.12688/wellcomeopenres.15718.1"
   authors: "Abbott, Hellewell, Munday, et al."
@@ -914,6 +1114,8 @@
   venue: "Wellcome Open Research"
   open-access: true
   featured: false
+  citations: 75
+  cited-by: "https://openalex.org/works?filter=cites:W3004313240"
 - title: "Estimating the effect of the 2005 change in BCG policy in England: a retrospective cohort study, 2000 to 2015"
   path: "https://doi.org/10.2807/1560-7917.es.2019.24.49.1900220"
   authors: "Abbott, Christensen, Welton, Brooks‐Pollock"
@@ -923,6 +1125,8 @@
   venue: "Eurosurveillance"
   open-access: true
   featured: false
+  citations: 4
+  cited-by: "https://openalex.org/works?filter=cites:W2991734516"
 - title: "Exploring the effects of BCG vaccination in patients diagnosed with tuberculosis: Observational study using the Enhanced Tuberculosis Surveillance system"
   path: "https://doi.org/10.1016/j.vaccine.2019.06.056"
   authors: "Abbott, Christensen, Lalor, et al."
@@ -932,6 +1136,8 @@
   venue: "Vaccine"
   open-access: true
   featured: false
+  citations: 13
+  cited-by: "https://openalex.org/works?filter=cites:W2956851537"
 - title: "getTBinR: an R package for accessing and summarising the World Health Organisation Tuberculosis data"
   path: "https://doi.org/10.21105/joss.01260"
   authors: "Abbott"
@@ -941,6 +1147,8 @@
   venue: "The Journal of Open Source Software"
   open-access: true
   featured: false
+  citations: 2
+  cited-by: "https://openalex.org/works?filter=cites:W2915085648"
 - title: "Incarceration history and risk of HIV and hepatitis C virus acquisition among people who inject drugs: a systematic review and meta-analysis"
   path: "https://doi.org/10.1016/s1473-3099(18)30469-9"
   authors: "Stone, Fraser, Lim, ... Abbott"
@@ -950,6 +1158,8 @@
   venue: "The Lancet Infectious Diseases"
   open-access: true
   featured: false
+  citations: 260
+  cited-by: "https://openalex.org/works?filter=cites:W2884203623"
 - title: "A systematic review and meta-analysis on the incubation period of Campylobacteriosis"
   path: "https://doi.org/10.1017/s0950268817001303"
   authors: "Awofisayo-Okuyelu, Hall, Adak, ... Abbott"
@@ -959,3 +1169,5 @@
   venue: "Epidemiology and Infection"
   open-access: true
   featured: false
+  citations: 34
+  cited-by: "https://openalex.org/works?filter=cites:W2624850885"
