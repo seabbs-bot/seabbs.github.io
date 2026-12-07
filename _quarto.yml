@@ -44,6 +44,9 @@ website:
       - icon: github
         href: https://github.com/seabbs
         aria-label: GitHub
+      - icon: bluesky
+        href: https://bsky.app/profile/seabbs.bsky.social
+        aria-label: Bluesky
       - icon: envelope
         href: mailto:contact@samabbott.co.uk
         aria-label: Email

@@ -67,12 +67,22 @@ $font-size-root: 18px;
 .hero .lede {
   font-size: 1.2rem;
 }
+// Photo beside the intro, centred on it.
+.hero-text {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+}
+.hero-text .lede { margin: 0; }
 .hero img.portrait {
-  width: 120px;
-  height: 120px;
+  width: 140px;
+  height: 140px;
   border-radius: 50%;
   object-fit: cover;
-  margin-bottom: 1rem;
+}
+@media (max-width: 600px) {
+  .hero-text { grid-template-columns: 1fr; }
 }
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; }
