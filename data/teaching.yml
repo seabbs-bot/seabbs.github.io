@@ -5,7 +5,7 @@
 - kind: course
   title: Nowcasting infectious disease dynamics
   path: https://nfidd.github.io/sismid-nowcasting/
-  kicker: SISMID · 2025 and 2026
+  kicker: SISMID · 2025 and 2026 · Co-organiser
   description: Two and a half days on delays, Rt estimation and nowcasting, from the Summer Institute in Statistics and Modeling in Infectious Diseases.
   links:
     - text: Code
@@ -13,7 +13,7 @@
 - kind: course
   title: Forecasting infectious disease dynamics
   path: https://nfidd.github.io/sismid-forecasting/
-  kicker: SISMID · 2025 and 2026
+  kicker: SISMID · 2025 and 2026 · Co-organiser
   description: Two and a half days on forecasting, evaluation and ensembles. Until 2026 this and the nowcasting course were one.
   links:
     - text: 2025 course
@@ -23,7 +23,7 @@
 - kind: course
   title: Nowcasting and forecasting infectious disease dynamics
   path: https://nfidd.github.io/nfidd/
-  kicker: ESPIDAM
+  kicker: ESPIDAM · Co-organiser
   description: The main nfidd course, first taught at ESPIDAM. It is written so that people can work through it on their own.
   links:
     - text: All nfidd courses
@@ -33,7 +33,7 @@
 - kind: course
   title: Model fitting and inference for infectious disease dynamics
   path: https://www.lshtm.ac.uk/study/courses/short-courses/model-fitting-inference-infectious-disease-dynamics
-  kicker: LSHTM short course
+  kicker: LSHTM short course · Co-organiser
   description: Fitting models to outbreak data, from likelihoods to MCMC, at the London School of Hygiene and Tropical Medicine.
 - kind: workshop
   title: What is a forecast, and is it any good?
