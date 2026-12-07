@@ -497,3 +497,8 @@ main h2::after {
   color: rgba($ink, 0.6);
   margin-top: 0.3rem;
 }
+
+// Bars in the papers chart link to their year.
+.pub-chart a { cursor: pointer; }
+.pub-chart a:hover rect { opacity: 0.8; }
+.pub-year { scroll-margin-top: 5rem; }
