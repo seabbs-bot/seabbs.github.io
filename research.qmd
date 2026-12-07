@@ -22,7 +22,7 @@ Recent themes include:
 
 - **Real-time outbreak analysis.**
   Analysis during outbreaks to support public health decisions.
-  This includes reports for government advisory groups such as SAGE and SPI-M-O, real-time estimates, and forecast and nowcast hub submissions ([reports](research.html?type=report), [analyses](analyses.qmd)).
+  This includes reports for government advisory groups such as SAGE and SPI-M-O, real-time estimates and forecast and nowcast hub submissions ([reports](research.html?type=report), [analyses](analyses.qmd)).
 - **Delays.**
   Most real-time estimates depend on a delay, such as an incubation period or a reporting delay.
   These are easy to get wrong because of censoring and truncation, and the errors carry through ([primarycensored](https://primarycensored.epinowcast.org/), [epidist](https://epidist.epinowcast.org/), [CensoredDistributions.jl](https://censoreddistributions.epiaware.org/), [chronodist](https://samabbott.co.uk/chronodist/)).
