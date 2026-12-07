@@ -1,0 +1,18 @@
+# Hand-written settings for the publication list on research.qmd.
+#
+# The list comes from OpenAlex (author A5083613572, linked to my ORCID).
+# exclude:  DOIs OpenAlex has wrongly linked to me, or that I do not
+#           want listed (lower case, without https://doi.org/)
+# featured: DOIs to highlight at the top of the list
+
+exclude:
+  # A cardiology trial by a different Sam Abbott.
+  - 10.1016/s0140-6736(20)30930-2
+
+featured:
+  - 10.1371/journal.pcbi.1012520
+  - 10.12688/wellcomeopenres.25027.2
+  - 10.12688/wellcomeopenres.16006.2
+  - 10.1371/journal.pcbi.1011394
+  - 10.1371/journal.pcbi.1012021
+  - 10.1371/journal.pcbi.1011393

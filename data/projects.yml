@@ -1,0 +1,74 @@
+# Current projects shown on research.qmd. Keep to the things I am
+# actually spending time on and drop them when they stop.
+#
+# title, path (main link), kicker (short label), description,
+# accent (teal, slate or brick), links (list of text and href)
+
+- title: Agents in infectious disease modelling
+  path: talks.html
+  kicker: Methods for doing research
+  accent: brick
+  description: Most of my work is now done with coding agents. I am trying to work out what this changes about how we build and check models, what it makes possible, and what it breaks.
+  links:
+    - text: How I am LLM
+      href: https://samabbott.co.uk/MunsterHowILLM/
+    - text: EpiAwareAgents
+      href: https://github.com/EpiAware/EpiAwareAgents
+- title: chronodist
+  path: https://samabbott.co.uk/chronodist/
+  kicker: Delays
+  accent: teal
+  description: A port of Imperial's chronofix as an extension of epidist. It adds the ideas we talked about with its authors but no one had capacity to try, built over a few weekends with agents.
+  links:
+    - text: Code
+      href: https://github.com/seabbs/chronodist
+- title: Bundibugyo virus forecasting hub
+  path: https://samabbott.co.uk/bdbv-hub-modelling/
+  kicker: Outbreak response
+  accent: brick
+  description: Nowcasts and forecasts for the BDBV hub. A renewal model ported into PyRenew, delays from epinowcast, a Python port of baselinenowcast as the baseline, and a fine-tuned time series foundation model.
+  links:
+    - text: Code
+      href: https://github.com/seabbs/bdbv-hub-modelling
+- title: EpiAware
+  path: https://epiaware.org
+  kicker: Composable models
+  accent: slate
+  description: Small Julia packages that combine into infectious disease models, so we can spend time on the question rather than writing the same renewal process again.
+  links:
+    - text: Packages
+      href: software.html?org=EpiAware
+    - text: EpiSewer.jl
+      href: https://samabbott.co.uk/EpiSewer.jl/
+- title: A workflow for infectious disease modelling
+  path: https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/
+  kicker: Paper in progress
+  accent: slate
+  description: What the Bayesian workflow looks like when the data are messy, the questions keep changing and there is an outbreak on.
+  links:
+    - text: Read the draft
+      href: https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/paper.pdf
+- title: Baseline nowcasting
+  path: https://baselinenowcast.epinowcast.org/
+  kicker: Nowcasting
+  accent: teal
+  description: Simple, fast nowcasts to use on their own or to check whether a more complex model is earning its keep. Now being evaluated on US respiratory data.
+  links:
+    - text: US evaluation
+      href: https://github.com/epinowcast/baselinenowcast-us-paper
+- title: EpidemicDates
+  path: https://samabbott.co.uk/EpidemicDates/
+  kicker: Delays
+  accent: teal
+  description: What happens if you impute missing onset dates without accounting for the epidemic that generated them? Mostly bad things.
+  links:
+    - text: Code
+      href: https://github.com/seabbs/EpidemicDates
+- title: Nowcasting and forecasting course
+  path: https://nfidd.github.io/nfidd/
+  kicker: Teaching
+  accent: slate
+  description: Course materials on delays, nowcasting, forecasting and evaluation, written so that people can run them on their own.
+  links:
+    - text: Code
+      href: https://github.com/nfidd/nfidd

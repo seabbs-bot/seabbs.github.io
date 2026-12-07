@@ -1,0 +1,36 @@
+<%
+// Plain cards for small hand-written lists (projects, organisations).
+// Fields: title, path, description, kicker, accent (teal, slate, brick),
+// logo, links (list of {text, href}).
+%>
+
+```{=html}
+<div class="card-grid wide">
+<% for (const card of items) { %>
+  <article class="x-card accent-<%- card.accent || "teal" %>">
+<% if (card.logo) { %>
+    <div class="pkg-head">
+      <img class="pkg-logo" src="<%- card.logo %>" alt="<%- card.title %>" loading="lazy">
+      <div>
+        <h3><a href="<%- card.path %>"><%- card.title %></a></h3>
+<% if (card.kicker) { %>
+        <div class="card-meta"><%- card.kicker %></div>
+<% } %>
+      </div>
+    </div>
+<% } else { %>
+<% if (card.kicker) { %>
+    <div class="card-meta"><%- card.kicker %></div>
+<% } %>
+    <h3><a href="<%- card.path %>"><%- card.title %></a></h3>
+<% } %>
+    <p class="desc"><%- card.description %></p>
+<% if (card.links) { %>
+    <p class="card-links">
+      <%= card.links.map((l) => `<a href="${l.href}">${l.text}</a>`).join(" · ") %>
+    </p>
+<% } %>
+  </article>
+<% } %>
+</div>
+```

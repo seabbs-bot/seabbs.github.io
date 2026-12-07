@@ -1,0 +1,82 @@
+<%
+// Packages from data/software.yml, most starred first.
+const orgs = ["epinowcast", "EpiAware", "epiforecasts", "US CDC", "nfidd", "Personal", "Other"];
+const statuses = ["experimental", "maturing", "stable", "inactive"];
+const packages = items;
+const usedOrgs = orgs.filter((o) => packages.some((p) => p.org === o));
+const languages = [...new Set(packages.map((p) => p.language).filter(Boolean))].sort();
+const usedStatuses = statuses.filter((s) => packages.some((p) => p.status === s));
+const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const short = (d) => {
+  if (!d) return "";
+  const [y, m] = String(d).slice(0, 10).split("-").map(Number);
+  return `${months[m - 1]} ${y}`;
+};
+%>
+
+```{=html}
+<div class="filter-wrap" data-filter-noun="package">
+<div class="filter-controls">
+  <input type="search" class="filter-search" placeholder="Search packages" aria-label="Search packages">
+  <div class="filter-buttons" role="group" aria-label="Filter by organisation" data-filter-key="org" data-filter-param="org">
+    <button type="button" class="filter-btn is-active" data-value="all">All</button>
+<% for (const org of usedOrgs) { %>
+    <button type="button" class="filter-btn" data-value="<%- org %>"><%- org %></button>
+<% } %>
+  </div>
+  <div class="filter-buttons" role="group" aria-label="Filter by language" data-filter-key="language" data-filter-param="language">
+    <button type="button" class="filter-btn is-active" data-value="all">Any language</button>
+<% for (const lang of languages) { %>
+    <button type="button" class="filter-btn" data-value="<%- lang %>"><%- lang %></button>
+<% } %>
+  </div>
+  <div class="filter-buttons" role="group" aria-label="Filter by status" data-filter-key="status">
+    <button type="button" class="filter-btn is-active" data-value="all">Any status</button>
+<% for (const status of usedStatuses) { %>
+    <button type="button" class="filter-btn" data-value="<%- status %>"><%- status %></button>
+<% } %>
+  </div>
+</div>
+<p class="filter-count" role="status" aria-live="polite"></p>
+
+<div class="card-grid">
+<% for (const pkg of packages) { %>
+  <article class="x-card filter-item" id="pkg-<%- slug(pkg.title) %>" data-org="<%- pkg.org %>" data-language="<%- pkg.language || "" %>" data-status="<%- pkg.status || "" %>">
+    <div class="pkg-head">
+<% if (pkg.logo) { %>
+      <img class="pkg-logo" src="<%- pkg.logo %>" alt="<%- pkg.title %>" loading="lazy">
+<% } else { %>
+      <span class="pkg-logo blank"><%- pkg.title.charAt(0).toUpperCase() %></span>
+<% } %>
+      <div>
+        <h3><a href="<%- pkg.path %>"><%- pkg.title %></a></h3>
+        <div class="card-meta">
+          <span><%- pkg.org %></span>
+<% if (pkg.stars) { %>
+          <span title="GitHub stars">★ <%- pkg.stars %></span>
+<% } %>
+        </div>
+      </div>
+    </div>
+    <div class="showcase-tags">
+<% if (pkg.language) { %>
+      <span class="tag lang-<%- pkg.language %>"><%- pkg.language %></span>
+<% } %>
+<% if (pkg.status) { %>
+      <span class="status-pill status-<%- pkg.status %>"><%- pkg.status %></span>
+<% } %>
+    </div>
+    <p class="desc"><%- pkg.description || "" %></p>
+    <p class="card-links">
+<% if (pkg.version) { %>
+      <%- pkg.version %> · <%- short(pkg.released) %> ·
+<% } %>
+      <a href="https://github.com/<%- pkg.repo %>">Source</a>
+    </p>
+  </article>
+<% } %>
+</div>
+<p class="filter-empty" hidden>No packages match those filters.</p>
+</div>
+```

@@ -1,0 +1,17 @@
+---
+title: "Talks"
+description: "Slides from talks, seminars and workshops."
+page-layout: full
+include-after-body: _includes/filter.html
+listing:
+  id: talks
+  contents: data/talks.yml
+  template: _templates/talks.ejs
+  sort: false
+---
+
+Most of my recent talks have their own site with the slides, abstract and code.
+Older slides are in my [presentations repository](https://github.com/seabbs/presentations).
+
+::: {#talks}
+:::

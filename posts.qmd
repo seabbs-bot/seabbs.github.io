@@ -1,0 +1,12 @@
+---
+title: "Posts"
+description: "Occasional longer writing."
+listing:
+  contents: "posts/*/index.qmd"
+  sort: "date desc"
+  type: default
+  categories: false
+  date-format: "D MMMM YYYY"
+  fields: [date, title, description, image]
+  feed: true
+---

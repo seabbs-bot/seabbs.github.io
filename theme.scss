@@ -1,0 +1,421 @@
+/*-- scss:defaults --*/
+
+// Colours shared with my slide decks.
+$teal: #1f6f8b;
+$slate: #4a5899;
+$brick: #b5432f;
+$ink: #1d2733;
+$paper: #fbfaf7;
+$line: #e4e1d8;
+
+$primary: $teal;
+$secondary: $slate;
+$body-bg: $paper;
+$body-color: $ink;
+$link-color: $teal;
+$border-color: $line;
+
+$navbar-bg: $paper;
+$navbar-fg: $ink;
+$navbar-hl: $brick;
+$footer-bg: $paper;
+
+$font-family-sans-serif: "Alata", system-ui, -apple-system, sans-serif;
+$font-family-serif: "Cardo", Georgia, serif;
+$font-family-base: $font-family-serif;
+$headings-font-family: $font-family-sans-serif;
+$headings-font-weight: 400;
+$font-size-root: 18px;
+
+/*-- scss:rules --*/
+
+@import url("https://fonts.googleapis.com/css2?family=Alata&family=Cardo:ital,wght@0,400;0,700;1,400&display=swap");
+
+.navbar {
+  border-bottom: 1px solid $line;
+  font-family: $font-family-sans-serif;
+}
+.navbar-brand img {
+  border-radius: 50%;
+}
+
+// Small sans text for labels, meta and controls.
+.sans,
+.tag,
+.status-pill,
+.filter-btn,
+.filter-search,
+.filter-count,
+.stat,
+.card-meta,
+.showcase-tags,
+.year-label,
+.listing-date,
+.listing-categories {
+  font-family: $font-family-sans-serif;
+}
+
+// Page hero ----------------------------------------------------------------
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2rem;
+  align-items: center;
+  margin: 1rem 0 2.5rem;
+}
+.hero h1 {
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  line-height: 1.05;
+  margin: 0 0 0.75rem;
+}
+.hero .lede {
+  font-size: 1.25rem;
+  max-width: 38rem;
+}
+.hero img.portrait {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 6px solid #fff;
+  box-shadow: 0 0 0 2px $teal;
+}
+@media (max-width: 700px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero img.portrait { width: 120px; height: 120px; }
+}
+
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.link-row a {
+  font-family: $font-family-sans-serif;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid $line;
+  border-radius: 999px;
+  text-decoration: none;
+  color: $ink;
+  background: #fff;
+}
+.link-row a:hover {
+  border-color: $teal;
+  color: $teal;
+}
+
+.section-kicker {
+  font-family: $font-family-sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.8rem;
+  color: $brick;
+  margin-bottom: 0.25rem;
+}
+
+// Stats strip and chart on the research page ---------------------------------
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.stat {
+  background: #fff;
+  border: 1px solid $line;
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+}
+.stat .num {
+  display: block;
+  font-size: 2rem;
+  line-height: 1.1;
+  color: $teal;
+}
+.stat .lab {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+.pub-chart {
+  width: 100%;
+  height: auto;
+  margin: 0.5rem 0 0.25rem;
+}
+.pub-chart text {
+  font-family: $font-family-sans-serif;
+  font-size: 11px;
+  fill: $ink;
+  opacity: 0.75;
+}
+.chart-key {
+  font-family: $font-family-sans-serif;
+  font-size: 0.8rem;
+  display: flex;
+  gap: 1rem;
+  opacity: 0.85;
+}
+.chart-key span::before {
+  content: "";
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 2px;
+  margin-right: 0.35em;
+  vertical-align: -0.05em;
+  background: var(--key);
+}
+
+// Cards -----------------------------------------------------------------------
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+  margin: 1rem 0 2rem;
+}
+.card-grid.wide {
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+}
+.x-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  background: #fff;
+  border: 1px solid $line;
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+  position: relative;
+  transition: transform 0.15s ease, box-shadow 0.15s ease,
+    border-color 0.15s ease;
+  scroll-margin-top: 5rem;
+}
+.x-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(29, 39, 51, 0.08);
+  border-color: rgba($teal, 0.5);
+}
+.x-card[hidden] { display: none; }
+.x-card p { margin: 0; }
+.x-card h3 {
+  font-size: 1.15rem;
+  line-height: 1.25;
+  margin: 0 !important;
+}
+.x-card h3 a {
+  color: $ink;
+  text-decoration: none;
+}
+.x-card h3 a::after {
+  // Make the whole card clickable.
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.x-card .card-meta a,
+.x-card .card-links a {
+  position: relative;
+  z-index: 1;
+}
+.x-card .desc { font-size: 0.98rem; }
+.card-meta {
+  font-size: 0.8rem;
+  opacity: 0.8;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  align-items: center;
+}
+.card-links {
+  margin-top: auto !important;
+  font-family: $font-family-sans-serif;
+  font-size: 0.8rem;
+}
+.accent-teal { border-top: 4px solid $teal; }
+.accent-slate { border-top: 4px solid $slate; }
+.accent-brick { border-top: 4px solid $brick; }
+
+// Talk thumbnails.
+.thumb {
+  margin: -1rem -1.15rem 0.35rem;
+  aspect-ratio: 16 / 9;
+  border-radius: 13px 13px 0 0;
+  overflow: hidden;
+  background: linear-gradient(135deg, $teal, $slate);
+  display: flex;
+  align-items: flex-end;
+}
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.thumb .thumb-title {
+  color: #fff;
+  font-family: $font-family-sans-serif;
+  font-size: 1.3rem;
+  line-height: 1.15;
+  padding: 0.9rem 1rem;
+}
+.thumb.archive {
+  background: linear-gradient(135deg, #6f7f8c, $slate);
+}
+.thumb.archive .thumb-title { font-size: 1.05rem; }
+
+// Software logos.
+.pkg-head {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+}
+.pkg-logo {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  flex: none;
+}
+.pkg-logo.blank {
+  border-radius: 12px;
+  background: rgba($teal, 0.12);
+  color: $teal;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: $font-family-sans-serif;
+  font-size: 1.3rem;
+}
+
+// Tags and pills.
+.tag,
+.status-pill {
+  display: inline-block;
+  padding: 0.05rem 0.55rem;
+  border: 1px solid $line;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+.tag-preprint { color: $brick; border-color: rgba($brick, 0.4); }
+.tag-paper { color: $teal; border-color: rgba($teal, 0.4); }
+.tag-workshop { color: $slate; border-color: rgba($slate, 0.4); }
+.lang-R { color: #276dc3; border-color: rgba(39, 109, 195, 0.4); }
+.lang-Julia { color: #9558b2; border-color: rgba(149, 88, 178, 0.4); }
+.lang-Python { color: #3572a5; border-color: rgba(53, 114, 165, 0.4); }
+.status-experimental {
+  color: #b45309;
+  background: rgba(217, 119, 6, 0.1);
+  border-color: rgba(217, 119, 6, 0.35);
+}
+.status-maturing {
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.1);
+  border-color: rgba(37, 99, 235, 0.35);
+}
+.status-stable {
+  color: #15803d;
+  background: rgba(22, 163, 74, 0.1);
+  border-color: rgba(22, 163, 74, 0.35);
+}
+.status-inactive {
+  color: #6b7280;
+  background: rgba(107, 114, 128, 0.1);
+}
+
+// Filters ---------------------------------------------------------------------
+
+.filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: center;
+  margin: 1.25rem 0 0.5rem;
+}
+.filter-search {
+  flex: 1 1 240px;
+  min-width: 200px;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid $line;
+  border-radius: 999px;
+  background: #fff;
+  color: inherit;
+  font-size: 0.9rem;
+}
+.filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.filter-btn {
+  padding: 0.25rem 0.8rem;
+  border: 1px solid $line;
+  border-radius: 999px;
+  background: #fff;
+  color: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.filter-btn:hover { border-color: $teal; }
+.filter-btn.is-active {
+  background: $teal;
+  border-color: $teal;
+  color: #fff;
+}
+.filter-count,
+.filter-empty {
+  font-size: 0.8rem;
+  opacity: 0.7;
+  margin: 0 0 1rem;
+}
+
+// Publication list ------------------------------------------------------------
+
+.pub-list { margin: 1rem 0 2rem; }
+.pub-year {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 1rem;
+  border-top: 1px solid $line;
+  padding-top: 0.75rem;
+  margin-top: 0.75rem;
+}
+.pub-year[hidden] { display: none; }
+.year-label {
+  font-size: 1.4rem;
+  color: $teal;
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+}
+.pub {
+  padding: 0.35rem 0 0.75rem;
+}
+.pub[hidden] { display: none; }
+.pub a.pub-title {
+  color: $ink;
+  font-weight: 700;
+  text-decoration: none;
+}
+.pub a.pub-title:hover { color: $teal; }
+.pub .pub-meta {
+  font-family: $font-family-sans-serif;
+  font-size: 0.78rem;
+  opacity: 0.8;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.7rem;
+  align-items: center;
+  margin-top: 0.15rem;
+}
+.cites {
+  color: $brick;
+}
+@media (max-width: 600px) {
+  .pub-year { grid-template-columns: 1fr; gap: 0.25rem; }
+  .year-label { position: static; }
+}
+
+// Posts listing on the home page.
+.quarto-listing-default .listing-title { font-family: $font-family-sans-serif; }

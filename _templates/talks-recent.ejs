@@ -1,0 +1,33 @@
+<%
+// The three most recent talks, for the home page.
+const talks = [...items]
+  .sort((a, b) => String(b.day).localeCompare(String(a.day)))
+  .slice(0, 3);
+const months = ["January", "February", "March", "April", "May", "June", "July",
+  "August", "September", "October", "November", "December"];
+const when = (d) => {
+  const [y, m, day] = String(d).slice(0, 10).split("-").map(Number);
+  return day === 1 ? `${months[m - 1]} ${y}` : `${day} ${months[m - 1]} ${y}`;
+};
+%>
+
+```{=html}
+<div class="card-grid">
+<% for (const talk of talks) { %>
+  <article class="x-card">
+    <div class="thumb">
+<% if (talk.image) { %>
+      <img src="<%- talk.image %>" alt="" loading="lazy">
+<% } else { %>
+      <span class="thumb-title"><%- talk.title %></span>
+<% } %>
+    </div>
+    <div class="card-meta"><span><%- when(talk.day) %></span></div>
+    <h3><a href="<%- talk.path %>"><%- talk.title %></a></h3>
+<% if (talk.venue) { %>
+    <p class="card-meta"><%- talk.venue %></p>
+<% } %>
+  </article>
+<% } %>
+</div>
+```

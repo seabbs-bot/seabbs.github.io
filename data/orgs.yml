@@ -1,0 +1,26 @@
+# Where I work, shown on index.qmd and research.qmd.
+
+- title: LSHTM
+  path: https://cmmid.github.io
+  kicker: Assistant professor
+  logo: https://github.com/lshtm.png
+  accent: teal
+  description: I work at the London School of Hygiene and Tropical Medicine in the Centre for Mathematical Modelling of Infectious Diseases, with Sebastian Funk.
+- title: epiforecasts
+  path: https://epiforecasts.io
+  kicker: Our research group
+  logo: https://github.com/epiforecasts.png
+  accent: teal
+  description: The group's home on GitHub. Real-time analyses, forecasts and the tools behind them, like EpiNow2 and scoringutils.
+- title: epinowcast
+  path: https://www.epinowcast.org
+  kicker: Community
+  logo: https://github.com/epinowcast.png
+  accent: brick
+  description: A community building tools for real-time analysis of infectious disease data, and checking whether they work. Monthly seminars and a forum.
+- title: EpiAware
+  path: https://epiaware.org
+  kicker: Community
+  logo: https://github.com/EpiAware.png
+  accent: slate
+  description: Composable infectious disease modelling in Julia. Lots of small packages, mostly built and maintained with agents.

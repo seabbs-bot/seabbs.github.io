@@ -1,0 +1,139 @@
+# Hand-written additions to the talks page.
+#
+# Talks with their own repo need nothing here.
+# Tag the repo with the `talk` topic and scripts/fetch-data.py reads the
+# title, description, date and preview image from its deployed page.
+#
+# repos:     talk repos to include that do not have the `talk` topic,
+#            e.g. ones in an organisation.
+# overrides: fields to replace for a talk repo, keyed by `repo`.
+# talks:     talks without their own repo, e.g. older PDF slides.
+#   title, path, date (YYYY-MM-DD, or the first of the month when unsure),
+#   venue, description, kind (talk, workshop or seminar),
+#   recording (optional link).
+
+repos:
+  - seabbs/MunsterHowILLM
+  - seabbs/HPRUNetworkAgentsandIDM
+  - seabbs/AIandIDVUB
+  - seabbs/JuliaCon2026
+  - seabbs/how-I-llm
+  - seabbs/how-to-serial-interval
+  - seabbs/cste-forecasting-workshop
+
+overrides:
+  - repo: seabbs/how-I-llm
+    description: Coding agents in a research workflow.
+  - repo: seabbs/how-to-serial-interval
+    venue: Lorentz Center workshop on survival analysis and infectious disease modelling, Leiden
+  - repo: seabbs/HPRUNetworkAgentsandIDM
+    venue: HPRU network launch event
+  - repo: seabbs/MunsterHowILLM
+    venue: IESM and IMMIDD, University of Münster
+    date: 2026-12-07
+  - repo: seabbs/AIandIDVUB
+    venue: Combining Infectious Disease Modelling and AI, VUB, Brussels
+    date: 2026-09-14
+  - repo: seabbs/JuliaCon2026
+    venue: JuliaCon 2026
+  - repo: seabbs/cste-forecasting-workshop
+    title: Estimating the effective reproduction number
+    kind: workshop
+    venue: CSTE forecasting workshop
+    description: An approachable introduction to estimating the effective reproduction number, for any level of comfort with writing code.
+  - repo: seabbs/what-do-we-really-know-about-bcg
+    title: What do we really know about BCG?
+    venue: UK Clinical Vaccine Network conference
+    date: 2019-06-14
+    description: What the evidence says about BCG vaccination, from my PhD work.
+
+talks:
+  - title: Why am I so late?
+    path: https://samabbott.co.uk/presentations/2024/why-am-i-so-late.pdf
+    date: 2024-01-01
+  - title: The UK COVID-19 modelling response
+    path: https://samabbott.co.uk/presentations/2023/2023-07-28-the-uk-COVID-19-modelling-response.pdf
+    date: 2023-07-28
+    venue: US CDC Center for Forecasting and Outbreak Analytics team meeting
+  - title: Real-time analysis of infectious disease
+    path: https://samabbott.co.uk/presentations/2023/mmed-2023-real-time-analysis-of-infectious-disease.pdf
+    date: 2023-06-01
+    venue: Clinic on Meaningful Modeling of Epidemiological Data
+    description: An overview of my COVID-19 research.
+  - title: My pandemic
+    path: https://samabbott.co.uk/presentations/2023/covid-reflections-my-pandemic.pdf
+    date: 2023-03-01
+    venue: COVID-19 Reflections event
+  - title: "Epinowcast: flexible hierarchical nowcasting"
+    path: https://samabbott.co.uk/presentations/2023/royal-society-epinowcast.pdf
+    date: 2023-02-01
+    venue: Royal Society meeting on forecasting infectious disease incidence for public health
+  - title: Evaluating an epidemiologically motivated surrogate model of a multi-model ensemble
+    path: https://samabbott.co.uk/presentations/2023/iisa-surrogate-ecdc-ensemble-model.pdf
+    date: 2022-12-28
+    venue: International Indian Statistical Association 2022 meeting
+    recording: https://youtu.be/58_opCa2hWQ
+  - title: Evaluating an epidemiologically motivated surrogate model of a multi-model ensemble
+    path: https://samabbott.co.uk/presentations/2022/surrogate-ensemble-forecasting-hub.pdf
+    date: 2022-11-01
+    venue: European COVID-19 Forecast Hub meeting
+  - title: Training experts to be forecasters
+    path: https://samabbott.co.uk/presentations/2022/experts-as-forecasters.pdf
+    date: 2022-08-01
+    venue: Effective Altruism lightning talks
+  - title: Evaluating a simplified forecast model in comparison to the ECDC forecasting hub ensemble
+    path: https://samabbott.co.uk/presentations/2022/epiforecasts-surrogate-ecdc-ensemble-model.pdf
+    date: 2022-06-30
+    venue: Epiforecasts group meeting
+  - title: Hierarchical nowcasting of counts with an application to COVID-19 hospitalisations in Germany
+    path: https://samabbott.co.uk/presentations/2022/nowcasting_useR.pdf
+    date: 2022-06-22
+    venue: useR! 2022
+  - title: Hierarchical nowcasting of counts with an application to COVID-19 hospitalisations in Germany
+    path: https://samabbott.co.uk/presentations/2022/nowcasting-sacema.pdf
+    date: 2022-05-15
+    venue: SACEMA, Stellenbosch
+    kind: seminar
+  - title: Real-time estimation of the effective reproduction number
+    path: https://samabbott.co.uk/presentations/2022/CNVAC-real-time-estimation-of-the-reproduction-number.pdf
+    date: 2022-04-01
+    venue: CNVAC 2022 seminar series
+    kind: seminar
+  - title: How can governments plan for the next pandemic?
+    path: https://www.samabbott.co.uk/presentations/2022/how-can-governments-prepare-for-the-next-pandemic.pdf
+    date: 2022-02-15
+    venue: LSHTM symposium on models, big data and pandemic response
+  - title: Stan, an introduction without the scary parts
+    path: https://www.samabbott.co.uk/presentations/2022/stan-an-introduction-without-the-scary-parts.pdf
+    date: 2022-02-01
+    venue: LSHTM CMMID statistical inference meeting
+    kind: seminar
+  - title: EpiNow2 for the ECDC forecasting hub
+    path: https://www.samabbott.co.uk/presentations/2021/EpiNow2-ecdc-forecasting-hub.pdf
+    date: 2021-03-01
+    venue: European COVID-19 Forecast Hub meeting
+  - title: Understanding the effectiveness of government interventions in Europe's second wave of COVID-19
+    path: https://www.samabbott.co.uk/presentations/2021/real-time-journal-club/sharma-npis/presentation.pdf
+    date: 2021-06-01
+    venue: LSHTM real-time analysis journal club
+    kind: seminar
+  - title: "CV generation in R: a useful use of time?"
+    path: https://www.samabbott.co.uk/presentations/2020/other/useR/CVinR/presentation.html
+    date: 2019-11-12
+    venue: BristolR
+  - title: "idmodelr: a library of infectious disease models and utilities"
+    path: https://www.samabbott.co.uk/presentations/2020/packages/idmodelr/satrday-cardiff/presentation.html
+    date: 2019-11-16
+    venue: satRday Cardiff 2019
+  - title: "getTBinR: accessing and summarising WHO tuberculosis data"
+    path: https://www.samabbott.co.uk/presentations/2020/packages/getTBinR/r-medicine/presentation.html
+    date: 2019-09-14
+    venue: R/Medicine, Boston
+  - title: My essential R resources
+    path: http://bit.ly/MyEssentialR
+    date: 2019-04-23
+    venue: BristolR
+  - title: Docker for data analysis
+    path: https://www.samabbott.co.uk/DockerAtFC/presentation.html
+    date: 2018-05-25
+    venue: Funding Circle
