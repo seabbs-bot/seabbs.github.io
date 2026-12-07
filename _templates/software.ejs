@@ -57,14 +57,18 @@ const span = (pkg) => {
   const to = !pkg.archived && recent(pkg.pushed) ? "now" : lastYear(pkg);
   return to === from ? `${from}` : `${from} to ${to}`;
 };
-// Package-years of maintenance: for each package, the time from the repo's
-// creation to its latest commit (or last release if archived), summed.
+// Years maintained: for each package, the time from the repo's creation to
+// its latest commit, or last release if archived.
 const endOf = (pkg) => pkg.archived ? (pkg.released || pkg.pushed) : pkg.pushed;
 const yearsActive = (pkg) => {
   if (!pkg.created || !endOf(pkg)) return 0;
   return Math.max(0, (new Date(endOf(pkg)) - new Date(pkg.created)) / (365.25 * 864e5));
 };
-const packageYears = Math.round(packages.reduce((total, p) => total + yearsActive(p), 0));
+const yearsLabel = (pkg) => {
+  const y = Math.floor(yearsActive(pkg));
+  return y < 1 ? "" : `${y} ${y === 1 ? "year" : "years"}`;
+};
+const longStanding = packages.filter((p) => yearsActive(p) >= 3).length;
 // People who committed to the packages, ranked by how many they share.
 // The dropdown lists people with at least two.
 const collabCounts = new Map();
@@ -101,8 +105,8 @@ const released = (pkg) => pkg.version ?
 <% if (summary.people) { %>
   <span title="<%- tips.people %> on any package listed here"><%- fmt(summary.people) %> people opened issues or pull requests</span>
 <% } %>
-<% if (packageYears) { %>
-  <span title="Years from each repository's creation to its latest commit, or last release if archived, summed across packages"><%- fmt(packageYears) %> package-years of maintenance</span>
+<% if (longStanding) { %>
+  <span title="Packages with three or more years from the repository's creation to its latest commit, or last release if archived"><%- longStanding %> packages maintained for 3 years or more</span>
 <% } %>
 </span></p>
 <div class="filter-controls">
@@ -168,6 +172,9 @@ const released = (pkg) => pkg.version ?
       <span><%- compact(pkg.downloads) %> downloads</span>
 <% } else if (pkg.downloaders) { %>
       <span><%- compact(pkg.downloaders) %> downloaders</span>
+<% } %>
+<% if (yearsLabel(pkg)) { %>
+      <span title="Years maintained, from the repository's creation to its latest commit"><%- yearsLabel(pkg) %></span>
 <% } %>
 <% if (pkg.people) { %>
       <span><%- compact(pkg.people) %> <%- pkg.people === 1 ? "person" : "people" %></span>
