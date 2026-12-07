@@ -29,10 +29,10 @@ listing:
   <div>
     <h1>Sam Abbott</h1>
     <p class="lede">
-      I'm an infectious disease researcher working on real-time analysis.
-      I want what we estimate during an outbreak to be useful and actionable, whatever the pathogen and however sparse the data.
-      So I build methods, check them against what actually happened, and turn the ones that work into open-source tools.
-      I do this in the open and with others.
+      I'm an infectious disease researcher.
+      I develop, evaluate and apply methods for understanding infectious disease dynamics, often in real time during outbreaks.
+      I want the results to be useful and actionable, whatever the pathogen and however sparse the data.
+      I check methods against what actually happened, turn the ones that work into open-source tools, and do this in the open and with others.
     </p>
   </div>
   <img class="portrait" src="images/party-hat.jpg" alt="Sam in a party hat">
