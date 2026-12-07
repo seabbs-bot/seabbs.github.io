@@ -73,6 +73,7 @@ function repo_stats(repo)
     out = Item(
         "stars" => val(info, "stargazers_count", 0),
         "pushed" => first(val(info, "pushed_at", ""), 10),
+        "archived" => val(info, "archived", false) == true,
         "language" => val(info, "language"),
         "github-description" => val(info, "description"))
     try
@@ -395,7 +396,6 @@ function julia_downloads!(summary, pkgs)
     isempty(jl) && return
     file = Downloads.download("https://julialang-logs.s3.amazonaws.com/" *
                               "public_outputs/current/package_requests.csv.gz")
-    from, to = "9999", "0000"
     open(`gunzip -c $file`) do io
         for line in eachline(io)
             f = split(replace(line, "\"" => ""), ",")
@@ -403,16 +403,11 @@ function julia_downloads!(summary, pkgs)
             (f[2] in ("200", "302") && f[3] == "user") || continue
             p, n = jl[f[1]], parse(Int, f[4])
             p["downloaders"] = max(val(p, "downloaders", 0), n)
-            from, to = min(from, f[10]), max(to, f[11])
         end
     end
     rm(file; force = true)
     summary["downloaders"] = sum(p -> val(p, "downloaders", 0),
         values(jl); init = 0)
-    if summary["downloaders"] > 0
-        summary["downloaders-from"] = from
-        summary["downloaders-to"] = to
-    end
 end
 
 isbot(user) = val(user, "type") == "Bot" ||

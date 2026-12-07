@@ -638,3 +638,14 @@ main h2::after {
 .pub-chart a:hover rect { opacity: 0.8; }
 .year-anchor { scroll-margin-top: 6.5rem; }
 main .pub-chart a:not(.btn):not(.anchorjs-link):not(.filter-btn) { text-decoration: none; }
+
+// Per-package counts link to their source but stay quiet until hovered.
+// Same number of classes as the main link rule, so these win.
+main a.sw-metric:not(.btn):not(.anchorjs-link):not(.filter-btn) {
+  color: inherit;
+  text-decoration: none;
+}
+main a.sw-metric:not(.btn):not(.anchorjs-link):not(.filter-btn):hover {
+  color: $brick;
+  text-decoration: underline;
+}

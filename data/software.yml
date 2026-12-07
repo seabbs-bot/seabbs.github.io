@@ -6,8 +6,6 @@
   stars: 476
   downloads: 222001
   downloaders: 481
-  downloaders-from: "2025-08-03"
-  downloaders-to: "2026-12-06"
   people: 146
 - title: "EpiNow2"
   repo: "epiforecasts/EpiNow2"
@@ -18,6 +16,7 @@
   logo: "https://raw.githubusercontent.com/epiforecasts/EpiNow2/main/man/figures/logo.png"
   stars: 140
   pushed: "2026-12-04"
+  archived: false
   version: "v1.9.0"
   released: "2026-06-17"
   org: "epiforecasts"
@@ -32,6 +31,7 @@
   logo: "https://raw.githubusercontent.com/epiforecasts/scoringutils/main/man/figures/logo.png"
   stars: 68
   pushed: "2026-12-03"
+  archived: false
   version: "v2.3.0"
   released: "2026-10-26"
   org: "epiforecasts"
@@ -46,6 +46,7 @@
   logo: "https://raw.githubusercontent.com/epinowcast/epinowcast/main/man/figures/logo.png"
   stars: 67
   pushed: "2026-12-01"
+  archived: false
   version: "v0.7.0"
   released: "2026-07-11"
   org: "epinowcast"
@@ -57,6 +58,7 @@
   description: "Subnational COVID-19 case, hospital and death data from many countries in one tidy format."
   stars: 37
   pushed: "2026-11-12"
+  archived: true
   version: "0.9.3"
   released: "2022-02-07"
   org: "epiforecasts"
@@ -70,6 +72,7 @@
   description: "Course on nowcasting and forecasting infectious disease dynamics, from delays to evaluation."
   stars: 29
   pushed: "2026-12-01"
+  archived: false
   version: "v1.3.1"
   released: "2026-06-30"
   org: "nfidd"
@@ -82,6 +85,7 @@
   description: "Do we need the renewal process to estimate the reproduction number? The research project that became ComposableTuringIDModels.jl."
   stars: 23
   pushed: "2026-10-01"
+  archived: false
   version: "v0.2.0"
   released: "2024-12-12"
   org: "US CDC"
@@ -96,6 +100,7 @@
   logo: "https://raw.githubusercontent.com/epinowcast/epidist/main/man/figures/logo.png"
   stars: 17
   pushed: "2026-12-06"
+  archived: false
   version: "v0.5.0"
   released: "2026-09-25"
   org: "epinowcast"
@@ -108,6 +113,7 @@
   description: "Access and summarise World Health Organization tuberculosis data."
   stars: 16
   pushed: "2020-06-11"
+  archived: false
   version: "v0.7.1"
   released: "2020-06-11"
   org: "Personal"
@@ -121,6 +127,7 @@
   description: "A library of infectious disease models and tools to explore them."
   stars: 16
   pushed: "2022-09-02"
+  archived: false
   version: "v0.4.0"
   released: "2022-09-02"
   org: "Personal"
@@ -136,6 +143,7 @@
   logo: "https://epiaware.org/packages/logos/censoreddistributions-jl.svg"
   stars: 15
   pushed: "2026-10-27"
+  archived: false
   version: "v0.2.22"
   released: "2026-08-03"
   org: "EpiAware"
@@ -150,6 +158,7 @@
   logo: "https://raw.githubusercontent.com/epinowcast/baselinenowcast/main/man/figures/logo.png"
   stars: 11
   pushed: "2026-12-04"
+  archived: false
   version: "v0.2.2"
   released: "2026-11-05"
   org: "epinowcast"
@@ -164,6 +173,7 @@
   logo: "https://raw.githubusercontent.com/epinowcast/primarycensored/main/man/figures/logo.png"
   stars: 9
   pushed: "2026-12-07"
+  archived: false
   version: "v1.5.2"
   released: "2026-09-10"
   org: "epinowcast"
@@ -176,6 +186,7 @@
   description: "Forecast case counts when a new variant is taking over, using a two-strain branching process."
   stars: 8
   pushed: "2026-11-12"
+  archived: true
   version: "v0.9.0"
   released: "2023-05-08"
   org: "epiforecasts"
@@ -190,6 +201,7 @@
   logo: "https://epiaware.org/packages/logos/composableturingidmodels-jl.svg"
   stars: 4
   pushed: "2026-12-07"
+  archived: false
   version: "v0.1.2"
   released: "2026-08-14"
   org: "EpiAware"
@@ -204,6 +216,7 @@
   logo: "https://raw.githubusercontent.com/epinowcast/coerceDT/main/man/figures/logo.png"
   stars: 3
   pushed: "2025-01-06"
+  archived: false
   org: "epinowcast"
   people: 2
 - title: "ReparameterisedDistributions.jl"
@@ -215,6 +228,7 @@
   logo: "https://epiaware.org/packages/logos/reparameteriseddistributions-jl.svg"
   stars: 3
   pushed: "2026-11-03"
+  archived: false
   version: "v0.3.0"
   released: "2026-08-14"
   org: "EpiAware"
@@ -229,6 +243,7 @@
   logo: "https://epiaware.org/packages/logos/epiawarepackagetools-jl.svg"
   stars: 2
   pushed: "2026-12-06"
+  archived: false
   version: "v0.5.2"
   released: "2026-12-04"
   org: "EpiAware"
@@ -241,6 +256,7 @@
   description: "A port of EpiSewer by Adrian Lison and colleagues into the ComposableTuringIDModels.jl ecosystem, for estimating transmission from wastewater."
   stars: 2
   pushed: "2026-12-07"
+  archived: false
   org: "Personal"
   status: "experimental"
   people: 2
@@ -253,6 +269,7 @@
   logo: "https://raw.githubusercontent.com/epinowcast/chronodist/main/man/figures/logo.png"
   stars: 1
   pushed: "2026-12-07"
+  archived: false
   org: "epinowcast"
   people: 2
 - title: "ComposableRecurrences.jl"
@@ -264,6 +281,7 @@
   logo: "https://epiaware.org/packages/logos/composablerecurrences-jl.svg"
   stars: 1
   pushed: "2026-12-07"
+  archived: false
   version: "v0.1.0"
   released: "2026-10-04"
   org: "EpiAware"
@@ -278,6 +296,7 @@
   logo: "https://epiaware.org/packages/logos/composeddistributions-jl.svg"
   stars: 1
   pushed: "2026-12-04"
+  archived: false
   version: "v0.1.1"
   released: "2026-08-03"
   org: "EpiAware"
@@ -292,6 +311,7 @@
   logo: "https://epiaware.org/packages/logos/convolveddistributions-jl.svg"
   stars: 1
   pushed: "2026-12-07"
+  archived: false
   version: "v0.4.2"
   released: "2026-08-13"
   org: "EpiAware"
@@ -306,6 +326,7 @@
   logo: "https://epiaware.org/packages/logos/epiawareadtools-jl.svg"
   stars: 1
   pushed: "2026-12-07"
+  archived: false
   version: "v0.2.4"
   released: "2026-11-03"
   org: "EpiAware"
@@ -320,6 +341,7 @@
   logo: "https://epiaware.org/packages/logos/lowereddistributions-jl.svg"
   stars: 1
   pushed: "2026-11-01"
+  archived: false
   version: "v0.1.0"
   released: "2026-08-09"
   org: "EpiAware"
@@ -334,6 +356,7 @@
   logo: "https://epiaware.org/packages/logos/distributionsinference-jl.svg"
   stars: 0
   pushed: "2026-12-04"
+  archived: false
   org: "EpiAware"
   downloaders: 11
   people: 2
@@ -346,6 +369,7 @@
   logo: "https://epiaware.org/packages/logos/modifieddistributions-jl.svg"
   stars: 0
   pushed: "2026-10-28"
+  archived: false
   org: "EpiAware"
   downloaders: 5
   people: 3

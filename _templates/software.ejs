@@ -3,8 +3,10 @@
 // summary row with totals across all packages.
 const summary = items.find((item) => item.kind === "summary") || {};
 const packages = items.filter((item) => item.kind !== "summary");
-const current = packages.filter((p) => p.status !== "inactive");
-const older = packages.filter((p) => p.status === "inactive");
+// Archived repos and ones untouched for two years go in a short list.
+const isOlder = (p) => p.status === "inactive" || p.archived;
+const current = packages.filter((p) => !isOlder(p));
+const older = packages.filter(isOlder);
 const orgs = ["epinowcast", "EpiAware", "epiforecasts", "US CDC", "nfidd", "Personal", "Other"];
 const statuses = ["experimental", "maturing", "stable", "inactive"];
 const meaning = {
@@ -23,17 +25,11 @@ const short = (d) => {
   const [y, m] = String(d).slice(0, 10).split("-").map(Number);
   return `${months[m - 1]} ${y}`;
 };
-const day = (d) => {
-  const [y, m, dd] = String(d).slice(0, 10).split("-").map(Number);
-  return `${dd} ${months[m - 1]} ${y}`;
-};
 const fmt = (n) => Number(n).toLocaleString("en-GB");
-const jlWindow = summary["downloaders-from"] ?
-  `between ${day(summary["downloaders-from"])} and ${day(summary["downloaders-to"])}` : "";
 const tips = {
   stars: "GitHub stars",
   downloads: "All-time downloads from the RStudio CRAN mirror, including automated installs such as CI",
-  downloaders: `Unique downloaders from the Julia package server ${jlWindow}, excluding installs flagged as CI`,
+  downloaders: "Unique downloaders from the Julia package server, excluding installs flagged as CI",
   people: "GitHub users, other than bots, who opened an issue or pull request",
 };
 const released = (pkg) => pkg.version ?
@@ -50,7 +46,7 @@ const released = (pkg) => pkg.version ?
   <span title="<%- tips.downloads %>, summed across packages"><%- fmt(summary.downloads) %> CRAN downloads</span>
 <% } %>
 <% if (summary.downloaders) { %>
-  <span title="<%- tips.downloaders %>, summed across packages"><%- fmt(summary.downloaders) %> Julia downloaders since <%- short(summary["downloaders-from"]) %></span>
+  <span title="<%- tips.downloaders %>, summed across packages"><%- fmt(summary.downloaders) %> Julia downloaders</span>
 <% } %>
 <% if (summary.people) { %>
   <span title="GitHub users, other than bots, who opened an issue or pull request on any package listed here"><%- fmt(summary.people) %> people opened issues or pull requests</span>
@@ -99,7 +95,7 @@ const released = (pkg) => pkg.version ?
           <span class="status-<%- pkg.status %>" title="<%- meaning[pkg.status] %>"><%- pkg.status %></span>
 <% } %>
 <% if (pkg.stars) { %>
-          <span title="<%- tips.stars %>">★ <%- fmt(pkg.stars) %></span>
+          <a class="sw-metric" href="https://github.com/<%- pkg.repo %>/stargazers" title="<%- tips.stars %>">★ <%- fmt(pkg.stars) %></a>
 <% } %>
         </div>
       </div>
@@ -107,13 +103,13 @@ const released = (pkg) => pkg.version ?
     <p class="desc"><%- pkg.description || "" %></p>
     <p class="card-links"><span class="sw-row">
 <% if (pkg.downloads) { %>
-      <span title="<%- tips.downloads %>"><%- fmt(pkg.downloads) %> downloads</span>
+      <a class="sw-metric" href="https://cran.r-project.org/package=<%- pkg.title %>" title="<%- tips.downloads %>"><%- fmt(pkg.downloads) %> downloads</a>
 <% } %>
 <% if (pkg.downloaders) { %>
-      <span title="<%- tips.downloaders %>"><%- fmt(pkg.downloaders) %> downloaders</span>
+      <a class="sw-metric" href="https://juliahub.com/ui/Packages/General/<%- pkg.title.replace(/\.jl$/, "") %>" title="<%- tips.downloaders %>"><%- fmt(pkg.downloaders) %> downloaders</a>
 <% } %>
 <% if (pkg.people) { %>
-      <span title="<%- tips.people %>"><%- fmt(pkg.people) %> people</span>
+      <a class="sw-metric" href="https://github.com/<%- pkg.repo %>/issues?q=" title="<%- tips.people %>"><%- fmt(pkg.people) %> people</a>
 <% } %>
 <% if (pkg.version) { %>
       <span title="Latest release <%- released(pkg) %>"><%- pkg.version %></span>
@@ -134,6 +130,9 @@ const released = (pkg) => pkg.version ?
 <% if (pkg.language) { %>
     <span class="sw-older-lang lang-<%- pkg.language %>"><%- pkg.language %></span>
 <% } %>
+<% if (pkg.archived) { %>
+    <span class="sw-older-lang">archived</span>
+<% } %>
   </li>
 <% } %>
 </ul>
@@ -142,14 +141,7 @@ const released = (pkg) => pkg.version ?
 <p class="filter-empty" hidden>No packages match those filters.</p>
 <p class="sw-note">
 Download counts are rough.
-CRAN counts only cover the RStudio CRAN mirror and include automated installs such as CI.
-<% if (jlWindow) { %>
-Julia counts are unique downloaders from the package server <%- jlWindow %>, excluding installs flagged as CI.
-<% } %>
-R-universe and GitHub installs are not counted.
-<% if (summary.updated) { %>
-Updated <%- day(summary.updated) %>.
-<% } %>
+They include automated installs and miss those from R-universe and GitHub.
 </p>
 </div>
 ```
