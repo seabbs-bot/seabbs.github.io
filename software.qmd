@@ -11,7 +11,7 @@ listing:
 ---
 
 I like to take a method that worked in an analysis and turn it into a package other people can use.
-I mainly work in R, Stan and Julia, but also develop in Python and with a range of other probabilistic programming languages.
+I mainly work in R, Stan and Julia, but also develop in Python and with a range of probabilistic programming languages.
 Most of these are built with others in the [epinowcast](https://www.epinowcast.org/packages.html) and [EpiAware](https://epiaware.org/packages/) communities, so see their pages for the full story of how the packages fit together.
 
 ::: {#software}
