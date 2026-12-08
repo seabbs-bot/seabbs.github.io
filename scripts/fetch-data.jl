@@ -147,19 +147,86 @@ const PUBLIC_TOKEN = let t = Base.get(ENV, "PUBLIC_TOKEN", "")
     isempty(t) ? (haskey(ENV, "GITHUB_ACTIONS") ? nothing : TOKEN) : t
 end
 
-function fetch_star_months(repo)
+"""
+A request that returns the response body, and on an error status throws
+with the start of GitHub's message so the build log says why.
+"""
+function request_body(url; method = "GET", body = nothing, accept, token)
+    headers = ["User-Agent" => UA, "Accept" => accept]
+    token === nothing || push!(headers, "Authorization" => "Bearer $token")
+    body === nothing || push!(headers, "Content-Type" => "application/json")
+    out = IOBuffer()
+    res = Downloads.request(url; method, headers, output = out, timeout = 30,
+        input = body === nothing ? nothing : IOBuffer(body), throw = false)
+    text = String(take!(out))
+    res isa Downloads.Response || throw(res)
+    res.status < 400 || error("HTTP $(res.status) from $url: $(first(text, 300))")
+    return text
+end
+
+function add_month!(counts, stamp)
+    month = first(something(stamp, ""), 7)
+    isempty(month) || (counts[month] = Base.get(counts, month, 0) + 1)
+end
+
+sorted_months(counts) = Item(k => counts[k] for k in sort!(collect(keys(counts))))
+
+"Star dates from the REST stargazers list."
+function rest_star_months(repo)
     counts = Dict{String, Int}()
     for page in 1:400
-        batch = JSON.parse(get(
+        batch = JSON.parse(request_body(
             "https://api.github.com/repos/$repo/stargazers?per_page=100&page=$page";
             accept = "application/vnd.github.star+json", token = PUBLIC_TOKEN))
-        for star in batch
-            month = first(val(star, "starred_at", ""), 7)
-            isempty(month) || (counts[month] = Base.get(counts, month, 0) + 1)
-        end
+        foreach(star -> add_month!(counts, val(star, "starred_at")), batch)
         length(batch) < 100 && break
     end
-    return Item(k => counts[k] for k in sort!(collect(keys(counts))))
+    return sorted_months(counts)
+end
+
+const STAR_QUERY = """
+query(\$owner: String!, \$name: String!, \$after: String) {
+  repository(owner: \$owner, name: \$name) {
+    stargazers(first: 100, after: \$after) {
+      edges { starredAt }
+      pageInfo { hasNextPage endCursor }
+    }
+  }
+}"""
+
+"Star dates from the GraphQL API."
+function graphql_star_months(repo)
+    owner, name = split(repo, "/")
+    counts = Dict{String, Int}()
+    after = nothing
+    for _ in 1:400
+        body = JSON.json(Dict("query" => STAR_QUERY, "variables" =>
+            Dict("owner" => owner, "name" => name, "after" => after)))
+        res = JSON.parse(request_body("https://api.github.com/graphql";
+            method = "POST", body, accept = "application/json",
+            token = PUBLIC_TOKEN))
+        haskey(res, "errors") &&
+            error("GraphQL: $(first(JSON.json(res["errors"]), 300))")
+        stars = res["data"]["repository"]["stargazers"]
+        foreach(e -> add_month!(counts, val(e, "starredAt")), stars["edges"])
+        stars["pageInfo"]["hasNextPage"] || break
+        after = stars["pageInfo"]["endCursor"]
+    end
+    return sorted_months(counts)
+end
+
+"Star dates, from the REST API or, if GitHub refuses that, GraphQL."
+function fetch_star_months(repo)
+    try
+        return rest_star_months(repo)
+    catch rest_err
+        try
+            return graphql_star_months(repo)
+        catch graphql_err
+            error("REST: $(sprint(showerror, rest_err))\n" *
+                  "GraphQL: $(sprint(showerror, graphql_err))")
+        end
+    end
 end
 
 """

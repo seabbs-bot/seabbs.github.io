@@ -240,8 +240,8 @@ document.querySelectorAll(".pub-chart").forEach((chart) => {
 
 // Charts of totals over time add up the monthly counts of the items shown,
 // e.g. stars or CRAN downloads, and draw the running total as a line,
-// labelled with the latest total. Buttons switch the series shown, kept in
-// the address as ?chart=.
+// Buttons switch the series shown, kept in the address as ?chart=, and each
+// shows its total for the items shown.
 document.querySelectorAll(".time-chart").forEach((box) => {
   const wrap = box.closest(".filter-wrap");
   const chart = box.querySelector(".stars-chart");
@@ -265,8 +265,6 @@ document.querySelectorAll(".time-chart").forEach((box) => {
   }));
   const line = chart.querySelector(".stars-line");
   const area = chart.querySelector(".stars-area");
-  const end = chart.querySelector(".stars-end");
-  const note = box.querySelector(".series-note");
   const plural = wrap.dataset.filterPlural || `${wrap.dataset.filterNoun}s`;
   const asked = new URLSearchParams(window.location.search).get("chart");
   let current = buttons.find((b) => b.dataset.series === asked) || buttons[0];
@@ -285,14 +283,16 @@ document.querySelectorAll(".time-chart").forEach((box) => {
     const points = running.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
     line.setAttribute("d", `M${points.join("L")}`);
     area.setAttribute("d", `M${x(0)},${y1}L${points.join("L")}L${x(n - 1)},${y1}Z`);
-    end.setAttribute("y", y(total) + 4);
-    const fmt = new Intl.NumberFormat("en-GB", { notation: total >= 1e5 ? "compact" : "standard", maximumFractionDigits: 1 });
     const unit = total === 1 ? current.dataset.one : current.dataset.many;
-    end.textContent = `${fmt.format(total)} ${unit.replace(/^CRAN /, "")}`;
     line.querySelector("title").textContent =
       `${total.toLocaleString("en-GB")} ${unit} for the ${plural} shown`;
-    if (note) note.textContent = `${current.textContent || current.dataset.many} over time, ${current.dataset.note}`;
     chart.dataset.series = id;
+    for (const b of buttons) {
+      const sum = items.reduce((n, { item, series }) => item.hidden ? n :
+        n + series[b.dataset.series].reduce((m, [, c]) => m + c, 0), 0);
+      const el = b.querySelector(".series-total");
+      if (el) el.textContent = sum.toLocaleString("en-GB");
+    }
   };
   for (const button of buttons) {
     button.addEventListener("click", () => {

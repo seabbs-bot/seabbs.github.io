@@ -37,7 +37,7 @@ const fmt = (n) => Number(n).toLocaleString("en-GB");
 const compact = (n) => new Intl.NumberFormat("en-GB", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 const tips = {
   stars: "GitHub stars",
-  downloads: "All-time downloads from the RStudio CRAN mirror, including automated installs such as CI",
+  downloads: "All-time CRAN downloads",
   downloaders: "Unique downloaders from the Julia package server, excluding installs flagged as CI",
   people: "GitHub users, other than bots, who opened an issue or pull request",
   dependents: "Registered packages that depend on it: CRAN or R-universe for R, the General registry for Julia",
@@ -104,18 +104,21 @@ const startedYears = [...new Set(packages.map((p) => yearOf(p.created)).filter(B
 const updatedYears = [...new Set(packages.map(lastYear).filter(Boolean))].sort((a, b) => b - a);
 const released = (pkg) => pkg.version ?
   `${pkg.version}${pkg.released ? `, released ${short(pkg.released)}` : ""}` : "";
+// Stars and downloads with monthly counts show in the chart buttons, so
+// they are left out of the stats line.
+const hasMonths = (key) => packages.some((x) => Object.keys(x[key] || {}).length);
 %>
 
 ```{=html}
 <div class="filter-wrap" data-filter-noun="package">
 <p class="sw-summary" data-total-noun="package"><span class="sw-row">
-<% if (summary.stars) { %>
+<% if (summary.stars && !hasMonths("star-months")) { %>
   <span title="<%- tips.stars %> across all packages listed here"data-total="stars" data-one="star" data-many="stars"><%- fmt(summary.stars) %> stars</span>
 <% } %>
 <% if (summary.releases) { %>
   <span title="GitHub releases across all packages listed here"data-total="releases" data-one="release" data-many="releases"><%- fmt(summary.releases) %> releases</span>
 <% } %>
-<% if (summary.downloads) { %>
+<% if (summary.downloads && !hasMonths("download-months")) { %>
   <span title="<%- tips.downloads %>, summed across packages"data-total="downloads" data-one="CRAN download" data-many="CRAN downloads"><%- fmt(summary.downloads) %> CRAN downloads</span>
 <% } %>
 <% if (summary.downloaders) { %>
@@ -136,14 +139,13 @@ const released = (pkg) => pkg.version ?
 </span></p>
 <%
 // Totals over time, by month: stars from the date of each GitHub star, and
-// for packages CRAN downloads. Buttons switch between them. The line is
-// drawn by _includes/filter.html so it can follow the filters.
+// for packages CRAN downloads from the RStudio CRAN mirror. Buttons switch
+// between them. The line is drawn by _includes/filter.html so it can follow
+// the filters.
 const seriesAll = [
-  { key: "star-months", id: "stars", label: "Stars", one: "star", many: "stars",
-    note: "from the date of each GitHub star" },
+  { key: "star-months", id: "stars", label: "Stars", one: "star", many: "stars" },
   { key: "download-months", id: "downloads", label: "CRAN downloads",
-    one: "CRAN download", many: "CRAN downloads",
-    note: "from the RStudio CRAN mirror, including automated installs such as CI" },
+    one: "CRAN download", many: "CRAN downloads" },
 ].filter((s) => ["stars", "downloads"].includes(s.id));
 const seriesItems = packages;
 const monthIndex = (m) => {
@@ -158,7 +160,7 @@ const tFrom = seriesIdx.length ? Math.min(...seriesIdx) : null;
 const tTo = seriesIdx.length ?
   Math.max(...seriesIdx, summary.updated ? monthIndex(summary.updated) : 0) : null;
 const monthData = (x, key) => monthsOf(x, key).map(([m, n]) => `${m}:${n}`).join(" ");
-const TW = 720, TH = 130, TX0 = 8, TX1 = 610, TY0 = 12, TY1 = 104;
+const TW = 720, TH = 130, TX0 = 8, TX1 = 712, TY0 = 12, TY1 = 104;
 const txOf = (i) => TX0 + (tTo === tFrom ? 0 : (i - tFrom) / (tTo - tFrom)) * (TX1 - TX0);
 const tYears = [];
 if (tFrom !== null) {
@@ -167,17 +169,13 @@ if (tFrom !== null) {
 %>
 <% if (series.length) { %>
 <div class="time-chart">
-<% if (series.length > 1) { %>
 <div class="series-buttons" role="group" aria-label="Show over time">
-<% for (const [i, s] of series.entries()) { %>
-  <button type="button" class="filter-btn<%- i === 0 ? " is-active" : "" %>" aria-pressed="<%- i === 0 %>" data-series="<%- s.id %>" data-one="<%- s.one %>" data-many="<%- s.many %>" data-note="<%- s.note %>"><%- s.label %></button>
+<% for (const [i, s] of series.entries()) {
+     const total = seriesItems.reduce((n, x) => n + monthsOf(x, s.key).reduce((m, [, c]) => m + c, 0), 0);
+%>
+  <button type="button" class="filter-btn<%- i === 0 ? " is-active" : "" %>" aria-pressed="<%- i === 0 %>" data-series="<%- s.id %>" data-one="<%- s.one %>" data-many="<%- s.many %>"><%- s.label %> <span class="series-total"><%- fmt(total) %></span></button>
 <% } %>
 </div>
-<% } else { %>
-<div class="series-buttons" hidden>
-  <button type="button" class="is-active" data-series="<%- series[0].id %>" data-one="<%- series[0].one %>" data-many="<%- series[0].many %>" data-note="<%- series[0].note %>"></button>
-</div>
-<% } %>
 <svg class="stars-chart" data-from="<%- tFrom %>" data-to="<%- tTo %>" data-x0="<%- TX0 %>" data-x1="<%- TX1 %>" data-y0="<%- TY0 %>" data-y1="<%- TY1 %>" viewBox="0 0 <%- TW %> <%- TH %>" role="img" aria-label="Totals over time for the packages shown">
 <% for (const y of tYears) { const x = txOf(y * 12); %>
   <line class="stars-tick" x1="<%- x %>" x2="<%- x %>" y1="<%- TY0 %>" y2="<%- TY1 %>"></line>
@@ -187,9 +185,7 @@ if (tFrom !== null) {
 <% } %>
   <path class="stars-area" d=""></path>
   <path class="stars-line" d=""><title></title></path>
-  <text class="stars-end" x="<%- TX1 + 6 %>" y="<%- TY0 %>"></text>
 </svg>
-<p class="chart-key"><span class="series-note"><%- series[0].label %> over time, <%- series[0].note %></span></p>
 </div>
 <% } %>
 <div class="filter-controls">
