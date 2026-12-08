@@ -141,8 +141,8 @@ const STAR_MONTHS = Dict{String, Item}()
 
 # The token GitHub Actions gives a workflow is refused for other repos'
 # stargazers and for code search, so these use PUBLIC_TOKEN if set (a
-# personal token with no scopes is enough). Star dates are otherwise fetched
-# without a token, and code mentions are left out.
+# personal token with no scopes is enough). GitHub also refuses star lists
+# without a token, so without PUBLIC_TOKEN both are left out.
 const PUBLIC_TOKEN = let t = Base.get(ENV, "PUBLIC_TOKEN", "")
     isempty(t) ? (haskey(ENV, "GITHUB_ACTIONS") ? nothing : TOKEN) : t
 end
@@ -167,6 +167,7 @@ Set `star-months` on an item from its repo's star dates. The stars over
 time charts are left out for an item without them.
 """
 function add_star_months!(item, repo)
+    PUBLIC_TOKEN === nothing && return
     try
         months = star_months(repo)
         isempty(months) || (item["star-months"] = months)

@@ -42,10 +42,9 @@ jobs:
       - name: Refresh talks, software and papers
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Optional. Star dates and code mentions need a token that can
-          # read other repos, as GITHUB_TOKEN cannot. Without it star dates
-          # are fetched without a token, which GitHub limits to 60 requests
-          # an hour, and code mentions are left out.
+          # Optional. Star dates and code mentions need a personal token,
+          # as GitHub refuses GITHUB_TOKEN and requests without a token for
+          # them. Without it both are left out.
           PUBLIC_TOKEN: ${{ secrets.PUBLIC_TOKEN }}
         run: julia --project=scripts scripts/fetch-data.jl
 
