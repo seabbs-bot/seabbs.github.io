@@ -11,6 +11,8 @@ bibliography: references.bib
 draft: true
 ---
 
+*Also posted on the [EpiAware news page](https://epiaware.org/news/posts/2026-12-08-composable-recurrences/).*
+
 I just released version 0.2.0 of [ComposableRecurrences.jl](https://composablerecurrences.epiaware.org/dev/), which is the first user-facing version.
 It is trying to be an expression language for writing discrete-time models that contain recurrence (i.e. renewal [@Fraser2007]) and convolution (think delays [@Gostic2020; @Charniga2024]) operators.
 These may be modified by things like depletion, or operate over multiple strata with mixing (i.e. contact matrices).
