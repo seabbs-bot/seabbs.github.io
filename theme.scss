@@ -149,6 +149,29 @@ $font-size-root: 18px;
   fill: $ink;
   opacity: 0.75;
 }
+.series-buttons {
+  display: flex;
+  gap: 0.4rem;
+  margin: 1rem 0 0;
+}
+.series-buttons[hidden] { display: none; }
+.stars-chart[data-series="downloads"] .stars-line { stroke: $teal; }
+.stars-chart[data-series="downloads"] .stars-area { fill: rgba($teal, 0.15); }
+.stars-chart {
+  width: 100%;
+  height: auto;
+  margin: 0.75rem 0 0;
+}
+.stars-chart text {
+  font-family: $font-family-sans-serif;
+  font-size: 11px;
+  fill: $ink;
+  opacity: 0.75;
+}
+.stars-chart .stars-end { opacity: 1; font-weight: 600; }
+.stars-chart .stars-tick { stroke: $line; stroke-width: 1; }
+.stars-chart .stars-line { fill: none; stroke: #b7791f; stroke-width: 2; }
+.stars-chart .stars-area { fill: rgba(#b7791f, 0.15); stroke: none; }
 .chart-key {
   font-family: $font-family-sans-serif;
   font-size: 0.8rem;
@@ -319,6 +342,12 @@ main .x-card h3 a:hover { color: $brick; }
 .tag-workshop { color: $slate; border-color: rgba($slate, 0.4); }
 .tag-report { color: $slate; border-color: rgba($slate, 0.4); }
 .tag-used { color: $teal; border-color: rgba($teal, 0.4); }
+// Talk kinds, matching the colours in the talks chart.
+.tag-keynote { color: $brick; border-color: rgba($brick, 0.4); }
+.tag-invited { color: $teal; border-color: rgba($teal, 0.4); }
+.tag-conference { color: $slate; border-color: rgba($slate, 0.4); }
+.tag-seminar { color: #9a6416; border-color: rgba(#b7791f, 0.4); }
+.tag-meeting { color: $status-inactive; border-color: rgba($status-inactive, 0.4); }
 // Languages are plain muted text, so the status colours stand out.
 .lang-R,
 .lang-Julia,
@@ -775,6 +804,8 @@ main h2::after {
 .pub-chart .year-bar { cursor: pointer; }
 .pub-chart .year-bar:hover rect,
 .pub-chart .year-bar:focus rect { opacity: 0.8; }
+.pub-chart .year-bar.is-dim { opacity: 0.3; }
+.pub-chart .year-bar:focus:not(:focus-visible) { outline: none; }
 .year-anchor { scroll-margin-top: 6.5rem; }
 
 // Per-package counts link to their source but stay quiet until hovered.

@@ -27,7 +27,9 @@ document.querySelectorAll(".filter-wrap").forEach((wrap) => {
     const query = search ? search.value.trim().toLowerCase() : "";
     let shown = 0;
     for (const item of items) {
-      const inGroups = groups.every((group) => {
+      // inChart ignores the year filter, so a chart can show every year and
+      // mark the one picked.
+      const matchesGroup = (group) => {
         const values = selected.get(group);
         if (!values.length) return true;
         // A value can be the whole attribute (e.g. "US CDC") or one of its
@@ -37,16 +39,51 @@ document.querySelectorAll(".filter-wrap").forEach((wrap) => {
         // Toggle groups match any pick, multi-selects match every pick.
         return "filterToggle" in group.dataset ?
           values.some(has) : values.every(has);
-      });
+      };
+      const inGroups = groups.every(matchesGroup);
       const text = item.textContent.toLowerCase();
       const matches = query === "" || text.includes(query);
       item.hidden = !(inGroups && matches);
+      item.inChart = matches && groups.every((group) =>
+        group.dataset.filterKey === "year" || matchesGroup(group));
       if (!item.hidden) shown++;
     }
     for (const block of blocks) {
       block.hidden = !block.querySelector(".filter-item:not([hidden])");
     }
     if (count) count.textContent = `${shown} ${shown === 1 ? noun : plural}`;
+    // Totals marked data-total sum that attribute over the items shown.
+    // Ones marked data-total-unfiltered cannot be split by item, so they
+    // only show when nothing is filtered out.
+    for (const el of wrap.querySelectorAll("[data-total]")) {
+      const key = el.dataset.total;
+      // "items" counts the items shown, anything else sums that attribute.
+      const n = items.reduce((sum, item) => sum + (item.hidden ? 0 :
+        key === "items" ? 1 : Number(item.dataset[key]) || 0), 0);
+      el.textContent = `${n.toLocaleString("en-GB")} ${n === 1 ? el.dataset.one : el.dataset.many}`;
+      el.hidden = n === 0;
+    }
+    for (const el of wrap.querySelectorAll("[data-total-unfiltered]")) {
+      el.hidden = shown !== items.length;
+    }
+    wrap.dispatchEvent(new CustomEvent("filter-change"));
+    // Keep the address in step with the filters, so a filtered view can be
+    // shared. Other query parameters and the hash are left alone.
+    const url = new URLSearchParams(window.location.search);
+    for (const group of groups) {
+      const param = group.dataset.filterParam;
+      if (!param) continue;
+      const values = selected.get(group);
+      if (values.length) url.set(param, values.join(","));
+      else url.delete(param);
+    }
+    if (search && search.dataset.filterParam) {
+      if (query) url.set(search.dataset.filterParam, search.value.trim());
+      else url.delete(search.dataset.filterParam);
+    }
+    const qs = url.toString().replace(/%2C/g, ",");
+    history.replaceState(history.state, "",
+      `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`);
     if (empty) empty.hidden = shown !== 0;
   };
 
@@ -133,22 +170,184 @@ document.querySelectorAll(".filter-wrap").forEach((wrap) => {
       }
     }
   }
-  if (search) search.addEventListener("input", apply);
+  if (search) {
+    const param = search.dataset.filterParam;
+    if (param && params.has(param)) search.value = params.get(param);
+    search.addEventListener("input", apply);
+  }
   apply();
 });
 
-// Bars in the papers chart jump to that year's papers. This scrolls rather
-// than setting the URL hash, as Quarto's listing code reads the hash as its
-// own filter state.
-document.querySelectorAll(".pub-chart .year-bar").forEach((bar) => {
-  const go = () => {
-    const target = document.getElementById(bar.dataset.target);
-    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+// Year charts follow the filters around them: each bar counts only the
+// items still shown, split by the item attribute named in data-key, and the
+// scale fits the tallest bar. The year filter is left out of the counts, so
+// every year keeps its bar and the picked year is marked. Clicking a bar
+// picks that year, and clicking it again clears it.
+document.querySelectorAll(".pub-chart").forEach((chart) => {
+  const wrap = chart.closest(".filter-wrap");
+  if (!wrap) return;
+  const key = chart.dataset.key || "type";
+  const base = Number(chart.dataset.base), height = Number(chart.dataset.height);
+  const bars = [...chart.querySelectorAll(".year-bar")];
+  const items = [...wrap.querySelectorAll(".filter-item")];
+  const yearSelect = wrap.querySelector('select[data-filter-key="year"]');
+  const redraw = () => {
+    const counts = new Map(bars.map((bar) => [bar.dataset.year, {}]));
+    for (const item of items) {
+      if (!item.inChart) continue;
+      const c = counts.get(item.dataset.year);
+      if (c) c[item.dataset[key]] = (c[item.dataset[key]] || 0) + 1;
+    }
+    const totals = [...counts.values()].map((c) =>
+      Object.values(c).reduce((a, b) => a + b, 0));
+    const max = Math.max(1, ...totals);
+    const picked = yearSelect && yearSelect.value !== "all" ? yearSelect.value : null;
+    bars.forEach((bar, i) => {
+      const c = counts.get(bar.dataset.year);
+      const year = bar.dataset.year;
+      let top = base;
+      for (const seg of bar.querySelectorAll(".seg")) {
+        const n = c[seg.dataset.type] || 0;
+        const h = (n / max) * height;
+        top -= h;
+        seg.setAttribute("y", top);
+        seg.setAttribute("height", h);
+        const label = n === 1 ? seg.dataset.label.replace(/s$/, "") : seg.dataset.label;
+        seg.querySelector("title").textContent = `${year}: ${n} ${label}`;
+      }
+      const total = bar.querySelector(".bar-total");
+      total.setAttribute("y", top - 4);
+      total.textContent = totals[i] > 0 ? totals[i] : "";
+      bar.classList.toggle("is-dim", picked !== null && picked !== year);
+      bar.setAttribute("aria-pressed", picked === year);
+    });
   };
-  bar.addEventListener("click", go);
-  bar.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
-  });
+  const pick = (bar) => {
+    if (!yearSelect) return;
+    const year = bar.dataset.year;
+    yearSelect.value = yearSelect.value === year ? "all" : year;
+    yearSelect.dispatchEvent(new Event("change"));
+  };
+  for (const bar of bars) {
+    bar.addEventListener("click", () => pick(bar));
+    bar.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(bar); }
+    });
+  }
+  wrap.addEventListener("filter-change", redraw);
+  redraw();
+});
+
+// Charts of totals over time add up the monthly counts of the items shown,
+// e.g. stars or CRAN downloads, and draw the running total as a line,
+// labelled with the latest total. Buttons switch the series shown, kept in
+// the address as ?chart=.
+document.querySelectorAll(".time-chart").forEach((box) => {
+  const wrap = box.closest(".filter-wrap");
+  const chart = box.querySelector(".stars-chart");
+  if (!wrap || !chart) return;
+  const d = chart.dataset;
+  const from = Number(d.from), to = Number(d.to);
+  const x0 = Number(d.x0), x1 = Number(d.x1), y0 = Number(d.y0), y1 = Number(d.y1);
+  const n = to - from + 1;
+  const monthIndex = (m) => {
+    const [y, mo] = m.split("-").map(Number);
+    return y * 12 + mo - 1;
+  };
+  const buttons = [...box.querySelectorAll("[data-series]")];
+  const parse = (text) => (text || "").split(" ").filter(Boolean)
+    .map((pair) => pair.split(":"))
+    .map(([m, c]) => [monthIndex(m) - from, Number(c)]);
+  const items = [...wrap.querySelectorAll(".filter-item")].map((item) => ({
+    item,
+    series: Object.fromEntries(buttons.map((b) =>
+      [b.dataset.series, parse(item.dataset[`${b.dataset.series}Months`])])),
+  }));
+  const line = chart.querySelector(".stars-line");
+  const area = chart.querySelector(".stars-area");
+  const end = chart.querySelector(".stars-end");
+  const note = box.querySelector(".series-note");
+  const plural = wrap.dataset.filterPlural || `${wrap.dataset.filterNoun}s`;
+  const asked = new URLSearchParams(window.location.search).get("chart");
+  let current = buttons.find((b) => b.dataset.series === asked) || buttons[0];
+  const redraw = () => {
+    const id = current.dataset.series;
+    const perMonth = new Array(n).fill(0);
+    for (const { item, series } of items) {
+      if (item.hidden) continue;
+      for (const [i, c] of series[id]) if (i >= 0 && i < n) perMonth[i] += c;
+    }
+    let total = 0;
+    const running = perMonth.map((c) => (total += c));
+    const max = Math.max(1, total);
+    const x = (i) => x0 + (n === 1 ? 0 : i / (n - 1)) * (x1 - x0);
+    const y = (v) => y1 - (v / max) * (y1 - y0);
+    const points = running.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
+    line.setAttribute("d", `M${points.join("L")}`);
+    area.setAttribute("d", `M${x(0)},${y1}L${points.join("L")}L${x(n - 1)},${y1}Z`);
+    end.setAttribute("y", y(total) + 4);
+    const fmt = new Intl.NumberFormat("en-GB", { notation: total >= 1e5 ? "compact" : "standard", maximumFractionDigits: 1 });
+    const unit = total === 1 ? current.dataset.one : current.dataset.many;
+    end.textContent = `${fmt.format(total)} ${unit.replace(/^CRAN /, "")}`;
+    line.querySelector("title").textContent =
+      `${total.toLocaleString("en-GB")} ${unit} for the ${plural} shown`;
+    if (note) note.textContent = `${current.textContent || current.dataset.many} over time, ${current.dataset.note}`;
+    chart.dataset.series = id;
+  };
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      current = button;
+      for (const b of buttons) {
+        b.classList.toggle("is-active", b === button);
+        b.setAttribute("aria-pressed", b === button);
+      }
+      const url = new URLSearchParams(window.location.search);
+      if (button === buttons[0]) url.delete("chart");
+      else url.set("chart", button.dataset.series);
+      const qs = url.toString().replace(/%2C/g, ",");
+      history.replaceState(history.state, "",
+        `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`);
+      redraw();
+    });
+  }
+  if (current !== buttons[0]) current.click();
+  wrap.addEventListener("filter-change", redraw);
+  redraw();
+});
+
+// The totals above the papers chart also count only the works shown.
+document.querySelectorAll(".pub-stats").forEach((stats) => {
+  const wrap = stats.closest(".filter-wrap");
+  if (!wrap) return;
+  const items = [...wrap.querySelectorAll(".filter-item")];
+  // Full organisation names come from the used-by filter options.
+  const orgs = Object.fromEntries([...wrap.querySelectorAll('[data-filter-key="used"] option[data-full]')]
+    .map((option) => [option.value, option.dataset.full]));
+  const stat = (name) => stats.querySelector(`[data-stat="${name}"]`);
+  const fmt = (n) => n.toLocaleString("en-GB");
+  const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
+  const update = () => {
+    const shown = items.filter((item) => !item.hidden);
+    const cites = shown.map((item) => Number(item.dataset.citations) || 0)
+      .sort((a, b) => b - a);
+    const used = shown.filter((item) => item.dataset.used);
+    // Listed in the filter's order, most used first.
+    const seen = new Set(used.flatMap((item) => item.dataset.used.split(" ")));
+    const names = Object.keys(orgs).filter((u) => seen.has(u));
+    const set = (name, text) => { const el = stat(name); if (el) el.textContent = text; };
+    set("works", plural(shown.length, "work", "works"));
+    set("citations", plural(cites.reduce((a, b) => a + b, 0), "citation", "citations"));
+    set("h-index", `h-index ${cites.filter((n, i) => n >= i + 1).length}`);
+    const link = stat("used");
+    if (link) {
+      link.hidden = used.length === 0;
+      link.textContent = `${plural(used.length, "work", "works")} used by ` +
+        plural(names.length, "organisation", "organisations");
+      link.title = names.map((u) => orgs[u] || u).join("; ");
+    }
+  };
+  wrap.addEventListener("filter-change", update);
+  update();
 });
 
 // Software tiles show their details in a pop-up. Keep it on screen for

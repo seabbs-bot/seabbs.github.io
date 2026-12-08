@@ -37,10 +37,10 @@ end
 
 const TOKEN = token()
 
-function get(url; accept = "application/json")
+function get(url; accept = "application/json", token = TOKEN)
     headers = ["User-Agent" => UA, "Accept" => accept]
-    if TOKEN !== nothing && startswith(url, "https://api.github.com")
-        push!(headers, "Authorization" => "Bearer $TOKEN")
+    if token !== nothing && startswith(url, "https://api.github.com")
+        push!(headers, "Authorization" => "Bearer $token")
     end
     io = IOBuffer()
     Downloads.download(url, io; headers, timeout = 30)
@@ -128,6 +128,52 @@ function repo_stats(repo)
     catch
     end
     return out
+end
+
+"""
+Stars a repo gained each month, as a map from "YYYY-MM" to a count, from
+the date each star was given. Months without a new star are left out.
+Repos can be both a package and an analysis, so each is read once.
+"""
+star_months(repo) = get!(() -> fetch_star_months(repo), STAR_MONTHS, repo)
+
+const STAR_MONTHS = Dict{String, Item}()
+
+# The token GitHub Actions gives a workflow is refused for other repos'
+# stargazers and for code search, so these use PUBLIC_TOKEN if set (a
+# personal token with no scopes is enough). GitHub also refuses star lists
+# without a token, so without PUBLIC_TOKEN both are left out.
+const PUBLIC_TOKEN = let t = Base.get(ENV, "PUBLIC_TOKEN", "")
+    isempty(t) ? (haskey(ENV, "GITHUB_ACTIONS") ? nothing : TOKEN) : t
+end
+
+function fetch_star_months(repo)
+    counts = Dict{String, Int}()
+    for page in 1:400
+        batch = JSON.parse(get(
+            "https://api.github.com/repos/$repo/stargazers?per_page=100&page=$page";
+            accept = "application/vnd.github.star+json", token = PUBLIC_TOKEN))
+        for star in batch
+            month = first(val(star, "starred_at", ""), 7)
+            isempty(month) || (counts[month] = Base.get(counts, month, 0) + 1)
+        end
+        length(batch) < 100 && break
+    end
+    return Item(k => counts[k] for k in sort!(collect(keys(counts))))
+end
+
+"""
+Set `star-months` on an item from its repo's star dates. The stars over
+time charts are left out for an item without them.
+"""
+function add_star_months!(item, repo)
+    PUBLIC_TOKEN === nothing && return
+    try
+        months = star_months(repo)
+        isempty(months) || (item["star-months"] = months)
+    catch err
+        @warn "no star dates for $repo" err
+    end
 end
 
 "Whether USER has commits in a repo, from its contributor list."
@@ -509,6 +555,7 @@ function fetch_software()
             k == "language" && val(pkg, "language") !== nothing && continue
             pkg[k] = v
         end
+        val(pkg, "stars", 0) > 0 && add_star_months!(pkg, pkg["repo"])
         pkg["org"] = Base.get(ORGS, first(split(pkg["repo"], "/")), "Other")
         pkg["repo"] in experiments && (pkg["experiment"] = true)
         pkg["status"] = something(val(pkg, "status"), status(pkg))
@@ -538,7 +585,8 @@ function fetch_software()
         "names" => names)
 
     for (name, add) in [("CRAN downloads", cran_downloads!),
-        ("Julia downloads", julia_downloads!), ("GitHub people", people!)]
+        ("Julia downloads", julia_downloads!), ("GitHub people", people!),
+        ("code mentions", code_mentions!), ("dependents", dependents!)]
         try
             add(summary, out)
         catch err
@@ -563,7 +611,164 @@ function cran_downloads!(summary, pkgs)
         n > 0 && (p["downloads"] = n)
     end
     summary["downloads"] = sum(p -> val(p, "downloads", 0), r; init = 0)
+    for p in r
+        val(p, "downloads", 0) > 0 || continue
+        try
+            p["download-months"] = cran_months(p["title"])
+        catch err
+            @warn "no monthly CRAN downloads for $(p["title"])" err
+        end
+    end
 end
+
+"""
+CRAN downloads of a package each month, as a map from "YYYY-MM" to a
+count, from the daily counts on the RStudio CRAN mirror. Months without a
+download are left out.
+"""
+function cran_months(name)
+    counts = Dict{String, Int}()
+    for res in get_json(
+        "https://cranlogs.r-pkg.org/downloads/daily/2015-01-01:last-day/$name")
+        for day in something(val(res, "downloads"), [])
+            n = val(day, "downloads", 0)
+            n > 0 || continue
+            month = first(day["day"], 7)
+            counts[month] = Base.get(counts, month, 0) + n
+        end
+    end
+    return Item(k => counts[k] for k in sort!(collect(keys(counts))))
+end
+
+"""
+Registered packages that depend on each package. R packages count the
+CRAN packages that import, depend on, link to or suggest them, or the
+R-universe count if larger, as it also covers packages not on CRAN. Julia
+packages count the
+packages in the General registry with it in their Deps or WeakDeps, for any
+version.
+"""
+function dependents!(summary, pkgs)
+    for p in pkgs
+        val(p, "language") == "R" || continue
+        try
+            n = max(something(r_universe_usedby(p), 0), cran_revdeps(p["title"]))
+            n == 0 || (p["dependents"] = n)
+        catch err
+            @warn "no dependents for $(p["title"])" err
+        end
+    end
+    try
+        julia_dependents!(filter(p -> val(p, "language") == "Julia", pkgs))
+    catch err
+        @warn "no Julia dependents" err
+    end
+    total = sum(p -> val(p, "dependents", 0), pkgs; init = 0)
+    total > 0 && (summary["dependents"] = total)
+end
+
+"CRAN packages that import, depend on, link to or suggest a package."
+function cran_revdeps(name)
+    deps = val(get_json("https://crandb.r-pkg.org/-/revdeps/$name"), name, Item())
+    return length(unique(vcat(values(deps)...)))
+end
+
+function r_universe_usedby(p)
+    for universe in unique([first(split(p["repo"], "/")), "cran"])
+        info = try
+            get_json("https://$universe.r-universe.dev/api/packages/$(p["title"])")
+        catch
+            continue
+        end
+        n = val(info, "_usedby")
+        n === nothing || return Int(n)
+    end
+    return nothing
+end
+
+"Count General registry packages that depend on each Julia package."
+function julia_dependents!(jl)
+    isempty(jl) && return
+    path = first(filter(l -> occursin("23338594-aafe-5451-b93e-139f81909106", l),
+        split(get("https://pkg.julialang.org/registries"; accept = "text/plain"), "\n")))
+    file = Downloads.download("https://pkg.julialang.org$(strip(path))")
+    dir = mktempdir()
+    try
+        run(`tar -xzf $file -C $dir`)
+        uuid_of(name) = begin
+            toml = joinpath(dir, string(uppercase(name[1])), name, "Package.toml")
+            isfile(toml) || return nothing
+            m = match(r"^uuid\s*=\s*\"([^\"]+)\""m, read(toml, String))
+            m === nothing ? nothing : m[1]
+        end
+        wanted = Dict{String, Item}()
+        for p in jl
+            u = uuid_of(replace(p["title"], r"\.jl$" => ""))
+            u === nothing || (wanted[u] = p)
+        end
+        isempty(wanted) && return
+        users = Dict(u => Set{String}() for u in keys(wanted))
+        letters = filter(l -> isdir(joinpath(dir, l)) && !startswith(l, "."),
+            readdir(dir))
+        for letter in letters, name in readdir(joinpath(dir, letter))
+            pkgdir = joinpath(dir, letter, name)
+            isdir(pkgdir) || continue
+            for f in ("Deps.toml", "WeakDeps.toml")
+                file_path = joinpath(pkgdir, f)
+                isfile(file_path) || continue
+                text = read(file_path, String)
+                for u in keys(wanted)
+                    occursin(u, text) && push!(users[u], name)
+                end
+            end
+        end
+        for (u, p) in wanted
+            isempty(users[u]) || (p["dependents"] = length(users[u]))
+        end
+    finally
+        rm(file; force = true)
+        rm(dir; recursive = true, force = true)
+    end
+end
+
+"""
+Files on GitHub that load each package, from GitHub code search, leaving
+out the package's own organisation or user, whose tests and docs would
+otherwise make up most of the count. R packages search for `library()` on
+the package and Julia packages for `using` it. Code search needs
+PUBLIC_TOKEN, so without it there are no code mentions.
+"""
+function code_mentions!(summary, pkgs)
+    PUBLIC_TOKEN === nothing && return
+    for p in pkgs
+        try
+            n = code_mentions(p)
+            n === nothing || n == 0 || (p["mentions"] = n)
+        catch err
+            @warn "no code mentions for $(p["title"])" err
+        end
+    end
+    total = sum(p -> val(p, "mentions", 0), pkgs; init = 0)
+    total > 0 && (summary["mentions"] = total)
+end
+
+function code_mentions(p)
+    lang = val(p, "language")
+    name = replace(p["title"], r"\.jl$" => "")
+    pattern = lang == "R" ? "library($name)" :
+              lang == "Julia" ? "using $name" : return nothing
+    owner = first(split(p["repo"], "/"))
+    q = HTTP_escape("\"$pattern\" -user:$owner")
+    # Code search allows 10 requests a minute.
+    sleep(7)
+    res = JSON.parse(get("https://api.github.com/search/code?q=$q&per_page=1";
+        token = PUBLIC_TOKEN))
+    return Int(val(res, "total_count", 0))
+end
+
+HTTP_escape(s) = join(c in ('A':'Z'..., 'a':'z'..., '0':'9'..., '-', '_', '.', '~') ?
+    string(c) : join("%" * uppercase(string(b; base = 16, pad = 2)) for b in codeunits(string(c)))
+    for c in s)
 
 "The uuid in a Julia package's Project.toml."
 function julia_uuid(repo)
@@ -750,6 +955,7 @@ function fetch_analyses()
         end
         item["archived"] = val(repo, "archived", false) == true
         item["stars"] = val(repo, "stargazers_count", 0)
+        item["stars"] > 0 && add_star_months!(item, name)
         if !item["archived"]
             try
                 item["realtime"] = scheduled(name)

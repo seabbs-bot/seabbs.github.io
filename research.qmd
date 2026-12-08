@@ -15,7 +15,7 @@ listing:
 
 My main research interest is improving the practice of infectious disease modelling.
 This covers the methods we use, how we develop models especially for multiple or novel data sources, how we evaluate these models, how we connect modelling to real-world impact, and the role of AI and modern machine learning.
-A major focus of my research is real-time analysis during outbreaks, mostly in pathogen agnostic sparse data settings.
+My underlying focus is pathogen agnostic sparse data settings.
 I am committed to doing science in the open, collaboratively and kindly, with the aim of producing useful and actionable output.
 
 Recent themes include:
@@ -39,12 +39,13 @@ Recent themes include:
 - **AI agents in modelling.**
   How coding agents change the way we build, check and maintain models ([talks](talks.qmd)).
   This is interconnected with my work on [workflows](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/).
+- **Supporting public health decisions.**
+  Collaborations with public health organisations, reports and advice for government and international organisations and publicly available reports and dashboards ([reports](research.html?type=report), [analyses](analyses.qmd)).
 
 I strongly believe that effective infectious disease modelling research is inextricably linked to high quality implementations.
 This means [software](software.qmd) is a major focus of my work.
 
 I particularly enjoy working with public health agencies and others who need to act on what models tell them.
-Much of this has gone into reports for government advisory groups such as SAGE and SPI-M-O and into forecast and nowcast hubs, which are listed with the papers below.
 If interested in collaborating please reach out.
 I receive [rave reviews](https://twitter.com/johannesbracher/status/1473711507015884803) (*note may not be representative of the actual collaboration experience*).
 
