@@ -90,12 +90,6 @@ The expected reports $\mu_{t,d,i}$ form a reporting triangle by reference day $t
 Nowcasting is then estimating the eventual totals $\sum_d n_{t,d,i}$ for recent days from the part of the triangle seen so far [@Hohle2014; @Lison2024].
 <!-- check: match symbols and parameter values to the final bench/example.jl. -->
 
-Draws from the model show what this looks like for a few strata.
-Each stratum has its own path for the reproduction number, and infections in one stratum seed the others through the contact matrix.
-For recent days the reports seen so far fall well short of the eventual totals, which is the gap a nowcast has to fill.
-
-![Draws from the model for four strata. Top, the reproduction number. Middle, infections. Bottom, reports by reference day seen by the last day (points) against the eventual totals (lines).](samples.png)
-
 Here is the model in code.
 The likelihood is a function of the AR(1) innovations and coefficient, so any AD backend can take its gradient.
 
@@ -104,6 +98,12 @@ The likelihood is a function of the AR(1) innovations and coefficient, so any AD
 ```julia
 # filled in from bench/example.jl
 ```
+
+Draws from the model show what this looks like for a few strata.
+Each stratum has its own path for the reproduction number, and infections in one stratum seed the others through the contact matrix.
+For recent days the reports seen so far fall well short of the eventual totals, which is the gap a nowcast has to fill.
+
+![Draws from the model for four strata. Top, the reproduction number. Middle, infections. Bottom, reports by reference day seen by the last day (points) against the eventual totals (lines).](samples.png)
 
 A forward run grows roughly in line with the number of strata on the CPU, until the contact matrix starts to dominate.
 On the GPU there is a fixed cost for each call, so it only pays off once there are enough strata to fill the device.
