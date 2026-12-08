@@ -147,22 +147,16 @@ A forward run grows roughly in line with the number of strata on the CPU, until 
 On the GPU there is a fixed cost for each call, so it only pays off once there are enough strata to fill the device.
 <!-- check: numbers and crossover point from the Metal and CPU runs. -->
 
-![Time of one forward run of the model against the number of strata, on a CPU and on a GPU.](forward.png)
-
 The gradients tell a similar story.
 On the CPU, Enzyme and Mooncake take the gradient through the package's own rules at a small multiple of the forward run.
 On the GPU, compiling the whole model and its gradient with Reactant is the fastest route.
 The package's rules on GPU arrays work, but are currently slow ([#1091](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1091)).
 <!-- check: numbers from the Metal and CPU runs, and whether Reactant ran on Metal. -->
 
-![Time of one gradient of the log likelihood against the number of strata, for each AD backend, on a CPU and on a GPU.](gradient.png)
-
-![Time of one gradient over the time of one forward run, for each AD backend and device.](ratio.png)
-
 As a comparison, I also had the agents write the same model as a plain loop with a hand-written gradient, which is the kind of code I had been getting from one-shot LLM adjoints.
 <!-- check: timings and line counts from bench/handwritten.jl. -->
 
-![Time of one gradient against the number of strata for the package and for the hand-written loop with its hand-written gradient, on a CPU.](handwritten.png)
+![Time of one forward run and one gradient against the number of strata, for each AD backend, on a CPU (left) and a GPU (right). The CPU panel also shows the same model written as a hand-written loop with a hand-written gradient.](benchmarks.png)
 
 The machine-written version of the same model and its gradient is [here](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-08-composable-recurrences/bench/handwritten.jl).
 I hope you can see that working with our domain language approach is a little more readable!
