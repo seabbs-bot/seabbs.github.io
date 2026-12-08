@@ -245,9 +245,9 @@ document.querySelectorAll(".pub-chart").forEach((chart) => {
 
 // Charts of totals over time add up the monthly counts of the items shown,
 // e.g. stars or CRAN downloads, and draw the running total as a line. The
-// total for every item is drawn faintly behind it on the same scale, so a
-// filter shows as a smaller share. Each chart's caption shows its total for
-// the items shown.
+// y-axis rescales to the items shown, with labelled gridlines so the change
+// of scale is visible. Each chart's caption shows its total for the items
+// shown.
 document.querySelectorAll(".time-chart .stars-chart").forEach((chart) => {
   const wrap = chart.closest(".filter-wrap");
   if (!wrap) return;
@@ -277,17 +277,39 @@ document.querySelectorAll(".time-chart .stars-chart").forEach((chart) => {
     let sum = 0;
     return perMonth.map((c) => (sum += c));
   };
-  const everything = runningTotal(() => true);
-  const max = Math.max(1, everything[n - 1]);
+  const svgNS = "http://www.w3.org/2000/svg";
+  const grid = document.createElementNS(svgNS, "g");
+  grid.setAttribute("class", "stars-grid");
+  chart.insertBefore(grid, chart.querySelector(".stars-area"));
+  // Gridlines at round values, e.g. 50k and 100k, labelled compactly.
+  const niceStep = (top) => {
+    const raw = top / 3;
+    const p = 10 ** Math.floor(Math.log10(raw));
+    return [1, 2, 2.5, 5, 10].map((m) => m * p).find((step) => step >= raw);
+  };
+  const short = (v) => v >= 1e6 ? `${+(v / 1e6).toFixed(1)}M` :
+    v >= 1e3 ? `${+(v / 1e3).toFixed(1)}k` : String(v);
   const x = (i) => x0 + (n === 1 ? 0 : i / (n - 1)) * (x1 - x0);
-  const y = (v) => y1 - (v / max) * (y1 - y0);
-  const pathOf = (running) => running.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
   const totalEl = chart.closest(".time-panel").querySelector(".series-total");
   const plural = wrap.dataset.filterPlural || `${wrap.dataset.filterNoun}s`;
   const redraw = () => {
     const running = runningTotal((item) => !item.hidden);
     const total = running[n - 1];
-    const points = pathOf(running);
+    const step = total >= 2 ? niceStep(total) : 1;
+    const max = Math.max(1, total, step);
+    const y = (v) => y1 - (v / max) * (y1 - y0);
+    grid.replaceChildren();
+    for (let v = step; v <= max; v += step) {
+      const rule = document.createElementNS(svgNS, "line");
+      rule.setAttribute("class", "stars-rule");
+      rule.setAttribute("x1", x0); rule.setAttribute("x2", x1);
+      rule.setAttribute("y1", y(v)); rule.setAttribute("y2", y(v));
+      const label = document.createElementNS(svgNS, "text");
+      label.setAttribute("x", x0 + 2); label.setAttribute("y", y(v) - 2);
+      label.textContent = short(v);
+      grid.append(rule, label);
+    }
+    const points = running.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
     line.setAttribute("d", `M${points.join("L")}`);
     area.setAttribute("d", `M${x(0)},${y1}L${points.join("L")}L${x(n - 1)},${y1}Z`);
     const unit = total === 1 ? totalEl.dataset.one : totalEl.dataset.many;
