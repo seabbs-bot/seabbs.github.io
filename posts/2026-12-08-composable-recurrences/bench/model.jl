@@ -19,7 +19,8 @@ function model_inputs(strata, days; change_day = 50, max_delay = 14)
         change_day => delay_masses(LogNormal(1.0, 0.5), max_delay + 1),
     ], Primary())
     imports = [t % 7 == 0 ? 2.0 : 0.0 for _ in 1:strata, t in 1:days]
-    ascertainment = repeat(range(0.2, 0.5; length = strata), 1, days)
+    ascertainment = [0.2 + 0.3 * (i - 1) / max(strata - 1, 1)
+        for i in 1:strata, _ in 1:days]
 
     return (;
         generation_interval, generation_lags = 10, contacts, population,
