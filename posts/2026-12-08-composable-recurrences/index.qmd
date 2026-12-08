@@ -31,27 +31,34 @@ Again, though due to lack of GPU resources this is hard for me to build and test
 
 This is now the backend powering our Ebola modelling ([outbreak size](https://epiforecasts.io/BVDOutbreakSize/stable/), [ported here](https://github.com/epiforecasts/BVDOutbreakSize/pull/1152)) and [ComposableTuringIDModels.jl](https://composableturingidmodels.epiaware.org/dev/).
 I also plan to use it as the deterministic backend for [composable distributions](https://github.com/EpiAware/ComposedDistributions.jl) and other projects.
+I am very keen to hear if people have other uses or any feedback in general.
 
-It is the first product of my robot factory, by which I mean what Ethan Mollick calls a [twilight factory](https://www.oneusefulthing.org/p/the-organizational-ai-gap), where agents do the work and stop for a person at set points.
+This package is also the first product of my robot factory, by which I mean what Ethan Mollick calls a [twilight factory](https://www.oneusefulthing.org/p/the-organizational-ai-gap), where agents do the work and stop for a person at set points.
 I talked about this in [my recent talks in Münster](https://samabbott.co.uk/MunsterHowILLM/).
-<!-- check: the Münster slide lists ComposableRecurrences as "dark once the design was agreed" (agents merged 76 of the last 98 PRs). Twilight or dark here? -->
-I managed it mostly from my phone whilst on holiday.
-I set up the API contract and the optimisation loops, and then reviewed and iterated on it over the last month.
-The package is also an experiment in using guardrails to improve the output that LLMs produce.
+I managed it mostly from my phone whilst taking a series of trains from northern to southern Japan.
+I set up the [API contract](https://github.com/EpiAware/ComposableRecurrences.jl/issues/16) and the [optimisation loops](https://github.com/EpiAware/ComposableRecurrences.jl/issues/54) before I left, and then reviewed and iterated on it over the last month.
+
+![Changes merged into ComposableRecurrences.jl each day of the trip, from Sapporo to Nagasaki. Most were made by agents running in the cloud, with none at weekends.](recurrences-japan.png){fig-alt="A map of Japan with a dashed line along the main rail corridor from Sapporo in the north to Nagasaki in the south west. An inset gives changes merged each day from 30 September to 28 October 2026, Japan time. Weekday bars from 4 to 26 October are teal, for agents running in the cloud, at between 2 and 22 changes a day. Weekends have none."}
+
+The package is an experiment in using guardrails to improve the output that LLMs produce.
 I am doing this with a template package, [EpiAwarePackageTools.jl](https://epiawarepackagetools.epiaware.org/dev/), which maps out what I want a package to look like.
 It sets up quality tests that aim to reproduce CRAN-like checks in Julia, tests every gradient against ForwardDiff on every AD backend, and benchmarks the gradients so a slow-down shows up in review.
 None of this is well supported in Julia at the moment, outside the great work in [DifferentiationInterfaceTest](https://github.com/JuliaDiff/DifferentiationInterface.jl) by Guillaume Dalle and Adrian Hill [@Dalle2025].
+It also contains a strict setup for documentation as well as writing style guides and injects an agent file into packages with links to these resources.
 The idea for [EpiAware](https://epiaware.org) is to then apply this template to a series of robot-managed packages, and have them propose central updates to the template that I manage.
+These will then automatically roll out to the rest of the ecosystem.
 
 There are a bunch of docs and I am still thinking about managing that.
 Of particular interest I think is [three towns, step by step](https://composablerecurrences.epiaware.org/dev/tutorials/getting-started/three-towns), which builds up a renewal model of three towns with travel between them, depletion in each and a reporting delay.
 The [particle filter](https://composablerecurrences.epiaware.org/dev/tutorials/forecasting-and-fitting/particle-filter) (SMC [@Gordon1993; @Andrieu2010]) tutorial shows the optimisations for working with GPUs.
-Holding the particles as strata of one recurrence makes it faster on the CPU and lets it run on a GPU, where it wins above about 10,000 particles.
 Finally, we can reproduce EpiEstim-like modelling with [conjugate updates](https://composablerecurrences.epiaware.org/dev/tutorials/forecasting-and-fitting/conjugate-reproduction-number) and compose it to add mixing regions, a changing generation interval, imported cases and depletion, as well as [overdispersed counts](https://composablerecurrences.epiaware.org/dev/tutorials/forecasting-and-fitting/overdispersed-reproduction-number) [@Nemcova2026].
+We can of course use these models with the rest of the Julia ecosystem.
+Something I am particularly excited about is writing models in [Wren.jl](https://juliabayes.org/Wren.jl/), from the fledgling [JuliaBayes](https://juliabayes.org/) community (who are looking for users and contributors).
+Wren has first-class support for Enzyme and Reactant, so combined with ComposableRecurrences this should allow incredibly performant Bayesian inference for the kinds of models ComposableRecurrences supports.
 
 ## A renewal and a delay on CPU and GPU
 
-Below is a renewal followed by a reporting delay over many strata, with gradients from Mooncake, Enzyme and Reactant, running on CPU and GPU, along with benchmark plots.
+Below is a renewal followed by a reporting delay over many strata, with gradients from Mooncake, Enzyme and Reactant, running on CPU and GPU, along with benchmark plots. This needs maths it needs to be a now renewalmodoeified to delay modified to nowocat modifiedplease maths then code then plot of sampling from it the benchmarks plot.  
 
 <!-- check: example code and timings from bench/, filled in once the runs finish. -->
 
