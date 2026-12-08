@@ -194,6 +194,29 @@ function new_papers()
     return out
 end
 
+"""
+Data the last fetch could not get, from what scripts/fetch-data.jl wrote.
+Stars over time and code mentions need the PUBLIC_TOKEN secret.
+"""
+function missing_data()
+    out = String[]
+    has(file, key) = any(x -> haskey(x, key), load(file))
+    token_hint = "add a personal access token with no scopes as the " *
+                 "`PUBLIC_TOKEN` repository secret, or renew it if it has expired"
+    if !has("software.yml", "star-months") && !has("analyses.yml", "star-months")
+        push!(out, "Stars over time charts are missing: $token_hint")
+    end
+    summary = first(filter(x -> val(x, "kind", "") == "summary", load("software.yml")))
+    haskey(summary, "mentions") ||
+        push!(out, "Code mentions on the software page are missing: $token_hint")
+    for (key, what) in [("download-months", "CRAN downloads over time"),
+        ("dependents", "Used-by counts on the software page")]
+        has("software.yml", key) || push!(out, "$what are missing: check the " *
+            "warnings in the last \"Build and deploy website\" run")
+    end
+    return out
+end
+
 function section(io, title, items, hint)
     isempty(items) && return 0
     println(io, "## $title\n")
@@ -218,6 +241,8 @@ function main(args)
          "Drop from `data/projects.yml` if no longer current."),
         ("Bio lines with passed dates", dated_roles,
          "Update `data/timeline.yml`."),
+        ("Data the site could not fetch", missing_data,
+         "These update on their own once fixed."),
         ("New papers to check", new_papers,
          "Add wrong matches to `exclude` in `data/papers-extra.yml`."),
     ]

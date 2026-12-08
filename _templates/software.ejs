@@ -40,6 +40,16 @@ const tips = {
   downloads: "All-time downloads from the RStudio CRAN mirror, including automated installs such as CI",
   downloaders: "Unique downloaders from the Julia package server, excluding installs flagged as CI",
   people: "GitHub users, other than bots, who opened an issue or pull request",
+  dependents: "Registered packages that depend on it: CRAN or R-universe for R, the General registry for Julia",
+  mentions: "Files on GitHub that load the package, outside its own organisation, from GitHub code search",
+};
+// GitHub code search for scripts loading a package, as counted in
+// scripts/fetch-data.jl.
+const mentionsUrl = (pkg) => {
+  const q = langsOf(pkg).includes("Julia") ?
+    `"using ${pkg.title.replace(/\.jl$/, "")}"` : `"library(${pkg.title})"`;
+  const owner = pkg.repo.split("/")[0];
+  return `https://github.com/search?q=${encodeURIComponent(`${q} -user:${owner}`)}&type=code`;
 };
 // Years a package has been worked on, from repo creation to the latest
 // commit. Anything with a commit in the six months before the data were
@@ -98,28 +108,92 @@ const released = (pkg) => pkg.version ?
 
 ```{=html}
 <div class="filter-wrap" data-filter-noun="package">
-<p class="sw-summary"><span class="sw-row">
+<p class="sw-summary" data-total-noun="package"><span class="sw-row">
 <% if (summary.stars) { %>
-  <span title="<%- tips.stars %> across all packages listed here"><%- fmt(summary.stars) %> stars</span>
+  <span title="<%- tips.stars %> across all packages listed here"data-total="stars" data-one="star" data-many="stars"><%- fmt(summary.stars) %> stars</span>
 <% } %>
 <% if (summary.releases) { %>
-  <span title="GitHub releases across all packages listed here"><%- fmt(summary.releases) %> releases</span>
+  <span title="GitHub releases across all packages listed here"data-total="releases" data-one="release" data-many="releases"><%- fmt(summary.releases) %> releases</span>
 <% } %>
 <% if (summary.downloads) { %>
-  <span title="<%- tips.downloads %>, summed across packages"><%- fmt(summary.downloads) %> CRAN downloads</span>
+  <span title="<%- tips.downloads %>, summed across packages"data-total="downloads" data-one="CRAN download" data-many="CRAN downloads"><%- fmt(summary.downloads) %> CRAN downloads</span>
 <% } %>
 <% if (summary.downloaders) { %>
-  <span title="<%- tips.downloaders %>, summed across packages"><%- fmt(summary.downloaders) %> Julia installs</span>
+  <span title="<%- tips.downloaders %>, summed across packages"data-total="downloaders" data-one="Julia install" data-many="Julia installs"><%- fmt(summary.downloaders) %> Julia installs</span>
+<% } %>
+<% if (summary.dependents) { %>
+  <span title="<%- tips.dependents %>, summed across packages, so a package using two of these counts twice" data-total="dependents" data-one="package uses these" data-many="packages use these"><%- fmt(summary.dependents) %> packages use these</span>
+<% } %>
+<% if (summary.mentions) { %>
+  <span title="<%- tips.mentions %>, summed across packages" data-total="mentions" data-one="code mention" data-many="code mentions"><%- fmt(summary.mentions) %> code mentions</span>
 <% } %>
 <% if (summary.people) { %>
-  <span title="<%- tips.people %> on any package listed here"><%- fmt(summary.people) %> people opened issues or pull requests</span>
+  <span title="<%- tips.people %> on any package listed here" data-total-unfiltered><%- fmt(summary.people) %> people opened issues or pull requests</span>
 <% } %>
 <% if (longStanding) { %>
-  <span title="Packages with three or more years from the repository's creation to its latest commit, or last release if archived"><%- longStanding %> packages maintained for 3 years or more</span>
+  <span title="Packages with three or more years from the repository's creation to its latest commit, or last release if archived"data-total="longstanding" data-one="package maintained for 3 years or more" data-many="packages maintained for 3 years or more"><%- longStanding %> packages maintained for 3 years or more</span>
 <% } %>
 </span></p>
+<%
+// Totals over time, by month: stars from the date of each GitHub star, and
+// for packages CRAN downloads. Buttons switch between them. The line is
+// drawn by _includes/filter.html so it can follow the filters.
+const seriesAll = [
+  { key: "star-months", id: "stars", label: "Stars", one: "star", many: "stars",
+    note: "from the date of each GitHub star" },
+  { key: "download-months", id: "downloads", label: "CRAN downloads",
+    one: "CRAN download", many: "CRAN downloads",
+    note: "from the RStudio CRAN mirror, including automated installs such as CI" },
+].filter((s) => ["stars", "downloads"].includes(s.id));
+const seriesItems = packages;
+const monthIndex = (m) => {
+  const [y, mo] = String(m).slice(0, 7).split("-").map(Number);
+  return y * 12 + mo - 1;
+};
+const monthsOf = (x, key) => Object.entries(x[key] || {});
+const series = seriesAll.filter((s) => seriesItems.some((x) => monthsOf(x, s.key).length));
+const seriesIdx = series.flatMap((s) =>
+  seriesItems.flatMap((x) => monthsOf(x, s.key).map(([m]) => monthIndex(m))));
+const tFrom = seriesIdx.length ? Math.min(...seriesIdx) : null;
+const tTo = seriesIdx.length ?
+  Math.max(...seriesIdx, summary.updated ? monthIndex(summary.updated) : 0) : null;
+const monthData = (x, key) => monthsOf(x, key).map(([m, n]) => `${m}:${n}`).join(" ");
+const TW = 720, TH = 130, TX0 = 8, TX1 = 610, TY0 = 12, TY1 = 104;
+const txOf = (i) => TX0 + (tTo === tFrom ? 0 : (i - tFrom) / (tTo - tFrom)) * (TX1 - TX0);
+const tYears = [];
+if (tFrom !== null) {
+  for (let y = Math.ceil(tFrom / 12); y * 12 <= tTo; y++) tYears.push(y);
+}
+%>
+<% if (series.length) { %>
+<div class="time-chart">
+<% if (series.length > 1) { %>
+<div class="series-buttons" role="group" aria-label="Show over time">
+<% for (const [i, s] of series.entries()) { %>
+  <button type="button" class="filter-btn<%- i === 0 ? " is-active" : "" %>" aria-pressed="<%- i === 0 %>" data-series="<%- s.id %>" data-one="<%- s.one %>" data-many="<%- s.many %>" data-note="<%- s.note %>"><%- s.label %></button>
+<% } %>
+</div>
+<% } else { %>
+<div class="series-buttons" hidden>
+  <button type="button" class="is-active" data-series="<%- series[0].id %>" data-one="<%- series[0].one %>" data-many="<%- series[0].many %>" data-note="<%- series[0].note %>"></button>
+</div>
+<% } %>
+<svg class="stars-chart" data-from="<%- tFrom %>" data-to="<%- tTo %>" data-x0="<%- TX0 %>" data-x1="<%- TX1 %>" data-y0="<%- TY0 %>" data-y1="<%- TY1 %>" viewBox="0 0 <%- TW %> <%- TH %>" role="img" aria-label="Totals over time for the packages shown">
+<% for (const y of tYears) { const x = txOf(y * 12); %>
+  <line class="stars-tick" x1="<%- x %>" x2="<%- x %>" y1="<%- TY0 %>" y2="<%- TY1 %>"></line>
+<% if (tYears.length <= 12 || y % 2 === 0) { %>
+  <text x="<%- x %>" y="<%- TH - 8 %>" text-anchor="middle"><%- y %></text>
+<% } %>
+<% } %>
+  <path class="stars-area" d=""></path>
+  <path class="stars-line" d=""><title></title></path>
+  <text class="stars-end" x="<%- TX1 + 6 %>" y="<%- TY0 %>"></text>
+</svg>
+<p class="chart-key"><span class="series-note"><%- series[0].label %> over time, <%- series[0].note %></span></p>
+</div>
+<% } %>
 <div class="filter-controls">
-  <input type="search" class="filter-search" placeholder="Search packages" aria-label="Search packages">
+  <input type="search" class="filter-search" placeholder="Search packages" aria-label="Search packages" data-filter-param="q">
   <select class="filter-select" aria-label="Filter by organisation" data-filter-key="org" data-filter-param="org">
     <option value="all">Any organisation</option>
 <% for (const org of usedOrgs) { %>
@@ -166,7 +240,7 @@ const released = (pkg) => pkg.version ?
 <% } %>
 <div class="sw-tiles">
 <% for (const pkg of section.list) { %>
-  <article class="sw-tile filter-item" tabindex="0" id="pkg-<%- slug(pkg.title) %>" data-org="<%- pkg.org %>" data-language="<%- langsOf(pkg).join(" ") %>" data-status="<%- pkg.status || "" %>" data-started="<%- yearOf(pkg.created) || "" %>" data-updated="<%- lastYear(pkg) || "" %>" data-collab="<%- collabOf(pkg) %>" aria-label="<%- pkg.title %>">
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-<%- slug(pkg.title) %>" data-org="<%- pkg.org %>" data-language="<%- langsOf(pkg).join(" ") %>" data-status="<%- pkg.status || "" %>" data-started="<%- yearOf(pkg.created) || "" %>" data-updated="<%- lastYear(pkg) || "" %>" data-collab="<%- collabOf(pkg) %>" data-stars="<%- pkg.stars || 0 %>" data-releases="<%- pkg.releases || 0 %>" data-downloads="<%- pkg.downloads || 0 %>" data-downloaders="<%- pkg.downloaders || 0 %>" data-mentions="<%- pkg.mentions || 0 %>" data-dependents="<%- pkg.dependents || 0 %>" data-longstanding="<%- yearsActive(pkg) >= 3 ? 1 : 0 %>" data-stars-months="<%- monthData(pkg, "star-months") %>" data-downloads-months="<%- monthData(pkg, "download-months") %>" aria-label="<%- pkg.title %>">
 <% if (pkg.logo) { %>
     <img class="pkg-logo" src="<%- pkg.logo %>" alt="" loading="lazy">
 <% } else { %>
@@ -215,6 +289,12 @@ const released = (pkg) => pkg.version ?
 <% } %>
 <% if (pkg.downloaders) { %>
         <a class="sw-metric" href="https://juliahub.com/ui/Packages/General/<%- pkg.title.replace(/\.jl$/, "") %>" title="<%- tips.downloaders %>"><%- fmt(pkg.downloaders) %> installs</a>
+<% } %>
+<% if (pkg.dependents) { %>
+        <span class="sw-metric" title="<%- tips.dependents %>">used by <%- fmt(pkg.dependents) %> package<%- pkg.dependents === 1 ? "" : "s" %></span>
+<% } %>
+<% if (pkg.mentions) { %>
+        <a class="sw-metric" href="<%- mentionsUrl(pkg) %>" title="<%- tips.mentions %>"><%- fmt(pkg.mentions) %> code mentions</a>
 <% } %>
 <% if (pkg.people) { %>
         <a class="sw-metric" href="https://github.com/<%- pkg.repo %>/issues?q=" title="<%- tips.people %>"><%- fmt(pkg.people) %> <%- pkg.people === 1 ? "person" : "people" %></a>
