@@ -64,7 +64,7 @@ We can of course use these models with the rest of the Julia ecosystem.
 Something I am particularly excited about is writing models in [Wren.jl](https://juliabayes.org/Wren.jl/), from the fledgling [JuliaBayes](https://juliabayes.org/) community (who are looking for users and contributors).
 Wren has first-class support for Enzyme and Reactant, so combined with ComposableRecurrences this should allow incredibly performant Bayesian inference for the kinds of models ComposableRecurrences supports.
 
-## A renewal and a delay on CPU and GPU
+## A nowcasting model on CPU and GPU
 
 Below is a nowcasting model over many strata, built up from a renewal, modified by mixing and depletion, then a reporting delay, then a reporting triangle.
 There is a lot going on here that I won't touch on.
@@ -83,26 +83,49 @@ n_{t,d,i} &\sim \operatorname{Poisson}(\mu_{t,d,i}) \quad \text{observed only fo
 $$
 
 Here $z_{t,i}$ is the log reproduction number, an AR(1) process with coefficient $\phi$, and $R_{t,i}$ the reproduction number.
-The generation interval $g_{l,t}$ changes over time, and $K_{ij}$ is a contact matrix that mixes the strata.
-The value $v_{t,i}$ is the number of new infections before depletion, $I_{t,i}$ the infections, $S_{t,i}$ the susceptible population and $N_i$ the population of stratum $i$.
+The generation interval $g_{l,t}$ changes over time, and $K_{ij}$ is a contact matrix that mixes the strata [@Mossong2008].
+The value $v_{t,i}$ is the number of new infections before depletion, $I_{t,i}$ the infections, $S_{t,i}$ the susceptible population and $N_i$ the population of stratum $i$, with depletion as in Bhatt et al. [@Bhatt2023].
 A share $\rho$ of infections is reported, with delay $w_d$ from infection to report.
 The expected reports $\mu_{t,d,i}$ form a reporting triangle by reference day $t$ and delay $d$, and the counts $n_{t,d,i}$ are observed only up to the last day $\tau$.
-Nowcasting is then estimating the eventual totals $\sum_d n_{t,d,i}$ for recent days from the part of the triangle seen so far.
+Nowcasting is then estimating the eventual totals $\sum_d n_{t,d,i}$ for recent days from the part of the triangle seen so far [@Hohle2014; @Lison2024].
 <!-- check: match symbols and parameter values to the final bench/example.jl. -->
 
-<!-- todo: plot of draws from the model (samples.png). -->
+Draws from the model show what this looks like for a few strata.
+Each stratum has its own path for the reproduction number, and infections in one stratum seed the others through the contact matrix.
+For recent days the reports seen so far fall well short of the eventual totals, which is the gap a nowcast has to fill.
 
-<!-- check: example code and timings from bench/, filled in once the runs finish. -->
+![Draws from the model for four strata. Top, the reproduction number. Middle, infections. Bottom, reports by reference day seen by the last day (points) against the eventual totals (lines).](samples.png)
+
+Here is the model in code.
+The likelihood is a function of the AR(1) innovations and coefficient, so any AD backend can take its gradient.
+
+<!-- check: example code from bench/example.jl once the new model is in. -->
 
 ```julia
 # filled in from bench/example.jl
 ```
 
-![Time of one forward run against the number of strata, on a CPU and a GPU.](forward.png)
+A forward run grows roughly in line with the number of strata on the CPU, until the contact matrix starts to dominate.
+On the GPU there is a fixed cost for each call, so it only pays off once there are enough strata to fill the device.
+<!-- check: numbers and crossover point from the Metal and CPU runs. -->
 
-![Time of one gradient against the number of strata, for each AD backend, on a CPU and a GPU.](gradient.png)
+![Time of one forward run of the model against the number of strata, on a CPU and on a GPU.](forward.png)
 
-<!-- todo: hand-written loop and hand-written adjoint timings against the package (bench/handwritten.jl). -->
+The gradients tell a similar story.
+On the CPU, Enzyme and Mooncake take the gradient through the package's own rules at a small multiple of the forward run.
+On the GPU, compiling the whole model and its gradient with Reactant is the fastest route.
+The package's rules on GPU arrays work, but are currently slow ([#1091](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1091)).
+<!-- check: numbers from the Metal and CPU runs, and whether Reactant ran on Metal. -->
+
+![Time of one gradient of the log likelihood against the number of strata, for each AD backend, on a CPU and on a GPU.](gradient.png)
+
+![Time of one gradient over the time of one forward run, for each AD backend and device.](ratio.png)
+
+To see what the package buys us, I also had the agents write the same model as a plain loop with a hand-written gradient.
+This is the kind of code I had been getting from one-shot LLM adjoints.
+<!-- check: timings and line counts from bench/handwritten.jl. -->
+
+![Time of one gradient against the number of strata for the package and for the hand-written loop with its hand-written gradient, on a CPU.](handwritten.png)
 
 The machine-written version of the same model and its gradient is [here](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-08-composable-recurrences/bench/handwritten.jl).
 I hope you can see that working with our domain language approach is a little more readable!
