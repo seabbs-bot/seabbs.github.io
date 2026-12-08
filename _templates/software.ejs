@@ -40,6 +40,16 @@ const tips = {
   downloads: "All-time downloads from the RStudio CRAN mirror, including automated installs such as CI",
   downloaders: "Unique downloaders from the Julia package server, excluding installs flagged as CI",
   people: "GitHub users, other than bots, who opened an issue or pull request",
+  dependents: "Registered packages that depend on it: CRAN or R-universe for R, the General registry for Julia",
+  mentions: "Files on GitHub that load the package, outside its own organisation, from GitHub code search",
+};
+// GitHub code search for scripts loading a package, as counted in
+// scripts/fetch-data.jl.
+const mentionsUrl = (pkg) => {
+  const q = langsOf(pkg).includes("Julia") ?
+    `"using ${pkg.title.replace(/\.jl$/, "")}"` : `"library(${pkg.title})"`;
+  const owner = pkg.repo.split("/")[0];
+  return `https://github.com/search?q=${encodeURIComponent(`${q} -user:${owner}`)}&type=code`;
 };
 // Years a package has been worked on, from repo creation to the latest
 // commit. Anything with a commit in the six months before the data were
@@ -110,6 +120,12 @@ const released = (pkg) => pkg.version ?
 <% } %>
 <% if (summary.downloaders) { %>
   <span title="<%- tips.downloaders %>, summed across packages"data-total="downloaders" data-one="Julia install" data-many="Julia installs"><%- fmt(summary.downloaders) %> Julia installs</span>
+<% } %>
+<% if (summary.dependents) { %>
+  <span title="<%- tips.dependents %>, summed across packages, so a package using two of these counts twice" data-total="dependents" data-one="package uses these" data-many="packages use these"><%- fmt(summary.dependents) %> packages use these</span>
+<% } %>
+<% if (summary.mentions) { %>
+  <span title="<%- tips.mentions %>, summed across packages" data-total="mentions" data-one="code mention" data-many="code mentions"><%- fmt(summary.mentions) %> code mentions</span>
 <% } %>
 <% if (summary.people) { %>
   <span title="<%- tips.people %> on any package listed here" data-total-unfiltered><%- fmt(summary.people) %> people opened issues or pull requests</span>
@@ -224,7 +240,7 @@ if (tFrom !== null) {
 <% } %>
 <div class="sw-tiles">
 <% for (const pkg of section.list) { %>
-  <article class="sw-tile filter-item" tabindex="0" id="pkg-<%- slug(pkg.title) %>" data-org="<%- pkg.org %>" data-language="<%- langsOf(pkg).join(" ") %>" data-status="<%- pkg.status || "" %>" data-started="<%- yearOf(pkg.created) || "" %>" data-updated="<%- lastYear(pkg) || "" %>" data-collab="<%- collabOf(pkg) %>" data-stars="<%- pkg.stars || 0 %>" data-releases="<%- pkg.releases || 0 %>" data-downloads="<%- pkg.downloads || 0 %>" data-downloaders="<%- pkg.downloaders || 0 %>" data-longstanding="<%- yearsActive(pkg) >= 3 ? 1 : 0 %>" data-stars-months="<%- monthData(pkg, "star-months") %>" data-downloads-months="<%- monthData(pkg, "download-months") %>" aria-label="<%- pkg.title %>">
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-<%- slug(pkg.title) %>" data-org="<%- pkg.org %>" data-language="<%- langsOf(pkg).join(" ") %>" data-status="<%- pkg.status || "" %>" data-started="<%- yearOf(pkg.created) || "" %>" data-updated="<%- lastYear(pkg) || "" %>" data-collab="<%- collabOf(pkg) %>" data-stars="<%- pkg.stars || 0 %>" data-releases="<%- pkg.releases || 0 %>" data-downloads="<%- pkg.downloads || 0 %>" data-downloaders="<%- pkg.downloaders || 0 %>" data-mentions="<%- pkg.mentions || 0 %>" data-dependents="<%- pkg.dependents || 0 %>" data-longstanding="<%- yearsActive(pkg) >= 3 ? 1 : 0 %>" data-stars-months="<%- monthData(pkg, "star-months") %>" data-downloads-months="<%- monthData(pkg, "download-months") %>" aria-label="<%- pkg.title %>">
 <% if (pkg.logo) { %>
     <img class="pkg-logo" src="<%- pkg.logo %>" alt="" loading="lazy">
 <% } else { %>
@@ -273,6 +289,12 @@ if (tFrom !== null) {
 <% } %>
 <% if (pkg.downloaders) { %>
         <a class="sw-metric" href="https://juliahub.com/ui/Packages/General/<%- pkg.title.replace(/\.jl$/, "") %>" title="<%- tips.downloaders %>"><%- fmt(pkg.downloaders) %> installs</a>
+<% } %>
+<% if (pkg.dependents) { %>
+        <span class="sw-metric" title="<%- tips.dependents %>">used by <%- fmt(pkg.dependents) %> package<%- pkg.dependents === 1 ? "" : "s" %></span>
+<% } %>
+<% if (pkg.mentions) { %>
+        <a class="sw-metric" href="<%- mentionsUrl(pkg) %>" title="<%- tips.mentions %>"><%- fmt(pkg.mentions) %> code mentions</a>
 <% } %>
 <% if (pkg.people) { %>
         <a class="sw-metric" href="https://github.com/<%- pkg.repo %>/issues?q=" title="<%- tips.people %>"><%- fmt(pkg.people) %> <%- pkg.people === 1 ? "person" : "people" %></a>
