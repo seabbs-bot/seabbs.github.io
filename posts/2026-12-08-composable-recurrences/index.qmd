@@ -1,7 +1,7 @@
 ---
-title: "ComposableRecurrences.jl: the first product of my robot factory"
+title: "ComposableRecurrences.jl: composable and differentiable renewals and delays"
 description: |
-  A low-level language for discrete-time models built from renewals and delays, written by agents whilst I was on holiday and had tokens to burn. Its optimisation loop was to beat custom adjoints across automatic differentiation backends, and to run well on both CPU and GPU.
+  A domain-specific language for discrete-time models built from renewals and delays, with gradients comparable to or faster than hand-written ones, that aims to work well on both CPU and GPU. It is also the first product of my robot factory, an experiment in how far agents can get with a clear contract, optimisation loops and guardrails, with me reviewing and steering.
 author:
   - name: Sam Abbott
     url: https://samabbott.co.uk
@@ -11,11 +11,12 @@ bibliography: references.bib
 draft: true
 ---
 
-[ComposableRecurrences.jl](https://composablerecurrences.epiaware.org/dev/) was just released and is the first product of my robot factory.
-It is trying to be a low-level expression language for writing discrete-time models that contain recurrence (i.e. renewal [@Fraser2007]) and convolution (think delays) operators.
+[ComposableRecurrences.jl](https://composablerecurrences.epiaware.org/dev/) was just released.
+It is trying to be an expression language for writing discrete-time models that contain recurrence (i.e. renewal [@Fraser2007]) and convolution (think delays) operators.
 These may be modified by things like depletion, or operate over multiple strata with mixing (i.e. contact matrices).
 Other common operators, like going from a vector to a matrix of reports via a delay (think [nowcasting](https://composablerecurrences.epiaware.org/dev/tutorials/delays-and-reporting/nowcasting)), are also supported.
 This allows the expression of a lot of complex models using modular components.
+It is still a high-level domain-specific language, just lower level than a complete probabilistic programming model such as [ComposableTuringIDModels.jl](https://composableturingidmodels.epiaware.org/dev/) or a single tool such as EpiNow2.
 This includes the models in many tools for estimating the reproduction number, such as [EpiEstim](https://github.com/mrc-ide/EpiEstim) [@Cori2013], our own [EpiNow2](https://epiforecasts.io/EpiNow2/) [@Abbott2020; @EpiNow2], epidemia [@Scott2021], estimateR [@Huisman2022], EpiLPS [@Gressani2022] and rtestim [@Liu2024], in wastewater tools such as [EpiSewer](https://adrian-lison.github.io/EpiSewer/) [@Lison2024EpiSewer], and in nowcasting tools such as surveillance [@Hohle2014], NobBS [@McGough2020], the approach of Günther et al. [@Gunther2021] and our [epinowcast](https://package.epinowcast.org) [@epinowcast; @Lison2024].
 We think having a single expression language, as well as very performant implementations, will also make it easier to follow a modular Bayesian workflow [@Gelman2020; @Abbott2026workflow], as we set out in [our workflow paper](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/).
 
@@ -36,7 +37,7 @@ Independent strata run as one GPU kernel, the package's own gradient rules run o
 This is now the backend powering our Ebola modelling ([outbreak size](https://epiforecasts.io/BVDOutbreakSize/stable/), [ported here](https://github.com/epiforecasts/BVDOutbreakSize/pull/1152)) and [ComposableTuringIDModels.jl](https://composableturingidmodels.epiaware.org/dev/).
 I also plan to use it as the deterministic backend for [composable distributions](https://github.com/EpiAware/ComposedDistributions.jl) and other projects.
 
-By robot factory I mean what Ethan Mollick calls a [twilight factory](https://www.oneusefulthing.org/p/the-organizational-ai-gap), where agents do the work and stop for a person at set points, which I talked about in [my recent talks in Münster](https://samabbott.co.uk/MunsterHowILLM/).
+This package is the first product of my robot factory, by which I mean what Ethan Mollick calls a [twilight factory](https://www.oneusefulthing.org/p/the-organizational-ai-gap), where agents do the work and stop for a person at set points, which I talked about in [my recent talks in Münster](https://samabbott.co.uk/MunsterHowILLM/).
 <!-- check: the Münster slide lists ComposableRecurrences as "dark once the design was agreed" (agents merged 76 of the last 98 PRs). Twilight or dark here? -->
 I managed it mostly from my phone whilst on holiday.
 I set up the API contract and the optimisation loops, and then reviewed and iterated on it over the last month.
