@@ -41,7 +41,7 @@ It is also an experiment in using guardrails to improve the output that LLMs pro
 I am doing this with a template package, [EpiAwarePackageTools.jl](https://epiawarepackagetools.epiaware.org/dev/), which maps out what I want a package to look like.
 It sets up quality tests that aim to reproduce CRAN-like checks in Julia, tests every gradient against ForwardDiff on every AD backend, and benchmarks the gradients so a slow-down shows up in review.
 None of this is well supported in Julia at the moment, outside the great work in [DifferentiationInterfaceTest](https://github.com/JuliaDiff/DifferentiationInterface.jl) by Guillaume Dalle and Adrian Hill [@Dalle2025].
-The idea for the [EpiAware](https://epiaware.org) ecosystem is to have one set template and have all packages comply with it, with updates being human managed.
+The idea for [EpiAware](https://epiaware.org) is to then apply this template to a series of robot-managed packages, and have them propose central updates to the template that I manage.
 
 There are a bunch of docs and I am still thinking about managing that.
 Of particular interest I think is [three towns, step by step](https://composablerecurrences.epiaware.org/dev/tutorials/getting-started/three-towns), which builds up a renewal model of three towns with travel between them, depletion in each and a reporting delay.
