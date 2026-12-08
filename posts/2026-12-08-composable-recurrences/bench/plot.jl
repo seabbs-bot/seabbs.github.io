@@ -5,14 +5,16 @@ files = filter(f -> startswith(f, "results-") && endswith(f, ".csv"),
     readdir(@__DIR__))
 df = reduce(vcat, [CSV.read(joinpath(@__DIR__, f), DataFrame) for f in files])
 df = filter(r -> r.task in ("forward", "gradient") && isfinite(r.seconds), df)
-label(r) = (r.machine == "mac" ? "Mac" : r.machine) * " " * uppercase(r.device)
+df.backend = replace(df.backend, "Julia" => "Plain Julia")
+label(r) = (r.machine == "mac" ? "Mac" : r.machine) * " " *
+    (r.device == "gpu" ? "GPU (Float32)" : "CPU")
 df.run = label.(eachrow(df))
 
 colours = Dict(
-    "Julia" => "#1d2733", "Mooncake" => "#1f6f8b",
+    "Plain Julia" => "#1d2733", "Mooncake" => "#1f6f8b",
     "Enzyme" => "#b5432f", "Reactant" => "#4a5899",
 )
-runs = sort(unique(df.run))
+runs = sort(unique(df.run); by = r -> (!startswith(r, "Mac"), r))
 styles = Dict(zip(runs, [:solid, :dash, :dot][1:length(runs)]))
 
 set_theme!(
@@ -21,13 +23,16 @@ set_theme!(
         backgroundcolor = "#fbfaf7", xgridvisible = false,
         ygridcolor = (:black, 0.06), topspinevisible = false,
         rightspinevisible = false, xscale = log10, yscale = log10,
+        xticks = (10.0 .^ (0:5), ["1", "10", "100", "1k", "10k", "100k"]),
+        yticks = (10.0 .^ (-5:1), ["10 µs", "100 µs", "1 ms", "10 ms",
+            "100 ms", "1 s", "10 s"]),
     ),
 )
 fig = Figure(size = (800, 400))
 for (i, task) in enumerate(["forward", "gradient"])
     ax = Axis(fig[1, i]; title = task == "forward" ? "Log likelihood" :
         "Gradient", xlabel = "Strata (150 days each)",
-        ylabel = i == 1 ? "Seconds" : "")
+        ylabel = i == 1 ? "Time" : "")
     for g in groupby(sort(filter(r -> r.task == task, df), :strata),
             [:backend, :run])
         b, run = g.backend[1], g.run[1]
@@ -36,7 +41,7 @@ for (i, task) in enumerate(["forward", "gradient"])
     end
     i == 2 && linkyaxes!(fig.content[1], ax)
 end
-backends = filter(b -> b in df.backend, ["Julia", "Mooncake", "Enzyme",
+backends = filter(b -> b in df.backend, ["Plain Julia", "Mooncake", "Enzyme",
     "Reactant"])
 Legend(fig[1, 3],
     [
