@@ -179,6 +179,41 @@ document.querySelectorAll(".pub-chart").forEach((chart) => {
   redraw();
 });
 
+// The totals above the papers chart also count only the works shown.
+document.querySelectorAll(".pub-stats").forEach((stats) => {
+  const wrap = document.querySelector(".pub-list")?.closest(".filter-wrap");
+  if (!wrap) return;
+  const items = [...wrap.querySelectorAll(".filter-item")];
+  // Full organisation names come from the used-by filter options.
+  const orgs = Object.fromEntries([...wrap.querySelectorAll('[data-filter-key="used"] option[data-full]')]
+    .map((option) => [option.value, option.dataset.full]));
+  const stat = (name) => stats.querySelector(`[data-stat="${name}"]`);
+  const fmt = (n) => n.toLocaleString("en-GB");
+  const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
+  const update = () => {
+    const shown = items.filter((item) => !item.hidden);
+    const cites = shown.map((item) => Number(item.dataset.citations) || 0)
+      .sort((a, b) => b - a);
+    const used = shown.filter((item) => item.dataset.used);
+    // Listed in the filter's order, most used first.
+    const seen = new Set(used.flatMap((item) => item.dataset.used.split(" ")));
+    const names = Object.keys(orgs).filter((u) => seen.has(u));
+    const set = (name, text) => { const el = stat(name); if (el) el.textContent = text; };
+    set("works", plural(shown.length, "work", "works"));
+    set("citations", plural(cites.reduce((a, b) => a + b, 0), "citation", "citations"));
+    set("h-index", `h-index ${cites.filter((n, i) => n >= i + 1).length}`);
+    const link = stat("used");
+    if (link) {
+      link.hidden = used.length === 0;
+      link.textContent = `${plural(used.length, "work", "works")} used by ` +
+        plural(names.length, "organisation", "organisations");
+      link.title = names.map((u) => orgs[u] || u).join("; ");
+    }
+  };
+  wrap.addEventListener("filter-change", update);
+  update();
+});
+
 // Bars in the papers chart jump to that year's papers. This scrolls rather
 // than setting the URL hash, as Quarto's listing code reads the hash as its
 // own filter state.
