@@ -1,0 +1,12 @@
+machine: mac  device: cpu
+julia: 1.13.4  threads: 1
+cpu: Apple M4 Max (16 logical)
+float: Float64
+ComposableRecurrences: 0.2.0
+Enzyme: 0.13.220
+Mooncake: 0.5.74
+Reactant: 0.2.312
+DifferentiationInterface: 0.7.22
+ForwardDiff: 1.5.0
+CUDA: 6.4.1
+KernelAbstractions: 0.9.48

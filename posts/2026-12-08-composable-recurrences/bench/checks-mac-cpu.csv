@@ -1,0 +1,4 @@
+machine,device,backend,strata,days,max_rel_err
+mac,cpu,Mooncake,10,150,5.553976437274795e-16
+mac,cpu,Enzyme,10,150,5.553976437274795e-16
+mac,cpu,Reactant,10,150,7.405301916366395e-16

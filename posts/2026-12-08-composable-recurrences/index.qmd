@@ -11,28 +11,25 @@ bibliography: references.bib
 draft: true
 ---
 
-This is the first product of my robot factory, produced whilst I was on holiday and had tokens to burn: [ComposableRecurrences.jl](https://composablerecurrences.epiaware.org/dev/).
+[ComposableRecurrences.jl](https://composablerecurrences.epiaware.org/dev/) was just released and is the first product of my robot factory.
 
 Essentially this is trying to be a low-level expression language for writing discrete-time models that contain recurrence (i.e. renewal [@Fraser2007]) and convolution (think delays) operators.
 These may be modified by things like depletion, or operate over multiple strata with mixing (i.e. contact matrices).
 Other common operators, like going from a vector to a matrix of reports via a delay (think [nowcasting](https://composablerecurrences.epiaware.org/dev/tutorials/delays-and-reporting/nowcasting)), are also supported.
-
-## Why build it?
+This allows the expression of a lot of complex models using modular components.
+These are the building blocks of many tools for estimating the reproduction number, such as [EpiEstim](https://github.com/mrc-ide/EpiEstim) [@Cori2013], our own [EpiNow2](https://epiforecasts.io/EpiNow2/) [@Abbott2020; @EpiNow2], epidemia [@Scott2021], estimateR [@Huisman2022], EpiLPS [@Gressani2022] and rtestim [@Liu2024].
+They are also the building blocks of nowcasting tools, such as surveillance [@Hohle2014], NobBS [@McGough2020], the approach of Günther et al. [@Gunther2021] and our [epinowcast](https://package.epinowcast.org) [@epinowcast; @Lison2024], many of which we compared in the German nowcasting hub [@Wolffram2023].
+Each of these implements the same few operators by hand, which is part of what we argued against in [our workflow paper](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/) [@Abbott2026workflow].
 
 What I had been finding was that now that LLMs can write custom adjoints for automatic differentiation (AD) systems, it is very hard to have modular or composable code that can compete, as a one-shot LLM adjoint is usually so performant.
 The optimisation loop for the agents in this package was therefore to do better than custom adjoints in different AD backends ([ForwardDiff](https://github.com/JuliaDiff/ForwardDiff.jl), [Mooncake](https://github.com/chalk-lab/Mooncake.jl) and [Enzyme](https://enzyme.mit.edu/julia/) [@Moses2020]) across many example models.
 This essentially worked, as the [performance page](https://composablerecurrences.epiaware.org/dev/benchmarks/performance) shows against both hand-written loops and hand-written rules.
 One of those examples is our [Bundibugyo virus outbreak model](https://composablerecurrences.epiaware.org/dev/tutorials/backend-case-study), which started out as loops with hand-written Mooncake rules.
-
 The other optimisation loop was writing code that worked well and was as performant as possible across CPU and GPU.
 Independent strata run as one GPU kernel, the package's own gradient rules run on GPU arrays, and the whole model and its gradient can be compiled with [Reactant](https://github.com/EnzymeAD/Reactant.jl).
 
-## What uses it?
-
 This is now the backend powering our Ebola modelling ([outbreak size](https://epiforecasts.io/BVDOutbreakSize/stable/)) and [ComposableTuringIDModels.jl](https://composableturingidmodels.epiaware.org/dev/).
 I also plan to use it as the deterministic backend for [composable distributions](https://github.com/EpiAware/ComposedDistributions.jl) and other projects.
-
-## Guardrails
 
 It is also an experiment in using guardrails to improve the output that LLMs produce.
 I am doing this with a template package, [EpiAwarePackageTools.jl](https://epiawarepackagetools.epiaware.org/dev/), which maps out what I want a package to look like.
@@ -40,18 +37,15 @@ This includes quality tests aiming to reproduce, for example, CRAN-like checks b
 None of this is well supported in Julia at the moment, outside the great work in [DifferentiationInterfaceTest](https://github.com/JuliaDiff/DifferentiationInterface.jl) by Guillaume Dalle and Adrian Hill [@Dalle2025].
 The idea for the [EpiAware](https://epiaware.org) ecosystem is to have one set template and have all packages comply with it, with updates being human managed.
 
-## What is in the docs?
+There are a bunch of docs and I am still thinking about managing that.
+Of particular interest I think is [three towns, step by step](https://composablerecurrences.epiaware.org/dev/tutorials/getting-started/three-towns), which builds up a renewal model of three towns with travel between them, depletion in each and a reporting delay.
+The [particle filter](https://composablerecurrences.epiaware.org/dev/tutorials/forecasting-and-fitting/particle-filter) (SMC [@Gordon1993; @Andrieu2010]) tutorial shows the optimisations for working with GPUs.
+Holding the particles as strata of one recurrence makes it faster on the CPU and lets it run on a GPU, where it wins above about 10,000 particles.
+Finally, we can reproduce EpiEstim-like modelling with [conjugate updates](https://composablerecurrences.epiaware.org/dev/tutorials/forecasting-and-fitting/conjugate-reproduction-number) and compose it to add mixing regions, a changing generation interval, imported cases and depletion, as well as [overdispersed counts](https://composablerecurrences.epiaware.org/dev/tutorials/forecasting-and-fitting/overdispersed-reproduction-number) [@Nemcova2026].
 
-There are a bunch of docs and I am still thinking about managing that, but of particular interest I think are:
+## A renewal and a delay on CPU and GPU
 
-- [Three towns, step by step](https://composablerecurrences.epiaware.org/dev/tutorials/getting-started/three-towns), which builds up a renewal model of three towns with travel between them, depletion in each and a reporting delay.
-- The [particle filter](https://composablerecurrences.epiaware.org/dev/tutorials/forecasting-and-fitting/particle-filter) (SMC [@Gordon1993; @Andrieu2010]) tutorial, which shows the optimisations for working with GPUs.
-  Holding the particles as strata of one recurrence makes it faster on the CPU and lets it run on a GPU, where it wins above about 10,000 particles.
-- Finally, we can reproduce [EpiEstim](https://github.com/mrc-ide/EpiEstim)-like modelling [@Cori2013] with [conjugate updates](https://composablerecurrences.epiaware.org/dev/tutorials/forecasting-and-fitting/conjugate-reproduction-number), and compose it to add mixing regions, a changing generation interval, imported cases and depletion, as well as [overdispersed counts](https://composablerecurrences.epiaware.org/dev/tutorials/forecasting-and-fitting/overdispersed-reproduction-number) [@Nemcova2026].
-
-## A short example
-
-Below is a short example of a renewal followed by a reporting delay over many strata, with gradients from Mooncake, Enzyme and Reactant, running on CPU and GPU, along with benchmark plots.
+Below is a renewal followed by a reporting delay over many strata, with gradients from Mooncake, Enzyme and Reactant, running on CPU and GPU, along with benchmark plots.
 
 <!-- check: example code and timings from bench/, filled in once the runs finish. -->
 
