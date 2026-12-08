@@ -61,7 +61,25 @@ Wren has first-class support for Enzyme and Reactant, so combined with Composabl
 Below is a nowcasting model over many strata, built up from a renewal, modified by mixing and depletion, then a reporting delay, then a reporting triangle.
 I write out the maths, then the code, then draws from it, and finally benchmarks of its gradients from Mooncake, Enzyme and Reactant on CPU and GPU.
 
-<!-- todo: maths, written to match the final bench/example.jl. -->
+For strata $i = 1, \dots, S$ on days $t = 1, \dots, T$ the model is
+
+$$
+\begin{aligned}
+z_{t,i} &= \phi \, z_{t-1,i} + \epsilon_{t,i}, \qquad \epsilon_{t,i} \sim \operatorname{Normal}(0, \sigma), \qquad R_{t,i} = \exp(z_{t,i}), \\
+v_{t,i} &= R_{t,i} \sum_{j=1}^{S} K_{ij} \sum_{l=1}^{L} g_{l,t} \, I_{t-l,j}, \\
+I_{t,i} &= S_{t-1,i} \big(1 - e^{-v_{t,i} / N_i}\big), \qquad S_{t,i} = S_{t-1,i} \, e^{-v_{t,i} / N_i}, \\
+\mu_{t,d,i} &= \rho \, w_d \, I_{t,i}, \qquad d = 0, \dots, D, \\
+n_{t,d,i} &\sim \operatorname{Poisson}(\mu_{t,d,i}) \quad \text{observed only for } t + d \le \tau.
+\end{aligned}
+$$
+
+Here $z_{t,i}$ is the log reproduction number, an AR(1) process with coefficient $\phi$, and $R_{t,i}$ the reproduction number.
+The generation interval $g_{l,t}$ changes over time, and $K_{ij}$ is a contact matrix that mixes the strata.
+The value $v_{t,i}$ is the number of new infections before depletion, $I_{t,i}$ the infections, $S_{t,i}$ the susceptible population and $N_i$ the population of stratum $i$.
+A share $\rho$ of infections is reported, with delay $w_d$ from infection to report.
+The expected reports $\mu_{t,d,i}$ form a reporting triangle by reference day $t$ and delay $d$, and the counts $n_{t,d,i}$ are observed only up to the last day $\tau$.
+Nowcasting is then estimating the eventual totals $\sum_d n_{t,d,i}$ for recent days from the part of the triangle seen so far.
+<!-- check: match symbols and parameter values to the final bench/example.jl. -->
 
 <!-- todo: plot of draws from the model (samples.png). -->
 

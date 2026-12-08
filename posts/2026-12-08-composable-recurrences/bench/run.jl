@@ -13,7 +13,7 @@ using DifferentiationInterface: Constant, prepare_gradient, gradient
 import Enzyme
 using Enzyme: Reverse, Const
 using ForwardDiff, Mooncake
-using Reactant, KernelAbstractions, CUDA, Adapt
+using Reactant, KernelAbstractions, CUDA, Adapt, Functors
 using CSV, DataFrames, Pkg
 
 const MACHINE = ARGS[1]
