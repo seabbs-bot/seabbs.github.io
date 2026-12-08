@@ -98,24 +98,24 @@ const released = (pkg) => pkg.version ?
 
 ```{=html}
 <div class="filter-wrap" data-filter-noun="package">
-<p class="sw-summary"><span class="sw-row">
+<p class="sw-summary" data-total-noun="package"><span class="sw-row">
 <% if (summary.stars) { %>
-  <span title="<%- tips.stars %> across all packages listed here"><%- fmt(summary.stars) %> stars</span>
+  <span title="<%- tips.stars %> across all packages listed here"data-total="stars" data-one="star" data-many="stars"><%- fmt(summary.stars) %> stars</span>
 <% } %>
 <% if (summary.releases) { %>
-  <span title="GitHub releases across all packages listed here"><%- fmt(summary.releases) %> releases</span>
+  <span title="GitHub releases across all packages listed here"data-total="releases" data-one="release" data-many="releases"><%- fmt(summary.releases) %> releases</span>
 <% } %>
 <% if (summary.downloads) { %>
-  <span title="<%- tips.downloads %>, summed across packages"><%- fmt(summary.downloads) %> CRAN downloads</span>
+  <span title="<%- tips.downloads %>, summed across packages"data-total="downloads" data-one="CRAN download" data-many="CRAN downloads"><%- fmt(summary.downloads) %> CRAN downloads</span>
 <% } %>
 <% if (summary.downloaders) { %>
-  <span title="<%- tips.downloaders %>, summed across packages"><%- fmt(summary.downloaders) %> Julia installs</span>
+  <span title="<%- tips.downloaders %>, summed across packages"data-total="downloaders" data-one="Julia install" data-many="Julia installs"><%- fmt(summary.downloaders) %> Julia installs</span>
 <% } %>
 <% if (summary.people) { %>
-  <span title="<%- tips.people %> on any package listed here"><%- fmt(summary.people) %> people opened issues or pull requests</span>
+  <span title="<%- tips.people %> on any package listed here" data-total-unfiltered><%- fmt(summary.people) %> people opened issues or pull requests</span>
 <% } %>
 <% if (longStanding) { %>
-  <span title="Packages with three or more years from the repository's creation to its latest commit, or last release if archived"><%- longStanding %> packages maintained for 3 years or more</span>
+  <span title="Packages with three or more years from the repository's creation to its latest commit, or last release if archived"data-total="longstanding" data-one="package maintained for 3 years or more" data-many="packages maintained for 3 years or more"><%- longStanding %> packages maintained for 3 years or more</span>
 <% } %>
 </span></p>
 <div class="filter-controls">
@@ -166,7 +166,7 @@ const released = (pkg) => pkg.version ?
 <% } %>
 <div class="sw-tiles">
 <% for (const pkg of section.list) { %>
-  <article class="sw-tile filter-item" tabindex="0" id="pkg-<%- slug(pkg.title) %>" data-org="<%- pkg.org %>" data-language="<%- langsOf(pkg).join(" ") %>" data-status="<%- pkg.status || "" %>" data-started="<%- yearOf(pkg.created) || "" %>" data-updated="<%- lastYear(pkg) || "" %>" data-collab="<%- collabOf(pkg) %>" aria-label="<%- pkg.title %>">
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-<%- slug(pkg.title) %>" data-org="<%- pkg.org %>" data-language="<%- langsOf(pkg).join(" ") %>" data-status="<%- pkg.status || "" %>" data-started="<%- yearOf(pkg.created) || "" %>" data-updated="<%- lastYear(pkg) || "" %>" data-collab="<%- collabOf(pkg) %>" data-stars="<%- pkg.stars || 0 %>" data-releases="<%- pkg.releases || 0 %>" data-downloads="<%- pkg.downloads || 0 %>" data-downloaders="<%- pkg.downloaders || 0 %>" data-longstanding="<%- yearsActive(pkg) >= 3 ? 1 : 0 %>" aria-label="<%- pkg.title %>">
 <% if (pkg.logo) { %>
     <img class="pkg-logo" src="<%- pkg.logo %>" alt="" loading="lazy">
 <% } else { %>

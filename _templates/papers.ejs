@@ -73,6 +73,21 @@ const people = [...joint].filter(([, n]) => n >= 2)
 %>
 
 ```{=html}
+<h2>Highlights</h2>
+<ul class="plain-list">
+<% for (const p of featured) { %>
+  <li>
+    <a class="title" href="<%- p.path %>"><%- p.title %></a>.
+    <%- String(p.authors).replace(/\.$/, "") %>.
+    <em><%- p.venue || p.type %></em>, <%- p.year %>.
+<% if (p.citations && p["cited-by"]) { %>
+    <a class="cites" href="<%- p["cited-by"] %>" title="Works that cite this, from OpenAlex"><%- cites(p.citations) %></a>
+<% } %>
+  </li>
+<% } %>
+</ul>
+
+<h2 id="all-works">All papers, preprints and reports</h2>
 <p class="sw-summary pub-stats"><span class="sw-row">
   <span title="Papers, preprints and reports listed here" data-stat="works"><%- fmt(papers.length) %> works</span>
 <% if (totalCites) { %>
@@ -99,21 +114,6 @@ const people = [...joint].filter(([, n]) => n >= 2)
 </svg>
 <p class="chart-key"><span style="--key:#1f6f8b">Papers</span><span style="--key:#b5432f">Preprints</span><span style="--key:#15803d">Reports</span><span>From OpenAlex, updated <%- summary.updated %></span></p>
 
-<h2>Highlights</h2>
-<ul class="plain-list">
-<% for (const p of featured) { %>
-  <li>
-    <a class="title" href="<%- p.path %>"><%- p.title %></a>.
-    <%- String(p.authors).replace(/\.$/, "") %>.
-    <em><%- p.venue || p.type %></em>, <%- p.year %>.
-<% if (p.citations && p["cited-by"]) { %>
-    <a class="cites" href="<%- p["cited-by"] %>" title="Works that cite this, from OpenAlex"><%- cites(p.citations) %></a>
-<% } %>
-  </li>
-<% } %>
-</ul>
-
-<h2 id="all-works">All papers, preprints and reports</h2>
 <div class="filter-wrap" data-filter-noun="work">
 <div class="filter-controls">
   <input type="search" class="filter-search" placeholder="Search by title, author or journal" aria-label="Search papers">

@@ -47,6 +47,19 @@ document.querySelectorAll(".filter-wrap").forEach((wrap) => {
       block.hidden = !block.querySelector(".filter-item:not([hidden])");
     }
     if (count) count.textContent = `${shown} ${shown === 1 ? noun : plural}`;
+    // Totals marked data-total sum that attribute over the items shown.
+    // Ones marked data-total-unfiltered cannot be split by item, so they
+    // only show when nothing is filtered out.
+    for (const el of wrap.querySelectorAll("[data-total]")) {
+      const key = el.dataset.total;
+      const n = items.reduce((sum, item) =>
+        sum + (item.hidden ? 0 : Number(item.dataset[key]) || 0), 0);
+      el.textContent = `${n.toLocaleString("en-GB")} ${n === 1 ? el.dataset.one : el.dataset.many}`;
+      el.hidden = n === 0;
+    }
+    for (const el of wrap.querySelectorAll("[data-total-unfiltered]")) {
+      el.hidden = shown !== items.length;
+    }
     wrap.dispatchEvent(new CustomEvent("filter-change"));
     if (empty) empty.hidden = shown !== 0;
   };
