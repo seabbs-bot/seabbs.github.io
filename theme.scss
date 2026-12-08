@@ -150,10 +150,21 @@ $font-size-root: 18px;
   fill: $ink;
   opacity: 0.75;
 }
-.series-buttons {
-  display: flex;
-  gap: 0.4rem;
-  margin: 1rem 0 0;
+// Totals over time, one small chart each, side by side on wide screens.
+.time-chart {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 2rem;
+  margin: 1rem 0 0.5rem;
+  max-width: 760px;
+}
+@media (max-width: 600px) {
+  .time-chart { grid-template-columns: 1fr; }
+}
+.time-panel { margin: 0; }
+.time-panel figcaption {
+  font-family: $font-family-sans-serif;
+  font-size: 0.85rem;
 }
 .series-total { font-weight: 600; margin-left: 0.25rem; }
 .stars-chart[data-series="downloads"] .stars-line { stroke: $teal; }
@@ -161,11 +172,11 @@ $font-size-root: 18px;
 .stars-chart {
   width: 100%;
   height: auto;
-  margin: 0.75rem 0 0;
+  margin: 0.25rem 0 0;
 }
 .stars-chart text {
   font-family: $font-family-sans-serif;
-  font-size: 11px;
+  font-size: 10px;
   fill: $ink;
   opacity: 0.75;
 }

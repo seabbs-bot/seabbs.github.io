@@ -239,14 +239,13 @@ document.querySelectorAll(".pub-chart").forEach((chart) => {
 });
 
 // Charts of totals over time add up the monthly counts of the items shown,
-// e.g. stars or CRAN downloads, and draw the running total as a line,
-// Buttons switch the series shown, kept in the address as ?chart=, and each
-// shows its total for the items shown.
-document.querySelectorAll(".time-chart").forEach((box) => {
-  const wrap = box.closest(".filter-wrap");
-  const chart = box.querySelector(".stars-chart");
-  if (!wrap || !chart) return;
+// e.g. stars or CRAN downloads, and draw the running total as a line. Each
+// chart's caption shows its total for the items shown.
+document.querySelectorAll(".time-chart .stars-chart").forEach((chart) => {
+  const wrap = chart.closest(".filter-wrap");
+  if (!wrap) return;
   const d = chart.dataset;
+  const id = d.series;
   const from = Number(d.from), to = Number(d.to);
   const x0 = Number(d.x0), x1 = Number(d.x1), y0 = Number(d.y0), y1 = Number(d.y1);
   const n = to - from + 1;
@@ -254,26 +253,21 @@ document.querySelectorAll(".time-chart").forEach((box) => {
     const [y, mo] = m.split("-").map(Number);
     return y * 12 + mo - 1;
   };
-  const buttons = [...box.querySelectorAll("[data-series]")];
-  const parse = (text) => (text || "").split(" ").filter(Boolean)
-    .map((pair) => pair.split(":"))
-    .map(([m, c]) => [monthIndex(m) - from, Number(c)]);
   const items = [...wrap.querySelectorAll(".filter-item")].map((item) => ({
     item,
-    series: Object.fromEntries(buttons.map((b) =>
-      [b.dataset.series, parse(item.dataset[`${b.dataset.series}Months`])])),
+    months: (item.dataset[`${id}Months`] || "").split(" ").filter(Boolean)
+      .map((pair) => pair.split(":"))
+      .map(([m, c]) => [monthIndex(m) - from, Number(c)]),
   }));
   const line = chart.querySelector(".stars-line");
   const area = chart.querySelector(".stars-area");
+  const totalEl = chart.closest(".time-panel").querySelector(".series-total");
   const plural = wrap.dataset.filterPlural || `${wrap.dataset.filterNoun}s`;
-  const asked = new URLSearchParams(window.location.search).get("chart");
-  let current = buttons.find((b) => b.dataset.series === asked) || buttons[0];
   const redraw = () => {
-    const id = current.dataset.series;
     const perMonth = new Array(n).fill(0);
-    for (const { item, series } of items) {
+    for (const { item, months } of items) {
       if (item.hidden) continue;
-      for (const [i, c] of series[id]) if (i >= 0 && i < n) perMonth[i] += c;
+      for (const [i, c] of months) if (i >= 0 && i < n) perMonth[i] += c;
     }
     let total = 0;
     const running = perMonth.map((c) => (total += c));
@@ -283,34 +277,11 @@ document.querySelectorAll(".time-chart").forEach((box) => {
     const points = running.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
     line.setAttribute("d", `M${points.join("L")}`);
     area.setAttribute("d", `M${x(0)},${y1}L${points.join("L")}L${x(n - 1)},${y1}Z`);
-    const unit = total === 1 ? current.dataset.one : current.dataset.many;
+    const unit = total === 1 ? totalEl.dataset.one : totalEl.dataset.many;
+    totalEl.textContent = total.toLocaleString("en-GB");
     line.querySelector("title").textContent =
       `${total.toLocaleString("en-GB")} ${unit} for the ${plural} shown`;
-    chart.dataset.series = id;
-    for (const b of buttons) {
-      const sum = items.reduce((n, { item, series }) => item.hidden ? n :
-        n + series[b.dataset.series].reduce((m, [, c]) => m + c, 0), 0);
-      const el = b.querySelector(".series-total");
-      if (el) el.textContent = sum.toLocaleString("en-GB");
-    }
   };
-  for (const button of buttons) {
-    button.addEventListener("click", () => {
-      current = button;
-      for (const b of buttons) {
-        b.classList.toggle("is-active", b === button);
-        b.setAttribute("aria-pressed", b === button);
-      }
-      const url = new URLSearchParams(window.location.search);
-      if (button === buttons[0]) url.delete("chart");
-      else url.set("chart", button.dataset.series);
-      const qs = url.toString().replace(/%2C/g, ",");
-      history.replaceState(history.state, "",
-        `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`);
-      redraw();
-    });
-  }
-  if (current !== buttons[0]) current.click();
   wrap.addEventListener("filter-change", redraw);
   redraw();
 });

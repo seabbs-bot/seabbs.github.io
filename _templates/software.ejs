@@ -139,9 +139,9 @@ const hasMonths = (key) => packages.some((x) => Object.keys(x[key] || {}).length
 </span></p>
 <%
 // Totals over time, by month: stars from the date of each GitHub star, and
-// for packages CRAN downloads from the RStudio CRAN mirror. Buttons switch
-// between them. The line is drawn by _includes/filter.html so it can follow
-// the filters.
+// for packages CRAN downloads from the RStudio CRAN mirror, shown side by
+// side. Each line is drawn by _includes/filter.html so it can follow the
+// filters.
 const seriesAll = [
   { key: "star-months", id: "stars", label: "Stars", one: "star", many: "stars" },
   { key: "download-months", id: "downloads", label: "CRAN downloads",
@@ -160,7 +160,7 @@ const tFrom = seriesIdx.length ? Math.min(...seriesIdx) : null;
 const tTo = seriesIdx.length ?
   Math.max(...seriesIdx, summary.updated ? monthIndex(summary.updated) : 0) : null;
 const monthData = (x, key) => monthsOf(x, key).map(([m, n]) => `${m}:${n}`).join(" ");
-const TW = 720, TH = 130, TX0 = 8, TX1 = 712, TY0 = 12, TY1 = 104;
+const TW = 360, TH = 100, TX0 = 6, TX1 = 354, TY0 = 8, TY1 = 76;
 const txOf = (i) => TX0 + (tTo === tFrom ? 0 : (i - tFrom) / (tTo - tFrom)) * (TX1 - TX0);
 const tYears = [];
 if (tFrom !== null) {
@@ -169,23 +169,23 @@ if (tFrom !== null) {
 %>
 <% if (series.length) { %>
 <div class="time-chart">
-<div class="series-buttons" role="group" aria-label="Show over time">
-<% for (const [i, s] of series.entries()) {
+<% for (const s of series) {
      const total = seriesItems.reduce((n, x) => n + monthsOf(x, s.key).reduce((m, [, c]) => m + c, 0), 0);
 %>
-  <button type="button" class="filter-btn<%- i === 0 ? " is-active" : "" %>" aria-pressed="<%- i === 0 %>" data-series="<%- s.id %>" data-one="<%- s.one %>" data-many="<%- s.many %>"><%- s.label %> <span class="series-total"><%- fmt(total) %></span></button>
-<% } %>
-</div>
-<svg class="stars-chart" data-from="<%- tFrom %>" data-to="<%- tTo %>" data-x0="<%- TX0 %>" data-x1="<%- TX1 %>" data-y0="<%- TY0 %>" data-y1="<%- TY1 %>" viewBox="0 0 <%- TW %> <%- TH %>" role="img" aria-label="Totals over time for the packages shown">
+<figure class="time-panel">
+<figcaption><%- s.label %> <span class="series-total" data-one="<%- s.one %>" data-many="<%- s.many %>"><%- fmt(total) %></span></figcaption>
+<svg class="stars-chart" data-series="<%- s.id %>" data-from="<%- tFrom %>" data-to="<%- tTo %>" data-x0="<%- TX0 %>" data-x1="<%- TX1 %>" data-y0="<%- TY0 %>" data-y1="<%- TY1 %>" viewBox="0 0 <%- TW %> <%- TH %>" role="img" aria-label="<%- s.label %> over time for the packages shown">
 <% for (const y of tYears) { const x = txOf(y * 12); %>
   <line class="stars-tick" x1="<%- x %>" x2="<%- x %>" y1="<%- TY0 %>" y2="<%- TY1 %>"></line>
-<% if (tYears.length <= 12 || y % 2 === 0) { %>
-  <text x="<%- x %>" y="<%- TH - 8 %>" text-anchor="middle"><%- y %></text>
+<% if (tYears.length <= 6 || (y - tYears[0]) % 2 === 0) { %>
+  <text x="<%- x %>" y="<%- TH - 6 %>" text-anchor="middle"><%- tYears.length > 6 ? "'" + String(y).slice(2) : y %></text>
 <% } %>
 <% } %>
   <path class="stars-area" d=""></path>
   <path class="stars-line" d=""><title></title></path>
 </svg>
+</figure>
+<% } %>
 </div>
 <% } %>
 <div class="filter-controls">
