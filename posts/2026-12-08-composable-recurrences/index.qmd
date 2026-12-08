@@ -170,7 +170,6 @@ end
 <summary>Gradients from Enzyme, Mooncake and Reactant, checked against ForwardDiff</summary>
 
 ```julia
-include("model.jl")
 using Random, ForwardDiff, Mooncake
 import Enzyme
 
@@ -219,7 +218,6 @@ Here is one draw from the model, and what it implies for the reproduction number
 <summary>Code for the draw and the figure</summary>
 
 ```julia
-include("model.jl")
 include("theme.jl")
 using Random
 
