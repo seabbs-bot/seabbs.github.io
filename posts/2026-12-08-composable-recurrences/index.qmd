@@ -11,8 +11,6 @@ bibliography: references.bib
 draft: true
 ---
 
-*I used Claude Opus 5.5 to help turn my notes into this post, and to write and run the benchmarks.*
-
 ## What is it?
 
 [ComposableRecurrences.jl](https://composablerecurrences.epiaware.org/dev/) is the first product of my robot factory.
