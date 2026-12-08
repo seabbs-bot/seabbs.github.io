@@ -37,7 +37,7 @@ This package is also the first product of my robot factory, by which I mean what
 I talked about this in [my recent talks in Münster](https://samabbott.co.uk/MunsterHowILLM/).
 I managed it mostly from my phone whilst taking a series of trains from northern to southern Japan.
 I set up the [API contract](https://github.com/EpiAware/ComposableRecurrences.jl/issues/16) and the [optimisation loops](https://github.com/EpiAware/ComposableRecurrences.jl/issues/54) before I left, and then reviewed and iterated on it over the last month.
-To do this I used an Anthropic Ultra subscription with a single cloud agent that I interacted with, which was instructed to spin up others as needed.
+To do this I used an Anthropic Ultra subscription (for which I pay out of my own pocket :() with a single cloud agent that I interacted with, which was instructed to spin up others as needed.
 They had instructions to use test-driven development (TDD) and to follow a GitHub review workflow, where my independent [seabbs-review-bot](https://github.com/apps/seabbs-review-bot) reviewed their pull requests following [its own prompt](https://github.com/seabbs/dotfiles/blob/main/scripts/review-bot.sh).
 The [cloud agent's instructions](https://github.com/seabbs/dotfiles/blob/main/cloud/prompts/bot-worker.md), my [setup](https://github.com/seabbs/dotfiles) and the [skills](https://github.com/seabbs/skills) the agents load are all public.
 
