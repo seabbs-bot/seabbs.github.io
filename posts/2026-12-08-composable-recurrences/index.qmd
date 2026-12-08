@@ -30,7 +30,7 @@ One of those examples is our [Bundibugyo virus outbreak model](https://composabl
 The other optimisation loop was writing code that worked well and was as performant as possible across CPU and GPU.
 Independent strata run as one GPU kernel, the package's own gradient rules run on GPU arrays, and the whole model and its gradient can be compiled with [Reactant](https://github.com/EnzymeAD/Reactant.jl).
 
-This is now the backend powering our Ebola modelling ([outbreak size](https://epiforecasts.io/BVDOutbreakSize/stable/)) and [ComposableTuringIDModels.jl](https://composableturingidmodels.epiaware.org/dev/).
+This is now the backend powering our Ebola modelling ([outbreak size](https://epiforecasts.io/BVDOutbreakSize/stable/), [ported here](https://github.com/epiforecasts/BVDOutbreakSize/pull/1152)) and [ComposableTuringIDModels.jl](https://composableturingidmodels.epiaware.org/dev/).
 I also plan to use it as the deterministic backend for [composable distributions](https://github.com/EpiAware/ComposedDistributions.jl) and other projects.
 
 It is also an experiment in using guardrails to improve the output that LLMs produce.
