@@ -60,12 +60,28 @@ for (const p of papers) {
 }
 const uses = [...usedCount].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 const useOption = (u) => usedFull.get(u) === u ? u : `${u}, ${usedFull.get(u)}`;
+// Totals for the summary line. Citations and h-index count only the
+// works listed here, using OpenAlex citation counts.
+const citeCounts = papers.map((p) => p.citations || 0).sort((a, b) => b - a);
+const totalCites = citeCounts.reduce((a, b) => a + b, 0);
+const hIndex = citeCounts.filter((n, i) => n >= i + 1).length;
+const usedWorks = papers.filter((p) => (p.used || []).length).length;
 const people = [...joint].filter(([, n]) => n >= 2)
   .map(([s, n]) => ({ slug: s, name: label(s), n }))
   .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "en-GB"));
 %>
 
 ```{=html}
+<p class="sw-summary"><span class="sw-row">
+  <span title="Papers, preprints and reports listed here"><%- fmt(papers.length) %> works</span>
+<% if (totalCites) { %>
+  <span title="Citations from OpenAlex, summed across the works listed here"><%- fmt(totalCites) %> citations</span>
+  <span title="Number of works listed here with at least that many citations each, from OpenAlex">h-index <%- hIndex %></span>
+<% } %>
+<% if (uses.length) { %>
+  <span title="<%- attr(uses.map(([u]) => usedFull.get(u)).join("; ")) %>"><%- usedWorks %> works used by <%- uses.length %> organisations</span>
+<% } %>
+</span></p>
 <svg class="pub-chart" viewBox="0 0 <%- W %> <%- H %>" role="img" aria-label="Papers, preprints and reports per year">
 <% for (const [i, c] of counts.entries()) {
      const x = pad + i * bw + bw * 0.15, w = bw * 0.7;
