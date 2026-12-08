@@ -67,7 +67,8 @@ Wren has first-class support for Enzyme and Reactant, so combined with Composabl
 ## A renewal and a delay on CPU and GPU
 
 Below is a nowcasting model over many strata, built up from a renewal, modified by mixing and depletion, then a reporting delay, then a reporting triangle.
-I write out the maths, then the code, then draws from it, and finally benchmarks of its gradients from Mooncake, Enzyme and Reactant on CPU and GPU.
+There is a lot going on here that I won't touch on.
+The key point is that this is a fairly involved model that would normally take a while to express, and definitely a while to express efficiently.
 
 For strata $i = 1, \dots, S$ on days $t = 1, \dots, T$ the model is
 
