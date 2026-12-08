@@ -74,17 +74,19 @@ For strata $i = 1, \dots, S$ on days $t = 1, \dots, T$ the model is
 
 $$
 \begin{aligned}
-z_{t,i} &= \phi \, z_{t-1,i} + \epsilon_{t,i}, \qquad \epsilon_{t,i} \sim \operatorname{Normal}(0, \sigma), \qquad R_{t,i} = \exp(z_{t,i}), \\
+z_{t,i} &= \phi \, z_{t-1,i} + \epsilon_{t,i}, \qquad \epsilon_{t,i} \sim \operatorname{Normal}(0, \sigma), \qquad z_{0,i} = z_0, \qquad R_{t,i} = \exp(z_{t,i}), \\
+I_{t,i} &= I_0 \, p_i \, e^{r t}, \qquad t = 1 - L, \dots, 0, \\
 v_{t,i} &= R_{t,i} \sum_{j=1}^{S} K_{ij} \sum_{l=1}^{L} g_{l,t} \, I_{t-l,j} + \iota_{t,i}, \\
-I_{t,i} &= S_{t-1,i} \big(1 - e^{-v_{t,i} / N_i}\big), \qquad S_{t,i} = S_{t-1,i} \, e^{-v_{t,i} / N_i}, \\
+I_{t,i} &= U_{t-1,i} \big(1 - e^{-v_{t,i} / N_i}\big), \qquad U_{t,i} = U_{t-1,i} \, e^{-v_{t,i} / N_i}, \qquad U_{0,i} = N_i, \\
 \mu_{t,d,i} &= \rho_i \, w_{d,t} \, I_{t,i}, \qquad d = 0, \dots, D, \\
 n_{t,d,i} &\sim \operatorname{Poisson}(\mu_{t,d,i}) \quad \text{observed only for } t + d \le \tau.
 \end{aligned}
 $$
 
-Here $z_{t,i}$ is the log reproduction number, an AR(1) process with coefficient $\phi$, and $R_{t,i}$ the reproduction number.
+Here $z_{t,i}$ is the log reproduction number, an AR(1) process with coefficient $\phi$ starting from $z_0$, and $R_{t,i}$ the reproduction number.
+Infections before day 1 grow at the rate $r$ and with the profile across strata $p_i$ that the renewal implies for $R = e^{z_0}$.
 The generation interval $g_{l,t}$ changes over time, $K_{ij}$ is a contact matrix that mixes the strata [@Mossong2008] and $\iota_{t,i}$ are imported infections.
-The value $v_{t,i}$ is the number of new infections before depletion, $I_{t,i}$ the infections, $S_{t,i}$ the susceptible population and $N_i$ the population of stratum $i$, with depletion as in Bhatt et al. [@Bhatt2023].
+The value $v_{t,i}$ is the number of new infections before depletion, $I_{t,i}$ the infections, $U_{t,i}$ the susceptible population and $N_i$ the population of stratum $i$, with depletion as in Bhatt et al. [@Bhatt2023].
 A share $\rho_i$ of infections in each stratum is reported, with a delay $w_{d,t}$ from infection to report that changes over time.
 The expected reports $\mu_{t,d,i}$ form a reporting triangle by reference day $t$ and delay $d$, and the counts $n_{t,d,i}$ are observed only up to the last day $\tau$.
 Nowcasting is then estimating the eventual totals $\sum_d n_{t,d,i}$ for recent days from the part of the triangle seen so far [@Hohle2014; @Lison2024].
@@ -288,8 +290,10 @@ On the GPU there is a fixed cost for each call, so it only pays off once there a
 
 The gradients tell a similar story.
 On the CPU, Enzyme and Mooncake take the gradient through the package's own rules at a small multiple of the forward run.
-On the GPU, compiling the whole model and its gradient with Reactant is the fastest route.
-The package's rules on GPU arrays work, but are currently slow ([#1091](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1091)).
+For this model only the forward run works on a GPU for now.
+Apple GPUs have no reverse-mode AD in Julia yet ([#1094](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1094)), and on NVIDIA GPUs the step that builds the reporting triangle cannot yet be differentiated ([#1092](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1092)).
+The same step also blocks compiling the gradient with Reactant ([#1093](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1093)), and the package's gradient rules on GPU arrays are slow where they do run ([#1091](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1091)).
+So there is definitely still work to do on GPU.
 <!-- check: numbers from the Metal and CPU runs, and whether Reactant ran on Metal. -->
 
 As a comparison, I also had the agents write the same model as a plain loop with a hand-written gradient, which is the kind of code I had been getting from one-shot LLM adjoints.

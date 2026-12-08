@@ -1,53 +1,84 @@
-# Plot time against strata from every results-*.csv here into figure.png.
-using CSV, DataFrames, CairoMakie
+# forward.png, gradient.png and ratio.png from the results-mac-*.csv files.
+using CSV, DataFrames
+include(joinpath(@__DIR__, "theme.jl"))
 
-files = filter(f -> startswith(f, "results-") && endswith(f, ".csv"),
-    readdir(@__DIR__))
-df = reduce(vcat, [CSV.read(joinpath(@__DIR__, f), DataFrame) for f in files])
-df = filter(r -> r.task in ("forward", "gradient") && isfinite(r.seconds), df)
-df.backend = replace(df.backend, "Julia" => "Plain Julia")
-label(r) = (r.machine == "mac" ? "Mac" : r.machine) * " " *
-    (r.device == "gpu" ? "GPU (Float32)" : "CPU")
-df.run = label.(eachrow(df))
+const grey = colorant"#8a8f98"
+const CHIP = "Apple M4 Max"
+read_runs(d) = CSV.read(joinpath(@__DIR__, "results-mac-$d.csv"), DataFrame)
+df = reduce(vcat, read_runs.(["cpu64", "cpu32", "metal"]))
+df = filter(r -> isfinite(r.seconds), df)
 
-colours = Dict(
-    "Plain Julia" => "#1d2733", "Mooncake" => "#1f6f8b",
-    "Enzyme" => "#b5432f", "Reactant" => "#4a5899",
+const DEVICES = Dict(
+    "cpu64" => "CPU, Float64", "cpu32" => "CPU, Float32",
+    "metal" => "GPU (Metal), Float32",
 )
-runs = sort(unique(df.run); by = r -> (!startswith(r, "Mac"), r))
-styles = Dict(zip(runs, [:solid, :dash, :dot][1:length(runs)]))
+const STRATA_TICKS =
+    ([1, 10, 100, 1000, 3000], ["1", "10", "100", "1k", "3k"])
+const TIME_TICKS = (10.0 .^ (-5:1),
+    ["10 µs", "100 µs", "1 ms", "10 ms", "100 ms", "1 s", "10 s"])
 
-set_theme!(
-    fontsize = 13, backgroundcolor = "#fbfaf7",
-    Axis = (
-        backgroundcolor = "#fbfaf7", xgridvisible = false,
-        ygridcolor = (:black, 0.06), topspinevisible = false,
-        rightspinevisible = false, xscale = log10, yscale = log10,
-        xticks = (10.0 .^ (0:5), ["1", "10", "100", "1k", "10k", "100k"]),
-        yticks = (10.0 .^ (-5:1), ["10 µs", "100 µs", "1 ms", "10 ms",
-            "100 ms", "1 s", "10 s"]),
-    ),
-)
-fig = Figure(size = (800, 400))
-for (i, task) in enumerate(["forward", "gradient"])
-    ax = Axis(fig[1, i]; title = task == "forward" ? "Log likelihood" :
-        "Gradient", xlabel = "Strata (150 days each)",
-        ylabel = i == 1 ? "Time" : "")
-    for g in groupby(sort(filter(r -> r.task == task, df), :strata),
-            [:backend, :run])
-        b, run = g.backend[1], g.run[1]
-        scatterlines!(ax, g.strata, g.seconds; color = colours[b],
-            linestyle = styles[run], markersize = 5)
-    end
-    i == 2 && linkyaxes!(fig.content[1], ax)
+function axis(where; ylabel, yticks = TIME_TICKS)
+    return Axis(where; xscale = log10, yscale = log10, ylabel, yticks,
+        xlabel = "Strata (100 days each, $CHIP)", xticks = STRATA_TICKS)
 end
-backends = filter(b -> b in df.backend, ["Plain Julia", "Mooncake", "Enzyme",
-    "Reactant"])
-Legend(fig[1, 3],
-    [
-        [LineElement(color = colours[b]) for b in backends],
-        [LineElement(color = "#8a8f98", linestyle = styles[r]) for r in runs],
-    ],
-    [backends, runs], ["Backend", "Device"]; framevisible = false,
-    labelsize = 12, titlesize = 12)
-save(joinpath(@__DIR__, "figure.png"), fig; px_per_unit = 2)
+
+# One line per series, with a label at its last point if given.
+function series!(ax, x, y, label = nothing; color, linestyle = :solid)
+    scatterlines!(ax, x, y; color, linestyle, linewidth = 2, markersize = 8,
+        strokecolor = paper, strokewidth = 1.5)
+    label === nothing && return nothing
+    text!(ax, last(x), last(y); text = "  " * label, color,
+        align = (:left, :center), fontsize = 12)
+    return nothing
+end
+
+# A legend of backends by colour and precision by line style.
+const BACKENDS = [("Mooncake", teal), ("Enzyme", brick)]
+const PRECISIONS = [("cpu64", :solid), ("cpu32", :dash)]
+function backend_legend(where)
+    elements = vcat(
+        [LineElement(; color, linewidth = 2) for (_, color) in BACKENDS],
+        [LineElement(; color = grey, linestyle, linewidth = 2)
+            for (_, linestyle) in PRECISIONS],
+    )
+    labels = vcat(first.(BACKENDS), ["CPU, Float64", "CPU, Float32"])
+    return Legend(where, elements, labels; orientation = :horizontal,
+        framevisible = false, halign = :left, tellwidth = false)
+end
+
+pick(backend, device) = sort(filter(r -> r.backend == backend &&
+    r.device == device, df), :strata)
+save_fig(fig, name) = save(joinpath(@__DIR__, name), fig; px_per_unit = 2)
+
+# Forward run time by device.
+fig = Figure(size = (800, 400))
+ax = axis(fig[1, 1]; ylabel = "Time of one log likelihood")
+for (device, color) in [("cpu64", ink), ("cpu32", slate), ("metal", teal)]
+    g = pick("Plain Julia", device)
+    series!(ax, g.strata, g.seconds, DEVICES[device]; color)
+end
+xlims!(ax, 0.7, 6.0e4)
+save_fig(fig, "forward.png")
+
+# Gradient time by backend and precision.
+fig = Figure(size = (800, 400))
+ax = axis(fig[1, 1]; ylabel = "Time of one gradient")
+for (backend, color) in BACKENDS, (device, linestyle) in PRECISIONS
+    g = pick(backend, device)
+    series!(ax, g.strata, g.seconds; color, linestyle)
+end
+backend_legend(fig[0, 1])
+save_fig(fig, "gradient.png")
+
+# Gradient time over forward time on the same device and precision.
+fig = Figure(size = (800, 400))
+ax = axis(fig[1, 1]; ylabel = "Gradient time / forward time",
+    yticks = ([1, 1.5, 2, 3, 5], ["1", "1.5", "2", "3", "5"]))
+hlines!(ax, 1; color = (grey, 0.6), linestyle = :dot)
+for (backend, color) in BACKENDS, (device, linestyle) in PRECISIONS
+    g = innerjoin(pick(backend, device), pick("Plain Julia", device);
+        on = :strata, makeunique = true)
+    series!(ax, g.strata, g.seconds ./ g.seconds_1; color, linestyle)
+end
+backend_legend(fig[0, 1])
+save_fig(fig, "ratio.png")

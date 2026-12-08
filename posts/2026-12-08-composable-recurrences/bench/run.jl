@@ -1,125 +1,91 @@
 # Time the log likelihood of example.jl and its gradient over a range of
-# strata, for each backend on one device, and write
-# results-<machine>.csv, checks-<machine>.csv and versions-<machine>.txt.
+# strata on one device, and write results-, checks- and versions-<tag> files.
 #
-#   julia -t 1 --project=. run.jl <machine> cpu
-#   julia -t 1 --project=. run.jl <machine> gpu
+#   julia -t 1 --project=. run.jl <machine> <device>
 #
-# The CPU runs in Float64 and the GPU in Float32.
-include(joinpath(@__DIR__, "example.jl"))
+# `device` is `cpu64` or `cpu32` (CPU in Float64 or Float32), `metal` (Apple
+# GPU, Float32) or `cuda` (NVIDIA GPU, Float32).
+include(joinpath(@__DIR__, "simulate.jl"))
 using ComposableRecurrences: convert_floats
-using ADTypes: AutoEnzyme, AutoForwardDiff, AutoMooncake
-using DifferentiationInterface: Constant, prepare_gradient, gradient
-import Enzyme
-using Enzyme: Reverse, Const
-using ForwardDiff, Mooncake
-using Reactant, KernelAbstractions, CUDA, Adapt, Functors
+import Enzyme, ForwardDiff, Mooncake
+using KernelAbstractions, Adapt, Functors
 using CSV, DataFrames, Pkg
 
-const MACHINE = ARGS[1]
-const DEVICE = ARGS[2]
-const DAYS = 150
-const STRATA = [1, 10, 100, 1_000, 10_000, 100_000]
-const GPU = DEVICE == "gpu"
-GPU && (CUDA.functional() || error("no functional CUDA GPU"))
-GPU && CUDA.allowscalar(false)
-# Reactant picks a GPU when it finds one, so set the device.
-Reactant.set_default_backend(GPU ? "gpu" : "cpu")
+const MACHINE, DEVICE = ARGS[1], ARGS[2]
+const DAYS = 100
+const STRATA = [1, 3, 10, 30, 100, 300, 1_000, 3_000]
+const F = DEVICE == "cpu64" ? Float64 : Float32
 
-# Arrays on the device: Float64 on the CPU, Float32 CuArrays on the GPU.
-F = GPU ? Float32 : Float64
-to_device(x::AbstractArray) = GPU ? CuArray(F.(x)) : F.(x)
-to_device(op) = GPU ? adapt(CuArray, convert_floats(F, op)) : op
-function on_device(logR, m, data)
-    md = (;
-        renewal = to_device(m.renewal), delay = to_device(m.delay),
-        seed = to_device(m.seed), gain = F(m.gain),
-    )
-    return to_device(zero(logR)), md, to_device(data)
-end
-
-sync(y) = (GPU && CUDA.synchronize(); y)
+DEVICE == "metal" && @eval using Metal
+DEVICE == "cuda" && @eval using CUDA
+const Dev = DEVICE == "metal" ? MtlArray : DEVICE == "cuda" ? CuArray : nothing
+to_device(x) = Dev === nothing ? convert_floats(F, x) :
+    adapt(Dev, convert_floats(F, x))
+sync() = DEVICE == "metal" ? Metal.synchronize() :
+    DEVICE == "cuda" ? CUDA.synchronize() : nothing
 
 # Minimum time over runs after a warm-up: at least 3, up to 2 s or 50 runs.
-function best_time(f, sync)
-    sync(f())
+function best_time(f)
+    f()
+    sync()
     best, total, n = Inf, 0.0, 0
     while n < 3 || (total < 2 && n < 50)
         t0 = time_ns()
-        sync(f())
+        f()
+        sync()
         dt = (time_ns() - t0) / 1.0e9
         best, total, n = min(best, dt), total + dt, n + 1
     end
     return best
 end
 
-const DI_BACKENDS = [
-    "Mooncake" => AutoMooncake(; config = nothing),
-    # On CuArrays Enzyme needs runtime activity, as in the package's tests.
-    "Enzyme" => AutoEnzyme(;
-        mode = GPU ? Enzyme.set_runtime_activity(Reverse) : Reverse,
-        function_annotation = Const,
-    ),
-]
-
-grad(x, m, data) =
-    Enzyme.gradient(Reverse, loglik, x, Const(m), Const(data))[1]
-
-# Each entry is a backend name and a function of (x, m, data) that returns
-# the forward and gradient closures, after any compilation.
-function backends()
-    out = Pair{String, Function}[]
-    push!(
-        out, "Julia" => (x, m, d) -> (() -> loglik(x, m, d), nothing)
-    )
-    for (name, b) in DI_BACKENDS
-        push!(
-            out, name => (x, m, d) -> begin
-                prep = prepare_gradient(loglik, b, x, Constant(m), Constant(d))
-                g = () -> gradient(loglik, prep, b, x, Constant(m), Constant(d))
-                (nothing, g)
-            end
-        )
-    end
-    push!(
-        out, "Reactant" => (x, m, d) -> begin
-            xr, mr, dr = Reactant.to_rarray.((x, m, d))
-            # Raising turns the strata kernel into array operations, which
-            # the gradient needs and which also speeds up the forward pass.
-            fr = Reactant.@compile raise = true raise_first = true loglik(
-                xr, mr, dr
-            )
-            gr = Reactant.@compile raise = true raise_first = true grad(
-                xr, mr, dr
-            )
-            synced(y) = (Reactant.synchronize(y); y)
-            (() -> synced(fr(xr, mr, dr)), () -> synced(gr(xr, mr, dr)))
-        end
-    )
-    return out
+# The gradient of `loglik` in θ = (ϵ, φ) from each backend, after any
+# preparation. On a GPU Enzyme needs runtime activity.
+enzyme_mode = Dev === nothing ? Enzyme.Reverse :
+    Enzyme.set_runtime_activity(Enzyme.Reverse)
+function enzyme(θ, m, n)
+    return () -> Enzyme.gradient(
+        enzyme_mode, loglik, θ, Enzyme.Const(m), Enzyme.Const(n)
+    )[1]
 end
+function mooncake(θ, m, n)
+    cache = Mooncake.prepare_gradient_cache(loglik, θ, m, n)
+    return () -> Mooncake.value_and_gradient!!(cache, loglik, θ, m, n)[2][2]
+end
+
+# Backends that do not run on a device, and why.
+const SKIP = Dict(
+    "metal" => Dict(
+        "Enzyme" => "aborts Julia: Enzyme assertion on Metal's objc_msgSend",
+        "Mooncake" => "no tangent type for Metal buffers (no Mooncake Metal ext)",
+    ),
+)
+skipped(name) = get(get(SKIP, DEVICE, Dict()), name, nothing)
+const GRADIENTS = filter(p -> skipped(p.first) === nothing,
+    ["Mooncake" => mooncake, "Enzyme" => enzyme])
 
 short(e) = first(replace(first(split(sprint(showerror, e), '\n')), ',' => ';'), 200)
 
-function check_gradients()
-    logR, m, data = simulate(10, DAYS)
-    x0 = zero(logR)
-    ref = ForwardDiff.gradient(x -> loglik(x, m, data), x0)
-    x, md, dd = on_device(logR, m, data)
-    eltype(expected_reports(x, md)) == F || error("run is not in $F")
+function check_gradients(S = 3)
+    (; θ, m, n) = simulate(S, DAYS)
+    flat(v) = (; ϵ = reshape(v[1:(end - 1)], S, DAYS), φ = v[end:end])
+    ref = ForwardDiff.gradient(v -> loglik(flat(v), m, n), vcat(vec(θ.ϵ), θ.φ))
+    θd, md, nd = to_device.((θ, m, n))
+    eltype(expected_triangle(θd, md; stop = DAYS)) == F ||
+        error("run is not in $F")
     rows = []
-    for (name, make) in backends()
-        name == "Julia" && continue
+    for (name, make) in GRADIENTS
         err = try
-            g = make(x, md, dd)[2]()
-            maximum(abs.(Array(g) .- ref)) / maximum(abs.(ref))
+            g = make(θd, md, nd)()
+            v = vcat(vec(Array(g.ϵ)), Array(g.φ))
+            maximum(abs.(v .- ref)) / maximum(abs.(ref))
         catch e
             println("check $name failed: ", short(e))
             NaN
         end
         println("check $name: max rel err vs ForwardDiff = $err")
         push!(rows, (; machine = MACHINE, device = DEVICE, backend = name,
-            strata = 10, days = DAYS, max_rel_err = err))
+            strata = S, days = DAYS, max_rel_err = err))
     end
     return DataFrame(rows)
 end
@@ -127,28 +93,26 @@ end
 function run_all()
     rows = []
     record(name, task, S, t, note = "") = begin
-        println(rpad(name, 10), rpad(task, 10), lpad(S, 7), "  ", t, " ", note)
+        println(rpad(name, 10), rpad(task, 10), lpad(S, 6), "  ", t, " ", note)
         flush(stdout)
         push!(rows, (; machine = MACHINE, device = DEVICE, backend = name,
             task, strata = S, days = DAYS, seconds = t, note))
     end
-    for (name, make) in backends(), S in STRATA
-        x, md, dd = on_device(simulate(S, DAYS)...)
-        fwd, grd = try
-            make(x, md, dd)
-        catch e
-            record(name, "setup", S, NaN, short(e))
-            continue
-        end
-        for (task, f) in (("forward", fwd), ("gradient", grd))
-            f === nothing && continue
+    for S in STRATA
+        (; θ, m, n) = simulate(S, DAYS)
+        θd, md, nd = to_device.((θ, m, n))
+        record("Plain Julia", "forward", S, best_time(() -> loglik(θd, md, nd)))
+        for (name, make) in GRADIENTS
             t, note = try
-                best_time(f, sync), ""
+                best_time(make(θd, md, nd)), ""
             catch e
                 NaN, short(e)
             end
-            record(name, task, S, t, note)
+            record(name, "gradient", S, t, note)
         end
+    end
+    for (name, why) in get(SKIP, DEVICE, Dict())
+        record(name, "gradient", 0, NaN, why)
     end
     return DataFrame(rows)
 end
@@ -156,18 +120,18 @@ end
 function write_versions(path)
     deps = Dict(p.name => p.version for p in values(Pkg.dependencies()))
     open(path, "w") do io
-        println(io, "machine: ", MACHINE, "  device: ", DEVICE)
+        println(io, "machine: ", MACHINE, "  device: ", DEVICE, "  float: ", F)
         println(io, "julia: ", VERSION, "  threads: ", Threads.nthreads())
         println(io, "cpu: ", Sys.cpu_info()[1].model, " (",
             Sys.CPU_THREADS, " logical)")
-        GPU && println(io, "gpu: ", CUDA.name(CUDA.device()),
-            "  CUDA runtime ", CUDA.runtime_version())
-        println(io, "float: ", F)
-        for p in ["ComposableRecurrences", "Enzyme", "Mooncake", "Reactant",
-                "DifferentiationInterface", "ForwardDiff", "CUDA",
-                "KernelAbstractions"]
-            println(io, p, ": ", deps[p])
+        DEVICE == "metal" && println(io, "gpu: ", Metal.current_device())
+        DEVICE == "cuda" && println(io, "gpu: ", CUDA.name(CUDA.device()))
+        for p in ["ComposableRecurrences", "Enzyme", "Mooncake",
+                "ForwardDiff", "KernelAbstractions", "GPUArrays"]
+            println(io, p, ": ", get(deps, p, "-"))
         end
+        DEVICE == "metal" && println(io, "Metal: ", deps["Metal"])
+        DEVICE == "cuda" && println(io, "CUDA: ", deps["CUDA"])
     end
 end
 
