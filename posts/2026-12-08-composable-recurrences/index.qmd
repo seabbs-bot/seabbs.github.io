@@ -37,7 +37,7 @@ Independent strata run as one GPU kernel, the package's own gradient rules run o
 This is now the backend powering our Ebola modelling ([outbreak size](https://epiforecasts.io/BVDOutbreakSize/stable/), [ported here](https://github.com/epiforecasts/BVDOutbreakSize/pull/1152)) and [ComposableTuringIDModels.jl](https://composableturingidmodels.epiaware.org/dev/).
 I also plan to use it as the deterministic backend for [composable distributions](https://github.com/EpiAware/ComposedDistributions.jl) and other projects.
 
-This package is the first product of my robot factory, by which I mean what Ethan Mollick calls a [twilight factory](https://www.oneusefulthing.org/p/the-organizational-ai-gap), where agents do the work and stop for a person at set points.
+It is the first product of my robot factory, by which I mean what Ethan Mollick calls a [twilight factory](https://www.oneusefulthing.org/p/the-organizational-ai-gap), where agents do the work and stop for a person at set points.
 I talked about this in [my recent talks in Münster](https://samabbott.co.uk/MunsterHowILLM/).
 <!-- check: the Münster slide lists ComposableRecurrences as "dark once the design was agreed" (agents merged 76 of the last 98 PRs). Twilight or dark here? -->
 I managed it mostly from my phone whilst on holiday.
