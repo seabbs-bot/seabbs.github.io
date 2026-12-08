@@ -80,7 +80,7 @@ const people = [...joint].filter(([, n]) => n >= 2)
   <a href="<%- openalex %>" title="From OpenAlex: the number of works listed here with at least that many citations each. Google Scholar counts differ.">h-index <%- hIndex %></a>
 <% } %>
 <% if (uses.length) { %>
-  <span title="<%- attr(uses.map(([u]) => usedFull.get(u)).join("; ")) %>"><%- usedWorks %> works used by <%- uses.length %> organisations</span>
+  <a href="?used=any#all-works" title="<%- attr(uses.map(([u]) => usedFull.get(u)).join("; ")) %>"><%- usedWorks %> works used by <%- uses.length %> organisations</a>
 <% } %>
 </span></p>
 <svg class="pub-chart" viewBox="0 0 <%- W %> <%- H %>" role="img" aria-label="Papers, preprints and reports per year">
@@ -115,7 +115,7 @@ const people = [...joint].filter(([, n]) => n >= 2)
 <% } %>
 </ul>
 
-<h2>All papers, preprints and reports</h2>
+<h2 id="all-works">All papers, preprints and reports</h2>
 <div class="filter-wrap" data-filter-noun="work">
 <div class="filter-controls">
   <input type="search" class="filter-search" placeholder="Search by title, author or journal" aria-label="Search papers">
@@ -133,6 +133,7 @@ const people = [...joint].filter(([, n]) => n >= 2)
   </select>
   <select class="filter-select" aria-label="Filter reports by where they were used" data-filter-key="used" data-filter-param="used">
     <option value="all">Used anywhere</option>
+    <option value="any">Used by any organisation (<%- usedWorks %>)</option>
 <% for (const [u, n] of uses) { %>
     <option value="<%- slug(u) %>"><%= useOption(u) %> (<%- n %>)</option>
 <% } %>
@@ -146,7 +147,7 @@ const people = [...joint].filter(([, n]) => n >= 2)
     <div class="year-label"><%- year %></div>
     <div>
 <% for (const p of papers.filter((x) => x.year === year)) { %>
-      <div class="pub filter-item" data-type="<%- p.type %>" data-coauthor="<%- slugs(p).join(" ") %>" data-used="<%- (p.used || []).map((u) => slug(u.name)).join(" ") %>">
+      <div class="pub filter-item" data-type="<%- p.type %>" data-coauthor="<%- slugs(p).join(" ") %>" data-used="<%- (p.used || []).length ? ["any", ...p.used.map((u) => slug(u.name))].join(" ") : "" %>">
         <a class="pub-title" href="<%- p.path %>"><%- p.title %></a>
         <div class="pub-meta">
           <span class="tag tag-<%- p.type %>"><%- p.type %></span>
