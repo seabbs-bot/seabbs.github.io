@@ -7,9 +7,10 @@ using CensoredDistributions, Distributions
 # `change_day`, contacts that mostly stay within a stratum, each stratum's
 # population, imported infections and the share of infections reported.
 function nowcast_inputs(strata, days; change_day = 50, max_delay = 14)
+    # A generation interval starts at lag 1, so drop the lag 0 mass.
     generation_interval = TimeVarying([
-        1 => delay_masses(Gamma(4, 1.25), 10),
-        change_day => delay_masses(Gamma(4, 0.75), 10),
+        1 => delay_masses(Gamma(4, 1.25), 11)[2:end],
+        change_day => delay_masses(Gamma(4, 0.75), 11)[2:end],
     ])
     contacts = [0.9 * (i == j) + 0.1 / strata for i in 1:strata, j in 1:strata]
     population = fill(2.0e4, strata)
