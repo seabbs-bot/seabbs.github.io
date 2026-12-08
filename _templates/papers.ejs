@@ -83,18 +83,16 @@ const people = [...joint].filter(([, n]) => n >= 2)
   <a href="?used=any#all-works" title="<%- attr(uses.map(([u]) => usedFull.get(u)).join("; ")) %>"><%- usedWorks %> works used by <%- uses.length %> organisations</a>
 <% } %>
 </span></p>
-<svg class="pub-chart" viewBox="0 0 <%- W %> <%- H %>" role="img" aria-label="Papers, preprints and reports per year">
+<svg class="pub-chart" data-base="<%- H - pad %>" data-height="<%- H - 2 * pad %>" viewBox="0 0 <%- W %> <%- H %>" role="img" aria-label="Papers, preprints and reports per year">
 <% for (const [i, c] of counts.entries()) {
      const x = pad + i * bw + bw * 0.15, w = bw * 0.7;
      const hp = sy(c.paper), hq = sy(c.preprint), hr = sy(c.report);
 %>
-  <g class="year-bar" data-target="year-<%- c.year %>" role="link" tabindex="0" aria-label="Papers from <%- c.year %>">
-  <rect x="<%- x %>" y="<%- H - pad - hp %>" width="<%- w %>" height="<%- hp %>" rx="2" fill="#1f6f8b"><title><%- c.year %>: <%- c.paper %> papers</title></rect>
-  <rect x="<%- x %>" y="<%- H - pad - hp - hq %>" width="<%- w %>" height="<%- hq %>" rx="2" fill="#b5432f"><title><%- c.year %>: <%- c.preprint %> preprints</title></rect>
-  <rect x="<%- x %>" y="<%- H - pad - hp - hq - hr %>" width="<%- w %>" height="<%- hr %>" rx="2" fill="#15803d"><title><%- c.year %>: <%- c.report %> report<%- c.report === 1 ? "" : "s" %></title></rect>
-<% if (total(c) > 0) { %>
-  <text x="<%- x + w / 2 %>" y="<%- H - pad - hp - hq - hr - 4 %>" text-anchor="middle"><%- total(c) %></text>
-<% } %>
+  <g class="year-bar" data-year="<%- c.year %>" data-target="year-<%- c.year %>" role="link" tabindex="0" aria-label="Papers from <%- c.year %>">
+  <rect class="seg" data-type="paper" data-label="papers" x="<%- x %>" y="<%- H - pad - hp %>" width="<%- w %>" height="<%- hp %>" rx="2" fill="#1f6f8b"><title><%- c.year %>: <%- c.paper %> papers</title></rect>
+  <rect class="seg" data-type="preprint" data-label="preprints" x="<%- x %>" y="<%- H - pad - hp - hq %>" width="<%- w %>" height="<%- hq %>" rx="2" fill="#b5432f"><title><%- c.year %>: <%- c.preprint %> preprints</title></rect>
+  <rect class="seg" data-type="report" data-label="reports" x="<%- x %>" y="<%- H - pad - hp - hq - hr %>" width="<%- w %>" height="<%- hr %>" rx="2" fill="#15803d"><title><%- c.year %>: <%- c.report %> report<%- c.report === 1 ? "" : "s" %></title></rect>
+  <text class="bar-total" x="<%- x + w / 2 %>" y="<%- H - pad - hp - hq - hr - 4 %>" text-anchor="middle"><%- total(c) > 0 ? total(c) : "" %></text>
   <text x="<%- x + w / 2 %>" y="<%- H - 6 %>" text-anchor="middle"><%- span.length > 12 ? "'" + String(c.year).slice(2) : c.year %></text>
   </g>
 <% } %>
@@ -147,7 +145,7 @@ const people = [...joint].filter(([, n]) => n >= 2)
     <div class="year-label"><%- year %></div>
     <div>
 <% for (const p of papers.filter((x) => x.year === year)) { %>
-      <div class="pub filter-item" data-type="<%- p.type %>" data-coauthor="<%- slugs(p).join(" ") %>" data-used="<%- (p.used || []).length ? ["any", ...p.used.map((u) => slug(u.name))].join(" ") : "" %>">
+      <div class="pub filter-item" data-year="<%- p.year %>" data-type="<%- p.type %>" data-coauthor="<%- slugs(p).join(" ") %>" data-used="<%- (p.used || []).length ? ["any", ...p.used.map((u) => slug(u.name))].join(" ") : "" %>">
         <a class="pub-title" href="<%- p.path %>"><%- p.title %></a>
         <div class="pub-meta">
           <span class="tag tag-<%- p.type %>"><%- p.type %></span>

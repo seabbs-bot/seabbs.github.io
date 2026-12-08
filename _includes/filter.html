@@ -47,6 +47,7 @@ document.querySelectorAll(".filter-wrap").forEach((wrap) => {
       block.hidden = !block.querySelector(".filter-item:not([hidden])");
     }
     if (count) count.textContent = `${shown} ${shown === 1 ? noun : plural}`;
+    wrap.dispatchEvent(new CustomEvent("filter-change"));
     if (empty) empty.hidden = shown !== 0;
   };
 
@@ -135,6 +136,47 @@ document.querySelectorAll(".filter-wrap").forEach((wrap) => {
   }
   if (search) search.addEventListener("input", apply);
   apply();
+});
+
+// The papers chart follows the filters below it: each bar counts only the
+// papers, preprints and reports still shown, and the scale fits the tallest
+// bar.
+document.querySelectorAll(".pub-chart").forEach((chart) => {
+  const wrap = document.querySelector(".pub-list")?.closest(".filter-wrap");
+  if (!wrap) return;
+  const base = Number(chart.dataset.base), height = Number(chart.dataset.height);
+  const bars = [...chart.querySelectorAll(".year-bar")];
+  const items = [...wrap.querySelectorAll(".filter-item")];
+  const redraw = () => {
+    const counts = new Map(bars.map((bar) => [bar.dataset.year, {}]));
+    for (const item of items) {
+      if (item.hidden) continue;
+      const c = counts.get(item.dataset.year);
+      if (c) c[item.dataset.type] = (c[item.dataset.type] || 0) + 1;
+    }
+    const totals = [...counts.values()].map((c) =>
+      Object.values(c).reduce((a, b) => a + b, 0));
+    const max = Math.max(1, ...totals);
+    bars.forEach((bar, i) => {
+      const c = counts.get(bar.dataset.year);
+      const year = bar.dataset.year;
+      let top = base;
+      for (const seg of bar.querySelectorAll(".seg")) {
+        const n = c[seg.dataset.type] || 0;
+        const h = (n / max) * height;
+        top -= h;
+        seg.setAttribute("y", top);
+        seg.setAttribute("height", h);
+        const label = n === 1 ? seg.dataset.label.replace(/s$/, "") : seg.dataset.label;
+        seg.querySelector("title").textContent = `${year}: ${n} ${label}`;
+      }
+      const total = bar.querySelector(".bar-total");
+      total.setAttribute("y", top - 4);
+      total.textContent = totals[i] > 0 ? totals[i] : "";
+    });
+  };
+  wrap.addEventListener("filter-change", redraw);
+  redraw();
 });
 
 // Bars in the papers chart jump to that year's papers. This scrolls rather
