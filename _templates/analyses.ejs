@@ -77,13 +77,16 @@ const useOption = (u) => usedFull.get(u) === u ? u : `${u}, ${usedFull.get(u)}`;
 const usedBy = (name) => /^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name;
 const usedAny = analyses.filter((a) => (a.used || []).length).length;
 const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
+// Stars and downloads with monthly counts show in the chart buttons, so
+// they are left out of the stats line.
+const hasMonths = (key) => analyses.some((x) => Object.keys(x[key] || {}).length);
 %>
 
 ```{=html}
 <div class="filter-wrap" data-filter-noun="analysis" data-filter-plural="analyses">
 <p class="an-summary"><span class="an-row">
   <span data-total="items" data-one="analysis" data-many="analyses"><%- plural(analyses.length, "analysis", "analyses") %></span>
-<% if (summary.stars) { %>
+<% if (summary.stars && !hasMonths("star-months")) { %>
   <span title="<%- tips.stars %> across the analyses shown" data-total="stars" data-one="star" data-many="stars"><%- fmt(summary.stars) %> stars</span>
 <% } %>
 <% if (summary.people) { %>
@@ -123,7 +126,7 @@ const tFrom = seriesIdx.length ? Math.min(...seriesIdx) : null;
 const tTo = seriesIdx.length ?
   Math.max(...seriesIdx, summary.updated ? monthIndex(summary.updated) : 0) : null;
 const monthData = (x, key) => monthsOf(x, key).map(([m, n]) => `${m}:${n}`).join(" ");
-const TW = 720, TH = 130, TX0 = 8, TX1 = 610, TY0 = 12, TY1 = 104;
+const TW = 720, TH = 130, TX0 = 8, TX1 = 712, TY0 = 12, TY1 = 104;
 const txOf = (i) => TX0 + (tTo === tFrom ? 0 : (i - tFrom) / (tTo - tFrom)) * (TX1 - TX0);
 const tYears = [];
 if (tFrom !== null) {
@@ -132,17 +135,13 @@ if (tFrom !== null) {
 %>
 <% if (series.length) { %>
 <div class="time-chart">
-<% if (series.length > 1) { %>
 <div class="series-buttons" role="group" aria-label="Show over time">
-<% for (const [i, s] of series.entries()) { %>
-  <button type="button" class="filter-btn<%- i === 0 ? " is-active" : "" %>" aria-pressed="<%- i === 0 %>" data-series="<%- s.id %>" data-one="<%- s.one %>" data-many="<%- s.many %>" data-note="<%- s.note %>"><%- s.label %></button>
+<% for (const [i, s] of series.entries()) {
+     const total = seriesItems.reduce((n, x) => n + monthsOf(x, s.key).reduce((m, [, c]) => m + c, 0), 0);
+%>
+  <button type="button" class="filter-btn<%- i === 0 ? " is-active" : "" %>" aria-pressed="<%- i === 0 %>" data-series="<%- s.id %>" data-one="<%- s.one %>" data-many="<%- s.many %>" title="<%- s.label %> over time, <%- s.note %>"><%- s.label %> <span class="series-total"><%- fmt(total) %></span></button>
 <% } %>
 </div>
-<% } else { %>
-<div class="series-buttons" hidden>
-  <button type="button" class="is-active" data-series="<%- series[0].id %>" data-one="<%- series[0].one %>" data-many="<%- series[0].many %>" data-note="<%- series[0].note %>"></button>
-</div>
-<% } %>
 <svg class="stars-chart" data-from="<%- tFrom %>" data-to="<%- tTo %>" data-x0="<%- TX0 %>" data-x1="<%- TX1 %>" data-y0="<%- TY0 %>" data-y1="<%- TY1 %>" viewBox="0 0 <%- TW %> <%- TH %>" role="img" aria-label="Totals over time for the analyses shown">
 <% for (const y of tYears) { const x = txOf(y * 12); %>
   <line class="stars-tick" x1="<%- x %>" x2="<%- x %>" y1="<%- TY0 %>" y2="<%- TY1 %>"></line>
@@ -152,9 +151,7 @@ if (tFrom !== null) {
 <% } %>
   <path class="stars-area" d=""></path>
   <path class="stars-line" d=""><title></title></path>
-  <text class="stars-end" x="<%- TX1 + 6 %>" y="<%- TY0 %>"></text>
 </svg>
-<p class="chart-key"><span class="series-note"><%- series[0].label %> over time, <%- series[0].note %></span></p>
 </div>
 <% } %>
 <div class="filter-controls">
