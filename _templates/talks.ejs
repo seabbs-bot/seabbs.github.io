@@ -35,7 +35,7 @@ const allYears = talks.map((t) => t.year);
 const span = [];
 for (let y = Math.min(...allYears); y <= Math.max(...allYears); y++) span.push(y);
 const colours = {
-  keynote: "#b5432f", invited: "#1f6f8b", conference: "#15803d",
+  keynote: "#b5432f", invited: "#1f6f8b", conference: "#4a5899",
   seminar: "#b7791f", meeting: "#8a94a6", talk: "#c8ccd4",
 };
 const kindCount = (k) => talks.filter((t) => t.kind === k).length;

@@ -1,14 +1,17 @@
 name: PR preview cleanup
 
-# Remove a PR's preview from gh-pages when the PR closes. This uses
-# pull_request_target so it can push, and never checks out the PR's code.
+# Once a day, remove previews on gh-pages for pull requests that have closed.
+# This runs on a schedule rather than when a PR closes, so it never runs in
+# the context of a PR.
 
 on:
-  pull_request_target:
-    types: [closed]
+  schedule:
+    - cron: "30 5 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: write
+  pull-requests: read
 
 concurrency:
   group: gh-pages
@@ -23,12 +26,23 @@ jobs:
         with:
           ref: gh-pages
 
-      - name: Remove the preview
+      - name: Remove previews of closed PRs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          dir="pr-preview/pr-${{ github.event.number }}"
-          [ -d "$dir" ] || exit 0
+          [ -d pr-preview ] || exit 0
+          removed=""
+          for dir in pr-preview/pr-*/; do
+            [ -d "$dir" ] || continue
+            number=$(basename "$dir" | tr -dc '0-9')
+            state=$(gh api "repos/${{ github.repository }}/pulls/$number" --jq .state || echo unknown)
+            if [ "$state" = "closed" ]; then
+              git rm -rq "$dir"
+              removed="$removed #$number"
+            fi
+          done
+          [ -n "$removed" ] || exit 0
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
-          git rm -rq "$dir"
-          git commit -m "Remove preview for PR #${{ github.event.number }}"
+          git commit -m "Remove previews for closed PRs:$removed"
           git push origin gh-pages
