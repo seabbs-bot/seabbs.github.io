@@ -132,16 +132,17 @@ function loglik(θ, m, n)
 end
 ```
 
-Draws from the model show what this looks like for a few strata.
+To get some data, I simulate one set of reports from the model and cut it off at the last observed day.
+Many draws from the same model then show what it implies for the reproduction number, infections and final reports in each stratum.
 
 ```julia
 # filled in from bench/samples.jl: draw innovations, run the model and plot it
 ```
 
 Each stratum has its own path for the reproduction number, and infections in one stratum seed the others through the contact matrix.
-For recent days the reports seen so far fall well short of the eventual totals, which is the gap a nowcast has to fill.
+For recent days the reports seen so far fall well short of the final totals, which is the gap a nowcast has to fill.
 
-![Draws from the model for four strata. Top, the reproduction number. Middle, infections. Bottom, reports by reference day seen by the last day (points) against the eventual totals (lines).](samples.png)
+![Draws from the model for four strata (columns). Rows show the reproduction number, infections and final reports by reference day. Thin lines are draws and the darker line is the draw used to simulate the data. In the bottom row, open points are the reports seen by the last observed day (dashed line) and filled points the eventual totals.](samples.png)
 
 A forward run grows roughly in line with the number of strata on the CPU, until the contact matrix starts to dominate.
 On the GPU there is a fixed cost for each call, so it only pays off once there are enough strata to fill the device.
