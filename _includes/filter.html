@@ -239,8 +239,10 @@ document.querySelectorAll(".pub-chart").forEach((chart) => {
 });
 
 // Charts of totals over time add up the monthly counts of the items shown,
-// e.g. stars or CRAN downloads, and draw the running total as a line. Each
-// chart's caption shows its total for the items shown.
+// e.g. stars or CRAN downloads, and draw the running total as a line. The
+// total for every item is drawn faintly behind it on the same scale, so a
+// filter shows as a smaller share. Each chart's caption shows its total for
+// the items shown.
 document.querySelectorAll(".time-chart .stars-chart").forEach((chart) => {
   const wrap = chart.closest(".filter-wrap");
   if (!wrap) return;
@@ -261,20 +263,28 @@ document.querySelectorAll(".time-chart .stars-chart").forEach((chart) => {
   }));
   const line = chart.querySelector(".stars-line");
   const area = chart.querySelector(".stars-area");
+  const ghost = chart.querySelector(".stars-ghost");
+  const runningTotal = (keep) => {
+    const perMonth = new Array(n).fill(0);
+    for (const { item, months } of items) {
+      if (!keep(item)) continue;
+      for (const [i, c] of months) if (i >= 0 && i < n) perMonth[i] += c;
+    }
+    let sum = 0;
+    return perMonth.map((c) => (sum += c));
+  };
+  const everything = runningTotal(() => true);
+  const max = Math.max(1, everything[n - 1]);
+  const x = (i) => x0 + (n === 1 ? 0 : i / (n - 1)) * (x1 - x0);
+  const y = (v) => y1 - (v / max) * (y1 - y0);
+  const pathOf = (running) => running.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
+  if (ghost) ghost.setAttribute("d", `M${pathOf(everything).join("L")}`);
   const totalEl = chart.closest(".time-panel").querySelector(".series-total");
   const plural = wrap.dataset.filterPlural || `${wrap.dataset.filterNoun}s`;
   const redraw = () => {
-    const perMonth = new Array(n).fill(0);
-    for (const { item, months } of items) {
-      if (item.hidden) continue;
-      for (const [i, c] of months) if (i >= 0 && i < n) perMonth[i] += c;
-    }
-    let total = 0;
-    const running = perMonth.map((c) => (total += c));
-    const max = Math.max(1, total);
-    const x = (i) => x0 + (n === 1 ? 0 : i / (n - 1)) * (x1 - x0);
-    const y = (v) => y1 - (v / max) * (y1 - y0);
-    const points = running.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
+    const running = runningTotal((item) => !item.hidden);
+    const total = running[n - 1];
+    const points = pathOf(running);
     line.setAttribute("d", `M${points.join("L")}`);
     area.setAttribute("d", `M${x(0)},${y1}L${points.join("L")}L${x(n - 1)},${y1}Z`);
     const unit = total === 1 ? totalEl.dataset.one : totalEl.dataset.many;
