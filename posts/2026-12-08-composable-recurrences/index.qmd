@@ -102,6 +102,11 @@ Nowcasting is then estimating the eventual totals $\sum_d n_{t,d,i}$ for recent 
 
 ![Time of one gradient against the number of strata, for each AD backend, on a CPU and a GPU.](gradient.png)
 
+<!-- todo: hand-written loop and hand-written adjoint timings against the package (bench/handwritten.jl). -->
+
+The machine-written version of the same model and its gradient is [here](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-08-composable-recurrences/bench/handwritten.jl).
+I hope you can see that working with our domain language approach is a little more readable!
+
 The code for the example and the benchmarks is [with this post](https://github.com/seabbs/seabbs.github.io/tree/main/posts/2026-12-08-composable-recurrences/bench).
 
 ## References
