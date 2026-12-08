@@ -40,7 +40,6 @@ I set up the [API contract](https://github.com/EpiAware/ComposableRecurrences.jl
 To do this I used an Anthropic Ultra subscription with a single cloud agent that I interacted with, which was instructed to spin up others as needed.
 They had instructions to use test-driven development (TDD) and to follow a GitHub review workflow, where my independent [seabbs-review-bot](https://github.com/apps/seabbs-review-bot) reviewed their pull requests following [its own prompt](https://github.com/seabbs/dotfiles/blob/main/scripts/review-bot.sh).
 The [cloud agent's instructions](https://github.com/seabbs/dotfiles/blob/main/cloud/prompts/bot-worker.md), my [setup](https://github.com/seabbs/dotfiles) and the [skills](https://github.com/seabbs/skills) the agents load are all public.
-<!-- check: "Ultra" is the plan name as you wrote it; confirm it is the right name for the subscription. -->
 
 ![Changes merged into ComposableRecurrences.jl each day of the trip, from Sapporo to Nagasaki. Most were made by agents running in the cloud, with none at weekends.](recurrences-japan.png){width="65%" fig-align="center" fig-alt="A map of Japan with a dashed line along the main rail corridor from Sapporo in the north to Nagasaki in the south west. An inset gives changes merged each day from 30 September to 28 October 2026, Japan time. Weekday bars from 4 to 26 October are teal, for agents running in the cloud, at between 2 and 22 changes a day. Weekends have none."}
 
