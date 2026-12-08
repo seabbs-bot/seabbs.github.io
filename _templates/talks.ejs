@@ -11,6 +11,24 @@ const when = (d) => {
   const [y, m, day] = String(d).slice(0, 10).split("-").map(Number);
   return day === 1 ? `${months[m - 1]} ${y}` : `${day} ${months[m - 1]} ${y}`;
 };
+// Talks and seminars per year as a stacked bar chart, with a bar for every
+// year in the range.
+const allYears = talks.map((t) => t.year);
+const span = [];
+for (let y = Math.min(...allYears); y <= Math.max(...allYears); y++) span.push(y);
+const colours = { talk: "#1f6f8b", seminar: "#b5432f" };
+const counts = span.map((y) => {
+  const c = { year: y };
+  for (const k of usedKinds) c[k] = talks.filter((t) => t.year === y && t.kind === k).length;
+  return c;
+});
+const total = (c) => usedKinds.reduce((n, k) => n + c[k], 0);
+const W = 720, H = 170, pad = 22, bw = (W - 2 * pad) / span.length;
+const max = Math.max(...counts.map(total));
+const sy = (n) => (n / max) * (H - 2 * pad);
+const fmt = (n) => Number(n).toLocaleString("en-GB");
+const seminars = talks.filter((t) => t.kind === "seminar").length;
+const recordings = talks.filter((t) => t.recording).length;
 const eras = [
   { label: "Since 2025", test: (y) => y >= 2025 },
   { label: "2020 to 2024", test: (y) => y >= 2020 && y < 2025 },
@@ -20,20 +38,50 @@ const eras = [
 
 ```{=html}
 <div class="filter-wrap" data-filter-noun="talk">
+<p class="sw-summary"><span class="sw-row">
+  <span data-total="items" data-one="talk or seminar" data-many="talks and seminars"><%- fmt(talks.length) %> talks and seminars</span>
+<% if (seminars) { %>
+  <span data-total="seminar" data-one="seminar" data-many="seminars"><%- fmt(seminars) %> seminars</span>
+<% } %>
+<% if (recordings) { %>
+  <span data-total="recorded" data-one="recording" data-many="recordings"><%- fmt(recordings) %> recording<%- recordings === 1 ? "" : "s" %></span>
+<% } %>
+</span></p>
+<svg class="pub-chart" data-key="kind" data-base="<%- H - pad %>" data-height="<%- H - 2 * pad %>" viewBox="0 0 <%- W %> <%- H %>" role="img" aria-label="Talks and seminars per year">
+<% for (const [i, c] of counts.entries()) {
+     const x = pad + i * bw + bw * 0.15, w = bw * 0.7;
+     let top = H - pad;
+%>
+  <g class="year-bar" data-year="<%- c.year %>" role="button" tabindex="0" aria-label="Show talks from <%- c.year %>">
+<% for (const k of usedKinds) { const h = sy(c[k]); top -= h; %>
+  <rect class="seg" data-type="<%- k %>" data-label="<%- k %>s" x="<%- x %>" y="<%- top %>" width="<%- w %>" height="<%- h %>" rx="2" fill="<%- colours[k] %>"><title><%- c.year %>: <%- c[k] %> <%- k %><%- c[k] === 1 ? "" : "s" %></title></rect>
+<% } %>
+  <text class="bar-total" x="<%- x + w / 2 %>" y="<%- top - 4 %>" text-anchor="middle"><%- total(c) > 0 ? total(c) : "" %></text>
+  <text x="<%- x + w / 2 %>" y="<%- H - 6 %>" text-anchor="middle"><%- span.length > 12 ? "'" + String(c.year).slice(2) : c.year %></text>
+  </g>
+<% } %>
+</svg>
+<p class="chart-key"><% for (const k of usedKinds) { %><span style="--key:<%- colours[k] %>"><%- capitalise(k) %>s</span><% } %></p>
 <div class="filter-controls">
-  <input type="search" class="filter-search" placeholder="Search talks" aria-label="Search talks">
-  <div class="filter-buttons" role="group" aria-label="Filter by type" data-filter-key="kind">
+  <input type="search" class="filter-search" placeholder="Search talks" aria-label="Search talks" data-filter-param="q">
+  <div class="filter-buttons" role="group" aria-label="Filter by type" data-filter-key="kind" data-filter-param="type">
     <button type="button" class="filter-btn is-active" data-value="all">Everything</button>
 <% for (const kind of usedKinds) { %>
     <button type="button" class="filter-btn" data-value="<%- kind %>"><%- capitalise(kind) %>s</button>
 <% } %>
   </div>
-  <div class="filter-buttons" role="group" aria-label="Filter by period" data-filter-key="era">
+  <div class="filter-buttons" role="group" aria-label="Filter by period" data-filter-key="era" data-filter-param="period">
     <button type="button" class="filter-btn is-active" data-value="all">Any time</button>
 <% for (const [i, era] of eras.entries()) { %>
     <button type="button" class="filter-btn" data-value="era<%- i %>"><%- era.label %></button>
 <% } %>
   </div>
+  <select class="filter-select" aria-label="Filter by year" data-filter-key="year" data-filter-param="year">
+    <option value="all">Any year</option>
+<% for (const y of years) { %>
+    <option value="<%- y %>"><%- y %></option>
+<% } %>
+  </select>
 </div>
 <p class="filter-count" role="status" aria-live="polite"></p>
 
@@ -45,7 +93,7 @@ const eras = [
      const era = eras.findIndex((e) => e.test(talk.year));
      const archive = !talk.repo;
 %>
-  <article class="x-card filter-item" data-kind="<%- talk.kind %>" data-era="era<%- era %>">
+  <article class="x-card filter-item" data-kind="<%- talk.kind %>" data-era="era<%- era %>" data-year="<%- talk.year %>" data-seminar="<%- talk.kind === "seminar" ? 1 : 0 %>" data-recorded="<%- talk.recording ? 1 : 0 %>">
     <div class="thumb<%- archive ? " archive" : "" %>">
 <% if (talk.image) { %>
       <img src="<%- talk.image %>" alt="" loading="lazy">

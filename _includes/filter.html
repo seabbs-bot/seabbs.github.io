@@ -27,7 +27,9 @@ document.querySelectorAll(".filter-wrap").forEach((wrap) => {
     const query = search ? search.value.trim().toLowerCase() : "";
     let shown = 0;
     for (const item of items) {
-      const inGroups = groups.every((group) => {
+      // inChart ignores the year filter, so a chart can show every year and
+      // mark the one picked.
+      const matchesGroup = (group) => {
         const values = selected.get(group);
         if (!values.length) return true;
         // A value can be the whole attribute (e.g. "US CDC") or one of its
@@ -37,10 +39,13 @@ document.querySelectorAll(".filter-wrap").forEach((wrap) => {
         // Toggle groups match any pick, multi-selects match every pick.
         return "filterToggle" in group.dataset ?
           values.some(has) : values.every(has);
-      });
+      };
+      const inGroups = groups.every(matchesGroup);
       const text = item.textContent.toLowerCase();
       const matches = query === "" || text.includes(query);
       item.hidden = !(inGroups && matches);
+      item.inChart = matches && groups.every((group) =>
+        group.dataset.filterKey === "year" || matchesGroup(group));
       if (!item.hidden) shown++;
     }
     for (const block of blocks) {
@@ -52,8 +57,9 @@ document.querySelectorAll(".filter-wrap").forEach((wrap) => {
     // only show when nothing is filtered out.
     for (const el of wrap.querySelectorAll("[data-total]")) {
       const key = el.dataset.total;
-      const n = items.reduce((sum, item) =>
-        sum + (item.hidden ? 0 : Number(item.dataset[key]) || 0), 0);
+      // "items" counts the items shown, anything else sums that attribute.
+      const n = items.reduce((sum, item) => sum + (item.hidden ? 0 :
+        key === "items" ? 1 : Number(item.dataset[key]) || 0), 0);
       el.textContent = `${n.toLocaleString("en-GB")} ${n === 1 ? el.dataset.one : el.dataset.many}`;
       el.hidden = n === 0;
     }
@@ -61,6 +67,23 @@ document.querySelectorAll(".filter-wrap").forEach((wrap) => {
       el.hidden = shown !== items.length;
     }
     wrap.dispatchEvent(new CustomEvent("filter-change"));
+    // Keep the address in step with the filters, so a filtered view can be
+    // shared. Other query parameters and the hash are left alone.
+    const url = new URLSearchParams(window.location.search);
+    for (const group of groups) {
+      const param = group.dataset.filterParam;
+      if (!param) continue;
+      const values = selected.get(group);
+      if (values.length) url.set(param, values.join(","));
+      else url.delete(param);
+    }
+    if (search && search.dataset.filterParam) {
+      if (query) url.set(search.dataset.filterParam, search.value.trim());
+      else url.delete(search.dataset.filterParam);
+    }
+    const qs = url.toString().replace(/%2C/g, ",");
+    history.replaceState(history.state, "",
+      `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`);
     if (empty) empty.hidden = shown !== 0;
   };
 
@@ -147,29 +170,38 @@ document.querySelectorAll(".filter-wrap").forEach((wrap) => {
       }
     }
   }
-  if (search) search.addEventListener("input", apply);
+  if (search) {
+    const param = search.dataset.filterParam;
+    if (param && params.has(param)) search.value = params.get(param);
+    search.addEventListener("input", apply);
+  }
   apply();
 });
 
-// The papers chart follows the filters below it: each bar counts only the
-// papers, preprints and reports still shown, and the scale fits the tallest
-// bar.
+// Year charts follow the filters around them: each bar counts only the
+// items still shown, split by the item attribute named in data-key, and the
+// scale fits the tallest bar. The year filter is left out of the counts, so
+// every year keeps its bar and the picked year is marked. Clicking a bar
+// picks that year, and clicking it again clears it.
 document.querySelectorAll(".pub-chart").forEach((chart) => {
-  const wrap = document.querySelector(".pub-list")?.closest(".filter-wrap");
+  const wrap = chart.closest(".filter-wrap");
   if (!wrap) return;
+  const key = chart.dataset.key || "type";
   const base = Number(chart.dataset.base), height = Number(chart.dataset.height);
   const bars = [...chart.querySelectorAll(".year-bar")];
   const items = [...wrap.querySelectorAll(".filter-item")];
+  const yearSelect = wrap.querySelector('select[data-filter-key="year"]');
   const redraw = () => {
     const counts = new Map(bars.map((bar) => [bar.dataset.year, {}]));
     for (const item of items) {
-      if (item.hidden) continue;
+      if (!item.inChart) continue;
       const c = counts.get(item.dataset.year);
-      if (c) c[item.dataset.type] = (c[item.dataset.type] || 0) + 1;
+      if (c) c[item.dataset[key]] = (c[item.dataset[key]] || 0) + 1;
     }
     const totals = [...counts.values()].map((c) =>
       Object.values(c).reduce((a, b) => a + b, 0));
     const max = Math.max(1, ...totals);
+    const picked = yearSelect && yearSelect.value !== "all" ? yearSelect.value : null;
     bars.forEach((bar, i) => {
       const c = counts.get(bar.dataset.year);
       const year = bar.dataset.year;
@@ -186,15 +218,29 @@ document.querySelectorAll(".pub-chart").forEach((chart) => {
       const total = bar.querySelector(".bar-total");
       total.setAttribute("y", top - 4);
       total.textContent = totals[i] > 0 ? totals[i] : "";
+      bar.classList.toggle("is-dim", picked !== null && picked !== year);
+      bar.setAttribute("aria-pressed", picked === year);
     });
   };
+  const pick = (bar) => {
+    if (!yearSelect) return;
+    const year = bar.dataset.year;
+    yearSelect.value = yearSelect.value === year ? "all" : year;
+    yearSelect.dispatchEvent(new Event("change"));
+  };
+  for (const bar of bars) {
+    bar.addEventListener("click", () => pick(bar));
+    bar.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(bar); }
+    });
+  }
   wrap.addEventListener("filter-change", redraw);
   redraw();
 });
 
 // The totals above the papers chart also count only the works shown.
 document.querySelectorAll(".pub-stats").forEach((stats) => {
-  const wrap = document.querySelector(".pub-list")?.closest(".filter-wrap");
+  const wrap = stats.closest(".filter-wrap");
   if (!wrap) return;
   const items = [...wrap.querySelectorAll(".filter-item")];
   // Full organisation names come from the used-by filter options.
@@ -225,20 +271,6 @@ document.querySelectorAll(".pub-stats").forEach((stats) => {
   };
   wrap.addEventListener("filter-change", update);
   update();
-});
-
-// Bars in the papers chart jump to that year's papers. This scrolls rather
-// than setting the URL hash, as Quarto's listing code reads the hash as its
-// own filter state.
-document.querySelectorAll(".pub-chart .year-bar").forEach((bar) => {
-  const go = () => {
-    const target = document.getElementById(bar.dataset.target);
-    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-  bar.addEventListener("click", go);
-  bar.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
-  });
 });
 
 // Software tiles show their details in a pop-up. Keep it on screen for

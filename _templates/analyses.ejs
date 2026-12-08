@@ -75,28 +75,32 @@ const uses = [...usedCount].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0
 const useOption = (u) => usedFull.get(u) === u ? u : `${u}, ${usedFull.get(u)}`;
 // Lower case a leading capital, but not an acronym such as SAGE.
 const usedBy = (name) => /^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name;
+const usedAny = analyses.filter((a) => (a.used || []).length).length;
 const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
 %>
 
 ```{=html}
 <div class="filter-wrap" data-filter-noun="analysis" data-filter-plural="analyses">
 <p class="an-summary"><span class="an-row">
-  <span><%- plural(analyses.length, "analysis", "analyses") %></span>
+  <span data-total="items" data-one="analysis" data-many="analyses"><%- plural(analyses.length, "analysis", "analyses") %></span>
 <% if (summary.stars) { %>
-  <span title="<%- tips.stars %> across all analyses listed here"><%- fmt(summary.stars) %> stars</span>
+  <span title="<%- tips.stars %> across the analyses shown" data-total="stars" data-one="star" data-many="stars"><%- fmt(summary.stars) %> stars</span>
 <% } %>
 <% if (summary.people) { %>
-  <span title="<%- tips.people %> on any analysis listed here"><%- fmt(summary.people) %> people opened issues or pull requests</span>
+  <span title="<%- tips.people %> on any analysis listed here" data-total-unfiltered><%- fmt(summary.people) %> people opened issues or pull requests</span>
 <% } %>
 <% if (currentCount) { %>
-  <span title="Not archived, and updating in real time or with a commit in the last six months"><%- currentCount %> current</span>
+  <span title="Not archived, and updating in real time or with a commit in the last six months" data-total="current" data-one="current" data-many="current"><%- currentCount %> current</span>
 <% } %>
 <% if (realtimeCount) { %>
-  <span title="<%- tips.realtime %>"><%- realtimeCount %> updating in real time</span>
+  <span title="<%- tips.realtime %>" data-total="live" data-one="updating in real time" data-many="updating in real time"><%- realtimeCount %> updating in real time</span>
+<% } %>
+<% if (usedAny) { %>
+  <a href="?used=any" title="<%- attr(uses.map(([u]) => usedFull.get(u)).join("; ")) %>" data-total="usedany" data-one="used by others" data-many="used by others"><%- usedAny %> used by others</a>
 <% } %>
 </span></p>
 <div class="filter-controls">
-  <input type="search" class="filter-search" placeholder="Search analyses" aria-label="Search analyses">
+  <input type="search" class="filter-search" placeholder="Search analyses" aria-label="Search analyses" data-filter-param="q">
   <select class="filter-select" aria-label="Filter by kind" data-filter-key="kind" data-filter-param="kind">
     <option value="all">Any kind</option>
 <% for (const k of usedKinds) { %>
@@ -109,6 +113,7 @@ const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
 <% if (uses.length) { %>
   <select class="filter-select" aria-label="Filter by who used it" data-filter-key="used" data-filter-param="used">
     <option value="all">Used by anyone</option>
+    <option value="any">Used by others (<%- usedAny %>)</option>
 <% for (const [u, n] of uses) { %>
     <option value="<%- slug(u) %>"><%= useOption(u) %> (<%- n %>)</option>
 <% } %>
@@ -149,7 +154,7 @@ const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
      const link = a.path || `https://github.com/${a.repo}`;
      const tile = `an-tile-${String(a.org).toLowerCase().replace(/[^a-z]+/g, "")}`;
 %>
-  <article class="x-card an-card filter-item" data-kind="<%- kindData(a) %>" data-topic="<%- (a.topic || []).join(" ") %>" data-org="<%- a.org %>" data-started="<%- yearOf(a.created) || "" %>" data-updated="<%- yearOf(a.updated) || "" %>" data-used="<%- (a.used || []).map((u) => slug(u.name)).join(" ") %>">
+  <article class="x-card an-card filter-item" data-kind="<%- kindData(a) %>" data-topic="<%- (a.topic || []).join(" ") %>" data-org="<%- a.org %>" data-started="<%- yearOf(a.created) || "" %>" data-updated="<%- yearOf(a.updated) || "" %>" data-used="<%- (a.used || []).length ? ["any", ...a.used.map((u) => slug(u.name))].join(" ") : "" %>" data-stars="<%- a.stars || 0 %>" data-current="<%- isCurrent(a) ? 1 : 0 %>" data-live="<%- a.realtime && isCurrent(a) ? 1 : 0 %>" data-usedany="<%- (a.used || []).length ? 1 : 0 %>">
     <div class="thumb an-thumb an-tile <%- tile %>">
 <% if (a.repo) { %>
       <span class="thumb-title"><span class="an-owner"><%- a.repo.split("/")[0] %>/</span><%- a.repo.split("/")[1] %></span>

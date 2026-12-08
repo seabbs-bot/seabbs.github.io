@@ -778,6 +778,8 @@ main h2::after {
 .pub-chart .year-bar { cursor: pointer; }
 .pub-chart .year-bar:hover rect,
 .pub-chart .year-bar:focus rect { opacity: 0.8; }
+.pub-chart .year-bar.is-dim { opacity: 0.3; }
+.pub-chart .year-bar:focus:not(:focus-visible) { outline: none; }
 .year-anchor { scroll-margin-top: 6.5rem; }
 
 // Per-package counts link to their source but stay quiet until hovered.

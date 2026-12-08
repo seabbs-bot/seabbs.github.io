@@ -119,7 +119,7 @@ const released = (pkg) => pkg.version ?
 <% } %>
 </span></p>
 <div class="filter-controls">
-  <input type="search" class="filter-search" placeholder="Search packages" aria-label="Search packages">
+  <input type="search" class="filter-search" placeholder="Search packages" aria-label="Search packages" data-filter-param="q">
   <select class="filter-select" aria-label="Filter by organisation" data-filter-key="org" data-filter-param="org">
     <option value="all">Any organisation</option>
 <% for (const org of usedOrgs) { %>
