@@ -12,6 +12,10 @@ draft: true
 ---
 
 [ComposableRecurrences.jl](https://composablerecurrences.epiaware.org/dev/) was just released and is the first product of my robot factory.
+By that I mean what Ethan Mollick calls a [twilight factory](https://www.oneusefulthing.org/p/the-organizational-ai-gap), where agents do the work and stop for a person at set points, which I talked about in [my recent talks in Münster](https://samabbott.co.uk/MunsterHowILLM/).
+<!-- check: the Münster slide lists ComposableRecurrences as "dark once the design was agreed" (agents merged 76 of the last 98 PRs). Twilight or dark here? -->
+I managed it mostly from my phone whilst on holiday.
+I set up the API contract and the optimisation loops, and then reviewed and iterated on it over the last month.
 
 Essentially this is trying to be a low-level expression language for writing discrete-time models that contain recurrence (i.e. renewal [@Fraser2007]) and convolution (think delays) operators.
 These may be modified by things like depletion, or operate over multiple strata with mixing (i.e. contact matrices).
@@ -35,7 +39,7 @@ I also plan to use it as the deterministic backend for [composable distributions
 
 It is also an experiment in using guardrails to improve the output that LLMs produce.
 I am doing this with a template package, [EpiAwarePackageTools.jl](https://epiawarepackagetools.epiaware.org/dev/), which maps out what I want a package to look like.
-This includes quality tests aiming to reproduce, for example, CRAN-like checks but in Julia (Aqua, JET, ExplicitImports, docstrings, doctests and formatting), AD testing against ForwardDiff on every backend, and AD benchmarking.
+It sets up quality tests that aim to reproduce CRAN-like checks in Julia, tests every gradient against ForwardDiff on every AD backend, and benchmarks the gradients so a slow-down shows up in review.
 None of this is well supported in Julia at the moment, outside the great work in [DifferentiationInterfaceTest](https://github.com/JuliaDiff/DifferentiationInterface.jl) by Guillaume Dalle and Adrian Hill [@Dalle2025].
 The idea for the [EpiAware](https://epiaware.org) ecosystem is to have one set template and have all packages comply with it, with updates being human managed.
 
