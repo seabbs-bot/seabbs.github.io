@@ -37,10 +37,10 @@ end
 
 const TOKEN = token()
 
-function get(url; accept = "application/json")
+function get(url; accept = "application/json", token = TOKEN)
     headers = ["User-Agent" => UA, "Accept" => accept]
-    if TOKEN !== nothing && startswith(url, "https://api.github.com")
-        push!(headers, "Authorization" => "Bearer $TOKEN")
+    if token !== nothing && startswith(url, "https://api.github.com")
+        push!(headers, "Authorization" => "Bearer $token")
     end
     io = IOBuffer()
     Downloads.download(url, io; headers, timeout = 30)
@@ -139,12 +139,19 @@ star_months(repo) = get!(() -> fetch_star_months(repo), STAR_MONTHS, repo)
 
 const STAR_MONTHS = Dict{String, Item}()
 
+# The token GitHub Actions gives a workflow is refused for other repos'
+# stargazers, so star dates use STARS_TOKEN if set (a personal token with no
+# scopes is enough) and otherwise ask without a token.
+const STARS_TOKEN = let t = Base.get(ENV, "STARS_TOKEN", "")
+    isempty(t) ? (haskey(ENV, "GITHUB_ACTIONS") ? nothing : TOKEN) : t
+end
+
 function fetch_star_months(repo)
     counts = Dict{String, Int}()
     for page in 1:400
         batch = JSON.parse(get(
             "https://api.github.com/repos/$repo/stargazers?per_page=100&page=$page";
-            accept = "application/vnd.github.star+json"))
+            accept = "application/vnd.github.star+json", token = STARS_TOKEN))
         for star in batch
             month = first(val(star, "starred_at", ""), 7)
             isempty(month) || (counts[month] = Base.get(counts, month, 0) + 1)
