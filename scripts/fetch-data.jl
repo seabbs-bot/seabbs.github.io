@@ -130,6 +130,43 @@ function repo_stats(repo)
     return out
 end
 
+"""
+Stars a repo gained each month, as a map from "YYYY-MM" to a count, from
+the date each star was given. Months without a new star are left out.
+Repos can be both a package and an analysis, so each is read once.
+"""
+star_months(repo) = get!(() -> fetch_star_months(repo), STAR_MONTHS, repo)
+
+const STAR_MONTHS = Dict{String, Item}()
+
+function fetch_star_months(repo)
+    counts = Dict{String, Int}()
+    for page in 1:400
+        batch = JSON.parse(get(
+            "https://api.github.com/repos/$repo/stargazers?per_page=100&page=$page";
+            accept = "application/vnd.github.star+json"))
+        for star in batch
+            month = first(val(star, "starred_at", ""), 7)
+            isempty(month) || (counts[month] = Base.get(counts, month, 0) + 1)
+        end
+        length(batch) < 100 && break
+    end
+    return Item(k => counts[k] for k in sort!(collect(keys(counts))))
+end
+
+"""
+Set `star-months` on an item from its repo's star dates. The stars over
+time charts are left out for an item without them.
+"""
+function add_star_months!(item, repo)
+    try
+        months = star_months(repo)
+        isempty(months) || (item["star-months"] = months)
+    catch err
+        @warn "no star dates for $repo" err
+    end
+end
+
 "Whether USER has commits in a repo, from its contributor list."
 function contributed(repo)
     for page in 1:5
@@ -509,6 +546,7 @@ function fetch_software()
             k == "language" && val(pkg, "language") !== nothing && continue
             pkg[k] = v
         end
+        val(pkg, "stars", 0) > 0 && add_star_months!(pkg, pkg["repo"])
         pkg["org"] = Base.get(ORGS, first(split(pkg["repo"], "/")), "Other")
         pkg["repo"] in experiments && (pkg["experiment"] = true)
         pkg["status"] = something(val(pkg, "status"), status(pkg))
@@ -750,6 +788,7 @@ function fetch_analyses()
         end
         item["archived"] = val(repo, "archived", false) == true
         item["stars"] = val(repo, "stargazers_count", 0)
+        item["stars"] > 0 && add_star_months!(item, name)
         if !item["archived"]
             try
                 item["realtime"] = scheduled(name)

@@ -99,6 +99,41 @@ const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
   <a href="?used=any" title="<%- attr(uses.map(([u]) => usedFull.get(u)).join("; ")) %>" data-total="usedany" data-one="used by others" data-many="used by others"><%- usedAny %> used by others</a>
 <% } %>
 </span></p>
+<%
+// Stars over time, from the month each star was given. The line is drawn
+// by _includes/filter.html so it can follow the filters.
+const starItems = analyses;
+const monthIndex = (m) => {
+  const [y, mo] = String(m).slice(0, 7).split("-").map(Number);
+  return y * 12 + mo - 1;
+};
+const starMonths = (x) => Object.entries(x["star-months"] || {});
+const starIdx = starItems.flatMap((x) => starMonths(x).map(([m]) => monthIndex(m)));
+const starFrom = starIdx.length ? Math.min(...starIdx) : null;
+const starTo = starIdx.length ?
+  Math.max(...starIdx, summary.updated ? monthIndex(summary.updated) : 0) : null;
+const starData = (x) => starMonths(x).map(([m, n]) => `${m}:${n}`).join(" ");
+const SW = 720, SH = 130, SX0 = 8, SX1 = 640, SY0 = 12, SY1 = 104;
+const sxOf = (i) => SX0 + (starTo === starFrom ? 0 : (i - starFrom) / (starTo - starFrom)) * (SX1 - SX0);
+const starYears = [];
+if (starFrom !== null) {
+  for (let y = Math.ceil(starFrom / 12); y * 12 <= starTo; y++) starYears.push(y);
+}
+%>
+<% if (starFrom !== null) { %>
+<svg class="stars-chart" data-from="<%- starFrom %>" data-to="<%- starTo %>" data-x0="<%- SX0 %>" data-x1="<%- SX1 %>" data-y0="<%- SY0 %>" data-y1="<%- SY1 %>" viewBox="0 0 <%- SW %> <%- SH %>" role="img" aria-label="Stars over time for the analyses shown">
+<% for (const y of starYears) { const x = sxOf(y * 12); %>
+  <line class="stars-tick" x1="<%- x %>" x2="<%- x %>" y1="<%- SY0 %>" y2="<%- SY1 %>"></line>
+<% if (starYears.length <= 12 || y % 2 === 0) { %>
+  <text x="<%- x %>" y="<%- SH - 8 %>" text-anchor="middle"><%- y %></text>
+<% } %>
+<% } %>
+  <path class="stars-area" d=""></path>
+  <path class="stars-line" d=""><title>Stars over time</title></path>
+  <text class="stars-end" x="<%- SX1 + 6 %>" y="<%- SY0 %>"></text>
+</svg>
+<p class="chart-key"><span>Stars over time, from the date of each GitHub star</span></p>
+<% } %>
 <div class="filter-controls">
   <input type="search" class="filter-search" placeholder="Search analyses" aria-label="Search analyses" data-filter-param="q">
   <select class="filter-select" aria-label="Filter by kind" data-filter-key="kind" data-filter-param="kind">
@@ -154,7 +189,7 @@ const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
      const link = a.path || `https://github.com/${a.repo}`;
      const tile = `an-tile-${String(a.org).toLowerCase().replace(/[^a-z]+/g, "")}`;
 %>
-  <article class="x-card an-card filter-item" data-kind="<%- kindData(a) %>" data-topic="<%- (a.topic || []).join(" ") %>" data-org="<%- a.org %>" data-started="<%- yearOf(a.created) || "" %>" data-updated="<%- yearOf(a.updated) || "" %>" data-used="<%- (a.used || []).length ? ["any", ...a.used.map((u) => slug(u.name))].join(" ") : "" %>" data-stars="<%- a.stars || 0 %>" data-current="<%- isCurrent(a) ? 1 : 0 %>" data-live="<%- a.realtime && isCurrent(a) ? 1 : 0 %>" data-usedany="<%- (a.used || []).length ? 1 : 0 %>">
+  <article class="x-card an-card filter-item" data-kind="<%- kindData(a) %>" data-topic="<%- (a.topic || []).join(" ") %>" data-org="<%- a.org %>" data-started="<%- yearOf(a.created) || "" %>" data-updated="<%- yearOf(a.updated) || "" %>" data-used="<%- (a.used || []).length ? ["any", ...a.used.map((u) => slug(u.name))].join(" ") : "" %>" data-stars="<%- a.stars || 0 %>" data-current="<%- isCurrent(a) ? 1 : 0 %>" data-live="<%- a.realtime && isCurrent(a) ? 1 : 0 %>" data-usedany="<%- (a.used || []).length ? 1 : 0 %>" data-star-months="<%- starData(a) %>">
     <div class="thumb an-thumb an-tile <%- tile %>">
 <% if (a.repo) { %>
       <span class="thumb-title"><span class="an-owner"><%- a.repo.split("/")[0] %>/</span><%- a.repo.split("/")[1] %></span>

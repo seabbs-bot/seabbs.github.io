@@ -238,6 +238,52 @@ document.querySelectorAll(".pub-chart").forEach((chart) => {
   redraw();
 });
 
+// Stars over time charts add up the monthly stars of the items shown and
+// draw the running total as a line, labelled with the latest total.
+document.querySelectorAll(".stars-chart").forEach((chart) => {
+  const wrap = chart.closest(".filter-wrap");
+  if (!wrap) return;
+  const d = chart.dataset;
+  const from = Number(d.from), to = Number(d.to);
+  const x0 = Number(d.x0), x1 = Number(d.x1), y0 = Number(d.y0), y1 = Number(d.y1);
+  const n = to - from + 1;
+  const monthIndex = (m) => {
+    const [y, mo] = m.split("-").map(Number);
+    return y * 12 + mo - 1;
+  };
+  const items = [...wrap.querySelectorAll(".filter-item")].map((item) => ({
+    item,
+    months: (item.dataset.starMonths || "").split(" ").filter(Boolean)
+      .map((pair) => pair.split(":"))
+      .map(([m, c]) => [monthIndex(m) - from, Number(c)]),
+  }));
+  const line = chart.querySelector(".stars-line");
+  const area = chart.querySelector(".stars-area");
+  const end = chart.querySelector(".stars-end");
+  const plural = wrap.dataset.filterPlural || `${wrap.dataset.filterNoun}s`;
+  const redraw = () => {
+    const perMonth = new Array(n).fill(0);
+    for (const { item, months } of items) {
+      if (item.hidden) continue;
+      for (const [i, c] of months) if (i >= 0 && i < n) perMonth[i] += c;
+    }
+    let total = 0;
+    const running = perMonth.map((c) => (total += c));
+    const max = Math.max(1, total);
+    const x = (i) => x0 + (n === 1 ? 0 : i / (n - 1)) * (x1 - x0);
+    const y = (v) => y1 - (v / max) * (y1 - y0);
+    const points = running.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
+    line.setAttribute("d", `M${points.join("L")}`);
+    area.setAttribute("d", `M${x(0)},${y1}L${points.join("L")}L${x(n - 1)},${y1}Z`);
+    end.setAttribute("y", y(total) + 4);
+    const label = `${total.toLocaleString("en-GB")} star${total === 1 ? "" : "s"}`;
+    end.textContent = label;
+    line.querySelector("title").textContent = `${label} for the ${plural} shown`;
+  };
+  wrap.addEventListener("filter-change", redraw);
+  redraw();
+});
+
 // The totals above the papers chart also count only the works shown.
 document.querySelectorAll(".pub-stats").forEach((stats) => {
   const wrap = stats.closest(".filter-wrap");
