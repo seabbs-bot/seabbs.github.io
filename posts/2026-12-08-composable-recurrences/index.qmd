@@ -12,17 +12,11 @@ draft: true
 ---
 
 [ComposableRecurrences.jl](https://composablerecurrences.epiaware.org/dev/) was just released and is the first product of my robot factory.
-By that I mean what Ethan Mollick calls a [twilight factory](https://www.oneusefulthing.org/p/the-organizational-ai-gap), where agents do the work and stop for a person at set points, which I talked about in [my recent talks in Münster](https://samabbott.co.uk/MunsterHowILLM/).
-<!-- check: the Münster slide lists ComposableRecurrences as "dark once the design was agreed" (agents merged 76 of the last 98 PRs). Twilight or dark here? -->
-I managed it mostly from my phone whilst on holiday.
-I set up the API contract and the optimisation loops, and then reviewed and iterated on it over the last month.
-
-Essentially this is trying to be a low-level expression language for writing discrete-time models that contain recurrence (i.e. renewal [@Fraser2007]) and convolution (think delays) operators.
+It is trying to be a low-level expression language for writing discrete-time models that contain recurrence (i.e. renewal [@Fraser2007]) and convolution (think delays) operators.
 These may be modified by things like depletion, or operate over multiple strata with mixing (i.e. contact matrices).
 Other common operators, like going from a vector to a matrix of reports via a delay (think [nowcasting](https://composablerecurrences.epiaware.org/dev/tutorials/delays-and-reporting/nowcasting)), are also supported.
 This allows the expression of a lot of complex models using modular components.
-These are the building blocks of many tools for estimating the reproduction number, such as [EpiEstim](https://github.com/mrc-ide/EpiEstim) [@Cori2013], our own [EpiNow2](https://epiforecasts.io/EpiNow2/) [@Abbott2020; @EpiNow2], epidemia [@Scott2021], estimateR [@Huisman2022], EpiLPS [@Gressani2022] and rtestim [@Liu2024].
-They are also the building blocks of nowcasting tools, such as surveillance [@Hohle2014], NobBS [@McGough2020], the approach of Günther et al. [@Gunther2021] and our [epinowcast](https://package.epinowcast.org) [@epinowcast; @Lison2024], many of which we compared in the German nowcasting hub [@Wolffram2023].
+This includes the models in many tools for estimating the reproduction number, such as [EpiEstim](https://github.com/mrc-ide/EpiEstim) [@Cori2013], our own [EpiNow2](https://epiforecasts.io/EpiNow2/) [@Abbott2020; @EpiNow2], epidemia [@Scott2021], estimateR [@Huisman2022], EpiLPS [@Gressani2022] and rtestim [@Liu2024], in wastewater tools such as [EpiSewer](https://adrian-lison.github.io/EpiSewer/) [@Lison2024EpiSewer], and in nowcasting tools such as surveillance [@Hohle2014], NobBS [@McGough2020], the approach of Günther et al. [@Gunther2021] and our [epinowcast](https://package.epinowcast.org) [@epinowcast; @Lison2024].
 Each of these implements the same few operators by hand, which is part of what we argued against in [our workflow paper](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/) [@Abbott2026workflow].
 
 What I had been finding was that now that LLMs can write custom adjoints for automatic differentiation (AD) systems, it is very hard to have modular or composable code that can compete, as a one-shot LLM adjoint is usually so performant.
@@ -37,7 +31,11 @@ Independent strata run as one GPU kernel, the package's own gradient rules run o
 This is now the backend powering our Ebola modelling ([outbreak size](https://epiforecasts.io/BVDOutbreakSize/stable/), [ported here](https://github.com/epiforecasts/BVDOutbreakSize/pull/1152)) and [ComposableTuringIDModels.jl](https://composableturingidmodels.epiaware.org/dev/).
 I also plan to use it as the deterministic backend for [composable distributions](https://github.com/EpiAware/ComposedDistributions.jl) and other projects.
 
-It is also an experiment in using guardrails to improve the output that LLMs produce.
+By robot factory I mean what Ethan Mollick calls a [twilight factory](https://www.oneusefulthing.org/p/the-organizational-ai-gap), where agents do the work and stop for a person at set points, which I talked about in [my recent talks in Münster](https://samabbott.co.uk/MunsterHowILLM/).
+<!-- check: the Münster slide lists ComposableRecurrences as "dark once the design was agreed" (agents merged 76 of the last 98 PRs). Twilight or dark here? -->
+I managed it mostly from my phone whilst on holiday.
+I set up the API contract and the optimisation loops, and then reviewed and iterated on it over the last month.
+The package is also an experiment in using guardrails to improve the output that LLMs produce.
 I am doing this with a template package, [EpiAwarePackageTools.jl](https://epiawarepackagetools.epiaware.org/dev/), which maps out what I want a package to look like.
 It sets up quality tests that aim to reproduce CRAN-like checks in Julia, tests every gradient against ForwardDiff on every AD backend, and benchmarks the gradients so a slow-down shows up in review.
 None of this is well supported in Julia at the moment, outside the great work in [DifferentiationInterfaceTest](https://github.com/JuliaDiff/DifferentiationInterface.jl) by Guillaume Dalle and Adrian Hill [@Dalle2025].
