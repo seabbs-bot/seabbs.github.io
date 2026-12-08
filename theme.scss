@@ -150,6 +150,14 @@ $font-size-root: 18px;
   fill: $ink;
   opacity: 0.75;
 }
+.series-buttons {
+  display: flex;
+  gap: 0.4rem;
+  margin: 1rem 0 0;
+}
+.series-buttons[hidden] { display: none; }
+.stars-chart[data-series="downloads"] .stars-line { stroke: $teal; }
+.stars-chart[data-series="downloads"] .stars-area { fill: rgba($teal, 0.15); }
 .stars-chart {
   width: 100%;
   height: auto;

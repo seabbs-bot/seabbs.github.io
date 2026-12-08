@@ -601,6 +601,33 @@ function cran_downloads!(summary, pkgs)
         n > 0 && (p["downloads"] = n)
     end
     summary["downloads"] = sum(p -> val(p, "downloads", 0), r; init = 0)
+    for p in r
+        val(p, "downloads", 0) > 0 || continue
+        try
+            p["download-months"] = cran_months(p["title"])
+        catch err
+            @warn "no monthly CRAN downloads for $(p["title"])" err
+        end
+    end
+end
+
+"""
+CRAN downloads of a package each month, as a map from "YYYY-MM" to a
+count, from the daily counts on the RStudio CRAN mirror. Months without a
+download are left out.
+"""
+function cran_months(name)
+    counts = Dict{String, Int}()
+    for res in get_json(
+        "https://cranlogs.r-pkg.org/downloads/daily/2015-01-01:last-day/$name")
+        for day in something(val(res, "downloads"), [])
+            n = val(day, "downloads", 0)
+            n > 0 || continue
+            month = first(day["day"], 7)
+            counts[month] = Base.get(counts, month, 0) + n
+        end
+    end
+    return Item(k => counts[k] for k in sort!(collect(keys(counts))))
 end
 
 "The uuid in a Julia package's Project.toml."

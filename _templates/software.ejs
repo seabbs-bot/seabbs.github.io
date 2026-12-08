@@ -119,39 +119,62 @@ const released = (pkg) => pkg.version ?
 <% } %>
 </span></p>
 <%
-// Stars over time, from the month each star was given. The line is drawn
-// by _includes/filter.html so it can follow the filters.
-const starItems = packages;
+// Totals over time, by month: stars from the date of each GitHub star, and
+// for packages CRAN downloads. Buttons switch between them. The line is
+// drawn by _includes/filter.html so it can follow the filters.
+const seriesAll = [
+  { key: "star-months", id: "stars", label: "Stars", one: "star", many: "stars",
+    note: "from the date of each GitHub star" },
+  { key: "download-months", id: "downloads", label: "CRAN downloads",
+    one: "CRAN download", many: "CRAN downloads",
+    note: "from the RStudio CRAN mirror, including automated installs such as CI" },
+].filter((s) => ["stars", "downloads"].includes(s.id));
+const seriesItems = packages;
 const monthIndex = (m) => {
   const [y, mo] = String(m).slice(0, 7).split("-").map(Number);
   return y * 12 + mo - 1;
 };
-const starMonths = (x) => Object.entries(x["star-months"] || {});
-const starIdx = starItems.flatMap((x) => starMonths(x).map(([m]) => monthIndex(m)));
-const starFrom = starIdx.length ? Math.min(...starIdx) : null;
-const starTo = starIdx.length ?
-  Math.max(...starIdx, summary.updated ? monthIndex(summary.updated) : 0) : null;
-const starData = (x) => starMonths(x).map(([m, n]) => `${m}:${n}`).join(" ");
-const SW = 720, SH = 130, SX0 = 8, SX1 = 640, SY0 = 12, SY1 = 104;
-const sxOf = (i) => SX0 + (starTo === starFrom ? 0 : (i - starFrom) / (starTo - starFrom)) * (SX1 - SX0);
-const starYears = [];
-if (starFrom !== null) {
-  for (let y = Math.ceil(starFrom / 12); y * 12 <= starTo; y++) starYears.push(y);
+const monthsOf = (x, key) => Object.entries(x[key] || {});
+const series = seriesAll.filter((s) => seriesItems.some((x) => monthsOf(x, s.key).length));
+const seriesIdx = series.flatMap((s) =>
+  seriesItems.flatMap((x) => monthsOf(x, s.key).map(([m]) => monthIndex(m))));
+const tFrom = seriesIdx.length ? Math.min(...seriesIdx) : null;
+const tTo = seriesIdx.length ?
+  Math.max(...seriesIdx, summary.updated ? monthIndex(summary.updated) : 0) : null;
+const monthData = (x, key) => monthsOf(x, key).map(([m, n]) => `${m}:${n}`).join(" ");
+const TW = 720, TH = 130, TX0 = 8, TX1 = 610, TY0 = 12, TY1 = 104;
+const txOf = (i) => TX0 + (tTo === tFrom ? 0 : (i - tFrom) / (tTo - tFrom)) * (TX1 - TX0);
+const tYears = [];
+if (tFrom !== null) {
+  for (let y = Math.ceil(tFrom / 12); y * 12 <= tTo; y++) tYears.push(y);
 }
 %>
-<% if (starFrom !== null) { %>
-<svg class="stars-chart" data-from="<%- starFrom %>" data-to="<%- starTo %>" data-x0="<%- SX0 %>" data-x1="<%- SX1 %>" data-y0="<%- SY0 %>" data-y1="<%- SY1 %>" viewBox="0 0 <%- SW %> <%- SH %>" role="img" aria-label="Stars over time for the packages shown">
-<% for (const y of starYears) { const x = sxOf(y * 12); %>
-  <line class="stars-tick" x1="<%- x %>" x2="<%- x %>" y1="<%- SY0 %>" y2="<%- SY1 %>"></line>
-<% if (starYears.length <= 12 || y % 2 === 0) { %>
-  <text x="<%- x %>" y="<%- SH - 8 %>" text-anchor="middle"><%- y %></text>
+<% if (series.length) { %>
+<div class="time-chart">
+<% if (series.length > 1) { %>
+<div class="series-buttons" role="group" aria-label="Show over time">
+<% for (const [i, s] of series.entries()) { %>
+  <button type="button" class="filter-btn<%- i === 0 ? " is-active" : "" %>" aria-pressed="<%- i === 0 %>" data-series="<%- s.id %>" data-one="<%- s.one %>" data-many="<%- s.many %>" data-note="<%- s.note %>"><%- s.label %></button>
+<% } %>
+</div>
+<% } else { %>
+<div class="series-buttons" hidden>
+  <button type="button" class="is-active" data-series="<%- series[0].id %>" data-one="<%- series[0].one %>" data-many="<%- series[0].many %>" data-note="<%- series[0].note %>"></button>
+</div>
+<% } %>
+<svg class="stars-chart" data-from="<%- tFrom %>" data-to="<%- tTo %>" data-x0="<%- TX0 %>" data-x1="<%- TX1 %>" data-y0="<%- TY0 %>" data-y1="<%- TY1 %>" viewBox="0 0 <%- TW %> <%- TH %>" role="img" aria-label="Totals over time for the packages shown">
+<% for (const y of tYears) { const x = txOf(y * 12); %>
+  <line class="stars-tick" x1="<%- x %>" x2="<%- x %>" y1="<%- TY0 %>" y2="<%- TY1 %>"></line>
+<% if (tYears.length <= 12 || y % 2 === 0) { %>
+  <text x="<%- x %>" y="<%- TH - 8 %>" text-anchor="middle"><%- y %></text>
 <% } %>
 <% } %>
   <path class="stars-area" d=""></path>
-  <path class="stars-line" d=""><title>Stars over time</title></path>
-  <text class="stars-end" x="<%- SX1 + 6 %>" y="<%- SY0 %>"></text>
+  <path class="stars-line" d=""><title></title></path>
+  <text class="stars-end" x="<%- TX1 + 6 %>" y="<%- TY0 %>"></text>
 </svg>
-<p class="chart-key"><span>Stars over time, from the date of each GitHub star</span></p>
+<p class="chart-key"><span class="series-note"><%- series[0].label %> over time, <%- series[0].note %></span></p>
+</div>
 <% } %>
 <div class="filter-controls">
   <input type="search" class="filter-search" placeholder="Search packages" aria-label="Search packages" data-filter-param="q">
@@ -201,7 +224,7 @@ if (starFrom !== null) {
 <% } %>
 <div class="sw-tiles">
 <% for (const pkg of section.list) { %>
-  <article class="sw-tile filter-item" tabindex="0" id="pkg-<%- slug(pkg.title) %>" data-org="<%- pkg.org %>" data-language="<%- langsOf(pkg).join(" ") %>" data-status="<%- pkg.status || "" %>" data-started="<%- yearOf(pkg.created) || "" %>" data-updated="<%- lastYear(pkg) || "" %>" data-collab="<%- collabOf(pkg) %>" data-stars="<%- pkg.stars || 0 %>" data-releases="<%- pkg.releases || 0 %>" data-downloads="<%- pkg.downloads || 0 %>" data-downloaders="<%- pkg.downloaders || 0 %>" data-longstanding="<%- yearsActive(pkg) >= 3 ? 1 : 0 %>" data-star-months="<%- starData(pkg) %>" aria-label="<%- pkg.title %>">
+  <article class="sw-tile filter-item" tabindex="0" id="pkg-<%- slug(pkg.title) %>" data-org="<%- pkg.org %>" data-language="<%- langsOf(pkg).join(" ") %>" data-status="<%- pkg.status || "" %>" data-started="<%- yearOf(pkg.created) || "" %>" data-updated="<%- lastYear(pkg) || "" %>" data-collab="<%- collabOf(pkg) %>" data-stars="<%- pkg.stars || 0 %>" data-releases="<%- pkg.releases || 0 %>" data-downloads="<%- pkg.downloads || 0 %>" data-downloaders="<%- pkg.downloaders || 0 %>" data-longstanding="<%- yearsActive(pkg) >= 3 ? 1 : 0 %>" data-stars-months="<%- monthData(pkg, "star-months") %>" data-downloads-months="<%- monthData(pkg, "download-months") %>" aria-label="<%- pkg.title %>">
 <% if (pkg.logo) { %>
     <img class="pkg-logo" src="<%- pkg.logo %>" alt="" loading="lazy">
 <% } else { %>
