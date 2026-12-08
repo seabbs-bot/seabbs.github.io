@@ -133,6 +133,11 @@ end
 ```
 
 Draws from the model show what this looks like for a few strata.
+
+```julia
+# filled in from bench/samples.jl: draw innovations, run the model and plot it
+```
+
 Each stratum has its own path for the reproduction number, and infections in one stratum seed the others through the contact matrix.
 For recent days the reports seen so far fall well short of the eventual totals, which is the gap a nowcast has to fill.
 
