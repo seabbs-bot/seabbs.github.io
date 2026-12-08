@@ -323,6 +323,12 @@ main .x-card h3 a:hover { color: $brick; }
   border-color: rgba($status-stable, 0.4);
 }
 .tag-used { color: $slate; border-color: rgba($slate, 0.4); }
+// Talk kinds, matching the colours in the talks chart.
+.tag-keynote { color: #b5432f; border-color: rgba(#b5432f, 0.4); }
+.tag-invited { color: #1f6f8b; border-color: rgba(#1f6f8b, 0.4); }
+.tag-conference { color: #15803d; border-color: rgba(#15803d, 0.4); }
+.tag-seminar { color: #9a6416; border-color: rgba(#b7791f, 0.4); }
+.tag-meeting { color: $slate; border-color: rgba($slate, 0.4); }
 .lang-R { color: $lang-r; }
 .lang-Julia { color: $lang-julia; }
 .lang-Python { color: $lang-python; }
