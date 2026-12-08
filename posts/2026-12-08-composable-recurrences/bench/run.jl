@@ -23,6 +23,8 @@ const STRATA = [1, 10, 100, 1_000, 10_000, 100_000]
 const GPU = DEVICE == "gpu"
 GPU && (CUDA.functional() || error("no functional CUDA GPU"))
 GPU && CUDA.allowscalar(false)
+# Reactant picks a GPU when it finds one, so set the device.
+Reactant.set_default_backend(GPU ? "gpu" : "cpu")
 
 # Arrays on the device: Float64 on the CPU, Float32 CuArrays on the GPU.
 F = GPU ? Float32 : Float64
