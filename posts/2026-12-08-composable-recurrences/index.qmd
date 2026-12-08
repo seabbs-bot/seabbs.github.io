@@ -11,7 +11,7 @@ bibliography: references.bib
 draft: true
 ---
 
-[ComposableRecurrences.jl](https://composablerecurrences.epiaware.org/dev/) was just released.
+I just released version 0.2.0 of [ComposableRecurrences.jl](https://composablerecurrences.epiaware.org/dev/), which is the first user-facing version.
 It is trying to be an expression language for writing discrete-time models that contain recurrence (i.e. renewal [@Fraser2007]) and convolution (think delays) operators.
 These may be modified by things like depletion, or operate over multiple strata with mixing (i.e. contact matrices).
 Other common operators, like going from a vector to a matrix of reports via a delay (think [nowcasting](https://composablerecurrences.epiaware.org/dev/tutorials/delays-and-reporting/nowcasting)), are also supported.
