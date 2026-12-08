@@ -65,6 +65,7 @@ const useOption = (u) => usedFull.get(u) === u ? u : `${u}, ${usedFull.get(u)}`;
 const citeCounts = papers.map((p) => p.citations || 0).sort((a, b) => b - a);
 const totalCites = citeCounts.reduce((a, b) => a + b, 0);
 const hIndex = citeCounts.filter((n, i) => n >= i + 1).length;
+const openalex = "https://openalex.org/A5083613572";
 const usedWorks = papers.filter((p) => (p.used || []).length).length;
 const people = [...joint].filter(([, n]) => n >= 2)
   .map(([s, n]) => ({ slug: s, name: label(s), n }))
@@ -75,8 +76,8 @@ const people = [...joint].filter(([, n]) => n >= 2)
 <p class="sw-summary"><span class="sw-row">
   <span title="Papers, preprints and reports listed here"><%- fmt(papers.length) %> works</span>
 <% if (totalCites) { %>
-  <span title="Citations from OpenAlex, summed across the works listed here"><%- fmt(totalCites) %> citations</span>
-  <span title="Number of works listed here with at least that many citations each, from OpenAlex">h-index <%- hIndex %></span>
+  <a href="<%- openalex %>" title="From OpenAlex, summed across the works listed here. Google Scholar counts differ."><%- fmt(totalCites) %> citations</a>
+  <a href="<%- openalex %>" title="From OpenAlex: the number of works listed here with at least that many citations each. Google Scholar counts differ.">h-index <%- hIndex %></a>
 <% } %>
 <% if (uses.length) { %>
   <span title="<%- attr(uses.map(([u]) => usedFull.get(u)).join("; ")) %>"><%- usedWorks %> works used by <%- uses.length %> organisations</span>
