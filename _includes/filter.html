@@ -263,7 +263,6 @@ document.querySelectorAll(".time-chart .stars-chart").forEach((chart) => {
   }));
   const line = chart.querySelector(".stars-line");
   const area = chart.querySelector(".stars-area");
-  const ghost = chart.querySelector(".stars-ghost");
   const runningTotal = (keep) => {
     const perMonth = new Array(n).fill(0);
     for (const { item, months } of items) {
@@ -278,7 +277,6 @@ document.querySelectorAll(".time-chart .stars-chart").forEach((chart) => {
   const x = (i) => x0 + (n === 1 ? 0 : i / (n - 1)) * (x1 - x0);
   const y = (v) => y1 - (v / max) * (y1 - y0);
   const pathOf = (running) => running.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
-  if (ghost) ghost.setAttribute("d", `M${pathOf(everything).join("L")}`);
   const totalEl = chart.closest(".time-panel").querySelector(".series-total");
   const plural = wrap.dataset.filterPlural || `${wrap.dataset.filterNoun}s`;
   const redraw = () => {
