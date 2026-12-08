@@ -159,8 +159,7 @@ The package's rules on GPU arrays work, but are currently slow ([#1091](https://
 
 ![Time of one gradient over the time of one forward run, for each AD backend and device.](ratio.png)
 
-To see what the package buys us, I also had the agents write the same model as a plain loop with a hand-written gradient.
-This is the kind of code I had been getting from one-shot LLM adjoints.
+As a comparison, I also had the agents write the same model as a plain loop with a hand-written gradient, which is the kind of code I had been getting from one-shot LLM adjoints.
 <!-- check: timings and line counts from bench/handwritten.jl. -->
 
 ![Time of one gradient against the number of strata for the package and for the hand-written loop with its hand-written gradient, on a CPU.](handwritten.png)
