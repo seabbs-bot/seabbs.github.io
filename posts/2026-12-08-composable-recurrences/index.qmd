@@ -163,7 +163,9 @@ This is the kind of code I had been getting from one-shot LLM adjoints.
 The machine-written version of the same model and its gradient is [here](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-08-composable-recurrences/bench/handwritten.jl).
 I hope you can see that working with our domain language approach is a little more readable!
 
-The code for the example and the benchmarks is [with this post](https://github.com/seabbs/seabbs.github.io/tree/main/posts/2026-12-08-composable-recurrences/bench).
+All the code for the model, the draws and the benchmarks is [with this post](https://github.com/seabbs/seabbs.github.io/tree/main/posts/2026-12-08-composable-recurrences/bench), with a Julia environment so it runs as is.
+
+<!-- todo: fold the samples, benchmark and plotting scripts in here (details blocks), once final. -->
 
 ## References
 
