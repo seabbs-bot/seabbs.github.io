@@ -18,7 +18,7 @@ Other common operators, like going from a vector to a matrix of reports via a de
 This allows the expression of a lot of complex models using modular components.
 It is still a high-level domain-specific language, just lower level than a complete probabilistic programming model such as [ComposableTuringIDModels.jl](https://composableturingidmodels.epiaware.org/dev/) or a single tool such as EpiNow2.
 This includes the models in many tools for estimating the reproduction number, such as [EpiEstim](https://github.com/mrc-ide/EpiEstim) [@Cori2013], our own [EpiNow2](https://epiforecasts.io/EpiNow2/) [@Abbott2020; @EpiNow2], epidemia [@Scott2021], estimateR [@Huisman2022], EpiLPS [@Gressani2022] and rtestim [@Liu2024], in wastewater tools such as [EpiSewer](https://adrian-lison.github.io/EpiSewer/) [@Lison2024EpiSewer], and in nowcasting tools such as surveillance [@Hohle2014], NobBS [@McGough2020], the approach of Günther et al. [@Gunther2021] and our [epinowcast](https://package.epinowcast.org) [@epinowcast; @Lison2024].
-We think having a single expression language, as well as very performant implementations, will also make it easier to follow a modular Bayesian workflow [@Gelman2020; @Abbott2026workflow], as we set out in [our workflow paper](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/).
+We think having a single expression language, as well as very performant implementations, will also make it easier to follow a [modular Bayesian workflow](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/) [@Gelman2020; @Abbott2026workflow].
 
 A recent worry of mine, as someone that loves modular implementations, is that recent advances in large language models (LLMs) allow them to be very good at writing custom adjoints for automatic differentiation (AD) systems.
 This makes it very hard for modular or composable code to compete, as a one-shot LLM adjoint is usually so performant.
@@ -37,7 +37,8 @@ Independent strata run as one GPU kernel, the package's own gradient rules run o
 This is now the backend powering our Ebola modelling ([outbreak size](https://epiforecasts.io/BVDOutbreakSize/stable/), [ported here](https://github.com/epiforecasts/BVDOutbreakSize/pull/1152)) and [ComposableTuringIDModels.jl](https://composableturingidmodels.epiaware.org/dev/).
 I also plan to use it as the deterministic backend for [composable distributions](https://github.com/EpiAware/ComposedDistributions.jl) and other projects.
 
-This package is the first product of my robot factory, by which I mean what Ethan Mollick calls a [twilight factory](https://www.oneusefulthing.org/p/the-organizational-ai-gap), where agents do the work and stop for a person at set points, which I talked about in [my recent talks in Münster](https://samabbott.co.uk/MunsterHowILLM/).
+This package is the first product of my robot factory, by which I mean what Ethan Mollick calls a [twilight factory](https://www.oneusefulthing.org/p/the-organizational-ai-gap), where agents do the work and stop for a person at set points.
+I talked about this in [my recent talks in Münster](https://samabbott.co.uk/MunsterHowILLM/).
 <!-- check: the Münster slide lists ComposableRecurrences as "dark once the design was agreed" (agents merged 76 of the last 98 PRs). Twilight or dark here? -->
 I managed it mostly from my phone whilst on holiday.
 I set up the API contract and the optimisation loops, and then reviewed and iterated on it over the last month.
