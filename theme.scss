@@ -180,6 +180,7 @@ $font-size-root: 18px;
   opacity: 0.75;
 }
 .stars-chart .stars-tick { stroke: $line; stroke-width: 1; }
+.stars-chart .stars-rule { stroke: $line; stroke-width: 1; stroke-dasharray: 2 3; }
 .stars-chart .stars-line { fill: none; stroke: #b7791f; stroke-width: 2; }
 .stars-chart .stars-area { fill: rgba(#b7791f, 0.15); stroke: none; }
 .chart-key {
