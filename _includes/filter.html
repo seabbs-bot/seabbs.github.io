@@ -110,6 +110,11 @@ document.querySelectorAll(".filter-wrap").forEach((wrap) => {
   const drawChips = (group) => {
     const box = group.nextElementSibling;
     box.replaceChildren();
+    // Once something is picked, the reset option offers to add another, so
+    // the select no longer reads as if nothing is filtered.
+    const first = group.options[0];
+    first.dataset.label ??= first.textContent;
+    first.textContent = selected.get(group).length ? "Add another" : first.dataset.label;
     for (const value of selected.get(group)) {
       const option = [...group.options].find((o) => o.value === value);
       const chip = document.createElement("button");
