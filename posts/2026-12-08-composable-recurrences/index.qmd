@@ -312,7 +312,7 @@ The CPU threading and GPU forward runs use Float32. For the CPU contact-matrix m
 
 At the larger sizes, four BLAS threads made the likelihood faster on the Mac, while adding Julia threads made little difference. On the CPU, Enzyme on the package model tracked the robot-written gradient closely. Mooncake took longer than both, but it was still faster than Enzyme on the plain loop at those sizes. The gap between Enzyme on the package model and Enzyme on the plain loop widened as we added strata. On the RTX 2070, Reactant gave the fastest gradient at 1,000 and 3,000 strata.
 
-The package's [performance page](https://composablerecurrences.epiaware.org/dev/benchmarks/performance#Against-plain-AD) compares gradients with the custom adjoints turned on and off across a wider range of models. They made a bigger difference for Mooncake overall, and they helped Enzyme too.
+The package's [performance page](https://composablerecurrences.epiaware.org/dev/benchmarks/performance#Against-plain-AD) compares gradients with the custom adjoints turned on and off across a wider range of models. They made a bigger difference for Mooncake overall, but they helped Enzyme too.
 
 *My GPU was also fine-tuning models for our [BDBV hub modelling project](https://samabbott.co.uk/bdbv-hub-modelling/). The CUDA timings are therefore noisier and likely understate the throughput I would see with the card to myself. Please, sir or madam, may I have some more GPU?*
 
