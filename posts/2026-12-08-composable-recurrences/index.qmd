@@ -30,7 +30,7 @@ I have been doing this a lot myself, for example custom adjoints for the delay c
 
 The PyTorch developers [make a related point](https://docs.pytorch.org/devlogs/compiler/2026-07-25-pytorch-a-reference-language/), that PyTorch now plays a dual role as both the reference language and the implementation language.
 I think our modular tools can play the same role, and I hope they can still be performant enough for many use cases.
-Matching or beating custom adjoints across many example models was therefore a major focus of this project. I wanted to do that across different AD backends, including [ForwardDiff](https://github.com/JuliaDiff/ForwardDiff.jl), [Mooncake](https://github.com/chalk-lab/Mooncake.jl), [Enzyme](https://enzyme.mit.edu/julia/) [@Moses2020] and Reactant.
+Matching or beating custom adjoints across many example models was therefore a major focus of this project. I wanted to do that across different AD backends, including [ForwardDiff](https://github.com/JuliaDiff/ForwardDiff.jl), [Mooncake](https://github.com/chalk-lab/Mooncake.jl), [Enzyme](https://enzyme.mit.edu/julia/) [@Moses2020] and Reactant, and across multiple CPUs and GPUs.
 
 ## Rolling out of the robot factory
 
@@ -295,7 +295,7 @@ Each stratum has its own path for the reproduction number, and infections in one
 
 ## Benchmarking the model
 
-We can now time the log likelihood and its gradient with respect to the AR(1) innovations, starting with 100 days of data and varying the number of strata. I gave the robots another optimisation loop for this model, using the [plain loop for the log likelihood](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-08-composable-recurrences/bench/handwritten.jl#L34) and the separate [hand-written gradient](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-08-composable-recurrences/bench/handwritten.jl#L84) they wrote as CPU baselines. I ran the CPU and Metal benchmarks on a MacBook Pro with an Apple M4 Max, a 16-core CPU (12 performance and 4 efficiency cores), a 40-core GPU and 64 GB of unified memory. I ran the CUDA benchmarks on my 8 GB NVIDIA GeForce RTX 2070, a card from [2018](https://www.nvidia.com/en-us/geforce/news/geforce-rtx-2070-reviews/) (so very old and rubbish). Both machines used Julia 1.13.4.
+We can now time the log likelihood and its gradient with respect to the AR(1) innovations, starting with 100 days of data and varying the number of strata. I gave the robots another optimisation loop for this model, using the [robot-written loop for the log likelihood](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-08-composable-recurrences/bench/handwritten.jl#L34) and the separate [robot-written gradient](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-08-composable-recurrences/bench/handwritten.jl#L84) as CPU baselines. I ran the CPU and Metal benchmarks on a MacBook Pro with an Apple M4 Max, a 16-core CPU (12 performance and 4 efficiency cores), a 40-core GPU and 64 GB of unified memory. I ran the CUDA benchmarks on my 8 GB NVIDIA GeForce RTX 2070, a card from [2018](https://www.nvidia.com/en-us/geforce/news/geforce-rtx-2070-reviews/) (so very old and rubbish). Both machines used Julia 1.13.4.
 
 <details>
 <summary>Boring details</summary>
@@ -304,13 +304,13 @@ We can now time the log likelihood and its gradient with respect to the AR(1) in
 
 The [benchmark runner](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-08-composable-recurrences/bench/run.jl) builds the model above and uses the same backend functions for the ForwardDiff checks and timings. The forward runs share the same inputs, including the precomputed infection history. We report the fastest call after warm-up, with inputs already on the device. Compilation time varies across backends and model sizes. We focus on repeated evaluations, so the timings exclude compilation and setup.
 
-The CPU threading and GPU forward runs use Float32. For the CPU contact-matrix multiply, we try one BLAS thread with one or 12 Julia threads, and four BLAS threads with one or three Julia threads. The multi-threaded Julia runs use the package's threaded executor. The CPU runs for Reactant and the hand-written loop use Float64, as do the CPU gradient runs, with one Julia and one BLAS thread. The RTX 2070 gradient runs use Float32. The larger Reactant runs on the Mac load CUDA.jl for kernel compilation and run on Reactant's CPU backend.
+The CPU threading and GPU forward runs use Float32. For the CPU contact-matrix multiply, we try one BLAS thread with one or 12 Julia threads, and four BLAS threads with one or three Julia threads. The multi-threaded Julia runs use the package's threaded executor. The CPU runs for Reactant and the robot-written loop use Float64, as do the CPU gradient runs, with one Julia and one BLAS thread. The RTX 2070 gradient runs use Float32. The larger Reactant runs on the Mac load CUDA.jl for kernel compilation and run on Reactant's CPU backend.
 
 </details>
 
 {{< include _benchmark-summary.md >}}
 
-At the larger sizes, four BLAS threads made the likelihood faster on the Mac, while adding Julia threads made little difference. On the CPU, Enzyme on the package model tracked the hand-written gradient closely. Mooncake took longer than both, but it was still faster than Enzyme on the plain loop at those sizes. The gap between Enzyme on the package model and Enzyme on the plain loop widened as we added strata. On the RTX 2070, Reactant gave the fastest gradient at 1,000 and 3,000 strata.
+At the larger sizes, four BLAS threads made the likelihood faster on the Mac, while adding Julia threads made little difference. On the CPU, Enzyme on the package model tracked the robot-written gradient closely. Mooncake took longer than both, but it was still faster than Enzyme on the plain loop at those sizes. The gap between Enzyme on the package model and Enzyme on the plain loop widened as we added strata. On the RTX 2070, Reactant gave the fastest gradient at 1,000 and 3,000 strata.
 
 The package's [performance page](https://composablerecurrences.epiaware.org/dev/benchmarks/performance#Against-plain-AD) compares gradients with the custom adjoints turned on and off across a wider range of models. They made a bigger difference for Mooncake overall, and they helped Enzyme too.
 
@@ -324,14 +324,14 @@ The package's [performance page](https://composablerecurrences.epiaware.org/dev/
 ![Time per call by number of strata, with CPU timings on the left and GPU timings on the right. The top panels show the log likelihood and the bottom panels show its gradient.](benchmarks-dark.svg){width=100%}
 :::
 
-In the next figure, we divide each time by the corresponding Float64 CPU baseline at the same number of strata. The baseline is the plain loop for the log likelihood and the hand-written gradient for the gradient. Values below 1× are faster than the baseline, and each panel has its own vertical scale.
+In the next figure, we divide each time by the corresponding Float64 CPU baseline at the same number of strata. The baseline is the plain loop for the log likelihood and the robot-written gradient for the gradient. Values below 1× are faster than the baseline, and each panel has its own vertical scale.
 
 ::: {.recurrences-figure .light-content}
-![Runtime relative to the hand-written CPU baseline, with CPU timings on the left and GPU timings on the right. The top panels show the log likelihood and the bottom panels show its gradient.](benchmarks-relative-light.svg){width=100%}
+![Runtime relative to the robot-written CPU baseline, with CPU timings on the left and GPU timings on the right. The top panels show the log likelihood and the bottom panels show its gradient.](benchmarks-relative-light.svg){width=100%}
 :::
 
 ::: {.recurrences-figure .dark-content}
-![Runtime relative to the hand-written CPU baseline, with CPU timings on the left and GPU timings on the right. The top panels show the log likelihood and the bottom panels show its gradient.](benchmarks-relative-dark.svg){width=100%}
+![Runtime relative to the robot-written CPU baseline, with CPU timings on the left and GPU timings on the right. The top panels show the log likelihood and the bottom panels show its gradient.](benchmarks-relative-dark.svg){width=100%}
 :::
 
 To see what happens as we increase the length of the time series, we can keep the number of strata fixed at 1,000 and time the log likelihood and its gradient for 100, 200 and 400 days of data. Across those lengths, Enzyme gave the fastest gradient on the Mac CPU and Reactant gave the fastest gradient on the RTX 2070.
@@ -344,7 +344,7 @@ To see what happens as we increase the length of the time series, we can keep th
 ![Log likelihood and gradient timings at 100, 200 and 400 days with 1,000 strata.](benchmarks-horizon-dark.svg){width=100%}
 :::
 
-Mooncake crashed Julia while differentiating the plain loop, so the CPU gradient panel shows Enzyme on that loop and the hand-written gradient.
+Mooncake crashed Julia while differentiating the plain loop, so the CPU gradient panel shows Enzyme on that loop and the robot-written gradient.
 We can compare that code with the `ComposableRecurrences.jl` version above, where the operators make the model a little more readable and, hopefully, a little more reliable.
 
 At 10,000 strata, the contact matrix exceeded Reactant's 100 MiB limit for constants embedded during compilation. The matrix alone is 800 MB in Float64 and 400 MB in Float32. Passing it in as an input got both the forward pass and the gradient running on the Mac. I stopped the RTX 2070 retry during compilation to free GPU memory for the other benchmarks.

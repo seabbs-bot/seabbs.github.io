@@ -4,6 +4,8 @@ include(joinpath(@__DIR__, "theme.jl"))
 
 function read_run(tag)
     results = CSV.read(joinpath(@__DIR__, "results-$tag.csv"), DataFrame)
+    replace!(results.backend, "Hand-written" => "Robot-written",
+        "Enzyme on hand-written" => "Enzyme on robot-written")
     return filter(r -> isfinite(r.seconds), results)
 end
 
@@ -21,7 +23,7 @@ const CPU_FORWARD = [
     cpu_series("mac-cpu32-blas4", brick, :dash),
     cpu_series("mac-cpu32-threaded-blas4", ochre, :dot),
     ("mac-cpu", "Reactant", "Reactant · Float64", slate, :solid),
-    ("mac-cpu", "Hand-written", "Hand-written · Float64", teal, :dashdot),
+    ("mac-cpu", "Robot-written", "Robot-written loop · Float64", teal, :dashdot),
 ]
 const GPU_FORWARD = [
     ("mac-metal", "Package", "M4 Max · Metal", teal, :solid),
@@ -30,8 +32,8 @@ const CPU_GRADIENTS = [
     ("mac-cpu", "Mooncake", "Mooncake", teal, :solid),
     ("mac-cpu", "Enzyme", "Enzyme", brick, :solid),
     ("mac-cpu", "Reactant", "Reactant", slate, :solid),
-    ("mac-cpu", "Hand-written", "Hand-written gradient", muted, :dash),
-    ("mac-cpu", "Enzyme on hand-written", "Enzyme on plain loop", ochre, :dashdot),
+    ("mac-cpu", "Robot-written", "Robot-written gradient", muted, :dash),
+    ("mac-cpu", "Enzyme on robot-written", "Enzyme on plain loop", ochre, :dashdot),
 ]
 const CUDA_GRADIENTS = [
     ("gpu-cuda", "Mooncake", "Mooncake", teal, :solid),
@@ -76,7 +78,7 @@ function draw_timings(panels, runs; relative = false, by_days = false)
             select(sort(rows, x), x, :seconds, [] => ByRow(() -> label) => :series)
         end...)
         if relative
-            baseline = filter(r -> r.backend == "Hand-written" && r.task == task, runs["mac-cpu"])
+            baseline = filter(r -> r.backend == "Robot-written" && r.task == task, runs["mac-cpu"])
             baseline = select(baseline, :strata, :seconds => :baseline)
             series = sort!(innerjoin(series, baseline; on = :strata), [:series, :strata])
             series.seconds ./= series.baseline

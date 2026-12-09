@@ -1,5 +1,5 @@
 # The nowcasting model of example.jl written by hand: a preallocated loop for
-# the log likelihood and a hand-written reverse pass for its gradient in the
+# the log likelihood and a robot-written reverse pass for its gradient in the
 # innovations and the AR coefficient. It takes plain arrays:
 #
 # - `generation_interval`: lags × days, weight on lag l = 1, 2, ... for day t

@@ -4,7 +4,7 @@
 #
 #   julia -t 1 --project=. run.jl mac cpu
 #
-# `device` is `cpu` (Float64, including the hand-written version),
+# `device` is `cpu` (Float64, including the robot-written version),
 # `cpu32` or `cpu32-threaded` (Float32 forward), `metal` (Float32 forward),
 # or `cuda` (Float32 forward and gradients).
 include(joinpath(@__DIR__, "model.jl"))
@@ -172,7 +172,7 @@ function reactant_forward(params, model, reports)
     compiled = Reactant.@compile sync = true raise = true raise_first = true f(traced...)
     return () -> compiled(traced...)
 end
-# The hand-written loop, its hand-written gradient, and Enzyme and Mooncake
+# The robot-written loop, its robot-written gradient, and Enzyme and Mooncake
 # differentiating the loop directly.
 function hand(params, model, reports)
     inputs = hand_inputs(params, model, size(reports, 2); seed = model.benchmark_seed)
@@ -232,10 +232,10 @@ const TASKS = Dict(
         ("Enzyme", "gradient") => enzyme,
         ("Reactant", "forward") => reactant_forward,
         ("Reactant", "gradient") => reactant,
-        ("Hand-written", "forward") => hand_forward,
-        ("Hand-written", "gradient") => hand_adjoint,
-        # Mooncake on the hand-written loop segfaults Julia's compiler.
-        ("Enzyme on hand-written", "gradient") => hand_enzyme,
+        ("Robot-written", "forward") => hand_forward,
+        ("Robot-written", "gradient") => hand_adjoint,
+        # Mooncake on the robot-written loop segfaults Julia's compiler.
+        ("Enzyme on robot-written", "gradient") => hand_enzyme,
     ],
     "cpu32" => [("Package", "forward") => prepared_forward],
     "cpu32-threaded" => [("Package", "forward") => prepared_forward],
