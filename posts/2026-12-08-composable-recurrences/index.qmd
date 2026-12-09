@@ -351,6 +351,8 @@ At 10,000 strata, the contact matrix exceeded Reactant's 100 MiB limit for const
 
 The [benchmark folder on GitHub](https://github.com/seabbs/seabbs.github.io/tree/main/posts/2026-12-08-composable-recurrences/bench) contains the model, plotting and benchmark code, a Julia environment, and a short README with commands to reproduce the figures.
 
+If you got this far, thank you! I've been worrying a lot about what the robots mean for outbreak response modelling (and other things, of course, but that's my main obsession). At the same time, I've been embracing them because of what they let us do as a field. I really don't know where this is headed, and I'm keen to think it through. I'd love to hear what others think. As I've mentioned throughout the post, I'm also keen to get some subsidies to spend more time on this, so any ideas on that would be great too (:))
+
 ## References
 
 ::: {#refs}
