@@ -68,6 +68,9 @@ format:
     theme:
       light: [cosmo, theme.scss]
       dark: [cosmo, theme.scss, theme-dark.scss]
+    highlight-style:
+      light: arrow
+      dark: github
     toc: false
     respect-user-color-scheme: true
     smooth-scroll: true

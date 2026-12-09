@@ -1,0 +1,10 @@
+machine,device,backend,task,strata,days,seconds,note
+mac,cpu32-threaded,Package,forward,1,100,4.834e-6,
+mac,cpu32-threaded,Package,forward,3,100,8.25e-6,
+mac,cpu32-threaded,Package,forward,10,100,2.2875e-5,
+mac,cpu32-threaded,Package,forward,30,100,6.5917e-5,
+mac,cpu32-threaded,Package,forward,100,100,0.000216792,
+mac,cpu32-threaded,Package,forward,300,100,0.000979917,
+mac,cpu32-threaded,Package,forward,1000,100,0.003523292,
+mac,cpu32-threaded,Package,forward,3000,100,0.024957834,
+mac,cpu32-threaded,Package,forward,10000,100,0.28880975,

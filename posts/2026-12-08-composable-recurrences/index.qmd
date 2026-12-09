@@ -1,0 +1,360 @@
+---
+title: "ComposableRecurrences.jl: Composable and differentiable recurrences and convolutions in Julia."
+description: |
+  A domain-specific language for discrete-time models built from recurrences and convolutions, with gradients comparable to or faster than robot-written ones, that aims to work well on both CPU and GPU. It is the first product of my robot factory, an experiment in how far agents can get with a clear contract, optimisation loops and guardrails, with me reviewing and steering.
+author:
+  - name: Sam Abbott
+    url: https://samabbott.co.uk
+date: 2026-12-08
+image: benchmarks.png
+bibliography: references.bib
+draft: true
+---
+
+*Also posted on the [EpiAware news page](https://epiaware.org/news/posts/2026-12-08-composable-recurrences/).*
+
+I just released version 0.2.0 of [`ComposableRecurrences.jl`](https://composablerecurrences.epiaware.org/dev/), which is now the second "ready for use" package in the Epiaware ecosystem (with the first being `CensoredDistributions.jl`).
+In this package I am aiming for an expression language for writing discrete-time models that contain recurrence (i.e. renewal [@Fraser2007]) and convolution (think delays [@Gostic2020; @Charniga2024]) operators.
+These may be modified by things like depletion, or operate over multiple strata with mixing (i.e. contact matrices).
+Other common operators, like going from a vector to a matrix of reports via a delay (think [nowcasting](https://composablerecurrences.epiaware.org/dev/tutorials/delays-and-reporting/nowcasting)), are also supported.
+The aim is to build a fast, concise middle layer that can be used in different applications, including higher-level tools such as `ComposableTuringIDModels.jl` and `ComposedDistributions.jl`.
+
+Using `ComposableRecurrences.jl`, we can express a lot of complex models using modular components.
+This includes the models in many tools for estimating the reproduction number, such as [EpiEstim](https://github.com/mrc-ide/EpiEstim) [@Cori2013], our own [EpiNow2](https://epiforecasts.io/EpiNow2/) [@Abbott2020; @EpiNow2], epidemia [@Scott2021], estimateR [@Huisman2022], EpiLPS [@Gressani2022] and rtestim [@Liu2024], in wastewater tools such as [EpiSewer](https://adrian-lison.github.io/EpiSewer/) [@Lison2024EpiSewer], and in nowcasting tools such as surveillance [@Hohle2014], NobBS [@McGough2020], the approach of Günther et al. [@Gunther2021] and our [epinowcast](https://package.epinowcast.org) [@epinowcast; @Lison2024].
+I hope that having a single expression language, as well as very performant implementations, will also make it easier to follow a [modular Bayesian workflow](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/) [@Gelman2020; @Abbott2026workflow].
+
+## Worries about the robots
+
+A recent worry of mine, as someone that loves modular implementations, is that recent advances in large language models (LLMs) that allow them to be very good at writing custom adjoints for automatic differentiation (AD) systems will make it very hard for modular or composable code to compete, as a one-shot LLM adjoint is usually so performant.
+I have been doing this a lot myself, for example custom adjoints for the delay convolution and renewal equation [in EpiNow2](https://github.com/epiforecasts/EpiNow2/pull/1561), closed-form gradients [in primarycensored](https://github.com/epinowcast/primarycensored/pull/427), and hand-written Mooncake rules for the convolution and renewal kernels [in an older version of BVDOutbreakSize](https://github.com/epiforecasts/BVDOutbreakSize/pull/810).
+
+The PyTorch developers [make a related point](https://docs.pytorch.org/devlogs/compiler/2026-07-25-pytorch-a-reference-language/), that PyTorch now plays a dual role as both the reference language and the implementation language.
+I think our modular tools can play the same role, and I hope they can still be performant enough for many use cases.
+Matching or beating custom adjoints across many example models was therefore a major focus of this project. I wanted to do that across different AD backends, including [ForwardDiff](https://github.com/JuliaDiff/ForwardDiff.jl), [Mooncake](https://github.com/chalk-lab/Mooncake.jl), [Enzyme](https://enzyme.mit.edu/julia/) [@Moses2020] and Reactant.
+
+## Rolling out of the robot factory
+
+This package is the first product of my robot factory, by which I mean what Ethan Mollick calls a [twilight factory](https://www.oneusefulthing.org/p/the-organizational-ai-gap), where agents do the work and stop for a person at set points.
+I talked about this in [my recent talks in Münster](https://samabbott.co.uk/MunsterHowILLM/).
+I managed it mostly from my phone whilst taking a series of trains from northern to southern Japan.
+
+I set up the [API contract](https://github.com/EpiAware/ComposableRecurrences.jl/pull/24) and the optimisation loops (to [match or beat a hand-written loop](https://github.com/EpiAware/ComposableRecurrences.jl/issues/54) on every backend, and to [keep only the custom adjoints that earn their place](https://github.com/EpiAware/ComposableRecurrences.jl/issues/16)) before I left, and then reviewed and iterated on it over the last month.
+To do this I used an Anthropic Ultra subscription (for which I pay out of my own pocket :() with a single cloud agent that I interacted with, which was instructed to spin up others as needed.
+They had instructions to use test-driven development (TDD) and to follow a GitHub review workflow, where my independent [seabbs-review-bot](https://github.com/apps/seabbs-review-bot) reviewed their pull requests following [its own prompt](https://github.com/seabbs/dotfiles/blob/main/scripts/review-bot.sh).
+The [cloud agent's instructions](https://github.com/seabbs/dotfiles/blob/main/cloud/prompts/bot-worker.md), my [setup](https://github.com/seabbs/dotfiles) and the [skills](https://github.com/seabbs/skills) the agents load are all public.
+
+Part of making sure this package was interoperable and widely usable was getting the same model code to run well on both CPU and GPU. That was another optimisation loop, covering both the forward pass and the gradients. I expect adapting model code for different backends to be a common use of LLMs, so I wanted a concise, modular API that both people and agents could understand and use easily.
+
+Once the performance work was done, I started a separate review loop for the API and docs. I spent some time working through the docs and package code complaining about the API, inconsistencies, a lack of elegance in the design and a general lack of good vibes.
+The agents then worked on ironing out these issues without impacting performance.
+
+This essentially seems to have (somewhat) worked, as the [performance page](https://composablerecurrences.epiaware.org/dev/benchmarks/performance) shows.
+It's hard to know how well this will generalise to new combinations of model components as they come up (as we'll see below), but hopefully the robots can get there with more rounds of optimisation.
+Unfortunately, targeting multiple backends added quite a bit of complexity, as many required custom workarounds. We had to do it because Julia's AD ecosystem is still quite fragmented. Several projects show promise, but so far none has consistently given us both the reliability and speed we need in the settings we care about most.
+
+Getting Enzyme and Reactant working in particular took some careful code crafting (and by carefully, I mean the burning of many tokens). The robots have reported [potential bugs across the backends](https://github.com/EpiAware/ComposableRecurrences.jl/issues), and even in Julia itself. Or so they claim. As many people probably know by now, robots do like a spurious issue.
+
+My limited access to GPUs has made this harder to build and test. So far, independent strata run in one GPU kernel, the package's own gradient rules run on GPU arrays, and [Reactant](https://github.com/EnzymeAD/Reactant.jl) can compile the package's operators and their gradients.
+There is definitely still work to do here, especially on GPU, but I think the overall approach is likely to succeed.
+
+![Changes merged into ComposableRecurrences.jl each day of the trip, from Sapporo to Nagasaki. Most were made by agents running in the cloud, with none at weekends.](recurrences-japan.png){.recurrences-map width="65%" fig-align="center" fig-alt="A map of Japan with a dashed line along the main rail corridor from Sapporo in the north to Nagasaki in the south west. An inset gives changes merged each day from 30 September to 28 October 2026, Japan time. Weekday bars from 4 to 26 October are teal, for agents running in the cloud, at between 2 and 22 changes a day. Weekends have none."}
+
+```{=html}
+<style>
+.recurrences-figure {
+  max-width: 920px;
+  margin-inline: auto;
+}
+
+.recurrences-map {
+  max-width: 560px;
+}
+
+body.quarto-dark img.recurrences-map {
+  filter: invert(92%) hue-rotate(180deg);
+}
+</style>
+```
+
+The package is also an experiment in using guardrails to improve the output that LLMs produce.
+I am doing this with a template package, [EpiAwarePackageTools.jl](https://epiawarepackagetools.epiaware.org/dev/), which maps out what I want a package to look like.
+It sets up quality tests that aim to reproduce CRAN-like checks in Julia, tests every gradient against ForwardDiff on every AD backend, and benchmarks the gradients so a slow-down shows up in review.
+None of this is well supported in Julia at the moment, outside the great work in [DifferentiationInterfaceTest](https://github.com/JuliaDiff/DifferentiationInterface.jl) by Guillaume Dalle and Adrian Hill [@Dalle2025].
+It also contains a strict setup for documentation as well as writing style guides and injects an agent file into packages with links to these resources.
+
+The idea for [EpiAware](https://epiaware.org) is to have the robots apply this template to a series of packages and propose updates to the template, which I manage.
+These will then automatically roll out to the rest of the ecosystem.
+
+## Current status and future fun
+
+The product of the factory is something that a few years ago I would certainly have said looks very good. We have the extensive documentation people are likely familiar with from slop code along with a large set of functions. Hopefully beneath this, potentially now quite off-putting surface, we have something a little better than that. I think the public API is fairly nice, concise and clear and it looks like the package template approach has resulted in more consistent and less dense documentation. The template's benchmarking and testing setup for both Julia and AD code also appears to have really helped and I mostly believe the performance claims. As ever with robots, this could all actually be a dream.
+
+It definitely remains to be seen how generalisable this solution is, how good the API will prove to be, and if even with all this effort we can stay ahead of just slopping out model code with an LLM on the fly in terms of raw performance for a custom problem. Even if we don't, though, I think having clear expression languages for domain problems will remain useful, even if it is only so we can spend fewer tokens, feel just a tiny bit more in control and have something to test our production slop against.
+
+We now use `ComposableRecurrences.jl` for our Ebola [outbreak size modelling](https://epiforecasts.io/BVDOutbreakSize/stable/) ([the port](https://github.com/epiforecasts/BVDOutbreakSize/pull/1152)) and as the backend for [`ComposableTuringIDModels.jl`](https://composableturingidmodels.epiaware.org/dev/).
+In our [Bundibugyo virus outbreak model](https://composablerecurrences.epiaware.org/dev/tutorials/backend-case-study), it replaced loops with hand-written Mooncake rules, making the model run significantly faster and leaving me with less custom gradient code to worry about.
+We have really struggled to get Enzyme working for this model, so hopefully switching to `ComposableRecurrences.jl` will make that possible.
+I also plan to use it as the deterministic backend for [`ComposedDistributions.jl`](https://github.com/EpiAware/ComposedDistributions.jl) and other projects.
+I am very keen to hear if people have other uses or any feedback in general.
+
+There are a bunch of docs and I am still thinking about managing that.
+Of particular interest I think is [three towns, step by step](https://composablerecurrences.epiaware.org/dev/tutorials/getting-started/three-towns), which builds up a renewal model of three towns with travel between them, depletion in each and a reporting delay.
+The [particle filter](https://composablerecurrences.epiaware.org/dev/tutorials/forecasting-and-fitting/particle-filter) (SMC [@Gordon1993; @Andrieu2010]) tutorial shows the optimisations for working with GPUs.
+Finally, we can reproduce EpiEstim-like modelling with [conjugate updates](https://composablerecurrences.epiaware.org/dev/tutorials/forecasting-and-fitting/conjugate-reproduction-number) and compose it to add mixing regions, a changing generation interval, imported cases and depletion, as well as [overdispersed counts](https://composablerecurrences.epiaware.org/dev/tutorials/forecasting-and-fitting/overdispersed-reproduction-number) [@Nemcova2026].
+
+We can of course use these models with the rest of the Julia ecosystem.
+Something I am particularly excited about is writing models in [Wren.jl](https://juliabayes.org/Wren.jl/), from the fledgling [JuliaBayes](https://juliabayes.org/) community (who are looking for users and contributors).
+Wren has first-class support for Enzyme and Reactant, so combined with `ComposableRecurrences.jl` this should (hopefully) allow very performant Bayesian inference for the kinds of models the package supports.
+
+## A renewal model on CPU and GPU
+
+We'll use a renewal model over many strata, with a reproduction number driven by an AR(1) process, mixing between strata, imported infections, depletion, a reporting delay that changes over time, and ascertainment that varies by stratum.
+It's a fairly involved model that would normally take a while to express and longer still to make fast.
+
+For strata $i = 1, \dots, S$ on days $t = 1, \dots, T$ the model is
+
+$$
+\begin{aligned}
+z_{t,i} &= \phi \, z_{t-1,i} + \epsilon_{t,i}, \qquad \epsilon_{t,i} \sim \operatorname{Normal}(0, \sigma), \qquad z_{0,i} = z_0, \qquad R_{t,i} = \exp(z_{t,i}), \\
+I_{t,i} &= I_0 \, p_i \, e^{r t}, \qquad t = 1 - L, \dots, 0, \\
+v_{t,i} &= R_{t,i} \sum_{j=1}^{S} K_{ij} \sum_{l=1}^{L} g_{l,t} \, I_{t-l,j} + \iota_{t,i}, \\
+I_{t,i} &= U_{t-1,i} \big(1 - e^{-v_{t,i} / N_i}\big), \qquad U_{t,i} = U_{t-1,i} \, e^{-v_{t,i} / N_i}, \qquad U_{0,i} = N_i, \\
+\mu_{t,i} &= \rho_i \sum_{d=0}^{\min(D,t-1)} w_{d,t-d} \, I_{t-d,i}, \\
+C_{t,i} &\sim \operatorname{Poisson}(\mu_{t,i}).
+\end{aligned}
+$$
+
+Here $z_{t,i}$ is the log reproduction number, an AR(1) process with coefficient $\phi$ starting from $z_0$, and $R_{t,i}$ the reproduction number.
+Infections before day 1 grow at the rate $r$ and with the profile across strata $p_i$ that the renewal implies for $R = e^{z_0}$.
+The generation interval $g_{l,t}$ changes over time, $K_{ij}$ is a contact matrix that mixes the strata [@Mossong2008] and $\iota_{t,i}$ are imported infections.
+The value $v_{t,i}$ is the number of new infections before depletion, $I_{t,i}$ the infections, $U_{t,i}$ the susceptible population and $N_i$ the population of stratum $i$, with depletion as in Bhatt et al. [@Bhatt2023].
+
+A share $\rho_i$ of infections in each stratum is reported, with a delay $w_{d,t}$ from infection to report that changes over time, giving expected reports $\mu_{t,i}$ and reports $C_{t,i}$. The seed starts the renewal, and infections from day 1 onward contribute to the reports.
+
+We can start by specifying the model inputs. The `TimeVarying` operator in `ComposableRecurrences.jl` lets us give the generation interval and reporting delay different distributions before and after a change point.
+
+```julia
+using ComposableRecurrences
+using ComposableRecurrences: Depletion, Primary, delay_masses,
+    exponential_history, growth, pressure
+using CensoredDistributions, Distributions
+
+# Inputs: a generation interval and a reporting delay that both shorten on
+# `change_day`, contacts that mostly stay within a stratum, each stratum's
+# population, imported infections and the share of infections reported.
+function model_inputs(strata, days; change_day = 50, max_delay = 14)
+    # A generation interval starts at lag 1, so drop the lag 0 mass.
+    generation_interval = TimeVarying([
+        1 => delay_masses(Gamma(4, 1.25), 11)[2:end],
+        change_day => delay_masses(Gamma(4, 0.75), 11)[2:end],
+    ])
+    contacts = [0.9 * (i == j) + 0.1 / strata for i in 1:strata, j in 1:strata]
+    population = fill(2.0e4, strata)
+    reporting_delay = TimeVarying([
+        1 => delay_masses(LogNormal(1.5, 0.5), max_delay + 1),
+        change_day => delay_masses(LogNormal(1.0, 0.5), max_delay + 1),
+    ], Primary())
+    imports = [t % 7 == 0 ? 2.0 : 0.0 for _ in 1:strata, t in 1:days]
+    ascertainment = [0.2 + 0.3 * (i - 1) / max(strata - 1, 1)
+        for i in 1:strata, _ in 1:days]
+
+    return (;
+        generation_interval, generation_lags = 10, contacts, population,
+        reporting_delay, imports, ascertainment,
+        initial_infections = 20.0 * strata,
+    )
+end
+```
+
+With those inputs, we can define the model by composing operators from `ComposableRecurrences.jl`. A recurrence updates the reproduction number, a renewal with mixing and depletion generates infections, and a convolution applies the reporting delay. Ascertainment scales the resulting expected reports.
+
+```julia
+# The model: a renewal with mixing between strata and depletion, then a
+# reporting delay that changes over time.
+function build_model(inputs)
+    renewal = Recurrence(
+        inputs.generation_interval; coupling = inputs.contacts,
+        modifiers = (Depletion(PerStratum(inputs.population)),),
+    )
+    delay = Convolution(inputs.reporting_delay)
+    return (; inputs..., renewal, delay)
+end
+
+# The log reproduction number of each stratum as an AR(1) process.
+function ar1_log_R(params, ar = Recurrence([params.ar_coefficient]))
+    return ar(; history = params.initial_log_R, add = params.innovations)
+end
+
+# Infections seeded on the growth path of the initial reproduction number.
+function seed_infections(params, model)
+    rate, profile = growth(model.renewal, exp.(params.initial_log_R))
+    return exponential_history(
+        model.initial_infections .* profile, rate, model.generation_lags
+    )
+end
+
+# Run the model: the reproduction number, infections and expected reports.
+function run_model(params, model; ar = Recurrence([params.ar_coefficient]),
+        seed = seed_infections(params, model))
+    log_R = ar1_log_R(params, ar)
+    infections = model.renewal(
+        exp.(log_R); history = seed, add = model.imports
+    )
+    expected = model.delay(infections; gain = model.ascertainment)
+    return (; log_R, seed, infections, expected)
+end
+
+# Poisson log likelihood of the reports, up to a constant.
+function loglik(params, model, reports; kwargs...)
+    expected = run_model(params, model; kwargs...).expected
+    return sum(reports .* log.(expected) .- expected)
+end
+```
+
+We can take one draw from the model and plot the reproduction number, infections and reports in each stratum.
+
+<details>
+<summary>Code for the draw and the figure</summary>
+
+```julia
+include("theme.jl")
+using Random, AlgebraOfGraphics, DataFrames
+
+# One draw from the model for four strata over 100 days.
+strata, days = 4, 100
+model = build_model(model_inputs(strata, days))
+rng = Xoshiro(3)
+params = (;
+    innovations = 0.06 .* randn(rng, strata, days),
+    ar_coefficient = 0.9, initial_log_R = fill(0.2, strata, 1),
+)
+run = run_model(params, model)
+
+# Apportion infections after depletion by the contributions of local
+# transmission and imports to the pressure before depletion.
+from_earlier = pressure(model.renewal, run.infections; history = run.seed)
+instantaneous_R = exp.(run.log_R)
+potential_infections = instantaneous_R .* from_earlier .+ model.imports
+effective_R = instantaneous_R .* (run.infections ./ potential_infections)
+reports = rand.(rng, Poisson.(run.expected))
+
+# Put all series in long form, with a panel for each measure and stratum.
+stratum_labels = ["Stratum $i" for i in 1:strata]
+measures = ("Reproduction number", "Infections", "Reports")
+function series_data(measure, series, values)
+    return DataFrame(
+        day = repeat(1:days; inner = strata),
+        stratum = repeat(stratum_labels, days),
+        measure = fill(measure, strata * days),
+        series = fill(series, strata * days),
+        value = vec(values),
+    )
+end
+paths = vcat(
+    series_data("Reproduction number", "Instantaneous", instantaneous_R),
+    series_data("Reproduction number", "Effective (adjusted for depletion)", effective_R),
+    series_data("Reports", "Expected reports", run.expected),
+)
+infections = series_data("Infections", "Infections", run.infections)
+observed = series_data("Reports", "Reports", reports)
+threshold = DataFrame(stratum = stratum_labels, measure = "Reproduction number", value = 1)
+
+panels = mapping(row = :measure => sorter(measures...), col = :stratum)
+position = mapping(:day => "Day", :value => "")
+colour = mapping(color = :series => "")
+layers = panels * (
+    data(threshold) * mapping(:value => "") * visual(HLines; color = (ink, 0.3), linestyle = :dash) +
+    data(infections) * position * visual(Lines; color = brick) +
+    data(paths) * position * colour * visual(Lines) +
+    data(observed) * position * colour * visual(Scatter; markersize = 5)
+)
+palette = [
+    "Instantaneous" => (slate, 0.45),
+    "Effective (adjusted for depletion)" => slate,
+    "Expected reports" => (ink, 0.45),
+    "Reports" => teal,
+]
+figure = draw(layers, scales(Color = (; palette, categories = first.(palette)));
+    figure = (; size = (960, 640)),
+    axis = (; xticks = [1, 50, 100]),
+    facet = (; linkxaxes = :all, linkyaxes = :rowwise),
+    legend = (; position = :bottom, framevisible = false))
+save_figure("draw", figure)
+```
+
+</details>
+
+Each stratum has its own path for the reproduction number. The contact matrix lets infections in one stratum seed the others, and imports add infections from outside the modelled strata. For the effective reproduction number in the figure, we scale $R_{t,i}$ by $I_{t,i}/v_{t,i}$, the fraction of potential infections that occur after depletion.
+
+::: {.recurrences-figure .light-content}
+![One draw from the model for four strata (columns). The top row shows the instantaneous reproduction number and the effective reproduction number after depletion, the middle row infections, and the bottom row expected reports (line) and reports drawn from them (points).](draw-light.svg){width=100%}
+:::
+
+::: {.recurrences-figure .dark-content}
+![One draw from the model for four strata (columns). The top row shows the instantaneous reproduction number and the effective reproduction number after depletion, the middle row infections, and the bottom row expected reports (line) and reports drawn from them (points).](draw-dark.svg){width=100%}
+:::
+
+## Benchmarking the model
+
+We can now time the log likelihood and its gradient with respect to the AR(1) innovations, starting with 100 days of data and varying the number of strata. I gave the robots another optimisation loop for this model, using the [robot-written loop for the log likelihood](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-08-composable-recurrences/bench/handwritten.jl#L34) and the separate [robot-written gradient](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-08-composable-recurrences/bench/handwritten.jl#L84) as CPU baselines. I ran the CPU and Metal benchmarks on a MacBook Pro with an Apple M4 Max, a 16-core CPU (12 performance and 4 efficiency cores), a 40-core GPU and 64 GB of unified memory. I ran the CUDA benchmarks on my 8 GB NVIDIA GeForce RTX 2070, a card from [2018](https://www.nvidia.com/en-us/geforce/news/geforce-rtx-2070-reviews/) (so very old and rubbish). Both machines used Julia 1.13.4.
+
+<details>
+<summary>Boring details</summary>
+
+> The robots managed this benchmark with minimal oversight from me, so sorry if it's crazy!
+
+The [benchmark runner](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-08-composable-recurrences/bench/run.jl) builds the model above and uses the same backend functions for the ForwardDiff checks and timings. The forward runs share the same inputs, including the precomputed infection history. We report the fastest call after warm-up, with inputs already on the device. Compilation time varies across backends and model sizes. We focus on repeated evaluations, so the timings exclude compilation and setup.
+
+The CPU threading and GPU forward runs use Float32. For the CPU contact-matrix multiply, we try one BLAS thread with one or 12 Julia threads, and four BLAS threads with one or three Julia threads. The multi-threaded Julia runs use the package's threaded executor. The CPU runs for Reactant and the robot-written loop use Float64, as do the CPU gradient runs, with one Julia and one BLAS thread. The RTX 2070 gradient runs use Float32. The larger Reactant runs on the Mac load CUDA.jl for kernel compilation and run on Reactant's CPU backend.
+
+</details>
+
+{{< include _benchmark-summary.md >}}
+
+At the larger sizes, four BLAS threads made the likelihood faster on the Mac, while adding Julia threads made little difference. On the CPU, Enzyme on the package model tracked the robot-written gradient closely. Mooncake took longer than both, but it was still faster than Enzyme on the plain loop at those sizes. The gap between Enzyme on the package model and Enzyme on the plain loop widened as we added strata. On the RTX 2070, Reactant gave the fastest gradient at 1,000 and 3,000 strata.
+
+The package's [performance page](https://composablerecurrences.epiaware.org/dev/benchmarks/performance#Against-plain-AD) compares gradients with the custom adjoints turned on and off across a wider range of models. They made a bigger difference for Mooncake overall, but they helped Enzyme too.
+
+*My GPU was also fine-tuning models for our [BDBV hub modelling project](https://samabbott.co.uk/bdbv-hub-modelling/). The CUDA timings are therefore noisier and likely understate the throughput I would see with the card to myself. Please, sir or madam, may I have some more GPU?*
+
+::: {.recurrences-figure .light-content}
+![Time per call by number of strata, with CPU timings on the left and GPU timings on the right. The top panels show the log likelihood and the bottom panels show its gradient.](benchmarks-light.svg){width=100%}
+:::
+
+::: {.recurrences-figure .dark-content}
+![Time per call by number of strata, with CPU timings on the left and GPU timings on the right. The top panels show the log likelihood and the bottom panels show its gradient.](benchmarks-dark.svg){width=100%}
+:::
+
+In the next figure, we divide each time by the corresponding Float64 CPU baseline at the same number of strata. The baseline is the plain loop for the log likelihood and the robot-written gradient for the gradient. Values below 1× are faster than the baseline, and each panel has its own vertical scale.
+
+::: {.recurrences-figure .light-content}
+![Runtime relative to the robot-written CPU baseline, with CPU timings on the left and GPU timings on the right. The top panels show the log likelihood and the bottom panels show its gradient.](benchmarks-relative-light.svg){width=100%}
+:::
+
+::: {.recurrences-figure .dark-content}
+![Runtime relative to the robot-written CPU baseline, with CPU timings on the left and GPU timings on the right. The top panels show the log likelihood and the bottom panels show its gradient.](benchmarks-relative-dark.svg){width=100%}
+:::
+
+To see what happens as we increase the length of the time series, we can keep the number of strata fixed at 1,000 and time the log likelihood and its gradient for 100, 200 and 400 days of data. Across those lengths, Enzyme gave the fastest gradient on the Mac CPU and Reactant gave the fastest gradient on the RTX 2070.
+
+::: {.recurrences-figure .light-content}
+![Log likelihood and gradient timings at 100, 200 and 400 days with 1,000 strata.](benchmarks-horizon-light.svg){width=100%}
+:::
+
+::: {.recurrences-figure .dark-content}
+![Log likelihood and gradient timings at 100, 200 and 400 days with 1,000 strata.](benchmarks-horizon-dark.svg){width=100%}
+:::
+
+Mooncake crashed Julia while differentiating the plain loop, so the CPU gradient panel shows Enzyme on that loop and the robot-written gradient.
+We can compare that code with the `ComposableRecurrences.jl` version above, where the operators make the model a little more readable and, hopefully, a little more reliable.
+
+At 10,000 strata, the contact matrix exceeded Reactant's 100 MiB limit for constants embedded during compilation. The matrix alone is 800 MB in Float64 and 400 MB in Float32. Passing it in as an input got both the forward pass and the gradient running on the Mac. I stopped the RTX 2070 retry during compilation to free GPU memory for the other benchmarks.
+
+The [benchmark folder on GitHub](https://github.com/seabbs/seabbs.github.io/tree/main/posts/2026-12-08-composable-recurrences/bench) contains the model, plotting and benchmark code, a Julia environment, and a short README with commands to reproduce the figures.
+
+If you got this far, thank you! I've been worrying a lot about what the robots mean for outbreak response modelling (and other things, of course, but that's my main obsession). At the same time, I've been embracing them because of what they let us do as a field. I really don't know where this is headed, and I'm keen to think it through. I'd love to hear what others think. As I've mentioned throughout the post, I'm also keen to get some subsidies to spend more time on this, so any ideas on that would be great too (:))
+
+## References
+
+::: {#refs}
+:::

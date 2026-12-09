@@ -1,0 +1,10 @@
+machine,device,backend,task,strata,days,seconds,note
+mac,metal,Package,forward,1,100,0.004927084,
+mac,metal,Package,forward,3,100,0.005564,
+mac,metal,Package,forward,10,100,0.00487625,
+mac,metal,Package,forward,30,100,0.005325208,
+mac,metal,Package,forward,100,100,0.005642541,
+mac,metal,Package,forward,300,100,0.005937042,
+mac,metal,Package,forward,1000,100,0.00671975,
+mac,metal,Package,forward,3000,100,0.010852959,
+mac,metal,Package,forward,10000,100,0.088026917,

@@ -12,3 +12,17 @@ $card-shadow: rgba(0, 0, 0, 0.4);
 
 // Status colours follow the dark palette above; inactive needs a lighter grey.
 $status-inactive: #a3a9b4;
+
+$code-color: #b2cfff;
+
+/*-- scss:rules --*/
+
+body.quarto-dark :not(pre) > code:not(.sourceCode) {
+  background-color: #222b37;
+  color: #b2cfff;
+}
+
+body.quarto-dark div.sourceCode,
+body.quarto-dark pre {
+  background-color: #1b232c;
+}
