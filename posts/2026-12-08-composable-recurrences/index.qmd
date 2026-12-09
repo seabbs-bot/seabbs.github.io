@@ -1,7 +1,7 @@
 ---
 title: "ComposableRecurrences.jl: Composable and differentiable recurrences and convolutions in Julia."
 description: |
-  A domain-specific language for discrete-time models built from renewals and delays, with gradients comparable to or faster than hand-written ones, that aims to work well on both CPU and GPU. It is the first product of my robot factory, an experiment in how far agents can get with a clear contract, optimisation loops and guardrails, with me reviewing and steering.
+  A domain-specific language for discrete-time models built from recurrences and convolutions, with gradients comparable to or faster than robot-written ones, that aims to work well on both CPU and GPU. It is the first product of my robot factory, an experiment in how far agents can get with a clear contract, optimisation loops and guardrails, with me reviewing and steering.
 author:
   - name: Sam Abbott
     url: https://samabbott.co.uk
@@ -30,7 +30,7 @@ I have been doing this a lot myself, for example custom adjoints for the delay c
 
 The PyTorch developers [make a related point](https://docs.pytorch.org/devlogs/compiler/2026-07-25-pytorch-a-reference-language/), that PyTorch now plays a dual role as both the reference language and the implementation language.
 I think our modular tools can play the same role, and I hope they can still be performant enough for many use cases.
-Matching or beating custom adjoints across many example models was therefore a major focus. I wanted to do that across different AD backends, including [ForwardDiff](https://github.com/JuliaDiff/ForwardDiff.jl), [Mooncake](https://github.com/chalk-lab/Mooncake.jl), [Enzyme](https://enzyme.mit.edu/julia/) [@Moses2020] and Reactant.
+Matching or beating custom adjoints across many example models was therefore a major focus of this project. I wanted to do that across different AD backends, including [ForwardDiff](https://github.com/JuliaDiff/ForwardDiff.jl), [Mooncake](https://github.com/chalk-lab/Mooncake.jl), [Enzyme](https://enzyme.mit.edu/julia/) [@Moses2020] and Reactant.
 
 ## Rolling out of the robot factory
 
