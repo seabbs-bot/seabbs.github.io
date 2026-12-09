@@ -12,11 +12,12 @@ params = (;
 )
 run = run_model(params, model)
 
-# The effective reproduction number after depletion (local infections
-# over the pressure from earlier infections), and reports drawn from the
-# expected reports.
+# Apportion infections after depletion by the contributions of local
+# transmission and imports to the pressure before depletion.
 from_earlier = pressure(model.renewal, run.infections; history = run.seed)
-effective_R = (run.infections .- model.imports) ./ from_earlier
+instantaneous_R = exp.(run.log_R)
+potential_infections = instantaneous_R .* from_earlier .+ model.imports
+effective_R = instantaneous_R .* (run.infections ./ potential_infections)
 reports = rand.(rng, Poisson.(run.expected))
 
 # Put all series in long form, with a panel for each measure and stratum.
@@ -32,7 +33,7 @@ function series_data(measure, series, values)
     )
 end
 paths = vcat(
-    series_data("Reproduction number", "Instantaneous", exp.(run.log_R)),
+    series_data("Reproduction number", "Instantaneous", instantaneous_R),
     series_data("Reproduction number", "Effective (adjusted for depletion)", effective_R),
     series_data("Reports", "Expected reports", run.expected),
 )

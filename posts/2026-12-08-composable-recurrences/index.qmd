@@ -30,7 +30,7 @@ I have been doing this a lot myself, for example custom adjoints for the delay c
 
 The PyTorch developers [make a related point](https://docs.pytorch.org/devlogs/compiler/2026-07-25-pytorch-a-reference-language/), that PyTorch now plays a dual role as both the reference language and the implementation language.
 I think our modular tools can play the same role, and I hope they can still be performant enough for many use cases.
-Matching or beating custom adjoints across many example models was therefore a major focus of this project. I wanted to do that across different AD backends, including [ForwardDiff](https://github.com/JuliaDiff/ForwardDiff.jl), [Mooncake](https://github.com/chalk-lab/Mooncake.jl), [Enzyme](https://enzyme.mit.edu/julia/) [@Moses2020] and Reactant, and across multiple CPUs and GPUs.
+Matching or beating custom adjoints across many example models was therefore a major focus of this project. I wanted to do that across different AD backends, including [ForwardDiff](https://github.com/JuliaDiff/ForwardDiff.jl), [Mooncake](https://github.com/chalk-lab/Mooncake.jl), [Enzyme](https://enzyme.mit.edu/julia/) [@Moses2020] and Reactant.
 
 ## Rolling out of the robot factory
 
@@ -87,7 +87,7 @@ These will then automatically roll out to the rest of the ecosystem.
 
 ## Current status and future fun
 
-The product of the factory is something that a few years ago I would certainly have said looks very good. We have the extensive documentation people are likely familiar with from slop code along with a large set of functions. Hopefully beneath this, potentially now quite off-putting surface, we have something a little better than that. I think the public API is fairly nice, concise and clear and it looks like the package template approach has resulted in more consistent and less dense documentation. The template's benchmarking and testing setup for both Julia and AD code also appears to have really helped and I mostly believe the performance claims.
+The product of the factory is something that a few years ago I would certainly have said looks very good. We have the extensive documentation people are likely familiar with from slop code along with a large set of functions. Hopefully beneath this, potentially now quite off-putting surface, we have something a little better than that. I think the public API is fairly nice, concise and clear and it looks like the package template approach has resulted in more consistent and less dense documentation. The template's benchmarking and testing setup for both Julia and AD code also appears to have really helped and I mostly believe the performance claims. As ever with robots, this could all actually be a dream.
 
 It definitely remains to be seen how generalisable this solution is, how good the API will prove to be, and if even with all this effort we can stay ahead of just slopping out model code with an LLM on the fly in terms of raw performance for a custom problem. Even if we don't, though, I think having clear expression languages for domain problems will remain useful, even if it is only so we can spend fewer tokens, feel just a tiny bit more in control and have something to test our production slop against.
 
@@ -119,7 +119,7 @@ z_{t,i} &= \phi \, z_{t-1,i} + \epsilon_{t,i}, \qquad \epsilon_{t,i} \sim \opera
 I_{t,i} &= I_0 \, p_i \, e^{r t}, \qquad t = 1 - L, \dots, 0, \\
 v_{t,i} &= R_{t,i} \sum_{j=1}^{S} K_{ij} \sum_{l=1}^{L} g_{l,t} \, I_{t-l,j} + \iota_{t,i}, \\
 I_{t,i} &= U_{t-1,i} \big(1 - e^{-v_{t,i} / N_i}\big), \qquad U_{t,i} = U_{t-1,i} \, e^{-v_{t,i} / N_i}, \qquad U_{0,i} = N_i, \\
-\mu_{t,i} &= \rho_i \sum_{d=0}^{D} w_{d,t-d} \, I_{t-d,i}, \\
+\mu_{t,i} &= \rho_i \sum_{d=0}^{\min(D,t-1)} w_{d,t-d} \, I_{t-d,i}, \\
 C_{t,i} &\sim \operatorname{Poisson}(\mu_{t,i}).
 \end{aligned}
 $$
@@ -129,7 +129,7 @@ Infections before day 1 grow at the rate $r$ and with the profile across strata 
 The generation interval $g_{l,t}$ changes over time, $K_{ij}$ is a contact matrix that mixes the strata [@Mossong2008] and $\iota_{t,i}$ are imported infections.
 The value $v_{t,i}$ is the number of new infections before depletion, $I_{t,i}$ the infections, $U_{t,i}$ the susceptible population and $N_i$ the population of stratum $i$, with depletion as in Bhatt et al. [@Bhatt2023].
 
-A share $\rho_i$ of infections in each stratum is reported, with a delay $w_{d,t}$ from infection to report that changes over time, giving expected reports $\mu_{t,i}$ and reports $C_{t,i}$.
+A share $\rho_i$ of infections in each stratum is reported, with a delay $w_{d,t}$ from infection to report that changes over time, giving expected reports $\mu_{t,i}$ and reports $C_{t,i}$. The seed starts the renewal, and infections from day 1 onward contribute to the reports.
 
 We can start by specifying the model inputs. The `TimeVarying` operator in `ComposableRecurrences.jl` lets us give the generation interval and reporting delay different distributions before and after a change point.
 
@@ -230,11 +230,12 @@ params = (;
 )
 run = run_model(params, model)
 
-# The effective reproduction number after depletion (local infections
-# over the pressure from earlier infections), and reports drawn from the
-# expected reports.
+# Apportion infections after depletion by the contributions of local
+# transmission and imports to the pressure before depletion.
 from_earlier = pressure(model.renewal, run.infections; history = run.seed)
-effective_R = (run.infections .- model.imports) ./ from_earlier
+instantaneous_R = exp.(run.log_R)
+potential_infections = instantaneous_R .* from_earlier .+ model.imports
+effective_R = instantaneous_R .* (run.infections ./ potential_infections)
 reports = rand.(rng, Poisson.(run.expected))
 
 # Put all series in long form, with a panel for each measure and stratum.
@@ -250,7 +251,7 @@ function series_data(measure, series, values)
     )
 end
 paths = vcat(
-    series_data("Reproduction number", "Instantaneous", exp.(run.log_R)),
+    series_data("Reproduction number", "Instantaneous", instantaneous_R),
     series_data("Reproduction number", "Effective (adjusted for depletion)", effective_R),
     series_data("Reports", "Expected reports", run.expected),
 )
@@ -283,7 +284,7 @@ save_figure("draw", figure)
 
 </details>
 
-Each stratum has its own path for the reproduction number, and infections in one stratum seed the others through the contact matrix and the imports.
+Each stratum has its own path for the reproduction number. The contact matrix lets infections in one stratum seed the others, and imports add infections from outside the modelled strata. For the effective reproduction number in the figure, we scale $R_{t,i}$ by $I_{t,i}/v_{t,i}$, the fraction of potential infections that occur after depletion.
 
 ::: {.recurrences-figure .light-content}
 ![One draw from the model for four strata (columns). The top row shows the instantaneous reproduction number and the effective reproduction number after depletion, the middle row infections, and the bottom row expected reports (line) and reports drawn from them (points).](draw-light.svg){width=100%}
