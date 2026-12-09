@@ -8,7 +8,6 @@ author:
 date: 2026-12-08
 image: benchmarks.png
 bibliography: references.bib
-draft: true
 ---
 
 *Also posted on the [EpiAware news page](https://epiaware.org/news/posts/2026-12-08-composable-recurrences/).*
