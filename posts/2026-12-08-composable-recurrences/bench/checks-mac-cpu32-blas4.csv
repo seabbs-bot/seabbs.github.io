@@ -1,0 +1,3 @@
+machine,device,backend,strata,days,max_rel_err
+mac,cpu32,Package,3,100,6.613812876684788e-8
+mac,cpu32,Package,1000,100,3.622608699963831e-8

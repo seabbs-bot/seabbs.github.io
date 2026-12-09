@@ -8,11 +8,10 @@
 # - `reporting_delay`: (max_delay + 1) × days, weight on delay d = 0, 1, ...
 #   for reference day t
 # - `imports`: strata × days, added before depletion
-# - `ascertainment`: strata × (days + max_delay), by report day
+# - `ascertainment`: strata × days, by report day
 # - `seed`: strata × lags, infections on the days before day 1, oldest first
 # - `initial_log_R`: one per stratum
 using LinearAlgebra: mul!
-using SpecialFunctions: loggamma
 
 # Work arrays for `strata` strata over `days` days.
 function hand_workspace(strata, days, lags)
@@ -21,7 +20,7 @@ function hand_workspace(strata, days, lags)
         infections = zeros(strata, lags + days),
         susceptible = zeros(strata, days + 1),
         pressure = zeros(strata), mixed = zeros(strata, days),
-        escape = zeros(strata, days),
+        escape = zeros(strata, days), expected = zeros(strata, days),
         # Cotangents.
         log_R_bar = zeros(strata, days), infections_bar = zeros(strata,
             lags + days), susceptible_bar = zeros(strata),
@@ -30,8 +29,8 @@ function hand_workspace(strata, days, lags)
     )
 end
 
-# The log likelihood of `reports` (strata × (max_delay + 1) × days, zero
-# where not yet reported) given the innovations and AR coefficient.
+# The Poisson log likelihood, up to a constant, of `reports` (strata × days, by report day)
+# given the innovations and AR coefficient.
 function hand_loglik!(work, innovations, ar_coefficient, inputs, reports)
     (; generation_interval, contacts, population, reporting_delay,
         imports, ascertainment, seed, initial_log_R) = inputs
@@ -64,13 +63,18 @@ function hand_loglik!(work, innovations, ar_coefficient, inputs, reports)
             susceptible[i, t + 1] = susceptible[i, t] * e
         end
     end
-    # Poisson log likelihood of the cells reported by the last day.
+    # Expected reports: infections of day t - d reported d days later.
+    expected = work.expected
+    fill!(expected, 0)
+    @inbounds for t in 1:days, d in 0:min(max_delay, t - 1), i in 1:strata
+        expected[i, t] += reporting_delay[d + 1, t - d] *
+            infections[i, lags + t - d]
+    end
     ll = zero(eltype(innovations))
-    @inbounds for t in 1:days, d in 0:min(max_delay, days - t), i in 1:strata
-        mu = ascertainment[i, t + d] * reporting_delay[d + 1, t] *
-            infections[i, lags + t]
-        n = reports[i, d + 1, t]
-        ll += n * log(mu) - mu - loggamma(n + 1)
+    @inbounds for t in 1:days, i in 1:strata
+        mu = ascertainment[i, t] * expected[i, t]
+        n = reports[i, t]
+        ll += n * log(mu) - mu
     end
     return ll
 end
@@ -88,13 +92,15 @@ function hand_gradient!(work, innovations, ar_coefficient, inputs, reports)
     (; log_R, R, infections, susceptible, mixed, escape, log_R_bar,
         infections_bar, susceptible_bar, pressure_bar, mixed_bar,
         innovations_bar) = work
-    # Likelihood: each infection's share of its observed cells.
+    # Likelihood, then the reporting delay.
     fill!(infections_bar, 0)
-    @inbounds for t in 1:days, d in 0:min(max_delay, days - t), i in 1:strata
-        share = ascertainment[i, t + d] * reporting_delay[d + 1, t]
-        mu = share * infections[i, lags + t]
-        infections_bar[i, lags + t] += (reports[i, d + 1, t] / mu - 1) *
-            share
+    @inbounds for t in 1:days, i in 1:strata
+        rho = ascertainment[i, t]
+        mu_bar = (reports[i, t] / (rho * work.expected[i, t]) - 1) * rho
+        for d in 0:min(max_delay, t - 1)
+            infections_bar[i, lags + t - d] += reporting_delay[d + 1, t - d] *
+                mu_bar
+        end
     end
     # Renewal, backwards in time.
     fill!(susceptible_bar, 0)
@@ -139,12 +145,12 @@ function kernel_columns(kernel::TimeVarying, days)
 end
 kernel_columns(kernel::AbstractVector, days) = repeat(kernel, 1, days)
 
-function hand_inputs(params, model, days)
+function hand_inputs(params, model, days; seed = seed_infections(params, model))
     return (;
         generation_interval = kernel_columns(model.generation_interval, days),
         reporting_delay = kernel_columns(model.reporting_delay, days),
         model.contacts, model.population, model.imports,
-        model.ascertainment, seed = seed_infections(params, model),
+        model.ascertainment, seed,
         initial_log_R = vec(params.initial_log_R),
     )
 end

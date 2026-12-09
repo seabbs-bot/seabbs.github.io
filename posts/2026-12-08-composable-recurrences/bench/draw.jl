@@ -1,6 +1,6 @@
 include("model.jl")
 include("theme.jl")
-using Random
+using Random, AlgebraOfGraphics, DataFrames
 
 # One draw from the model for four strata over 100 days.
 strata, days = 4, 100
@@ -19,29 +19,45 @@ from_earlier = pressure(model.renewal, run.infections; history = run.seed)
 effective_R = (run.infections .- model.imports) ./ from_earlier
 reports = rand.(rng, Poisson.(run.expected))
 
-# One column for each stratum.
-fig = Figure(size = (900, 600))
-for i in 1:strata
-    top = Axis(fig[1, i]; title = "Stratum $i", xticklabelsvisible = false)
-    lines!(top, exp.(run.log_R[i, :]); color = (slate, 0.45), linewidth = 2,
-        label = "Instantaneous")
-    lines!(top, effective_R[i, :]; color = slate, linewidth = 2,
-        label = "Effective (adjusted for depletion)")
-    hlines!(top, 1; color = (ink, 0.3), linestyle = :dash)
-    middle = Axis(fig[2, i]; xticklabelsvisible = false)
-    lines!(middle, run.infections[i, :]; color = brick, linewidth = 2)
-    bottom = Axis(fig[3, i]; xlabel = "Day")
-    lines!(bottom, run.expected[i, :]; color = (ink, 0.45), linewidth = 2,
-        label = "Expected reports")
-    scatter!(bottom, reports[i, :]; color = teal, markersize = 5,
-        label = "Reports")
-    linkxaxes!(top, middle, bottom)
+# Put all series in long form, with a panel for each measure and stratum.
+stratum_labels = ["Stratum $i" for i in 1:strata]
+measures = ("Reproduction number", "Infections", "Reports")
+function series_data(measure, series, values)
+    return DataFrame(
+        day = repeat(1:days; inner = strata),
+        stratum = repeat(stratum_labels, days),
+        measure = fill(measure, strata * days),
+        series = fill(series, strata * days),
+        value = vec(values),
+    )
 end
-for (row, name) in enumerate(["Reproduction number", "Infections", "Reports"])
-    Label(fig[row, 0], name; rotation = pi / 2, tellheight = false)
-end
-Legend(fig[4, 1:2], content(fig[1, 1]); orientation = :horizontal,
-    framevisible = false)
-Legend(fig[4, 3:4], content(fig[3, 1]); orientation = :horizontal,
-    framevisible = false)
-save(joinpath(@__DIR__, "..", "draw.png"), fig; px_per_unit = 2)
+paths = vcat(
+    series_data("Reproduction number", "Instantaneous", exp.(run.log_R)),
+    series_data("Reproduction number", "Effective (adjusted for depletion)", effective_R),
+    series_data("Reports", "Expected reports", run.expected),
+)
+infections = series_data("Infections", "Infections", run.infections)
+observed = series_data("Reports", "Reports", reports)
+threshold = DataFrame(stratum = stratum_labels, measure = "Reproduction number", value = 1)
+
+panels = mapping(row = :measure => sorter(measures...), col = :stratum)
+position = mapping(:day => "Day", :value => "")
+colour = mapping(color = :series => "")
+layers = panels * (
+    data(threshold) * mapping(:value => "") * visual(HLines; color = (ink, 0.3), linestyle = :dash) +
+    data(infections) * position * visual(Lines; color = brick) +
+    data(paths) * position * colour * visual(Lines) +
+    data(observed) * position * colour * visual(Scatter; markersize = 5)
+)
+palette = [
+    "Instantaneous" => (slate, 0.45),
+    "Effective (adjusted for depletion)" => slate,
+    "Expected reports" => (ink, 0.45),
+    "Reports" => teal,
+]
+figure = draw(layers, scales(Color = (; palette, categories = first.(palette)));
+    figure = (; size = (960, 640)),
+    axis = (; xticks = [1, 50, 100]),
+    facet = (; linkxaxes = :all, linkyaxes = :rowwise),
+    legend = (; position = :bottom, framevisible = false))
+save_figure("draw", figure)

@@ -1,0 +1,10 @@
+machine,device,backend,task,strata,days,seconds,note
+mac,cpu32,Package,forward,1,100,4.292e-6,
+mac,cpu32,Package,forward,3,100,8.084e-6,
+mac,cpu32,Package,forward,10,100,2.1542e-5,
+mac,cpu32,Package,forward,30,100,6.1625e-5,
+mac,cpu32,Package,forward,100,100,0.000213875,
+mac,cpu32,Package,forward,300,100,0.000954916,
+mac,cpu32,Package,forward,1000,100,0.003485625,
+mac,cpu32,Package,forward,3000,100,0.025628958,
+mac,cpu32,Package,forward,10000,100,0.285321,

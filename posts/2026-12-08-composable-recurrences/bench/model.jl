@@ -41,8 +41,7 @@ function build_model(inputs)
 end
 
 # The log reproduction number of each stratum as an AR(1) process.
-function ar1_log_R(params)
-    ar = Recurrence([params.ar_coefficient])
+function ar1_log_R(params, ar = Recurrence([params.ar_coefficient]))
     return ar(; history = params.initial_log_R, add = params.innovations)
 end
 
@@ -55,9 +54,9 @@ function seed_infections(params, model)
 end
 
 # Run the model: the reproduction number, infections and expected reports.
-function run_model(params, model)
-    log_R = ar1_log_R(params)
-    seed = seed_infections(params, model)
+function run_model(params, model; ar = Recurrence([params.ar_coefficient]),
+        seed = seed_infections(params, model))
+    log_R = ar1_log_R(params, ar)
     infections = model.renewal(
         exp.(log_R); history = seed, add = model.imports
     )
@@ -66,7 +65,7 @@ function run_model(params, model)
 end
 
 # Poisson log likelihood of the reports, up to a constant.
-function loglik(params, model, reports)
-    expected = run_model(params, model).expected
+function loglik(params, model, reports; kwargs...)
+    expected = run_model(params, model; kwargs...).expected
     return sum(reports .* log.(expected) .- expected)
 end

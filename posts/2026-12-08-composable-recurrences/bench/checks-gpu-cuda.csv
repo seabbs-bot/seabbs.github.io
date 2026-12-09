@@ -1,0 +1,6 @@
+machine,device,backend,strata,days,max_rel_err
+gpu,cuda,Package,3,100,3.343446915726956e-8
+gpu,cuda,Package,1000,100,7.023042985036105e-8
+gpu,cuda,Reactant,3,100,0.00014520449924973253
+gpu,cuda,Mooncake,3,100,2.7449965265667277e-5
+gpu,cuda,Enzyme,3,100,2.7549802463907813e-5
