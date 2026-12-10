@@ -17,7 +17,6 @@
 # as other talks. Set it in overrides for a talk repo.
 
 repos:
-  - seabbs/WHOisAI
   - seabbs/MunsterHowILLM
   - seabbs/HPRUNetworkAgentsandIDM
   - seabbs/AIandIDVUB
