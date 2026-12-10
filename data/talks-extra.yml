@@ -17,6 +17,7 @@
 # as other talks. Set it in overrides for a talk repo.
 
 repos:
+  - seabbs/WHOisAI
   - seabbs/MunsterHowILLM
   - seabbs/HPRUNetworkAgentsandIDM
   - seabbs/AIandIDVUB
@@ -30,6 +31,10 @@ not-talks:
   - seabbs/MyEssentialR
 
 overrides:
+  - repo: seabbs/WHOisAI
+    kind: invited
+    venue: Reusable AI for Pandemic and Epidemic Intelligence Open Agent Skills Hackathon, Berlin
+    date: 2026-12-10
   - repo: seabbs/how-I-llm
     description: Coding agents in a research workflow.
   - repo: seabbs/how-to-serial-interval
