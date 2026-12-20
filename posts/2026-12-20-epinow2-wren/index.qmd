@@ -176,7 +176,7 @@ Setting `rw = 7` with `gp = NULL` gives a weekly random walk on the reproduction
 The day-of-the-week effect and negative binomial reports are on by default.
 
 With EpiNow2's default sampler settings (4 chains of 500 warmup and 500 sampling iterations) this fits in well under a minute on my laptop, with no divergences (the runtimes are in a table further down, next to Wren's).
-That is not bad at all for a model with this much going on, and a lot of it is down to [recent work](https://github.com/epiforecasts/EpiNow2/pull/1561) on custom adjoints and parameterisations.
+A lot of that speed is down to [recent work](https://github.com/epiforecasts/EpiNow2/pull/1561) on custom adjoints and parameterisations.
 
 <details>
 <summary>Boring details</summary>
@@ -185,7 +185,6 @@ EpiNow2 1.9.0.9000 at [`13fdbce`](https://github.com/epiforecasts/EpiNow2/commit
 The four chains ran in parallel, one core each, with `adapt_delta = 0.9` and `max_treedepth = 12` (the EpiNow2 defaults).
 The time is the wall time of the `estimate_infections()` call, so it includes data preparation but not compilation.
 Warmup took between 10 and 29 seconds per chain and sampling about 10, so the slowest chain's warmup sets the total.
-This is a single run, so expect some spread.
 
 With a delay made of two parts plus truncation, EpiNow2 main currently stops with an error when it sets the prior weights for the delays ([EpiNow2#1671](https://github.com/epiforecasts/EpiNow2/issues/1671)).
 The [fit script](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/epinow2/fit.R) patches that one line before fitting.
@@ -678,7 +677,7 @@ With the truth and the prior drawn from the same place (a prior on $R_1$ centred
 
 The mixing share comes back as 0.19 (90% interval 0.12 to 0.27), and the 90% intervals for the reproduction number cover the truth on 98% of location-days.
 The fraction observed is only really identified in location 2, where the epidemic infects nearly everyone and depletion pins it down.
-Elsewhere it sits near its prior, as you would expect.
+Elsewhere it sits near its prior.
 
 {{< include _tables/multi-fit.md >}}
 
