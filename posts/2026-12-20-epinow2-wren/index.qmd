@@ -398,6 +398,12 @@ The posterior moves well away from this, so it does no harm here, but it is a st
 <!-- check: the Rt prior. The baseline uses LogNormal(mean = 2, sd = 0.1), set by the agent, not an EpiNow2 default. Keep it (and this paragraph) or switch to EpiNow2's default prior and refit both? -->
 
 The same model code simulates from the prior, fits the data and makes posterior predictions.
+Once we have a fit, posterior predictions are the same `simulate` call with the chain.
+
+```julia
+simulate(decondition(model, @vn(obs.cases)), chain)
+```
+
 In Stan that takes separate code.
 EpiNow2 has its own [`simulate_infections()`](https://epiforecasts.io/EpiNow2/reference/simulate_infections.html) with its own Stan model, and generated quantities for the predictions, all of which need to be kept in step with the model.
 This is not unique to Wren, and other Julia probabilistic programming languages, such as Turing, work the same way.
@@ -429,8 +435,8 @@ The only visible difference is in the last couple of weeks, where the reproducti
 The reported cases are before truncation, as in EpiNow2's own plots, so the last few observed points sit below them.
 
 A single log density with its gradient takes 73 microseconds on one CPU thread.
-Four chains of 500 warmup and 500 sampling iterations took 83 seconds, against 40 for EpiNow2, with no divergences.
-That is about 16 effective samples a second for the reproduction numbers, against 26 for EpiNow2.
+Four chains of 500 warmup and 500 sampling iterations took 88 seconds, against 40 for EpiNow2, with no divergences.
+That is about 17 effective samples a second for the reproduction numbers, against 26 for EpiNow2.
 
 <!-- check: sampler gap. Pending wren-model's investigation, update with the conclusion. -->
 The gap is not in the gradient.
@@ -441,7 +447,7 @@ Running four chains on four threads also costs about 1.5 times a single chain, l
 <summary>Boring details</summary>
 
 Wren 0.3.1 with Enzyme 0.13.220 and DynamicHMC 3.6.2, `ComposableRecurrences.jl` from its `dev` branch at [`16b5e65`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/16b5e65f65f72495c45ef1c0318c9b1c0a9db114) and `CensoredDistributions.jl` from its `dev` branch at [`83943ff`](https://github.com/EpiAware/CensoredDistributions.jl/commit/83943ff01d5d826a6d6f40854882eb0f3898687d), with Julia 1.13.5 on the same MacBook Pro.
-The timings exclude compilation, which took about three minutes for Enzyme.
+The timings exclude compilation, which took a little under three minutes for Enzyme.
 We time the log density and its gradient with Wren's [`@bmodel`](https://juliabayes.org/Wren.jl/stable/howtos/benchmarking/), at the EpiNow2 posterior mean, and report the fastest call.
 The chains ran on four Julia threads with one BLAS thread.
 
