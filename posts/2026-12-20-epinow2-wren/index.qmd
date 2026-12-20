@@ -170,7 +170,7 @@ est <- estimate_infections(
 )
 ```
 
-That is all it takes, which is a lot of the point of EpiNow2 (though main currently needs a one-line patch for this setup, see the boring details below).
+EpiNow2 main currently needs a one-line patch for this setup (see the boring details below).
 Setting `rw = 7` with `gp = NULL` gives a weekly random walk on the reproduction number.
 `pop` turns on depletion, and `scale` is the share of infections that end up as reported cases.
 The day-of-the-week effect and negative binomial reports are on by default.
@@ -351,8 +351,6 @@ function renewal(g, seed, population, floor, coupling = I)
 end
 ```
 
-That is the whole of the new depletion form, and the renewal is one line once we have it.
-
 ::: {.epinow2-figure .light-content}
 ![Infections from the renewal with depletion, pairing draws of the reproduction number, seed and generation interval from the submodels above, on a log scale.](submodel-renewal-light.svg){width=100%}
 :::
@@ -363,7 +361,7 @@ That is the whole of the new depletion form, and the renewal is one line once we
 
 The renewal has no parameters of its own, so here it runs on draws from the submodels above.
 With a reproduction number near 2, most prior epidemics infect nearly everyone by April and then collapse.
-That is depletion doing its job, and it is what we will see again in the full prior predictive.
+We will see this again in the full prior predictive.
 
 <details>
 <summary>Speed: operators that carry their own gradients</summary>
@@ -375,7 +373,7 @@ A new depletion form is just a `step` method, and the package differentiates it 
 
 The day-of-the-week effect, the truncation and the observation model finish it off.
 The truncation is the share of each day's reports that have arrived by the last day.
-That is the transpose of the truncation delay's convolution applied to ones, which reads oddly but is one line.
+That is the transpose of the truncation delay's convolution applied to ones.
 
 ```julia
 @wren function day_of_week(dow_to_day)
@@ -574,13 +572,11 @@ chain = nuts(epinow2(data), 500, 4; adtype = AutoReactant(DEFAULT_AD),
 ```
 
 Reactant can't use Apple GPUs yet, so these runs are on my RTX 2070 (the very old and rubbish card from the [last post](https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/)).
-The model needs one small change to compile with Reactant.
-The delays are written in closed form rather than through `CensoredDistributions.jl`, which doesn't yet accept Reactant's traced numbers.
-That is it.
+For the GPU, the delays are written in closed form rather than through `CensoredDistributions.jl`, which doesn't yet accept Reactant's traced numbers.
 
 The main downside of Wren for us right now is ecosystem fragmentation.
 Wren needs its own distributions, so none of our tooling for distributions works well with it, especially if you want the GPU.
-That is why we needed the closed-form delays and a custom negative binomial.
+So we needed the closed-form delays and a custom negative binomial.
 Ideally, updates to [Distributions.jl](https://github.com/JuliaStats/Distributions.jl) would unlock this.
 Then it can stay the core of the ecosystem.
 Otherwise, the ecosystem needs to find a new package to centre on.
@@ -657,12 +653,11 @@ infections = renewal(g, seed, population, priors.pop_floor, K)(R;
 share = (trunc ~ truncation(priors.truncation, lags.truncation, 1, days))
 ```
 
-The `coupling` argument we left in the renewal earlier is where $K$ goes, and `ComposableRecurrences.jl` takes it from there.
+The `coupling` argument we left in the renewal earlier is where $K$ goes.
 The truncation is the same for every location, so it is one row that broadcasts.
 With one location this is exactly the model above, which [`multi-check.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/multi-check.jl) checks.
 
 We simulate ten locations from the model itself, with $m = 0.2$ and populations between a hundred thousand and three million, and then fit it.
-This is where simulating from the model earns its keep again.
 My first go drew the true reproduction numbers from somewhere sensible and then fit with EpiNow2's prior on $R_1$, which is tuned to Italy in early 2020.
 That pulled everything off, and the mixing came out at 0.45 rather than 0.2.
 With the truth and the prior drawn from the same place (a prior on $R_1$ centred near 1), it recovers what we put in.
