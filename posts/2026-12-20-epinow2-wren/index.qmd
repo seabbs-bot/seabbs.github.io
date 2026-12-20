@@ -434,18 +434,6 @@ The data do nothing of the sort.
 The posterior moves well away from this, so it does no harm here, but it is a strong prior and I wouldn't have spotted it without looking.
 <!-- check: the Rt prior. The baseline uses LogNormal(mean = 2, sd = 0.1), set by the agent, not an EpiNow2 default. Keep it (and this paragraph) or switch to EpiNow2's default prior and refit both? -->
 
-The same model code simulates from the prior, fits the data and makes posterior predictions.
-Once we have a fit, posterior predictions are the same `simulate` call with the chain.
-
-```julia
-simulate(decondition(model, @vn(obs.cases)), chain)
-```
-
-In Stan that takes separate code.
-EpiNow2 has its own [`simulate_infections()`](https://epiforecasts.io/EpiNow2/reference/simulate_infections.html) with its own Stan model, and generated quantities for the predictions, all of which need to be kept in step with the model.
-Other Julia probabilistic programming languages, such as Turing, work the same way.
-It makes the modelling workflow a lot easier to follow [@Gelman2020].
-
 ## Fitting on CPU
 
 `epinow2(data)` builds the model from the data and priors (in [`inputs.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/inputs.jl)) and conditions it on the cases.
@@ -471,6 +459,18 @@ Every scalar parameter's posterior mean is within 0.08 posterior standard deviat
 
 The only visible difference is in the last couple of weeks, where the reproduction number is least certain and EpiNow2's upper interval is a little wider.
 The reported cases are before truncation, as in EpiNow2's own plots, so the last few observed points sit below them.
+
+Posterior predictions are the same `simulate` call as for the prior, now with the chain.
+
+```julia
+predicted = simulate(decondition(model, @vn(obs.cases)), chain)
+```
+
+<!-- todo: posterior-predictive figure (Wren predicted cases vs EpiNow2's, observed as points). -->
+
+In Stan that takes separate code.
+EpiNow2 has its own [`simulate_infections()`](https://epiforecasts.io/EpiNow2/reference/simulate_infections.html) with its own Stan model, and generated quantities for the predictions, all of which need to be kept in step with the model.
+Other Julia probabilistic programming languages, such as Turing, work the same way as Wren.
 
 A single log density with its gradient takes 72 microseconds on one CPU thread.
 Four chains of 500 warmup and 500 sampling iterations took 36 seconds, against 40 for EpiNow2, with no divergences.
