@@ -15,28 +15,27 @@ using Random: Xoshiro
 # shared delays.
 centre(d) = d.μ
 
-# Known parameters for `S` locations. Each location's Rt starts between 1.3
-# and 1.9, falls by about half over three weeks from a week between 2 and 5,
-# then rises a little six to ten weeks later, with noise on every step.
+# Known parameters for `S` locations, drawn once from the model's priors
+# with a fixed seed: initial log Rt, random walk steps and the fraction
+# observed per location. The delays sit at their prior centres, and the
+# step size, overdispersion, day-of-week weights and mixing share are set.
 function true_values(S, data; rng = Xoshiro(20201220), m = 0.2,
         step_sd = 0.1)
-    n_steps = size(data.knot_to_day, 1)
-    steps = 0.03 .* randn(rng, S, n_steps)
-    for i in 1:S
-        fall = rand(rng, 2:5)
-        steps[i, fall:(fall + 2)] .-= 0.22
-        rise = min(fall + rand(rng, 6:10), n_steps - 1)
-        steps[i, rise:(rise + 1)] .+= 0.1
-    end
     p = data.priors
+    n_steps = size(data.knot_to_day, 1)
     delay(d) = VarNamedTuple(; a = centre(d.a), b = centre(d.b))
+    log_R1 = [rand(rng, p.rt.log_R1) for _ in 1:S]
+    steps = step_sd .* randn(rng, S, n_steps)
+    # The model's parameter is the mean of log Rt over the observed days.
+    walk = RANDOM_WALK(; history = zeros(S, 1),
+        add = steps * data.knot_to_day)
+    log_R_mean = log_R1 .+ vec(sum(walk; dims = 2)) ./ size(walk, 2)
     return VarNamedTuple(;
-        rt = VarNamedTuple(; log_R1 = log.(1.3 .+ 0.6 .* rand(rng, S)),
-            step_sd, noise = steps ./ step_sd),
-        gt = VarNamedTuple(; gt = delay(p.generation_time)),
+        rt = VarNamedTuple(; log_R_mean, step_sd, steps),
         mix = VarNamedTuple(; m),
-        fraction_observed = 0.3 .+ 0.2 .* rand(rng, S),
+        fraction_observed = [rand(rng, p.fraction_observed) for _ in 1:S],
         seed = VarNamedTuple(; log_I0 = log.(5.0 .+ 45.0 .* rand(rng, S))),
+        gt = VarNamedTuple(; gt = delay(p.generation_time)),
         dow = VarNamedTuple(; weight = [1.1, 1.15, 1.1, 1.05, 1.0, 0.8, 0.7]),
         delay = VarNamedTuple(; inc = delay(p.reporting.incubation),
             rep = delay(p.reporting.reporting)),
@@ -54,10 +53,11 @@ populations(S; rng = Xoshiro(1)) = round.(10 .^ (5 .+ 1.5 .* rand(rng, S)))
 # closed-form delays can be used.
 #
 # EpiNow2's prior on the initial Rt, log-normal with mean 2 and sd 0.1, is
-# set for the Italian data. The locations here start between 1.3 and 1.9,
-# so the initial log Rt gets a wider prior centred on log 1.5.
+# set for the Italian data. Here the initial log Rt has a prior centred on
+# log 1.05, from which the truth is drawn, so that some locations deplete
+# and some barely grow.
 function simulate_locations(S; seed = 1, m = 0.2,
-        log_R1_prior = Normal(log(1.5), 0.2), kwargs...)
+        log_R1_prior = Normal(log(1.05), 0.1), kwargs...)
     kwargs = (; log_R1_prior, kwargs...)
     population = populations(S; rng = Xoshiro(seed))
     data = multi_data(population; kwargs...)
@@ -78,7 +78,8 @@ function write_simulation(S; out = joinpath(@__DIR__, "results-multi"))
             truth[@vn(obs.dispersion)]])
     per_location = DataFrame(; location = loc, population = data.population,
         fraction_observed = truth[@vn(fraction_observed)],
-        log_I0 = truth[@vn(seed.log_I0)], log_R1 = truth[@vn(rt.log_R1)])
+        log_I0 = truth[@vn(seed.log_I0)],
+        log_R_mean = truth[@vn(rt.log_R_mean)])
     long(x, name) = DataFrame(; location = repeat(loc, outer = length(data.dates)),
         date = repeat(data.dates, inner = S), variable = name, value = vec(x))
     CSV.write(joinpath(out, "truth-$S.csv"), scalars)

@@ -1,0 +1,2 @@
+backend,device,delays,lp_us,lp_and_grad_us,setup_s,error
+reactant,gpu,closed form,5815.001,7295.152,330.052668094635,""

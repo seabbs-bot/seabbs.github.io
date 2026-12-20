@@ -4,8 +4,7 @@
 #
 # 1. With one location it is the single-location model: at five EpiNow2
 #    posterior draws its log joint equals that of `epinow2` plus the prior
-#    of the mixing share, which has nothing to mix, and the log Jacobian
-#    n log(step_sd) of the non-centred steps.
+#    of the mixing share, which has nothing to mix.
 # 2. On ten simulated locations, its Enzyme gradient matches ForwardDiff.
 # 3. Under Reactant on the CPU, with the closed-form delays, its log density
 #    and gradient match Enzyme.
@@ -33,17 +32,14 @@ m = 0.3
 for row in eachrow(draws)
     values = stan_values(row, single_data)
     v(vn) = values[vn]
-    step_sd, steps = v(@vn(rt.step_sd)), v(@vn(rt.steps))
-    rt = VarNamedTuple(; log_R1 = v(@vn(rt.log_R1)), step_sd,
-        noise = steps ./ step_sd)
-    multi_values = VarNamedTuple(; rt, gt = v(@vn(gt)),
+    multi_values = VarNamedTuple(; rt = v(@vn(rt)), gt = v(@vn(gt)),
         mix = VarNamedTuple(; m),
         fraction_observed = [v(@vn(fraction_observed))],
         seed = v(@vn(seed)), dow = v(@vn(dow)), delay = v(@vn(delay)),
         trunc = v(@vn(trunc)), obs = v(@vn(obs)))
     lp_single = logjoint(single, FromValues(values))
     lp_multi = logjoint(one_location, FromValues(multi_values)) -
-        logdensityof(Beta(2.0, 5.0), m) - length(steps) * log(step_sd)
+        logdensityof(Beta(2.0, 5.0), m)
     push!(rows, (; check = "one location vs epinow2 (log joint)",
         draw = row.draw, value = abs(lp_multi - lp_single)))
 end

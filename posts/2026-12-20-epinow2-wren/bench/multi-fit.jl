@@ -5,7 +5,7 @@
 #
 #   julia -t 4 --project=. multi-fit.jl enzyme
 #   julia -t 4 --project=. multi-fit.jl reactant
-#   julia -t 4 --project=. multi-fit.jl reactant gpu      # on a CUDA machine
+#   julia -t 1 --project=. multi-fit.jl reactant gpu      # on a CUDA machine
 #
 # `MULTI_LOCATIONS` sets the number of locations (default 10) and
 # `WREN_ITERATIONS` the draws per chain (default 500). Writes parameters,
@@ -14,7 +14,8 @@
 # run that compiles the model, so the wall time excludes compilation.
 include(joinpath(@__DIR__, "multi-simulate.jl"))
 include(joinpath(@__DIR__, "closed-form-delays.jl"))
-using Enzyme, DynamicHMC, FlexiChains, MCMCDiagnosticTools, TOML
+include(joinpath(@__DIR__, "versions.jl"))
+using Enzyme, DynamicHMC, FlexiChains, MCMCDiagnosticTools
 using LinearAlgebra: BLAS
 using Statistics: mean, std, quantile
 
@@ -25,7 +26,8 @@ const ITERATIONS = parse(Int, get(ENV, "WREN_ITERATIONS", "500"))
 BLAS.set_num_threads(1)
 
 if BACKEND == "reactant"
-    @eval using Reactant
+    # Raised KernelAbstractions loops, for 32 or more locations.
+    include(joinpath(@__DIR__, "reactant-raise.jl"))
     Reactant.set_default_backend(DEVICE)
     adtype = AutoReactant(DEFAULT_AD)
     sim = simulate_locations(S; families = (;
@@ -46,6 +48,21 @@ warmup(; init_steps = 75, middle_steps = 25, doubling_stages = 4,
     stepsize_adaptation = DynamicHMC.DualAveraging(; δ = 0.9))
 sampler = (; algorithm = DynamicHMC.NUTS(; max_depth = 12), adtype,
     progress = false)
+
+# Each chain starts from a prior draw of the mean log Rt, the delays, the
+# day-of-week weights and the overdispersion. The rest start at fixed
+# values: the initial infections at their prior centres (EpiNow2 centres
+# them on the data), the fraction observed at its prior centre, the mixing
+# share at its prior mean, 2/7, and a flat walk with a small step size.
+# From the prior alone a chain can start where the seeds dwarf the cases or
+# Rt explodes, and stall there.
+init = FromValues(VarNamedTuple(;
+    rt = VarNamedTuple(; step_sd = 0.05,
+        steps = zeros(S, size(data.knot_to_day, 1))),
+    seed = VarNamedTuple(; log_I0 = data.log_I0_mean),
+    fraction_observed = fill(data.priors.fraction_observed.μ, S),
+    mix = VarNamedTuple(; m = 2 / 7)), FromPrior())
+sampler = (; sampler..., init)
 
 compile_s = @elapsed nuts(Xoshiro(0), model, 20, 1; sampler...,
     warmup_stages = warmup(; init_steps = 20, middle_steps = 20,
@@ -84,7 +101,7 @@ shared = [
 ]
 per_location = [
     ("fraction_observed", @vn(fraction_observed)),
-    ("log_R1", @vn(rt.log_R1)), ("log_I0", @vn(seed.log_I0)),
+    ("log_R_mean", @vn(rt.log_R_mean)), ("log_I0", @vn(seed.log_I0)),
 ]
 parameters = DataFrame(vcat(
     [summarise(n, pick(vn), truth[vn]) for (n, vn) in shared],
@@ -144,21 +161,9 @@ for (name, df) in ("parameters" => parameters, "parameters-R" => R_summary,
         "timing" => timing)
     CSV.write(joinpath(out, "$name-$suffix.csv"), df)
 end
-const PACKAGES = ["Wren", "WrenCore", "WrenDists", "ComposableRecurrences",
-    "CensoredDistributions", "Enzyme", "Reactant", "DynamicHMC",
-    "FlexiChains"]
-open(joinpath(out, "versions-$suffix.txt"), "w") do io
-    println(io, "julia: ", VERSION, "  threads: ", Threads.nthreads(),
-        "  BLAS threads: ", BLAS.get_num_threads())
-    println(io, "cpu: ", Sys.cpu_info()[1].model, " (", Sys.CPU_THREADS,
-        " logical)")
-    manifest = TOML.parsefile(joinpath(@__DIR__, "Manifest.toml"))["deps"]
-    for name in PACKAGES
-        entry = only(manifest[name])
-        rev = haskey(entry, "repo-rev") ? " ($(entry["repo-rev"]))" : ""
-        println(io, name, ": ", entry["version"], rev)
-    end
-end
+write_versions(joinpath(out, "versions-$suffix.txt");
+    devices = BACKEND == "reactant" ?
+        Reactant.XLA.device_kind.(Reactant.devices()) : ())
 show(timing; allcols = true)
 println()
 show(diagnostics; allcols = true)

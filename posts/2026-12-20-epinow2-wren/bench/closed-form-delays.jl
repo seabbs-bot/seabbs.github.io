@@ -11,8 +11,7 @@
 # with P the regularised lower incomplete gamma function and
 # z = (log t - μ) / σ. ComposableRecurrences takes any type with a
 # `delay_masses` method as a delay.
-using SpecialFunctions: erfc
-import WrenDists as WD
+using SpecialFunctions: erfc, loggamma
 
 struct CensoredGamma{T}
     shape::T
@@ -26,15 +25,28 @@ end
 censored_gamma_by_rate(shape, rate) = CensoredGamma(promote(shape, inv(rate))...)
 censored_lognormal(μ, σ) = CensoredLogNormal(promote(μ, σ)...)
 
-# Wren's incomplete gamma runs a fixed number of terms on traced numbers.
-regularised_gamma(a, x) = exp(WD.loggammap(a, x))
+# P(a, x) from its power series, over a whole array at once.
+# Speed: the loop over terms runs on arrays, so Reactant writes it out as
+# array operations. A scalar function broadcast over the lags instead
+# compiles to a loop over lags around a loop over terms, about 4,000
+# iterations of a few operations each, and a GPU launches kernels for every
+# one. 96 terms are exact to rounding for x below about 20, which covers
+# these delays (x is at most the longest lag over the scale).
+function regularised_gamma(a, x; terms = 96)
+    term, total = one.(x), one.(x)
+    for n in 1:terms
+        term = term .* x ./ (a + n)
+        total = total .+ term
+    end
+    return exp.(a .* log.(x) .- x .- loggamma(a + 1)) .* total
+end
 normal_cdf(z) = erfc(-z / sqrt(oftype(z, 2))) / 2
 
 # G at the whole days `t ≥ 1`, as array operations.
 function integrated_cdf(d::CensoredGamma, t)
     x = t ./ d.scale
-    return t .* regularised_gamma.(d.shape, x) .-
-        d.shape .* d.scale .* regularised_gamma.(d.shape .+ 1, x)
+    return t .* regularised_gamma(d.shape, x) .-
+        d.shape .* d.scale .* regularised_gamma(d.shape + 1, x)
 end
 function integrated_cdf(d::CensoredLogNormal, t)
     z = (log.(t) .- d.μ) ./ d.σ
