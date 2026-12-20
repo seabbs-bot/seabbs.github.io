@@ -82,12 +82,51 @@ I am working on building these up within [EpiAware](https://epiaware.org), start
 
 ## The baseline: EpiNow2 with Stan
 
-<!-- todo: the EpiNow2 call (short), data, settings. Runtime and ESS per second from bench/epinow2/results/timing.csv. Pinned SHA. Figure of Rt, infections and reports. -->
+We start with EpiNow2 itself, from GitHub main, fitting the last 120 days of the Italian example data that ships with the package (March to June 2020).
+The delays are EpiNow2's own examples, and the truncation is a guess in the style of its prior choice guide.
+
+```r
+library(EpiNow2)
+
+cases <- tail(example_confirmed, 120)
+
+est <- estimate_infections(
+  cases,
+  generation_time = gt_opts(example_generation_time),
+  delays = delay_opts(example_incubation_period + example_reporting_delay),
+  truncation = trunc_opts(
+    LogNormal(meanlog = Normal(0.9, 0.1), sdlog = Normal(0.6, 0.1), max = 10)
+  ),
+  rt = rt_opts(
+    prior = LogNormal(mean = 2, sd = 0.1), rw = 7,
+    pop = Fixed(60e6), pop_period = "all"
+  ),
+  gp = NULL,
+  obs = obs_opts(scale = Normal(mean = 0.4, sd = 0.05)),
+  forecast = NULL,
+  stan = stan_opts(cores = 4)
+)
+```
+
+That is all it takes, which is a lot of the point of EpiNow2.
+Setting `rw = 7` with `gp = NULL` gives a weekly random walk on the reproduction number.
+`pop` turns on depletion, and `scale` is the share of infections that end up as reported cases.
+The day-of-the-week effect and negative binomial reports are on by default.
+
+With EpiNow2's default sampler settings (4 chains of 500 warmup and 500 sampling iterations) this took 40 seconds on my laptop, with no divergences.
+The smallest bulk effective sample size across the reproduction numbers was about 1,000, so around 26 effective samples a second.
+That is not bad at all for a model with this much going on, and a lot of it is down to [recent work](https://github.com/epiforecasts/EpiNow2/pull/1561) on custom adjoints and parameterisations.
+
+<!-- todo: figure of Rt, infections and reports from EpiNow2 (overlaid later with Wren). -->
 
 <details>
 <summary>Boring details</summary>
 
-<!-- todo: EpiNow2 SHA, CmdStan and cmdstanr versions, stan_opts, cores, machine. -->
+EpiNow2 1.9.0.9000 at [`13fdbce`](https://github.com/epiforecasts/EpiNow2/commit/13fdbce63f4a231018dadd6651ec161b5b16d642), CmdStan 2.40.0 and cmdstanr 0.9.0.9001, with R 4.6.0 on a MacBook Pro with an Apple M4 Max.
+The four chains ran in parallel, one core each, with `adapt_delta = 0.9` and `max_treedepth = 12` (the EpiNow2 defaults).
+The time is the wall time of the `estimate_infections()` call, so it includes data preparation but not compilation.
+Warmup took between 10 and 29 seconds per chain and sampling about 10, so the slowest chain's warmup sets the total.
+This is a single run, so expect some spread.
 
 With a delay made of two parts plus truncation, EpiNow2 main currently stops with an error when it sets the prior weights for the delays ([EpiNow2#1671](https://github.com/epiforecasts/EpiNow2/issues/1671)).
 The [fit script](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/epinow2/fit.R) patches that one line before fitting.
