@@ -1,5 +1,5 @@
 backend,device,delays,lp_us,lp_and_grad_us,setup_s,error
-enzyme,cpu,CensoredDistributions,25.709,72.167,182.0734350681305,""
-forwarddiff,cpu,CensoredDistributions,20.916999999999998,233.042,14.831089973449707,""
-enzyme,cpu,closed form,20.625,60.50000000000001,126.89089703559875,""
-reactant,cpu,closed form,89.375,209.375,55.75084185600281,""
+enzyme,cpu,CensoredDistributions,25.500000000000004,72.042,273.0574789047241,""
+forwarddiff,cpu,CensoredDistributions,21.709000000000003,234.70900000000003,14.83786392211914,""
+enzyme,cpu,closed form,19.084000000000003,55.083,122.9032781124115,""
+reactant,cpu,closed form,51.334,110.54200000000002,52.67220401763916,""

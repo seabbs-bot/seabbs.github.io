@@ -528,8 +528,8 @@ Ideally, updates to [Distributions.jl](https://github.com/JuliaStats/Distributio
 Then it can stay the core of the ecosystem.
 Otherwise, the ecosystem needs to find a new package to centre on.
 
-My first attempt was very slow, about 1,000 times slower than the CPU.
-The robots dug into the compiled code and found that my closed-form gamma delay (used for the generation interval) ran a 256-term series as a loop for each lag, about 15,000 loop steps per call in all.
+My first attempt was very slow, thousands of times slower than the CPU.
+The robots dug into the compiled code and found that my closed-form gamma delay (used for the generation interval) ran a 256-term series as a loop for each lag, about 15,800 loop steps per call in all.
 On a GPU each of those steps costs a few microseconds, so it added up.
 Writing the series over the whole array instead cut that to about 340 steps for the whole model.
 
@@ -538,16 +538,17 @@ Writing the series over the whole array instead cut that to about 340 steps for 
 
 Reactant compiles the model to [StableHLO](https://openxla.org/stablehlo), and `Reactant.@code_hlo` prints it.
 Counting the `while` loops and their trip counts pointed straight at the gamma delay.
-Before the fix, the log density had 11 loops and about 15,800 iterations.
-After, it had 3 loops and about 340 iterations.
+Before the fix, the log density had 11 loops and about 15,800 iterations (21 loops and 31,400 iterations with its gradient).
+After, it had 3 loops and 339 iterations (5 loops and 579 with its gradient).
 These are the random walk (120 days), the growth rate's Newton solve (up to 100 iterations) and the renewal (120 days).
+[`hlo-loops.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/hlo-loops.jl) counts them, with the old delay kept for comparison.
 The [Reactant page in the Wren docs](https://juliabayes.org/Wren.jl/stable/explanations/reactant/) covers what does and doesn't compile well.
 
 </details>
 
 With that fixed, the log density takes 5.8 milliseconds on the GPU and its gradient 7.3 milliseconds.
 That is still about 100 times slower than Enzyme on the CPU.
-Reactant on the Mac's CPU sits in between, at 0.12 milliseconds for the gradient, and its full fit took about three minutes (6 effective samples a second, against 33 for Enzyme).
+Reactant on the Mac's CPU sits in between, at 0.11 milliseconds for the gradient, and its full fit took about three minutes (6 effective samples a second, against 33 for Enzyme).
 This is what I expected for one location.
 The model is a 120-day recurrence, where each day needs the one before it, so the GPU spends most of its time waiting to launch the next small step.
 The GPU should pay off when each step has a lot of work in it, which is what we get with many locations.
