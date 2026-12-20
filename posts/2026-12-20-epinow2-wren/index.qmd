@@ -572,17 +572,7 @@ chain = nuts(epinow2(data), 500, 4; adtype = AutoReactant(DEFAULT_AD),
 
 Reactant can't use Apple GPUs yet, so these runs are on my RTX 2070 (the very old and rubbish card from the [last post](https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/)).
 
-::: {.callout-note title="The main downside: ecosystem fragmentation"}
-
-Right now Wren needs its own distributions, so none of our tooling for distributions works well with it, especially if you want the GPU.
-`CensoredDistributions.jl` builds on Distributions.jl and works with Wren on the CPU through Enzyme.
-It doesn't support Wren's own distributions or Reactant, because it isn't clear yet which way the ecosystem is going.
-So for the GPU we wrote the delays in closed form, and we wrote a custom negative binomial.
-Ideally, updates to [Distributions.jl](https://github.com/JuliaStats/Distributions.jl) would unlock this.
-Then it can stay the core of the ecosystem.
-Otherwise, the ecosystem needs to find a new package to centre on.
-
-:::
+For the GPU we wrote the delays in closed form and a custom negative binomial, for reasons I get into [at the end](#what-is-still-hard).
 
 My first attempt was very slow, thousands of times slower than the CPU.
 The robots dug into the compiled code and found that my closed-form gamma delay (used for the generation interval) ran a 256-term series as a loop for each lag, about 15,800 loop steps per call in all.
@@ -756,7 +746,23 @@ Julia's new trimming support helps with deployment too, as it lets us compile Ju
 <!-- check: trimming gives a native library with a C interface. "C++" follows Sam's Bluesky post. -->
 I think we might be heading for a world where we can make [custom packages on demand](https://bsky.app/profile/seabbs.bsky.social/post/3n4xkawxsmk2l), built from a maintained core, tuned to someone's precise setting.
 
-Wren gets a lot of the way there, but not all of it.
+### What is still hard
+
+The first problem is distributions.
+Wren needs its own distributions, so none of our tooling for distributions works well with it, especially if you want the GPU.
+`CensoredDistributions.jl` builds on Distributions.jl and works with Wren on the CPU through Enzyme.
+It doesn't support Wren's own distributions or Reactant, because it isn't clear yet which way the ecosystem is going.
+Ideally, updates to [Distributions.jl](https://github.com/JuliaStats/Distributions.jl) would unlock this, so it can stay the core of the ecosystem.
+Otherwise, the ecosystem needs to find a new package to centre on, and perhaps something like [MeasureBase.jl](https://github.com/JuliaMath/MeasureBase.jl) could be that.
+<!-- check: MeasureBase as a possible common base is Sam's maybe. -->
+
+The second is automatic differentiation.
+It is a big deal for making these models fast, and it is still where most of the bugs and errors are.
+Most of the rough edges in this post were in Enzyme or Reactant rather than in the model.
+`ComposableRecurrences.jl` is fast largely because it hand-writes the gradients for its operators, rather than leaving them to the AD tools.
+That is a lot of work.
+
+The third is composability itself.
 In Wren we can condition on or fix any value, but we can't easily swap out a submodel in the same way.
 To try a different reproduction number model, say a Gaussian process in place of the random walk, we have to either edit the model or write it to take its submodels as arguments up front.
 That limits how composable it is, as whoever writes the model decides what can be swapped.
