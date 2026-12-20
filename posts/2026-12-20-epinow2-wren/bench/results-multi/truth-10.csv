@@ -1,0 +1,4 @@
+variable,location,value
+m,0,0.2
+step_sd,0,0.1
+dispersion,0,0.1
