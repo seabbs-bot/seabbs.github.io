@@ -143,19 +143,22 @@ end
 
 # Negative binomial reports with mean `expected` and overdispersion φ.
 # Speed: one statement for all days, with a log density over the array.
-@wren function negative_binomial(cases, expected, prior)
+# `cases` is a variable here, not data: the model is conditioned on the
+# data below, so deconditioning it simulates cases instead.
+@wren function negative_binomial(expected, prior)
     dispersion ~ prior
-    @observe cases ~ NegativeBinomial2(expected, inv(dispersion^2))
+    cases ~ NegativeBinomial2(expected, inv(dispersion^2))
+    return cases
 end
 
 # == The model ==
 
-# `cases` is strata × days. `priors` and `lags` hold numbers only, and the
+# Series are strata × days. `priors` and `lags` hold numbers only, and the
 # arrays are separate arguments, so Wren can pass each to Enzyme as it is.
 # Speed: each submodel's return value is used, never its parameters.
-@wren function epinow2(cases, population, log_I0_mean, knot_to_day,
-        dow_to_day, priors, lags, seeding_time)
-    strata, days = size(cases)
+@wren function epinow2(population, log_I0_mean, knot_to_day, dow_to_day,
+        priors, lags, seeding_time)
+    strata, days = length(population), size(knot_to_day, 2)
 
     R = exp.(rt ~ random_walk_log_R(priors.rt, knot_to_day, strata))
     g = (gt ~ generation_interval(priors.generation_time, lags.generation))
@@ -174,7 +177,7 @@ end
     share = (trunc ~ truncation(priors.truncation, lags.truncation,
         strata, days))
     expected = reports .* share
-    obs ~ negative_binomial(cases, expected, priors.dispersion)
+    obs ~ negative_binomial(expected, priors.dispersion)
 
     @track Rt = R
     @track latent_infections = hcat(seed, infections)
@@ -183,5 +186,9 @@ end
     return nothing
 end
 
-epinow2(d::NamedTuple) = epinow2(d.cases, d.population, d.log_I0_mean,
-    d.knot_to_day, d.dow_to_day, d.priors, d.lags, d.seeding_time)
+# The model for the data `d`, conditioned on its case counts.
+function epinow2(d::NamedTuple)
+    model = epinow2(d.population, d.log_I0_mean, d.knot_to_day,
+        d.dow_to_day, d.priors, d.lags, d.seeding_time)
+    return model | (obs = (cases = d.cases,),)
+end

@@ -8,6 +8,7 @@ author:
 date: 2026-12-20
 draft: true
 bibliography: references.bib
+image: fit.png
 highlight-style: a11y
 ---
 
@@ -372,7 +373,29 @@ The [check script](https://github.com/seabbs/seabbs.github.io/blob/main/posts/20
 
 ### Simulating from the model before we fit it
 
-<!-- todo: prior predictive code (from prior-predictive.jl) and figure. -->
+Before we fit anything, we can see what the model thinks could happen.
+The fitted model is conditioned on the cases.
+If we decondition it, simulating it draws every parameter from its prior and then the cases themselves.
+
+```julia
+prior_model = decondition(epinow2(data), @vn(obs.cases))
+draws = [simulate(prior_model, Xoshiro(i)) for i in 1:200]
+tracked_quantities(draws[1])[:Rt]
+```
+
+::: {.epinow2-figure .light-content}
+![Prior predictive reproduction number and reported cases (log scale) from the Wren model, with the median, 50% and 90% intervals, 20 prior draws and the observed cases.](prior-predictive-light.svg){width=100%}
+:::
+
+::: {.epinow2-figure .dark-content}
+![Prior predictive reproduction number and reported cases (log scale) from the Wren model, with the median, 50% and 90% intervals, 20 prior draws and the observed cases.](prior-predictive-dark.svg){width=100%}
+:::
+
+This is quite a useful thing to have done.
+The prior on the initial reproduction number is centred on 2 with not much room either side, so most prior epidemics grow fast, burn through Italy's 60 million people by May and then collapse.
+The data do nothing of the sort.
+The posterior moves well away from this, so it does no harm here, but it is a strong prior and I wouldn't have spotted it without looking.
+<!-- check: the Rt prior. The baseline uses LogNormal(mean = 2, sd = 0.1), set by the agent, not an EpiNow2 default. Keep it (and this paragraph) or switch to EpiNow2's default prior and refit both? -->
 
 The same model code simulates from the prior, fits the data and makes posterior predictions.
 In Stan that takes separate code.
@@ -394,7 +417,16 @@ chain = nuts(model, 500, 4; algorithm = DynamicHMC.NUTS(; max_depth = 12),
 The posteriors match EpiNow2's.
 Every scalar parameter's posterior mean is within 0.07 posterior standard deviations of EpiNow2's, and the standard deviations agree too.
 
-<!-- todo: figure of Rt, infections and reports, EpiNow2 against Wren. -->
+::: {.epinow2-figure .light-content}
+![Posterior reproduction number, infections and reported cases over the 120 observed days, with EpiNow2 as filled bands and Wren as outlines (median, 50% and 90% intervals) and observed cases as points. The two fits are nearly indistinguishable.](fit-light.svg){width=100%}
+:::
+
+::: {.epinow2-figure .dark-content}
+![Posterior reproduction number, infections and reported cases over the 120 observed days, with EpiNow2 as filled bands and Wren as outlines (median, 50% and 90% intervals) and observed cases as points. The two fits are nearly indistinguishable.](fit-dark.svg){width=100%}
+:::
+
+The only visible difference is in the last couple of weeks, where the reproduction number is least certain and EpiNow2's upper interval is a little wider.
+The reported cases are before truncation, as in EpiNow2's own plots, so the last few observed points sit below them.
 
 A single log density with its gradient takes 73 microseconds on one CPU thread.
 Four chains of 500 warmup and 500 sampling iterations took 83 seconds, against 40 for EpiNow2, with no divergences.

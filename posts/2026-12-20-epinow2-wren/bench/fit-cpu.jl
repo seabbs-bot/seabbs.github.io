@@ -105,6 +105,11 @@ function imputed_reports(chain; rng = Xoshiro(2))
         for i in axes(μ, 1), j in axes(μ, 2), t in axes(μ, 3)]
 end
 
+# Posterior predictive cases, as reported by the last day: the fitted model
+# without its data, simulated at each posterior draw.
+predictive = simulate(decondition(model, @vn(obs.cases)), chain;
+    rng = Xoshiro(3))
+
 dates = data.dates
 seed_dates = dates[1] .- Day.(data.seeding_time:-1:1)
 series = [
@@ -114,6 +119,7 @@ series = [
     ("reports", draw_array(chain, @vn(expected_reports)), dates),
     ("obs_reports", draw_array(chain, @vn(expected_observed)), dates),
     ("imputed_reports", Float64.(imputed_reports(chain)), dates),
+    ("predicted_cases", draw_array(predictive, @vn(obs.cases)), dates),
 ]
 confirm = Dict(zip(dates, vec(data.cases)))
 timeseries = DataFrame([begin

@@ -1,0 +1,95 @@
+# Simulate cases for many locations from the multi-location model itself,
+# with fixed, known parameters.
+#
+#   julia --project=. multi-simulate.jl          # 10 locations
+#   julia --project=. multi-simulate.jl 100      # any number
+#
+# Writes `results-multi/truth-S.csv` (the parameters), `truth-Rt-S.csv`
+# (Rt by location and day) and `cases-S.csv` (cases by location and day).
+# `multi-fit.jl` and `multi-bench.jl` call `simulate_locations` directly,
+# so the data for any number of locations come from one fixed seed.
+include(joinpath(@__DIR__, "multi.jl"))
+using Random: Xoshiro
+
+# The location parameter of a prior, the value the truth uses for the
+# shared delays.
+centre(d) = d.μ
+
+# Known parameters for `S` locations. Each location's Rt starts between 1.3
+# and 1.9, falls by about half over three weeks from a week between 2 and 5,
+# then rises a little six to ten weeks later, with noise on every step.
+function true_values(S, data; rng = Xoshiro(20201220), m = 0.2)
+    n_steps = size(data.knot_to_day, 1)
+    steps = 0.03 .* randn(rng, S, n_steps)
+    for i in 1:S
+        fall = rand(rng, 2:5)
+        steps[i, fall:(fall + 2)] .-= 0.22
+        rise = min(fall + rand(rng, 6:10), n_steps - 1)
+        steps[i, rise:(rise + 1)] .+= 0.1
+    end
+    p = data.priors
+    delay(d) = VarNamedTuple(; a = centre(d.a), b = centre(d.b))
+    return VarNamedTuple(;
+        rt = VarNamedTuple(; log_R1 = log.(1.3 .+ 0.6 .* rand(rng, S)),
+            step_sd = 0.1, steps),
+        gt = VarNamedTuple(; gt = delay(p.generation_time)),
+        mix = VarNamedTuple(; m),
+        fraction_observed = 0.3 .+ 0.2 .* rand(rng, S),
+        seed = VarNamedTuple(; log_I0 = log.(5.0 .+ 45.0 .* rand(rng, S))),
+        dow = VarNamedTuple(; weight = [1.1, 1.15, 1.1, 1.05, 1.0, 0.8, 0.7]),
+        delay = VarNamedTuple(; inc = delay(p.reporting.incubation),
+            rep = delay(p.reporting.reporting)),
+        trunc = VarNamedTuple(; trunc = delay(p.truncation)),
+        obs = VarNamedTuple(; dispersion = 0.1),
+    )
+end
+
+# Populations between 100 thousand and 3 million, log uniform.
+populations(S; rng = Xoshiro(1)) = round.(10 .^ (5 .+ 1.5 .* rand(rng, S)))
+
+# Simulate `S` locations. Returns the fitting data (with the cases and the
+# initial infections centred as EpiNow2 centres them), the true values and
+# the simulated tracked quantities. `kwargs` pass to `multi_data`, so the
+# closed-form delays can be used.
+function simulate_locations(S; seed = 1, m = 0.2, kwargs...)
+    population = populations(S; rng = Xoshiro(seed))
+    data = multi_data(population; kwargs...)
+    truth = true_values(S, data; rng = Xoshiro(seed + 1), m)
+    sim = simulate(epinow2_multi(data),
+        FromValues(truth, FromPrior(Xoshiro(seed + 2))))
+    cases = Float64.(parameters(sim)[@vn(obs.cases)])
+    fit_data = multi_data(population; cases, kwargs...)
+    return (; data = fit_data, truth, tracked = tracked_quantities(sim))
+end
+
+function write_simulation(S; out = joinpath(@__DIR__, "results-multi"))
+    (; data, truth, tracked) = simulate_locations(S)
+    mkpath(out)
+    loc = 1:S
+    scalars = DataFrame(; variable = ["m", "step_sd", "dispersion"],
+        location = 0, value = [truth[@vn(mix.m)], truth[@vn(rt.step_sd)],
+            truth[@vn(obs.dispersion)]])
+    per_location = DataFrame(; location = loc, population = data.population,
+        fraction_observed = truth[@vn(fraction_observed)],
+        log_I0 = truth[@vn(seed.log_I0)], log_R1 = truth[@vn(rt.log_R1)])
+    long(x, name) = DataFrame(; location = repeat(loc, outer = length(data.dates)),
+        date = repeat(data.dates, inner = S), variable = name, value = vec(x))
+    CSV.write(joinpath(out, "truth-$S.csv"), scalars)
+    CSV.write(joinpath(out, "truth-locations-$S.csv"), per_location)
+    CSV.write(joinpath(out, "truth-series-$S.csv"), vcat(
+        long(tracked[:Rt], "Rt"),
+        long(tracked[:expected_observed], "expected_observed"),
+        long(tracked[:latent_infections][:, (data.seeding_time + 1):end],
+            "infections")))
+    CSV.write(joinpath(out, "cases-$S.csv"), long(data.cases, "cases"))
+    return (; data, truth, tracked)
+end
+
+if abspath(PROGRAM_FILE) == @__FILE__
+    S = isempty(ARGS) ? 10 : parse(Int, ARGS[1])
+    (; data, tracked) = write_simulation(S)
+    attack = vec(sum(tracked[:latent_infections]; dims = 2)) ./ data.population
+    println("locations: ", S, "  total cases: ", sum(data.cases))
+    println("attack rate by location: ", round.(attack; digits = 3))
+    println("peak cases by location: ", vec(maximum(data.cases; dims = 2)))
+end
