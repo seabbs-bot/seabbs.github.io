@@ -625,8 +625,10 @@ The GPU chains ran one after another on one Julia thread.
 
 ## Many locations, with mixing
 
-The reason for writing the model as submodels is that we can reuse them.
-Here we fit many locations at once, with infections mixing between them.
+Fitting many locations at once, with infections mixing between them, is really hard to add to a model written in Stan.
+Every option has to be built into one program up front, with its own flags and indexing, and every combination of options has to work.
+That is a lot of what drove the complexity of epinowcast, both its interface and its internals.
+With submodels we reuse what we have and add one new piece.
 Each location $k$ gets its own reproduction number, initial infections, population and ascertainment.
 Everything else is shared.
 The renewal now takes its pressure from every location through a mixing matrix $K$,
