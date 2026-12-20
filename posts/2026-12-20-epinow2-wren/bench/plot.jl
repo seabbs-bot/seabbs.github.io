@@ -289,3 +289,107 @@ else
         legend_style...)
     save_figure("multi-scaling", figure; png = false)
 end
+
+# 5. Prior draws from each submodel on its own, from submodel-priors.jl.
+# Each figure is one short row: the draws as thin lines and their median.
+using Statistics: median, quantile
+submodel_file(name) = path("results-wren", "submodel-priors-$name.csv")
+
+# `key` is the column along the x axis and `x` turns it into positions.
+function draw_lines!(axis, table, key; x = identity, colour = slate)
+    for one in groupby(table, :draw)
+        lines!(axis, x(one[!, key]), one.value;
+            color = (colour, DARK ? 0.12 : 0.08), linewidth = 0.7)
+    end
+    middle = combine(groupby(table, key; sort = false),
+        :value => median => :value)
+    lines!(axis, x(middle[!, key]), middle.value; color = colour,
+        linewidth = 2.2)
+end
+
+small_axis(position, title; kwargs...) = Axis(position; title,
+    titlealign = :left, titlefont = :regular, titlesize = 15, kwargs...)
+
+function submodel_figure(draw_panels!, name, files...)
+    inputs_present("submodel-$name", submodel_file.(collect(files))) ||
+        return
+    figure = Figure(size = (900, 300))
+    draw_panels!(figure, map(read_csv ∘ submodel_file, files)...)
+    save_figure("submodel-$name", figure; png = false)
+end
+
+submodel_figure("delays", "delays") do figure, delays
+    for (k, name) in enumerate(["Generation interval",
+            "Incubation and reporting", "Right truncation"])
+        rows = filter(r -> r.delay == name, delays)
+        axis = small_axis(figure[1, k], name; xlabel = "Days",
+            xticks = 0:5:25,
+            ylabel = k == 1 ? "Probability" : "")
+        draw_lines!(axis, rows, :lag)
+    end
+end
+
+submodel_figure("random-walk", "random-walk") do figure, walk
+    axis = small_axis(figure[1, 1], "Reproduction number";
+        xticks = MONTH_TICKS, yscale = log10,
+        yticks = ([0.25, 0.5, 1, 2, 4, 8], ["0.25", "0.5", "1", "2", "4", "8"]))
+    threshold!(axis)
+    draw_lines!(axis, walk, :date; x = day)
+end
+
+submodel_figure("seed-infections", "seed-infections") do figure, seed
+    axis = small_axis(figure[1, 1], "Infections before the first report";
+        yscale = log10, ytickformat = with_commas,
+        yticks = [1, 10, 100, 1_000, 10_000, 100_000],
+        xticks = (day(unique(seed.date))[1:2:end],
+            Dates.format.(unique(seed.date)[1:2:end], "d u")))
+    draw_lines!(axis, seed, :date; x = day)
+end
+
+submodel_figure("renewal", "renewal") do figure, infections
+    axis = small_axis(figure[1, 1], "Infections (log scale)";
+        xticks = MONTH_TICKS, yscale = Makie.pseudolog10,
+        yticks = ([0, 1e2, 1e4, 1e6, 1e8],
+            ["0", "100", "10,000", "1,000,000", "100,000,000"]))
+    draw_lines!(axis, infections, :date; x = day)
+end
+
+submodel_figure("day-of-week", "day-of-week") do figure, week
+    weekdays = unique(week.weekday)
+    position(names) = [findfirst(==(n), weekdays) for n in names]
+    axis = small_axis(figure[1, 1], "Day-of-week multiplier";
+        xticks = (eachindex(weekdays), weekdays), yscale = log10,
+        yticks = ([0.1, 0.25, 0.5, 1, 2, 4], ["0.1", "0.25", "0.5", "1", "2", "4"]))
+    threshold!(axis)
+    draw_lines!(axis, week, :weekday; x = position)
+    # A few draws put almost no weight on one day. We cut the axis at 0.1
+    # so the bulk stays readable.
+    ylims!(axis, 0.1, 5)
+end
+
+submodel_figure("truncation", "truncation") do figure, share
+    axis = small_axis(figure[1, 1], "Share of reports made by the last day";
+        xlabel = "Days before the last day", xreversed = true)
+    draw_lines!(axis, share, :days_before_end)
+end
+
+# Counts are noisy, so we show the 90% interval of the draws, two draws as
+# points and the fixed expected curve.
+submodel_figure("observation", "observation") do figure, counts
+    axis = small_axis(figure[1, 1], "Reported cases around a fixed mean";
+        xticks = MONTH_TICKS, ytickformat = with_commas)
+    by_day = combine(groupby(counts, :date),
+        :value => (v -> quantile(v, 0.05)) => :q5,
+        :value => (v -> quantile(v, 0.95)) => :q95,
+        :expected => first => :expected)
+    sort!(by_day, :date)
+    band!(axis, day(by_day.date), by_day.q5, by_day.q95;
+        color = (slate, BAND_ALPHA[1]))
+    for (k, one) in enumerate(groupby(filter(r -> r.draw <= 2, counts),
+            :draw))
+        scatter!(axis, day(one.date), one.value; markersize = 6,
+            color = (k == 1 ? slate : brick, 0.8))
+    end
+    lines!(axis, day(by_day.date), by_day.expected; color = ink,
+        linewidth = 1.5)
+end

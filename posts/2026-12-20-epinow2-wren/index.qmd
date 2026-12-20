@@ -237,6 +237,19 @@ end
 `gt ~ delay_pmf(...)` is a submodel.
 Its parameters live under the prefix `gt`, and it gives back its return value, here the masses.
 
+Each submodel is a Wren model in its own right, so we can simulate from it on its own and see what its prior implies.
+
+::: {.epinow2-figure .light-content}
+![200 prior draws (thin lines) and their median for the generation interval, the incubation and reporting delay, and the right truncation delay.](submodel-delays-light.svg){width=100%}
+:::
+
+::: {.epinow2-figure .dark-content}
+![200 prior draws (thin lines) and their median for the generation interval, the incubation and reporting delay, and the right truncation delay.](submodel-delays-dark.svg){width=100%}
+:::
+
+The generation interval and truncation delay are uncertain.
+The incubation and reporting delays barely move, because EpiNow2 weights their priors by the number of days.
+
 <details>
 <summary>Speed: submodels return what the parent needs</summary>
 
@@ -266,6 +279,17 @@ The parameter here is the mean of log $R_t$ over the 120 days, rather than its s
 Drawing the mean given the steps keeps the prior on $R_1$ exactly as before, so it is the same model.
 EpiNow2 does the same, and it matters a lot (more on that below).
 
+::: {.epinow2-figure .light-content}
+![200 prior draws of the reproduction number from the weekly random walk, on a log scale.](submodel-random-walk-light.svg){width=100%}
+:::
+
+::: {.epinow2-figure .dark-content}
+![200 prior draws of the reproduction number from the weekly random walk, on a log scale.](submodel-random-walk-dark.svg){width=100%}
+:::
+
+The prior is centred on a reproduction number of about 2 and fans out week by week.
+By July a few draws are above 8 or below 0.5.
+
 <details>
 <summary>Speed: one statement per array, and no indexing</summary>
 
@@ -291,6 +315,16 @@ end
 
 `log_I0` is the only new parameter.
 Everything else follows from $R_1$ and the generation interval.
+
+::: {.epinow2-figure .light-content}
+![Prior draws of infections over the 14 seeding days, growing at the rate implied by the initial reproduction number and the generation interval.](submodel-seed-infections-light.svg){width=100%}
+:::
+
+::: {.epinow2-figure .dark-content}
+![Prior draws of infections over the 14 seeding days, growing at the rate implied by the initial reproduction number and the generation interval.](submodel-seed-infections-dark.svg){width=100%}
+:::
+
+The starting level is very uncertain, anywhere from about 1 to 100,000 infections by the first reported day.
 
 The renewal is a `Recurrence` over the generation interval with depletion.
 EpiNow2 floors the susceptible population so that it never runs out.
@@ -318,6 +352,18 @@ end
 ```
 
 That is the whole of the new depletion form, and the renewal is one line once we have it.
+
+::: {.epinow2-figure .light-content}
+![Infections from the renewal with depletion, pairing draws of the reproduction number, seed and generation interval from the submodels above, on a log scale.](submodel-renewal-light.svg){width=100%}
+:::
+
+::: {.epinow2-figure .dark-content}
+![Infections from the renewal with depletion, pairing draws of the reproduction number, seed and generation interval from the submodels above, on a log scale.](submodel-renewal-dark.svg){width=100%}
+:::
+
+The renewal has no parameters of its own, so here it runs on draws from the submodels above.
+With a reproduction number near 2, most prior epidemics infect nearly everyone by April and then collapse.
+That is depletion doing its job, and it is what we will see again in the full prior predictive.
 
 <details>
 <summary>Speed: operators that carry their own gradients</summary>
@@ -352,6 +398,36 @@ end
 
 `cases` is a parameter here, not data.
 We condition the model on the data when we fit it, which is what lets the same model simulate cases too.
+
+::: {.epinow2-figure .light-content}
+![Prior draws of the seven day-of-week multipliers for the first week, on a log scale.](submodel-day-of-week-light.svg){width=100%}
+:::
+
+::: {.epinow2-figure .dark-content}
+![Prior draws of the seven day-of-week multipliers for the first week, on a log scale.](submodel-day-of-week-dark.svg){width=100%}
+:::
+
+The day-of-week prior is weak, with multipliers anywhere from under 0.1 to about 4.
+
+::: {.epinow2-figure .light-content}
+![Prior draws of the share of each day's reports made by the last day, by days before the last day.](submodel-truncation-light.svg){width=100%}
+:::
+
+::: {.epinow2-figure .dark-content}
+![Prior draws of the share of each day's reports made by the last day, by days before the last day.](submodel-truncation-dark.svg){width=100%}
+:::
+
+Almost nothing from the last day has been reported, about half is in after two days and nearly all after ten.
+
+::: {.epinow2-figure .light-content}
+![Negative binomial counts drawn around a fixed expected curve, with the 90% interval of 200 draws and two single draws as points.](submodel-observation-light.svg){width=100%}
+:::
+
+::: {.epinow2-figure .dark-content}
+![Negative binomial counts drawn around a fixed expected curve, with the 90% interval of 200 draws and two single draws as points.](submodel-observation-dark.svg){width=100%}
+:::
+
+Most prior draws of the overdispersion are close to Poisson, but the tail allows a lot of noise at the peak.
 
 <details>
 <summary>Two things that differ from EpiNow2 on paper but not in practice</summary>
