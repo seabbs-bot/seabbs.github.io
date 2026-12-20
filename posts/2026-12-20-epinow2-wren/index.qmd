@@ -474,11 +474,7 @@ end
 `@track` keeps quantities we want to look at afterwards, and Wren doesn't recompute them for every gradient.
 The model reads in the same order as the maths above.
 
-Before fitting anything, we can check it is the same model as EpiNow2.
-We took five draws from the EpiNow2 posterior, ran them back through Stan at full precision, and put the same parameters through the Wren model.
-The reproduction numbers agree to about $10^{-15}$, and infections and reports to about $10^{-9}$.
-The small difference comes from EpiNow2 solving for the initial growth rate with Newton's method to a tolerance of $10^{-3}$, where `growth` solves to machine precision.
-The [check script](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/check.jl) also checks the Enzyme gradient against ForwardDiff.
+Given the same parameters as five EpiNow2 posterior draws, it gives the same reproduction numbers, infections and reports as EpiNow2 ([`check.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/check.jl)).
 
 ### Simulating from the model before we fit it
 
