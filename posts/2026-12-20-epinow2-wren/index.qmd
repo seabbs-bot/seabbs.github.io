@@ -6,7 +6,6 @@ author:
   - name: Sam Abbott
     url: https://samabbott.co.uk
 date: 2026-12-20
-draft: true
 bibliography: references.bib
 image: fit.png
 highlight-style: a11y
@@ -56,6 +55,8 @@ That ended, as these things often do, in burnout and a lack of development.
 
 EpiNow2 then joined the [Epiverse](https://epiverse-trace.github.io/), so others worked on it.
 I moved away from it, mostly because there was no funding for me to work on it.
+Instead I went off to develop [epinowcast](https://package.epinowcast.org) [@Lison2024], to try and make a flexible model for the biases in surveillance and line list data.
+It is used, but not as widely as EpiNow2, which is a shame as its methods are more robust and more flexible.
 I continued to support it and add features, and added more when we were contracting with the US CDC, who used it for their weekly Rt estimates (via their [EpiNow2 pipeline](https://github.com/CDCgov/cfa-epinow2-pipeline)) and other modelling tasks.
 <!-- check: how to describe the CDC contract. -->
 When the Epiverse ended and the people working on it moved on, I kept supporting it.
@@ -67,6 +68,14 @@ It has been a good test case for LLM-driven development between Seb Funk and me,
 I have written about how I use them [elsewhere](https://samabbott.co.uk/MunsterHowILLM/).
 
 ## Why rewrite it?
+
+The major issue with epinowcast is the complexity of its API.
+Several papers in the last few years have added some novel feature and compared against tools like it, when the tools already supported that feature.
+The complexity also puts off users and developers, so extending it is hard.
+LLMs don't seem to have changed this.
+To me this suggests we need a different way of building these tools, hence my interest in composable tools, and in Julia as a good language for them.
+I think composability matters even more now we are working with agents, because composed models are easier to read and cost fewer tokens to write and change.
+
 
 EpiNow2 is used by public health agencies in outbreak response, but they often struggle to customise it to their specific problem.
 Chris Whitty's line that "an 80% right paper before a policy decision is made is worth ten 95% right papers afterwards" gets quoted a lot in our field, and I have [written about it before](https://samabbott.co.uk/posts/2022-09-19-80-percent-good-enough/).
@@ -191,6 +200,9 @@ This is what lets us follow a [workflow for infectious disease modelling](https:
 It is also what lets us reuse the same pieces for many locations later on.
 `ComposableRecurrences.jl` does the epidemiology (the renewal, the delays, the random walk), and Wren does the probability.
 Every series is a matrix of strata by days, with one stratum for now.
+
+I am particularly interested in [JuliaBayes](https://juliabayes.org/) because it is community driven, as much of my work aims to be.
+Now that LLMs spam out so much code, community engagement and interaction are a real superpower for open source, so I think projects that put them right at the centre are really important.
 
 We start with the delays.
 A delay is a distribution with uncertain parameters, which we turn into masses on each day with double interval censoring (via [`CensoredDistributions.jl`](https://censoreddistributions.epiaware.org/dev/)).
@@ -488,6 +500,12 @@ Reactant can't use Apple GPUs yet, so these runs are on my RTX 2070 (the very ol
 The model needs a couple of small changes to compile with Reactant.
 The delays are written in closed form rather than through `CensoredDistributions.jl`, which doesn't yet accept Reactant's traced numbers.
 That is it.
+
+This does show the main downside of Wren for us right now, which is ecosystem fragmentation.
+Wren needs its own distributions, so none of our tooling for distributions works well with it, especially if you want the GPU.
+That is why we needed the closed-form delays and a custom negative binomial.
+Ideally, updates to [Distributions.jl](https://github.com/JuliaStats/Distributions.jl) would unlock this, so it can continue as the core of the ecosystem.
+Otherwise, the ecosystem needs to find a new package to centre on.
 
 My first attempt was very slow, about 1,000 times slower than the CPU.
 The robots dug into the compiled code and found that my closed-form gamma delay ran a 256-term series as a loop for every day of every delay, about 15,000 loop steps per call.
