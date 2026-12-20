@@ -57,9 +57,9 @@ EpiNow2 then joined the [Epiverse](https://epiverse-trace.github.io/), so others
 I moved away from it, mostly because there was no funding for me to work on it.
 Instead I went off to develop [epinowcast](https://package.epinowcast.org) [@epinowcast], to try and make a flexible model for the biases in surveillance and line list data.
 It is used, but not as widely as EpiNow2, which is a shame as its methods are more robust and more flexible.
-I continued to support it and add features, and added more when we were contracting with the US CDC, who used it for their weekly Rt estimates (via their [EpiNow2 pipeline](https://github.com/CDCgov/cfa-epinow2-pipeline)) and other modelling tasks.
+I continued to support EpiNow2 and add features, and added more when we were contracting with the US CDC, who used it for their weekly Rt estimates (via their [EpiNow2 pipeline](https://github.com/CDCgov/cfa-epinow2-pipeline)) and other modelling tasks.
 <!-- check: how to describe the CDC contract. -->
-When the Epiverse ended and the people working on it moved on, I kept supporting it.
+When the Epiverse ended and the people working on it moved on, I kept supporting EpiNow2.
 
 More recently, LLMs have let us make it a lot faster.
 Most of this has come from custom adjoints, for example for the [delay convolution and renewal equation](https://github.com/epiforecasts/EpiNow2/pull/1561), and from searching for more efficient parameterisations.
@@ -68,14 +68,6 @@ It has been a good test case for LLM-driven development between Seb Funk and me,
 I have written about how I use them [elsewhere](https://samabbott.co.uk/MunsterHowILLM/).
 
 ## Why rewrite it?
-
-The major issue with epinowcast is the complexity of its API.
-Several papers in the last few years have added some novel feature and compared against tools like it, when the tools already supported that feature.
-The complexity also puts off users and developers, so extending it is hard.
-LLMs don't seem to have changed this.
-To me this suggests we need a different way of building these tools, hence my interest in composable tools, and in Julia as a good language for them.
-I think composability matters even more now we are working with agents, because composed models are easier to read and cost fewer tokens to write and change.
-
 
 EpiNow2 is used by public health agencies in outbreak response, but they often struggle to customise it to their specific problem.
 Chris Whitty's line that "an 80% right paper before a policy decision is made is worth ten 95% right papers afterwards" gets quoted a lot in our field, and I have [written about it before](https://samabbott.co.uk/posts/2022-09-19-80-percent-good-enough/).
@@ -95,12 +87,20 @@ Adrian Lison has a nice paper on a better way to do this [@Lison2024], which we 
 I made an [interactive](https://samabbott.co.uk/EpidemicDates/interactive/) to show this.
 <!-- check: wording on the Science paper. Sam's Bluesky thread (13 Nov 2026) is the source. Is naming it OK, or keep it general? -->
 
+The other route is to make one tool much more flexible, which is what we tried with epinowcast.
+The major issue with epinowcast is the complexity of its API.
+Several papers in the last few years have added some "novel" feature and compared against tools like it, when the tools already supported that feature.
+The complexity also puts off users and developers, so extending it is hard.
+LLMs don't seem to have changed this.
+To me this suggests we need a different way of building these tools.
+
 I hope that composable tools can help here, by letting people build the model their problem needs from pieces that have already been tested, rather than starting from scratch each time.
-This is the pitch for [EpiAware](https://epiaware.org), and we make the case at more length in our paper on composable probabilistic models [@placeholder].
+That is the pitch for [EpiAware](https://epiaware.org), and we make the case at more length in our paper on composable probabilistic models [@placeholder].
 <!-- check: composable models paper. The repo is private, so cite or link once public. -->
-Julia helps too.
+Julia is a good language for this, and helps in another way too.
 Its new trimming support lets us compile Julia code into a self-contained C++ library, and then wrap it in an R or Python package.
 I think we might be heading for a world where we can make [custom packages on demand](https://bsky.app/profile/seabbs.bsky.social/post/3n4xkawxsmk2l), built from a maintained core, tuned to someone's precise setting.
+Composability matters even more now we are working with agents, because composed models are easier to read and cost fewer tokens to write and change.
 
 ## The model
 
@@ -188,7 +188,8 @@ With a delay made of two parts plus truncation, EpiNow2 main currently stops wit
 The [fit script](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/epinow2/fit.R) patches that one line before fitting.
 
 By default EpiNow2 also multiplies the log prior of each delay parameter by the number of observed days (120 here), apart from truncation.
-This makes the delay priors much tighter than they look, and we do the same in the Wren model so the two match.
+This makes the delay priors much tighter than they look.
+For a normal prior it is the same as dividing the standard deviation by $\sqrt{120}$, which is what the Wren model does (in [`inputs.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/inputs.jl)), so the two match.
 
 </details>
 
@@ -196,8 +197,8 @@ This makes the delay priors much tighter than they look, and we do the same in t
 
 We write the model as a set of Wren submodels, one for each part of EpiNow2.
 Each can be simulated from, checked and swapped on its own.
-This is what lets us follow a [workflow for infectious disease modelling](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/) [@Abbott2026workflow], where modularising the model is one of the stages.
-It is also what lets us reuse the same pieces for many locations later on.
+That lets us follow a [workflow for infectious disease modelling](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/) [@Abbott2026workflow], where modularising the model is one of the stages.
+We reuse the same pieces for many locations later on.
 `ComposableRecurrences.jl` does the epidemiology (the renewal, the delays, the random walk), and Wren does the probability.
 Every series is a matrix of strata by days, with one stratum for now.
 
@@ -236,9 +237,6 @@ Its parameters live under the prefix `gt`, and it gives back its return value, h
 The parent model only ever uses what a submodel returns, never its parameters.
 The [Wren submodels tutorial](https://juliabayes.org/Wren.jl/stable/tutorials/submodels/) shows this makes gradients a lot faster, as Wren never has to build the submodel's parameters back up for the parent.
 
-EpiNow2 multiplies the log prior of each delay parameter by the number of observed days.
-For a normal prior that is the same as dividing its standard deviation by $\sqrt{120}$, which is what [`inputs.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/inputs.jl) does when it builds the priors.
-
 </details>
 
 The reproduction number is a weekly random walk on the log scale.
@@ -260,7 +258,7 @@ end
 
 The parameter here is the mean of log $R_t$ over the 120 days, rather than its starting value, and the walk is centred on it.
 Drawing the mean given the steps keeps the prior on $R_1$ exactly as before, so it is the same model.
-This is what EpiNow2 does, and it matters a lot (more on that below).
+EpiNow2 does the same, and it matters a lot (more on that below).
 
 <details>
 <summary>Speed: one statement per array, and no indexing</summary>
@@ -386,7 +384,7 @@ end
 ```
 
 `@track` keeps quantities we want to look at afterwards, and Wren skips them when it computes gradients.
-The model reads in the same order as the maths above, which I think is the main thing.
+The model reads in the same order as the maths above.
 
 Before fitting anything, we can check it is the same model as EpiNow2.
 We took five draws from the EpiNow2 posterior, ran them back through Stan at full precision, and put the same parameters through the Wren model.
@@ -414,7 +412,6 @@ tracked_quantities(draws[1])[:Rt]
 ![Prior predictive reproduction number and reported cases (log scale) from the Wren model, with the median, 50% and 90% intervals, 20 prior draws and the observed cases.](prior-predictive-dark.svg){width=100%}
 :::
 
-This is quite a useful thing to have done.
 The prior on the initial reproduction number is centred on 2 with not much room either side, so most prior epidemics grow fast, burn through Italy's 60 million people by May and then collapse.
 The data do nothing of the sort.
 The posterior moves well away from this, so it does no harm here, but it is a strong prior and I wouldn't have spotted it without looking.
@@ -429,7 +426,7 @@ simulate(decondition(model, @vn(obs.cases)), chain)
 
 In Stan that takes separate code.
 EpiNow2 has its own [`simulate_infections()`](https://epiforecasts.io/EpiNow2/reference/simulate_infections.html) with its own Stan model, and generated quantities for the predictions, all of which need to be kept in step with the model.
-This is not unique to Wren, and other Julia probabilistic programming languages, such as Turing, work the same way.
+Other Julia probabilistic programming languages, such as Turing, work the same way.
 It does make it a lot easier to follow a [modular Bayesian workflow](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/) [@Gelman2020; @Abbott2026workflow].
 
 ## Fitting on CPU
@@ -468,10 +465,10 @@ That fit took 88 seconds and got about 17 effective samples a second, against 26
 The gradient wasn't the problem.
 Wren's NUTS (from [DynamicHMC](https://github.com/tpapp/DynamicHMC.jl)) adapted a step size of about 0.007, where Stan's was about 0.017, so it took two or three times as many steps per draw.
 
-The reason was the geometry of the posterior, not the sampler.
+The problem was the geometry of the posterior.
 The data pin down the reproduction number over March much more tightly than they pin down $R_1$ or any single step, so the posterior is a long thin ridge in those parameters.
 EpiNow2 already works around this by making the mean of log $R_t$ the parameter and centring the walk on it.
-Doing the same in Wren gave the same step size as Stan, and the fit below.
+Doing the same in Wren gave the same step size as Stan, and the fit above.
 <!-- check: was EpiNow2's centring from the recent LLM-assisted parameterisation work? If so, say so. -->
 
 <details>
@@ -487,7 +484,7 @@ The chains ran on four Julia threads with one BLAS thread.
 
 ## Fitting on GPU
 
-Moving to the GPU is a change to the gradient backend rather than to the model.
+Moving to the GPU is mostly a change to the gradient backend.
 Wren uses [Reactant](https://github.com/EnzymeAD/Reactant.jl) to compile the model and its gradient for the GPU.
 
 ```julia
@@ -497,11 +494,11 @@ chain = nuts(model, 500, 4; adtype = AutoReactant(DEFAULT_AD), sampler...)
 ```
 
 Reactant can't use Apple GPUs yet, so these runs are on my RTX 2070 (the very old and rubbish card from the [last post](https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/)).
-The model needs a couple of small changes to compile with Reactant.
+The model needs one small change to compile with Reactant.
 The delays are written in closed form rather than through `CensoredDistributions.jl`, which doesn't yet accept Reactant's traced numbers.
 That is it.
 
-This does show the main downside of Wren for us right now, which is ecosystem fragmentation.
+The main downside of Wren for us right now is ecosystem fragmentation.
 Wren needs its own distributions, so none of our tooling for distributions works well with it, especially if you want the GPU.
 That is why we needed the closed-form delays and a custom negative binomial.
 Ideally, updates to [Distributions.jl](https://github.com/JuliaStats/Distributions.jl) would unlock this, so it can continue as the core of the ecosystem.
@@ -553,9 +550,8 @@ Picture streaming in one day of data at a time and updating a model that is far 
 Models like this would be easy to scale up and to deploy in lower resource settings.
 
 The other benefit is the combination of a probabilistic programming language with a composable domain-specific layer.
-That makes models easier for users and readers to understand.
-It lowers the token cost for LLMs to write them.
-It also gives us a way to encapsulate expert domain knowledge, and to check it.
+That makes models easier to read and cheaper in tokens for LLMs to write.
+It also gives us a way to encode expert domain knowledge, and to check it.
 
 What is not clear to me is what level of abstraction is right for domain tools these days.
 Working at the level of the probabilistic programming language carries quite a lot of lock-in risk.
