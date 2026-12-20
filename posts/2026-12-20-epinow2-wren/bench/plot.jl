@@ -24,6 +24,8 @@ const ORIGIN = Date(2020, 1, 1)
 day(dates) = Dates.value.(dates .- ORIGIN)
 months = Date(2020, 2):Month(1):Date(2020, 7)
 const MONTH_TICKS = (day(months), Dates.format.(months, "d u"))
+# Every other month, for narrow panels.
+const SHORT_TICKS = (day(months[2:2:end]), Dates.format.(months[2:2:end], "u"))
 
 # One variable from a summary table, over the given dates.
 function series(table, variable; dates = nothing)
@@ -113,6 +115,15 @@ if inputs_present("fit", fit_files)
 end
 
 # 2. Prior predictive Rt and reported cases from the Wren model.
+
+# A simulated draw up to the first zero after its peak. After that its
+# cases flicker between 0 and 1, which only adds noise on a log scale.
+function until_extinct(values)
+    peak = argmax(values)
+    last_day = findnext(iszero, values, peak)
+    return isnothing(last_day) ? values : values[1:last_day]
+end
+
 prior_files = [cases_file, path("results-wren", "prior-predictive.csv"),
     path("results-wren", "prior-predictive-draws.csv")]
 if inputs_present("prior-predictive", prior_files)
@@ -133,7 +144,8 @@ if inputs_present("prior-predictive", prior_files)
     for (axis, variable) in zip(panel_axes, ["R", "cases"])
         quantile_bands!(axis, series(summary, variable), slate)
         for trajectory in groupby(series(draws, variable), :draw)
-            lines!(axis, day(trajectory.date), trajectory.value;
+            values = until_extinct(trajectory.value)
+            lines!(axis, day(trajectory.date)[eachindex(values)], values;
                 color = (ink, 0.25), linewidth = 0.8)
         end
     end
@@ -149,4 +161,107 @@ if inputs_present("prior-predictive", prior_files)
         orientation = :horizontal, framevisible = false, labelsize = 15,
         patchsize = (28, 13))
     save_figure("prior-predictive", figure; png = false)
+end
+
+# 3. Multi-location model: recovery of simulated Rt and parameters.
+multi_dir = path("results-multi")
+multi_files(prefix) = isdir(multi_dir) ?
+    filter(f -> startswith(f, prefix), readdir(multi_dir)) : String[]
+# The CPU Enzyme fit if there is one, otherwise any fit.
+fit_runs = [match(r"^parameters-R-(S\d+-\w+-\w+)\.csv$", f)
+    for f in multi_files("parameters-R-")]
+fit_runs = sort([m[1] for m in fit_runs if !isnothing(m)];
+    by = run -> !endswith(run, "cpu-enzyme"))
+if isempty(fit_runs)
+    println("Skipping multi-recovery: no results-multi/parameters-R-*.csv")
+else
+    run = first(fit_runs)
+    rt = rename(read_csv(path("results-multi", "parameters-R-$run.csv")),
+        :q50 => :median)
+    shared = read_csv(path("results-multi", "parameters-$run.csv"))
+    locations = sort(unique(rt.location))
+    columns = min(5, length(locations))
+    figure = Figure(size = (1000, 300 + 190 * cld(length(locations), columns)))
+    location_axes = map(enumerate(locations)) do (k, location)
+        row, column = fldmod1(k, columns)
+        axis = Axis(figure[1, 1][row, column]; title = "Location $location",
+            titlealign = :left, titlefont = :regular, titlesize = 14,
+            xticks = SHORT_TICKS,
+            xticklabelsvisible = k > length(locations) - columns,
+            yticklabelsvisible = column == 1)
+        rows = sort(filter(r -> r.location == location, rt), :date)
+        threshold!(axis)
+        quantile_bands!(axis, rows, teal)
+        lines!(axis, day(rows.date), rows.truth; color = ink,
+            linewidth = 1.5, linestyle = :dash)
+        axis
+    end
+    linkaxes!(location_axes...)
+    # Shared parameters as a 50% and 90% interval against the truth.
+    labels = ["m" => "Mixing (m)", "step_sd" => "Random walk step sd",
+        "dispersion" => "Reporting overdispersion"]
+    for (k, (name, label)) in enumerate(labels)
+        row = only(filter(r -> r.variable == name, shared))
+        axis = Axis(figure[2, 1][1, k]; title = label, titlealign = :left,
+            titlefont = :regular, titlesize = 14, yticksvisible = false,
+            yticklabelsvisible = false, ygridvisible = false, height = 50)
+        linesegments!(axis, [row.q5, row.q95], [0, 0]; color = teal,
+            linewidth = 2)
+        linesegments!(axis, [row.q25, row.q75], [0, 0]; color = teal,
+            linewidth = 6)
+        scatter!(axis, [row.q50], [0]; color = teal, markersize = 11,
+            strokecolor = paper, strokewidth = 1.5)
+        vlines!(axis, row.truth; color = ink, linestyle = :dash,
+            linewidth = 1.5)
+        ylims!(axis, -1, 1)
+    end
+    Label(figure[0, 1], "Reproduction number by location";
+        halign = :left, fontsize = 17, tellwidth = false)
+    Legend(figure[3, 1],
+        [[PolyElement(color = (teal, BAND_ALPHA[1])),
+                LineElement(color = teal, linewidth = 2)],
+            [LineElement(color = ink, linestyle = :dash, linewidth = 1.5)]],
+        ["Posterior (median, 50% and 90%)", "Truth"];
+        orientation = :horizontal, framevisible = false, labelsize = 15,
+        patchsize = (28, 13))
+    save_figure("multi-recovery", figure; png = false)
+end
+
+# 4. Multi-location model: time per log density and gradient by locations.
+bench_files = path.("results-multi", multi_files("bench-"))
+if isempty(bench_files)
+    println("Skipping multi-scaling: no results-multi/bench-*.csv")
+else
+    timings = vcat(read_csv.(bench_files)...; cols = :union)
+    filter!(r -> !ismissing(r.lp_and_grad_ms) && isfinite(r.lp_and_grad_ms),
+        timings)
+    backend_names = Dict("enzyme" => "Enzyme", "reactant" => "Reactant")
+    timings.series = [backend_names[b] * " · " * uppercase(d)
+        for (b, d) in zip(timings.backend, timings.device)]
+    styles = [
+        "Enzyme · CPU" => (brick, :solid),
+        "Reactant · CPU" => (slate, :solid),
+        "Reactant · GPU" => (teal, :dash),
+    ]
+    figure = Figure(size = (760, 520))
+    axis = Axis(figure[1, 1]; xscale = log10, yscale = log10,
+        xlabel = "Locations (120 days each)",
+        ylabel = "Time per log density and gradient",
+        xticks = ([1, 10, 100, 1000, 3000], ["1", "10", "100", "1k", "3k"]),
+        yticks = (10.0 .^ (-2:4),
+            ["10 µs", "100 µs", "1 ms", "10 ms", "100 ms", "1 s", "10 s"]))
+    present = filter(s -> first(s) in timings.series, styles)
+    for (name, (colour, linestyle)) in present
+        rows = sort(filter(r -> r.series == name, timings), :locations)
+        scatterlines!(axis, rows.locations, rows.lp_and_grad_ms;
+            color = colour, linestyle, linewidth = 2, markersize = 12,
+            strokecolor = paper, strokewidth = 1)
+    end
+    Legend(figure[0, 1],
+        [[LineElement(color = c, linestyle = s, linewidth = 2),
+            MarkerElement(color = c, marker = :circle, markersize = 8)]
+            for (_, (c, s)) in present],
+        first.(present); orientation = :horizontal, framevisible = false,
+        labelsize = 15, patchsize = (28, 13))
+    save_figure("multi-scaling", figure; png = false)
 end
