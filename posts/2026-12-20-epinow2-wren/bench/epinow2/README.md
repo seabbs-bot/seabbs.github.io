@@ -1,0 +1,59 @@
+# EpiNow2 baseline
+
+Fits `EpiNow2::estimate_infections()` from GitHub main at
+`13fdbce63f4a231018dadd6651ec161b5b16d642` with the cmdstanr backend.
+Run these commands from this folder with R 4.6.0 and CmdStan 2.40.0.
+`install.R` puts EpiNow2 in `./library`; its dependencies come from the user
+library at the versions listed in `results/versions.txt`.
+
+```sh
+Rscript install.R
+Rscript fit.R
+Rscript spec.R
+```
+
+`fit.R` writes `../data/cases.csv` (the last 120 days of
+`example_confirmed`), `../data/stan_data.json` (the exact data list passed to
+Stan), the fit object in `fit/` (not tracked) and these files in `results/`.
+
+- `timeseries.csv`: mean, median, 50% and 90% intervals by date for `R`,
+  `infections`, `reports` (expected, before truncation), `obs_reports`
+  (expected, after truncation), `imputed_reports` (posterior predictive) and
+  `r` (growth rate).
+- `parameters.csv`: summaries, Rhat and ESS for all scalar parameters.
+- `convergence_all.csv`: Rhat and ESS for every variable.
+- `timing.csv`, `timing_chains.csv`: wall time of the `estimate_infections()`
+  call (compilation excluded, Stan data preparation included), CmdStan
+  warmup and sampling time per chain, and minimum bulk ESS per second.
+- `diagnostics.csv`: divergences, tree depth hits, E-BFMI, step size and
+  leapfrog steps per chain.
+- `draws.csv.gz`: draws of `R`, `params`, `initial_infections`,
+  `delay_params` and `day_of_week_simplex`.
+- `versions.txt`: package versions, machine and `sessionInfo()`.
+
+`spec.R` writes `../data/spec.json`, the model contract for the Wren version.
+It reads every prior and setting from the Stan data and adds reference delay
+PMFs at the prior means computed with `primarycensored`.
+
+## Settings
+
+- Generation time `gt_opts(example_generation_time)`, delays
+  `delay_opts(example_incubation_period + example_reporting_delay)`.
+- Truncation `trunc_opts(LogNormal(meanlog = Normal(0.9, 0.1),
+  sdlog = Normal(0.6, 0.1), max = 10))`, in the style of the
+  `estimate_truncation()` output in the EpiNow2 prior choice guide.
+- `rt_opts(prior = LogNormal(mean = 2, sd = 0.1), rw = 7, pop = Fixed(60e6),
+  pop_period = "all")` and `gp = NULL`. `pop_period = "all"` makes depletion
+  act over the fitted period; the default (`"forecast"`) only applies it to
+  forecasts.
+- `obs_opts(scale = Normal(mean = 0.4, sd = 0.05))`, otherwise defaults
+  (negative binomial, day of week effect).
+- `forecast = NULL` (no forecast horizon).
+- `stan_opts()` defaults (NUTS, 2000 samples over 4 chains, 500 warmup per
+  chain, `adapt_delta = 0.9`, `max_treedepth = 12`) with 4 parallel chains
+  and seed 20261220.
+
+`fit.R` patches one bug in `create_stan_delays()` on this commit. It looks up
+`weight_prior` with `delays[parametric]`, which indexes the option objects
+with a mask over the flattened delays. With a composite delay and truncation
+this errors. The patch indexes `rep(delays, type_n)[parametric]` instead.

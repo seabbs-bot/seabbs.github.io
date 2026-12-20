@@ -16,6 +16,26 @@ dir.create("results", showWarnings = FALSE)
 dir.create("fit", showWarnings = FALSE)
 dir.create("../data", showWarnings = FALSE)
 
+# Patch a bug on main --------------------------------------------------------
+# create_stan_delays() looks up the `weight_prior` attribute with
+# `delays[parametric]`, where `parametric` indexes the flattened delays.
+# With a composite delay (incubation + reporting) and truncation there are
+# four flat delays but three option objects, so this errors (and in other
+# set-ups it misaligns the weights). We index the option object of each flat
+# delay instead, which is what the code intends.
+patch_delay_weights <- function() {
+  src <- deparse(EpiNow2:::create_stan_delays)
+  old <- "vapply(delays[parametric], attr"
+  new <- "vapply(rep(delays, type_n)[parametric], attr"
+  hit <- grep(old, src, fixed = TRUE)
+  stopifnot(length(hit) == 1)
+  src[hit] <- sub(old, new, src[hit], fixed = TRUE)
+  fixed <- eval(parse(text = src))
+  environment(fixed) <- asNamespace("EpiNow2")
+  assignInNamespace("create_stan_delays", fixed, ns = "EpiNow2")
+}
+patch_delay_weights()
+
 # Data: the last 120 days of the Italian example ---------------------------
 cases <- tail(as.data.table(example_confirmed), 120)
 fwrite(cases, "../data/cases.csv")
@@ -58,6 +78,10 @@ wall <- system.time(
 fit <- est$fit
 fit$save_object("fit/fit.rds")
 saveRDS(est$args, "fit/stan_data.rds")
+jsonlite::write_json(
+  fit$init(), "../data/stan_inits.json",
+  auto_unbox = TRUE, digits = NA, pretty = TRUE
+)
 jsonlite::write_json(
   est$args, "../data/stan_data.json",
   auto_unbox = TRUE, digits = NA, pretty = TRUE

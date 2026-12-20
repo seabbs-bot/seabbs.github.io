@@ -1,0 +1,202 @@
+{
+  "source": "EpiNow2 estimate_infections() @ 13fdbce63f4a231018dadd6651ec161b5b16d642 (GitHub main), cmdstanr backend. Values read from the Stan data list.",
+  "data": {
+    "file": "cases.csv",
+    "first_date": "2020-03-03",
+    "last_date": "2020-06-30",
+    "n_obs": 120,
+    "source": "EpiNow2::example_confirmed (Italy), last 120 days"
+  },
+  "time": {
+    "seeding_time": 14,
+    "t_total": 134,
+    "horizon": 0,
+    "note": "Infections run over t_total = seeding_time + n_obs days, starting seeding_time days before the first observation. Rt, reports and the likelihood cover the n_obs observed days. seeding_time = round(max(sum of mean delays, generation time max))."
+  },
+  "generation_time": {
+    "family": "gamma",
+    "max": 14,
+    "pmf_length": 15,
+    "params": {
+      "shape": {
+        "prior": "Normal",
+        "mean": 1.3973160207568,
+        "sd": 0.887523888710187,
+        "lower": 0
+      },
+      "rate": {
+        "prior": "Normal",
+        "mean": 0.384377337428346,
+        "sd": 0.206527056944546,
+        "lower": 0
+      }
+    },
+    "prior_weight": 120,
+    "left_truncate_day_0": true,
+    "note": "Discretised PMF over 0..max, then p(0) set to 0 and the rest renormalised. Infectiousness lambda_t = sum_{s=1}^{max} g_s I_{t-s}. Priors on shape and rate are weighted by prior_weight (target += w * normal_lpdf), lower bound 0, no truncation correction."
+  },
+  "reporting_delay": {
+    "components": {
+      "incubation_period": {
+        "family": "lognormal",
+        "max": 14,
+        "pmf_length": 15,
+        "params": {
+          "meanlog": {
+            "prior": "Normal",
+            "mean": 1.621,
+            "sd": 0.064,
+            "lower": null
+          },
+          "sdlog": {
+            "prior": "Normal",
+            "mean": 0.418,
+            "sd": 0.0691,
+            "lower": 0
+          }
+        },
+        "prior_weight": 120
+      },
+      "reporting_delay": {
+        "family": "lognormal",
+        "max": 10,
+        "pmf_length": 11,
+        "params": {
+          "meanlog": {
+            "prior": "Normal",
+            "mean": 0.6,
+            "sd": 0.06,
+            "lower": null
+          },
+          "sdlog": {
+            "prior": "Normal",
+            "mean": 0.5,
+            "sd": 0.05,
+            "lower": 0
+          }
+        },
+        "prior_weight": 120
+      }
+    },
+    "combined_max": 24,
+    "note": "Each component discretised separately, then the PMFs are convolved (length 25). Expected reports at observed day t are sum_{s=0}^{24} p_s I_{t-s}. Component priors weighted by prior_weight."
+  },
+  "truncation": {
+    "family": "lognormal",
+    "max": 10,
+    "pmf_length": 11,
+    "params": {
+      "meanlog": {
+        "prior": "Normal",
+        "mean": 0.9,
+        "sd": 0.1,
+        "lower": null
+      },
+      "sdlog": {
+        "prior": "Normal",
+        "mean": 0.6,
+        "sd": 0.1,
+        "lower": 0
+      }
+    },
+    "prior_weight": 1,
+    "note": "Right truncation. With F the discretised CDF (cumulative sum of the PMF over 0..max), the expected report at observed day n_obs - k (k = 0..max) is multiplied by F(k). Applied after the day of week and ascertainment scaling. Prior weight 1 (trunc_opts default weight_prior = FALSE)."
+  },
+  "discretisation": {
+    "method": "primarycensored, double interval censored",
+    "primary": "uniform, window 1",
+    "secondary_window": 1,
+    "formula": "p(d) = (Fpc(d + 1) - Fpc(d)) / Fpc(max + 1) for d = 0..max, where Fpc is the primary-censored CDF with a Uniform(0, 1) primary event (Stan: primarycensored_sone_pmf_vectorized(max, L = 0, D = max + 1)).",
+    "reference_pmfs_at_prior_means": {
+      "generation_time": [0.0765027509901891, 0.195221944622466, 0.181432646720433, 0.146214911722472, 0.111965915849133, 0.0834488050866193, 0.0611545121446251, 0.0443021940337924, 0.0318254312490359, 0.0227168573314435, 0.0161339024952581, 0.0114121773780189, 0.00804535303563628, 0.00565592589766287, 0.00396667144321307],
+      "generation_time_left_truncated": [0, 0.211394181013302, 0.196462574106169, 0.15832739283116, 0.121241201280443, 0.0903617256858042, 0.0662205677496019, 0.047972199247257, 0.0344618582060311, 0.0245987276689788, 0.0174704391513425, 0.0123575651040165, 0.00871183216221017, 0.00612446426205086, 0.00429527153163282],
+      "incubation_period": [4.68944501562786e-06, 0.00341259715616999, 0.047364366974221, 0.141968377508344, 0.198819730772893, 0.189384481120605, 0.147204233688063, 0.102285589700123, 0.0667075351460433, 0.041973218931, 0.02590072675838, 0.0158331434384316, 0.00964942726082236, 0.00588697967617192, 0.00360490242371615],
+      "reporting_delay": [0.0230594041370183, 0.323614363830892, 0.380202918844848, 0.173254343375248, 0.063306067056768, 0.0226992660063394, 0.0084211359898959, 0.00327604138961651, 0.00133824421324127, 0.00057256916446949, 0.000255645991662856],
+      "reporting_combined": [1.08135807823651e-07, 8.02100287464391e-05, 0.00219834247814041, 0.0198997875445916, 0.0691272854164263, 0.131107032341747, 0.167946415014485, 0.166538312898737, 0.139637606322908, 0.104805967407456, 0.0730867464309003, 0.0485435413644568, 0.0312302394344282, 0.0196842181649093, 0.0122456772167187, 0.00750849368905827, 0.00390189551032653, 0.00155498035164039, 0.000570719067202641, 0.000209764473798231, 7.82436394987141e-05, 2.92606701905562e-05, 1.0661780243364e-05, 3.56903872597236e-06, 9.2157885498878e-07],
+      "truncation": [0.0143145848260715, 0.19577191625474, 0.30021328460895, 0.213330309746469, 0.123791244692809, 0.0686391094583313, 0.0381222745158373, 0.021544282787332, 0.0124509176265624, 0.00736534789861511, 0.00445672758428224],
+      "truncation_cdf": [0.0143145848260715, 0.210086501080812, 0.510299785689761, 0.723630095436231, 0.84742134012904, 0.916060449587371, 0.954182724103208, 0.97572700689054, 0.988177924517103, 0.995543272415718, 1]
+    }
+  },
+  "rt": {
+    "initial": {
+      "dist": "LogNormal",
+      "meanlog": 0.691898740460652,
+      "sdlog": 0.0499687922466328,
+      "lower": 0,
+      "applies_to": "R_1, the first observed day",
+      "user_spec": "LogNormal(mean = 2, sd = 0.1)"
+    },
+    "random_walk": {
+      "step_every_days": 7,
+      "n_steps": 17,
+      "segment_of_day": [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 13, 13, 13, 13, 13, 13, 13, 14, 14, 14, 14, 14, 14, 14, 15, 15, 15, 15, 15, 15, 15, 16, 16, 16, 16, 16, 16, 16, 17, 17, 17, 17, 17, 17, 17, 18, 18],
+      "step_sd_prior": {
+        "dist": "Normal",
+        "mean": 0,
+        "sd": 0.1,
+        "lower": 0
+      },
+      "steps_prior": "Normal(0, step_sd)",
+      "note": "log R_t = log R_1 + sum of the steps up to segment_of_day[t]. Knots at observed days 7, 14, ..., 119, so R changes on days 7, 14, ... (1-indexed). EpiNow2 samples a level and centres the walk over the 120 days, then applies the prior to R_1 with a Jacobian adjustment. This is the same model as R_1 ~ prior with uncentred steps."
+    },
+    "gaussian_process": null
+  },
+  "infections": {
+    "initial_infections": {
+      "dist": "Normal",
+      "mean": "log(mean(first 7 observed cases))",
+      "mean_value": 6.69985214315563,
+      "sd": 2,
+      "note": "On the reported scale. seed[1] = exp(initial_infections - r * seeding_time) / fraction_observed and seed[s] = seed[s-1] * exp(r) for s = 2..seeding_time, where r solves R_1 * sum_k g_k exp(-r k) = 1 with g the left-truncated generation time PMF (Newton, abs tol 1e-3, start at the largest lower bound log(R)/mean_gt or (log R + log g_k)/k)."
+    },
+    "renewal": "For each observed day t (u = seeding_time + t): lambda_t = sum_{s=1}^{max} g_s I_{u-s}; S_t = max(pop_floor, pop - C_t) where C_t is the cumulative infections up to u - 1 including the seeds; I_u = S_t * max(0, -expm1(-R_t lambda_t / S_t)).",
+    "population": {
+      "pop": 60000000,
+      "fixed": true,
+      "pop_floor": 1,
+      "use_pop": 2,
+      "pop_period": "all (depletion over the whole series)"
+    }
+  },
+  "observation": {
+    "order": ["convolve infections with the reporting PMF", "multiply by 7 * day_of_week_simplex[day_of_week]", "multiply by fraction_observed", "apply right truncation"],
+    "day_of_week": {
+      "week_length": 7,
+      "prior": "simplex[7] with no explicit prior (uniform, Dirichlet(1))",
+      "coding": "lubridate::wday(week_start = 1): Monday = 1, Sunday = 7",
+      "day_of_week": [2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2]
+    },
+    "ascertainment": {
+      "dist": "Normal",
+      "mean": 0.4,
+      "sd": 0.05,
+      "lower": 0,
+      "name": "fraction_observed",
+      "upper": "none"
+    },
+    "family": "negative binomial (neg_binomial_2)",
+    "overdispersion": {
+      "dist": "Normal",
+      "mean": 0,
+      "sd": 0.25,
+      "lower": 0,
+      "name": "reporting_overdispersion",
+      "phi": "1 / reporting_overdispersion^2"
+    },
+    "likelihood_days": "all 120 observed days"
+  },
+  "stan_parameter_names": {
+    "params[1]": "R level (centred, natural scale); not R_1",
+    "params[2]": "fraction_observed",
+    "params[3]": "reporting_overdispersion",
+    "params[4]": "random walk step sd",
+    "initial_infections[1]": "log initial infections (reported scale)",
+    "delay_params[1:2]": "generation time gamma shape, rate",
+    "delay_params[3:4]": "incubation lognormal meanlog, sdlog",
+    "delay_params[5:6]": "reporting lognormal meanlog, sdlog",
+    "delay_params[7:8]": "truncation lognormal meanlog, sdlog",
+    "day_of_week_simplex[1:7]": "Monday to Sunday",
+    "state_rw_steps[1:17]": "random walk steps",
+    "R[1:120]": "Rt on each observed day"
+  }
+}

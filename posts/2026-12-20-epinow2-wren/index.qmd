@@ -73,6 +73,13 @@ We use EpiNow2's random walk model for the reproduction number rather than its d
 I am not sure Gaussian processes are GPU friendly in Wren yet, and a random walk is a common choice in practice.
 Otherwise this is close to the default model, with uncertain delays, a day-of-the-week effect, ascertainment, right truncation and depletion of susceptibles [@Bhatt2023].
 
+All the delays are uncertain in both models, and we take them from EpiNow2's examples.
+In practice you would estimate them first, and for now the tools for that are better in R than in Julia.
+In R there is [epidist](https://epidist.epinowcast.org) and [epidisttree](https://epidisttree.epinowcast.org) [@Charniga2024].
+I am working on building these up within [EpiAware](https://epiaware.org), starting with [`CensoredDistributions.jl`](https://censoreddistributions.epiaware.org/dev/), which we use below to discretise the delays.
+<!-- check: epidisttree link and citation, and the CensoredDistributions docs URL. -->
+
+
 ## The baseline: EpiNow2 with Stan
 
 <!-- todo: the EpiNow2 call (short), data, settings. Runtime and ESS per second from bench/epinow2/results/timing.csv. Pinned SHA. Figure of Rt, infections and reports. -->
@@ -81,6 +88,12 @@ Otherwise this is close to the default model, with uncertain delays, a day-of-th
 <summary>Boring details</summary>
 
 <!-- todo: EpiNow2 SHA, CmdStan and cmdstanr versions, stan_opts, cores, machine. -->
+
+With a delay made of two parts plus truncation, EpiNow2 main currently stops with an error when it sets the prior weights for the delays ([EpiNow2#1671](https://github.com/epiforecasts/EpiNow2/issues/1671)).
+The [fit script](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/epinow2/fit.R) patches that one line before fitting.
+
+By default EpiNow2 also multiplies the log prior of each delay parameter by the number of observed days (120 here), apart from truncation.
+This makes the delay priors much tighter than they look, and we do the same in the Wren model so the two match.
 
 </details>
 
