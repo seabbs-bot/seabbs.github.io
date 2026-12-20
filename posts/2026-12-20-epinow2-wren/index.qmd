@@ -739,16 +739,22 @@ None are filed yet.
 ## What this could be
 
 <!-- check: closing section drafted from Sam's prompt. -->
-I think the promise here is real-time fitting on the GPU.
-Picture streaming in one day of data at a time and updating a model that is far more complex than anything we would run today, at a lower compute cost.
-Models like this would be easy to scale up and to deploy in lower resource settings.
-Julia's new trimming support helps here too, as it lets us compile Julia code into a self-contained C++ library and wrap it in an R or Python package.
+For me, the point of this post is how much easier the modelling workflow gets when a probabilistic programming language meets a composable domain-specific layer.
+We built EpiNow2 out of submodels that each read like a line of the maths.
+We simulated from each piece, and from the whole model, before fitting anything.
+The same model gave us prior and posterior predictions without any extra code.
+We extended it to many locations by adding one submodel and changing a few lines.
+And it all runs as fast as a heavily optimised Stan model.
+
+That combination makes models easier to read and cheaper in tokens for LLMs to write.
+It also gives us a way to encode expert domain knowledge, and to check it.
+
+Wren also gives us access to a growing, though for now limited, set of inference methods beyond NUTS.
+That could include online learning methods on the GPU, which would let us update a model one day of data at a time rather than refitting it from scratch.
+That is a post for another day.
+Julia's new trimming support helps with deployment too, as it lets us compile Julia code into a self-contained C++ library and wrap it in an R or Python package.
 <!-- check: trimming gives a native library with a C interface. "C++" follows Sam's Bluesky post. -->
 I think we might be heading for a world where we can make [custom packages on demand](https://bsky.app/profile/seabbs.bsky.social/post/3n4xkawxsmk2l), built from a maintained core, tuned to someone's precise setting.
-
-The other benefit is the combination of a probabilistic programming language with a composable domain-specific layer.
-That makes models easier to read and cheaper in tokens for LLMs to write.
-It also gives us a way to encode expert domain knowledge, and to check it.
 
 Wren gets a lot of the way there, but not all of it.
 In Wren we can condition on or fix any value, but we can't easily swap out a submodel in the same way.
