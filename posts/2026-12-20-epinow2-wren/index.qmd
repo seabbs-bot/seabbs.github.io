@@ -666,6 +666,18 @@ The truncation is the same for every location, so it is one row that broadcasts.
 With one location this is exactly the model above, which [`multi-check.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/multi-check.jl) checks.
 
 We simulate ten locations from the model itself, with $m = 0.2$ and populations between a hundred thousand and three million, and then fit it.
+Simulating and fitting are the same calls as for one location.
+
+```julia
+sim = simulate(epinow2_multi(data), FromValues(truth, FromPrior()))
+cases = parameters(sim)[@vn(obs.cases)]
+model = epinow2_multi(multi_data(population; cases))
+chain = nuts(model, 500, 4; algorithm = DynamicHMC.NUTS(; max_depth = 12),
+    warmup_stages = warmup(), init)
+```
+
+The one addition is `init`, which starts the chains at the prior centres for the initial infections, the fraction observed and the mixing share.
+From a random prior draw, one chain in four stalled.
 My first go drew the true reproduction numbers from somewhere sensible and then fit with EpiNow2's prior on $R_1$, which is tuned to Italy in early 2020.
 That pulled everything off, and the mixing came out at 0.45 rather than 0.2.
 With the truth and the prior drawn from the same place (a prior on $R_1$ centred near 1), it recovers what we put in.
