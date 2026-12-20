@@ -1,0 +1,2 @@
+backend,threads,chains,draws_per_chain,compile_s,wall_time_s,total_draws,min_ess_bulk_R,min_ess_bulk_all,ess_per_s_R_wall,ess_per_s_all_wall
+enzyme,4,4,500,186.862193667,83.02331225,2000,1308.9647612762956,1103.4124133394193,15.766231505372101,13.290392582950933

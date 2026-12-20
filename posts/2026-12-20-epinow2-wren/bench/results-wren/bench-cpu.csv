@@ -1,0 +1,5 @@
+backend,delays,lp_us,lp_and_grad_us,setup_s,error
+Enzyme,CensoredDistributions,25.291000000000004,72.58300000000001,201.95198893547058,""
+ForwardDiff,CensoredDistributions,21.75,230.0,14.558465003967285,""
+Enzyme,closed form,17.333000000000002,56.917,139.38828015327454,""
+Reactant (Enzyme),closed form,86.25000000000001,198.791,50.61601996421814,""

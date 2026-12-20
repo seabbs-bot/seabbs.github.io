@@ -1,0 +1,2 @@
+backend,threads,chains,draws_per_chain,compile_s,wall_time_s,total_draws,min_ess_bulk_R,min_ess_bulk_all,ess_per_s_R_wall,ess_per_s_all_wall
+reactant,4,4,500,72.316407208,600.711138084,2000,1430.7875730084568,1319.8418013443354,2.381822946669558,2.1971322282354224
