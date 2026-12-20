@@ -79,3 +79,11 @@ The coupled rate comes from `growth`, whose derivative solves an (S + 1) × (S +
 
 Reactant needs KernelAbstractions and CUDA.jl loaded, on the CPU too: ComposableRecurrences runs a traced loop over 32 or more locations as one kernel.
 Wren's `AutoReactant` does not yet pass Reactant's `raise` options, which an Enzyme gradient through those kernels needs, so `reactant-raise.jl` redefines Wren's Reactant `VecModel` constructor with them.
+
+## Tables
+
+`tables.jl` writes the post's runtime tables to `../_tables/` from the results files.
+
+```sh
+julia --project=. tables.jl
+```

@@ -175,11 +175,8 @@ Setting `rw = 7` with `gp = NULL` gives a weekly random walk on the reproduction
 `pop` turns on depletion, and `scale` is the share of infections that end up as reported cases.
 The day-of-the-week effect and negative binomial reports are on by default.
 
-With EpiNow2's default sampler settings (4 chains of 500 warmup and 500 sampling iterations) this took 40 seconds on my laptop, with no divergences.
-The smallest bulk effective sample size across the reproduction numbers was about 1,000, so around 26 effective samples a second.
+With EpiNow2's default sampler settings (4 chains of 500 warmup and 500 sampling iterations) this fits in well under a minute on my laptop, with no divergences (the runtimes are in a table further down, next to Wren's).
 That is not bad at all for a model with this much going on, and a lot of it is down to [recent work](https://github.com/epiforecasts/EpiNow2/pull/1561) on custom adjoints and parameterisations.
-
-<!-- todo: figure of Rt, infections and reports from EpiNow2 (overlaid later with Wren). -->
 
 <details>
 <summary>Boring details</summary>
@@ -546,6 +543,8 @@ In Stan that takes separate code.
 EpiNow2 has its own [`simulate_infections()`](https://epiforecasts.io/EpiNow2/reference/simulate_infections.html) with its own Stan model, and generated quantities for the predictions, all of which need to be kept in step with the model.
 Other Julia probabilistic programming languages, such as Turing, work the same way as Wren.
 
+On the CPU, Wren gets a few more effective samples a second than EpiNow2 (see the table in the next section).
+
 <details>
 <summary>Boring details</summary>
 
@@ -576,7 +575,9 @@ Reactant can't use Apple GPUs yet, so these runs are on my RTX 2070 (the very ol
 ::: {.callout-note title="The main downside: ecosystem fragmentation"}
 
 Right now Wren needs its own distributions, so none of our tooling for distributions works well with it, especially if you want the GPU.
-So for the GPU we wrote the delays in closed form, as `CensoredDistributions.jl` doesn't yet accept Reactant's traced numbers, and we wrote a custom negative binomial.
+`CensoredDistributions.jl` builds on Distributions.jl and works with Wren on the CPU through Enzyme.
+It doesn't support Wren's own distributions or Reactant, because it isn't clear yet which way the ecosystem is going.
+So for the GPU we wrote the delays in closed form, and we wrote a custom negative binomial.
 Ideally, updates to [Distributions.jl](https://github.com/JuliaStats/Distributions.jl) would unlock this.
 Then it can stay the core of the ecosystem.
 Otherwise, the ecosystem needs to find a new package to centre on.
@@ -601,9 +602,12 @@ The [Reactant page in the Wren docs](https://juliabayes.org/Wren.jl/stable/expla
 
 </details>
 
-With that fixed, the log density takes 5.8 milliseconds on the GPU and its gradient 7.3 milliseconds.
-That is still about 100 times slower than Enzyme on the CPU (72 microseconds).
-Reactant on the Mac's CPU sits in between, at 0.11 milliseconds for the gradient, and its full fit took about three minutes (6 effective samples a second, against 33 for Enzyme).
+With that fixed, the GPU is still a lot slower than the CPU for one location, and Reactant on the CPU sits in between.
+
+{{< include _tables/runtime.md >}}
+
+: Runtimes for one location, from [`tables.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/tables.jl). Gradient is one log density with its gradient on one thread. Fit time is four chains of 500 warmup and 500 sampling iterations, excluding compilation. ESS is the smallest bulk effective sample size across the reproduction numbers.
+
 This is what I expected for one location.
 The model is a 120-day recurrence, where each day needs the one before it, so the GPU spends most of its time waiting to launch the next small step.
 The GPU should pay off when each step has a lot of work in it, which is what we get with many locations.
@@ -676,8 +680,11 @@ The mixing share comes back as 0.19 (90% interval 0.12 to 0.27), and the 90% int
 The fraction observed is only really identified in location 2, where the epidemic infects nearly everyone and depletion pins it down.
 Elsewhere it sits near its prior, as you would expect.
 
-The fit has 218 parameters, took 11 minutes on four CPU threads and got about 0.4 effective samples a second, with no divergences.
-That is a lot slower than one location, partly because the mixing ties the locations together and NUTS needs deeper trees (a tree depth of about 10, against 8).
+{{< include _tables/multi-fit.md >}}
+
+: Fitting ten locations with the same sampler settings as for one.
+
+This is a lot slower than one location, partly because the mixing ties the locations together and NUTS needs deeper trees.
 
 ### Scaling up
 
@@ -691,11 +698,11 @@ To see where the GPU might pay off, we time the log density and its gradient as 
 ![Time for one log density and gradient evaluation against the number of locations, for Enzyme and Reactant on the CPU, with the seed grown at the coupled rate (solid) or at each location's own rate (dashed), and linear scaling for reference (dotted).](multi-scaling-dark.svg){width=100%}
 :::
 
-On the CPU, Enzyme is faster up to a hundred locations, and Reactant has taken over by a thousand (39 against 59 milliseconds).
+On the CPU, Enzyme is faster up to a few hundred locations, and Reactant is faster after that.
 The mixing matrix is dense, so the renewal costs the square of the number of locations each day.
 The bigger problem is the seed.
 Growing it at the rate of the coupled renewal needs `growth` to solve a system the size of the number of locations for its gradient, which costs the cube.
-At a thousand locations that is nearly all of a 2.6 second gradient.
+At a thousand locations that is nearly all of the gradient's cost.
 So the scaling runs past a hundred locations also use a cheaper option, which grows each location's seed at its own rate as the single-location model does.
 With that, the cost grows roughly in line with the number of locations, up to three thousand.
 A contact pattern with structure (a few groups, or rank one as here) could be a coupling that costs far less, but that is more code than I wanted for this post.
