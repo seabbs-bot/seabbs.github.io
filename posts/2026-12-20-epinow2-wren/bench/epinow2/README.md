@@ -10,6 +10,7 @@ library at the versions listed in `results/versions.txt`.
 Rscript install.R
 Rscript fit.R
 Rscript spec.R
+Rscript check_draws.R
 ```
 
 `fit.R` writes `../data/cases.csv` (the last 120 days of
@@ -34,6 +35,15 @@ Stan), the fit object in `fit/` (not tracked) and these files in `results/`.
 `spec.R` writes `../data/spec.json`, the model contract for the Wren version.
 It reads every prior and setting from the Stan data and adds reference delay
 PMFs at the prior means computed with `primarycensored`.
+
+`check_draws.R` writes `../data/check_draws.csv`: five posterior draws
+(1, 500, 1000, 1500, 2000) of every parameter, with `R`, `infections`,
+`reports` and `obs_reports` recomputed at full precision from those exact
+parameter values. CmdStan saves draws to 6 significant figures, so the script
+compiles a copy of the pinned model that also outputs the parameters and
+transformed parameters as generated quantities and runs standalone generated
+quantities. The day of week simplex is renormalised after rounding. `fit.R`
+also writes `../data/stan_inits.json`, the inits of each chain.
 
 ## Settings
 
