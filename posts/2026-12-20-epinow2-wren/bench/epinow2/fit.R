@@ -12,7 +12,11 @@ stopifnot(
 )
 seed <- 20261220L
 set.seed(seed)
-dir.create("results", showWarnings = FALSE)
+# The random walk's step length in days, and where results go. The post
+# uses a weekly walk; EPINOW2_RW=1 gives a daily one.
+rw_days <- as.integer(Sys.getenv("EPINOW2_RW", "7"))
+out <- Sys.getenv("EPINOW2_OUT", "results")
+dir.create(out, showWarnings = FALSE)
 dir.create("fit", showWarnings = FALSE)
 dir.create("../data", showWarnings = FALSE)
 
@@ -51,7 +55,7 @@ truncation <- trunc_opts(
 # Weekly random walk on Rt, no Gaussian process. Susceptible depletion over
 # the whole time series with Italy's population (rounded to 60 million).
 rt <- rt_opts(
-  prior = LogNormal(mean = 2, sd = 0.1), rw = 7,
+  prior = LogNormal(mean = 2, sd = 0.1), rw = rw_days,
   pop = Fixed(60e6), pop_period = "all"
 )
 obs <- obs_opts(scale = Normal(mean = 0.4, sd = 0.05))
@@ -129,7 +133,7 @@ ts_summary <- rbindlist(list(
 ts_summary <- merge(
   ts_summary, cases, by = "date", all.x = TRUE, sort = FALSE
 )
-fwrite(ts_summary, "results/timeseries.csv")
+fwrite(ts_summary, file.path(out, "timeseries.csv"))
 
 scalar_vars <- c(
   grep("^params\\[", variables(draws), value = TRUE),
@@ -144,12 +148,12 @@ par_summary <- as.data.table(summarise_draws(
   ~ quantile(.x, c(0.05, 0.25, 0.5, 0.75, 0.95)),
   "rhat", "ess_bulk", "ess_tail"
 ))
-fwrite(par_summary, "results/parameters.csv")
+fwrite(par_summary, file.path(out, "parameters.csv"))
 
 all_summary <- as.data.table(summarise_draws(
   draws, "rhat", "ess_bulk", "ess_tail"
 ))
-fwrite(all_summary, "results/convergence_all.csv")
+fwrite(all_summary, file.path(out, "convergence_all.csv"))
 
 # Timing and diagnostics ----------------------------------------------------
 times <- fit$time()
@@ -174,9 +178,9 @@ fwrite(
     ess_per_s_R_sampling = min_ess_rt / max(chain_times$total),
     ess_per_s_all_wall = min_ess_all / wall
   ),
-  "results/timing.csv"
+  file.path(out, "timing.csv")
 )
-fwrite(chain_times, "results/timing_chains.csv")
+fwrite(chain_times, file.path(out, "timing_chains.csv"))
 fwrite(
   data.table(
     chain = seq_along(diag$num_divergent),
@@ -188,7 +192,7 @@ fwrite(
     mean_stepsize = sampler[, mean(stepsize__), by = .chain]$V1,
     mean_n_leapfrog = sampler[, mean(n_leapfrog__), by = .chain]$V1
   ),
-  "results/diagnostics.csv"
+  file.path(out, "diagnostics.csv")
 )
 
 # Raw draws of key quantities for posterior comparison ----------------------
@@ -199,10 +203,10 @@ key <- subset_draws(
     "day_of_week_simplex"
   )
 )
-fwrite(as.data.table(key), "results/draws.csv.gz")
+fwrite(as.data.table(key), file.path(out, "draws.csv.gz"))
 
 # Versions ------------------------------------------------------------------
-sink("results/versions.txt")
+sink(file.path(out, "versions.txt"))
 cat("EpiNow2 ", format(packageVersion("EpiNow2")), " @ ",
   packageDescription("EpiNow2")$RemoteSha, "\n",
   sep = ""
