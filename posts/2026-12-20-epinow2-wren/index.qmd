@@ -1,0 +1,138 @@
+---
+title: "EpiNow2 in Wren.jl: the same model, on CPU and GPU, then in many places at once."
+description: |
+  Recreating the EpiNow2 model in Wren.jl with ComposableRecurrences.jl, fitting it on CPU and GPU against an EpiNow2 baseline, and then composing it into a model of many locations with mixing. With a potted history of EpiNow2 and some thoughts on what level of abstraction our domain tools should live at.
+author:
+  - name: Sam Abbott
+    url: https://samabbott.co.uk
+date: 2026-12-20
+draft: true
+bibliography: references.bib
+highlight-style: a11y
+---
+
+```{=html}
+<style>
+/* Output panels in the style of the JuliaBayes posts: a light tint, no border. */
+main div.cell-output:has(> pre),
+main pre.output {
+  background-color: color-mix(in srgb, #4063D8 8%, transparent);
+  border: none;
+  border-radius: 0.5rem;
+}
+
+.epinow2-figure {
+  max-width: 920px;
+  margin-inline: auto;
+}
+</style>
+```
+
+<!-- todo: one-paragraph opener once the results are in. What we did, the headline numbers, and where to find the code. -->
+
+In this post I recreate the model behind [EpiNow2](https://epiforecasts.io/EpiNow2/) [@Abbott2020; @EpiNow2] in [Wren.jl](https://juliabayes.org/Wren.jl/), using [`ComposableRecurrences.jl`](https://composablerecurrences.epiaware.org/dev/) for the epidemiology.
+We fit both to the same 120 days of data, first EpiNow2 with Stan [@Carpenter2017] and then Wren on CPU and on GPU.
+Then, because the Wren version is built from small pieces, we put those pieces back together as a model of many locations with mixing between them.
+It follows on from my [post on `ComposableRecurrences.jl`](https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/), which ended with how keen I was to try it with Wren.
+
+## A potted history of EpiNow2
+
+<!-- check: start date. The IISA 2022 notes say I started at LSHTM on 6 January 2020 and moved to COVID on 12 January. Sam's prompt says 3 January. -->
+I started working on real-time modelling of infectious disease outbreaks on the 3rd of January 2020.
+The plan was cholera.
+Within a couple of weeks that had become nCoV, as it was then called, and I spent the next few months estimating reproduction numbers, first for China and then for a growing list of countries.
+
+The first tool for this was [EpiNow](https://github.com/epiforecasts/EpiNow) [@EpiNow].
+It was wrong.
+Gostic et al. [@Gostic2020] set out, kindly but clearly, the problems with approaches like it, in particular what happens when you ignore or poorly handle delays and try to recover infections by shifting cases back in time.
+Oh dear.
+
+So I went full monk and lived in a cave for a while (well, my flat during lockdown) writing a model that did it properly.
+That became EpiNow2, a renewal model in Stan with delays, reporting effects and a latent infection process, fit to reported cases.
+<!-- check: "a year or so" without support, and the dates. -->
+For a year or so I developed it without any dedicated support, alongside running [daily estimates for thousands of locations](https://samabbott.co.uk/posts/2022-03-25-rt-reflections/).
+That ended, as these things often do, in burnout and a lack of development.
+
+EpiNow2 then joined the [Epiverse](https://epiverse-trace.github.io/), so others worked on it.
+I moved away from it, mostly because there was no funding for me to work on it.
+I continued to support it and add features, and added more when we were contracting with the US CDC, who used it for their [weekly Rt estimates](https://www.cdc.gov/cfa-modeling-and-forecasting/rt-estimates/) and other modelling tasks.
+<!-- check: link for the CDC weekly Rt estimates, and how to describe the contract. -->
+When the Epiverse ended and the people working on it moved on, I kept supporting it.
+
+More recently, LLMs have let us make it a lot faster.
+Most of this has come from custom adjoints, for example for the [delay convolution and renewal equation](https://github.com/epiforecasts/EpiNow2/pull/1561), and from searching for more efficient parameterisations.
+<!-- check: "Seb" is Sebastian Funk (Sam's prompt says "SB"). Link a PR or two from that work. -->
+It has been a good test case for LLM-driven development between Seb Funk and me, as we are both leaning heavily on LLMs to make up for a lack of resources and time.
+I have written about how I use them [elsewhere](https://samabbott.co.uk/MunsterHowILLM/).
+
+## The model
+
+<!-- todo: maths block for the single-location model, matching model.jl symbol for symbol. Weekly random walk on log Rt, seeding, renewal with depletion, delays with uncertain parameters, right truncation, day of the week, ascertainment, negative binomial. Then one short paragraph defining the symbols. -->
+
+We use EpiNow2's random walk model for the reproduction number rather than its default Gaussian process.
+I am not sure Gaussian processes are GPU friendly in Wren yet, and a random walk is a common choice in practice.
+Otherwise this is close to the default model, with uncertain delays, a day-of-the-week effect, ascertainment, right truncation and depletion of susceptibles [@Bhatt2023].
+
+## The baseline: EpiNow2 with Stan
+
+<!-- todo: the EpiNow2 call (short), data, settings. Runtime and ESS per second from bench/epinow2/results/timing.csv. Pinned SHA. Figure of Rt, infections and reports. -->
+
+<details>
+<summary>Boring details</summary>
+
+<!-- todo: EpiNow2 SHA, CmdStan and cmdstanr versions, stan_opts, cores, machine. -->
+
+</details>
+
+## The same model in Wren
+
+<!-- todo: the model as a set of submodels, each a short code block with a sentence before it. Each efficiency choice gets a short note and a dropdown linking to the Wren, JuliaBayes or ComposableRecurrences docs. -->
+
+### Simulating from the model before we fit it
+
+<!-- todo: prior predictive draws from the same @wren model with simulate(). Short code block and a figure. -->
+
+The same model code simulates from the prior, fits the data and makes posterior predictions.
+In Stan that takes separate code.
+EpiNow2 has its own [`simulate_infections()`](https://epiforecasts.io/EpiNow2/reference/simulate_infections.html) with its own Stan model, and generated quantities for the predictions, all of which need to be kept in step with the model.
+This is not unique to Wren, and other Julia probabilistic programming languages, such as Turing, work the same way.
+It does make it a lot easier to follow a [modular Bayesian workflow](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/) [@Gelman2020; @Abbott2026workflow].
+
+## Fitting on CPU
+
+<!-- todo: nuts() call, timing, ESS per second, comparison with EpiNow2 posteriors (figure). -->
+
+## Fitting on GPU
+
+<!-- todo: the change needed (adtype = AutoReactant(...)), timings on the RTX 2070. Note that Reactant cannot use Apple GPUs. -->
+
+## Many locations, with mixing
+
+<!-- todo: compose the submodels with a contact matrix between locations. Simulated data with known mixing, fit, recovery figure. CPU and GPU timings as the number of locations grows. -->
+
+## What this could be
+
+<!-- check: closing section drafted from Sam's prompt. -->
+I think the promise here is real-time fitting on the GPU.
+Picture streaming in one day of data at a time and updating a model that is far more complex than anything we would run today, at a lower compute cost.
+Models like this would be easy to scale up and to deploy in lower resource settings.
+
+The other benefit is the combination of a probabilistic programming language with a composable domain-specific layer.
+That makes models easier for users and readers to understand.
+It lowers the token cost for LLMs to write them.
+It also gives us a way to encapsulate expert domain knowledge, and to check it.
+
+What is not clear to me is what level of abstraction is right for domain tools these days.
+Working at the level of the probabilistic programming language carries quite a lot of lock-in risk.
+[`ComposableTuringIDModels.jl`](https://composableturingidmodels.epiaware.org/dev/) is an example, as it is locked into Turing.
+`ComposableRecurrences.jl` is likely too low level on its own.
+So we need to experiment with other levels of abstraction.
+[EpiAware](https://epiaware.org) is where I am doing that, as well as trialling heavily agentic workflows to make up for a lack of resources.
+That lack is down to a lack of funding, or at least a lack of focus on preparing the tools we will need in the future.
+
+<!-- todo: warm sign-off in the style of the CR post. Feedback welcome, the funding ask. -->
+
+## References
+
+::: {#refs}
+:::

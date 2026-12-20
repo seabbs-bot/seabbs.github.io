@@ -1,0 +1,1095 @@
+Using GitHub PAT from the git credential store.
+Downloading GitHub repo epiforecasts/EpiNow2@13fdbce63f4a231018dadd6651ec161b5b16d642
+── R CMD build ─────────────────────────────────────────────────────────────────
+* checking for file ‘/private/var/folders/cg/c1zk6s7n061cj176r8lp7_900000gn/T/RtmpITsx65/remotes8da3137e8667/epiforecasts-EpiNow2-13fdbce/DESCRIPTION’ ... OK
+* preparing ‘EpiNow2’:
+* checking DESCRIPTION meta-information ... OK
+* checking for LF line-endings in source and make files and shell scripts
+* checking for empty or unneeded directories
+* building ‘EpiNow2_1.9.0.9000.tar.gz’
+
+* installing *source* package ‘EpiNow2’ ...
+** this is package ‘EpiNow2’ version ‘1.9.0.9000’
+** using staged installation
+** libs
+specified C++17
+using C++ compiler: ‘Apple clang version 17.0.0 (clang-1700.3.19.1)’
+using C++17
+using SDK: ‘MacOSX26.0.sdk’
+
+
+clang++ -arch arm64 -std=gnu++17 -I"/Library/Frameworks/R.framework/Resources/include" -DNDEBUG -I"../inst/include" -I"/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src" -DBOOST_DISABLE_ASSERTS -DEIGEN_NO_DEBUG -DBOOST_MATH_OVERFLOW_ERROR_POLICY=errno_on_error -DUSE_STANC3 -D_HAS_AUTO_PTR_ETC=0 -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/Rcpp/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppParallel/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include' -I/opt/R/arm64/include    -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppParallel/include' -D_REENTRANT -DSTAN_THREADS   -fPIC  -falign-functions=64 -Wall -g -O2   -c RcppExports.cpp -o RcppExports.o
+
+
+In file included from RcppExports.cpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigen.h:25:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigenForward.h:29:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/Sparse:26:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/SparseCore:61:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseCore/TriangularSolver.h:273:13: warning: variable 'count' set but not used [-Wunused-but-set-variable]
+  273 |       Index count = 0;
+      |             ^
+In file included from RcppExports.cpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigen.h:25:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigenForward.h:29:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/Sparse:29:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/SparseLU:35:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseLU/SparseLU_heap_relax_snode.h:78:9: warning: variable 'nsuper_et_post' set but not used [-Wunused-but-set-variable]
+   78 |   Index nsuper_et_post = 0; // Number of relaxed snodes in postordered etree 
+      |         ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseLU/SparseLU_heap_relax_snode.h:79:9: warning: variable 'nsuper_et' set but not used [-Wunused-but-set-variable]
+   79 |   Index nsuper_et = 0; // Number of relaxed snodes in the original etree 
+      |         ^
+In file included from RcppExports.cpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigen.h:25:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigenForward.h:31:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/IterativeSolvers:46:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/src/IterativeSolvers/IDRS.h:72:10: warning: variable 'replacements' set but not used [-Wunused-but-set-variable]
+   72 |                         Index replacements = 0;
+      |                               ^
+clang++ -arch arm64 -std=gnu++17 -I"/Library/Frameworks/R.framework/Resources/include" -DNDEBUG -I"../inst/include" -I"/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src" -DBOOST_DISABLE_ASSERTS -DEIGEN_NO_DEBUG -DBOOST_MATH_OVERFLOW_ERROR_POLICY=errno_on_error -DUSE_STANC3 -D_HAS_AUTO_PTR_ETC=0 -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/Rcpp/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppParallel/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include' -I/opt/R/arm64/include    -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppParallel/include' -D_REENTRANT -DSTAN_THREADS   -fPIC  -falign-functions=64 -Wall -g -O2   -c stanExports_dist_fit.cc -o stanExports_dist_fit.o
+In file included from RcppExports.cpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigen.h:25:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigenForward.h:37:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/SparseExtra:45:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/src/SparseExtra/MarketIO.h:246:7: warning: variable 'count' set but not used [-Wunused-but-set-variable]
+  246 |   int count = 0;
+      |       ^
+
+
+5 warnings generated.
+clang++ -arch arm64 -std=gnu++17 -I"/Library/Frameworks/R.framework/Resources/include" -DNDEBUG -I"../inst/include" -I"/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src" -DBOOST_DISABLE_ASSERTS -DEIGEN_NO_DEBUG -DBOOST_MATH_OVERFLOW_ERROR_POLICY=errno_on_error -DUSE_STANC3 -D_HAS_AUTO_PTR_ETC=0 -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/Rcpp/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppParallel/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include' -I/opt/R/arm64/include    -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppParallel/include' -D_REENTRANT -DSTAN_THREADS   -fPIC  -falign-functions=64 -Wall -g -O2   -c stanExports_estimate_dist.cc -o stanExports_estimate_dist.o
+In file included from stanExports_dist_fit.cc:5:
+In file included from ./stanExports_dist_fit.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:3:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun/Eigen.hpp:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/Sparse:26:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/SparseCore:61:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseCore/TriangularSolver.h:273:13: warning: variable 'count' set but not used [-Wunused-but-set-variable]
+  273 |       Index count = 0;
+      |             ^
+In file included from stanExports_dist_fit.cc:5:
+In file included from ./stanExports_dist_fit.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:3:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun/Eigen.hpp:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/Sparse:29:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/SparseLU:35:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseLU/SparseLU_heap_relax_snode.h:78:9: warning: variable 'nsuper_et_post' set but not used [-Wunused-but-set-variable]
+   78 |   Index nsuper_et_post = 0; // Number of relaxed snodes in postordered etree 
+      |         ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseLU/SparseLU_heap_relax_snode.h:79:9: warning: variable 'nsuper_et' set but not used [-Wunused-but-set-variable]
+   79 |   Index nsuper_et = 0; // Number of relaxed snodes in the original etree 
+      |         ^
+
+
+In file included from stanExports_dist_fit.cc:5:
+In file included from ./stanExports_dist_fit.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:21:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/io/r_ostream.hpp:47:31: warning: 'rstan::io::r_cout_streambuf::xsputn' hides overloaded virtual function [-Woverloaded-virtual]
+   47 |       virtual std::streamsize xsputn(const char_type* s, int n) {
+      |                               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/streambuf:343:22: note: hidden overloaded virtual function 'std::basic_streambuf<char>::xsputn' declared here: type mismatch at 2nd parameter ('streamsize' (aka 'long') vs 'int')
+  343 |   virtual streamsize xsputn(const char_type* __s, streamsize __n) {
+      |                      ^
+In file included from stanExports_dist_fit.cc:5:
+In file included from ./stanExports_dist_fit.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:21:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/io/r_ostream.hpp:70:31: warning: 'rstan::io::r_cerr_streambuf::xsputn' hides overloaded virtual function [-Woverloaded-virtual]
+   70 |       virtual std::streamsize xsputn(const char_type* s, int n) {
+      |                               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/streambuf:343:22: note: hidden overloaded virtual function 'std::basic_streambuf<char>::xsputn' declared here: type mismatch at 2nd parameter ('streamsize' (aka 'long') vs 'int')
+  343 |   virtual streamsize xsputn(const char_type* __s, streamsize __n) {
+      |                      ^
+In file included from stanExports_dist_fit.cc:5:
+In file included from ./stanExports_dist_fit.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:31:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigen.h:25:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigenForward.h:31:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/IterativeSolvers:46:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/src/IterativeSolvers/IDRS.h:72:10: warning: variable 'replacements' set but not used [-Wunused-but-set-variable]
+   72 |                         Index replacements = 0;
+      |                               ^
+In file included from stanExports_dist_fit.cc:5:
+In file included from ./stanExports_dist_fit.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:31:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigen.h:25:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigenForward.h:37:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/SparseExtra:45:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/src/SparseExtra/MarketIO.h:246:7: warning: variable 'count' set but not used [-Wunused-but-set-variable]
+  246 |   int count = 0;
+      |       ^
+In file included from stanExports_dist_fit.cc:5:
+In file included from ./stanExports_dist_fit.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:43:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/io/dump.hpp:7:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim.hpp:14:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun.hpp:35:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun/binomial_coefficient_log.hpp:13:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/partials_propagator.hpp:8:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/operands_and_partials.hpp:57:1: warning: 'ops_partials_edge' defined as a struct template here but previously declared as a class template; this is valid, but may result in linker errors under the Microsoft C++ ABI [-Wmismatched-tags]
+   57 | struct ops_partials_edge<ViewElt, Op, require_st_arithmetic<Op>> {
+      | ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/operands_and_partials.hpp:45:1: note: did you mean struct here?
+   45 | class ops_partials_edge;
+      | ^~~~~
+      | struct
+In file included from stanExports_estimate_dist.cc:5:
+In file included from ./stanExports_estimate_dist.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:3:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun/Eigen.hpp:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/Sparse:26:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/SparseCore:61:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseCore/TriangularSolver.h:273:13: warning: variable 'count' set but not used [-Wunused-but-set-variable]
+  273 |       Index count = 0;
+      |             ^
+In file included from stanExports_estimate_dist.cc:5:
+In file included from ./stanExports_estimate_dist.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:3:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun/Eigen.hpp:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/Sparse:29:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/SparseLU:35:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseLU/SparseLU_heap_relax_snode.h:78:9: warning: variable 'nsuper_et_post' set but not used [-Wunused-but-set-variable]
+   78 |   Index nsuper_et_post = 0; // Number of relaxed snodes in postordered etree 
+      |         ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseLU/SparseLU_heap_relax_snode.h:79:9: warning: variable 'nsuper_et' set but not used [-Wunused-but-set-variable]
+   79 |   Index nsuper_et = 0; // Number of relaxed snodes in the original etree 
+      |         ^
+clang++ -arch arm64 -std=gnu++17 -I"/Library/Frameworks/R.framework/Resources/include" -DNDEBUG -I"../inst/include" -I"/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src" -DBOOST_DISABLE_ASSERTS -DEIGEN_NO_DEBUG -DBOOST_MATH_OVERFLOW_ERROR_POLICY=errno_on_error -DUSE_STANC3 -D_HAS_AUTO_PTR_ETC=0 -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/Rcpp/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppParallel/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include' -I/opt/R/arm64/include    -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppParallel/include' -D_REENTRANT -DSTAN_THREADS   -fPIC  -falign-functions=64 -Wall -g -O2   -c stanExports_estimate_infections.cc -o stanExports_estimate_infections.o
+In file included from stanExports_estimate_dist.cc:5:
+In file included from ./stanExports_estimate_dist.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:21:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/io/r_ostream.hpp:47:31: warning: 'rstan::io::r_cout_streambuf::xsputn' hides overloaded virtual function [-Woverloaded-virtual]
+   47 |       virtual std::streamsize xsputn(const char_type* s, int n) {
+      |                               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/streambuf:343:22: note: hidden overloaded virtual function 'std::basic_streambuf<char>::xsputn' declared here: type mismatch at 2nd parameter ('streamsize' (aka 'long') vs 'int')
+  343 |   virtual streamsize xsputn(const char_type* __s, streamsize __n) {
+      |                      ^
+In file included from stanExports_estimate_dist.cc:5:
+In file included from ./stanExports_estimate_dist.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:21:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/io/r_ostream.hpp:70:31: warning: 'rstan::io::r_cerr_streambuf::xsputn' hides overloaded virtual function [-Woverloaded-virtual]
+   70 |       virtual std::streamsize xsputn(const char_type* s, int n) {
+      |                               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/streambuf:343:22: note: hidden overloaded virtual function 'std::basic_streambuf<char>::xsputn' declared here: type mismatch at 2nd parameter ('streamsize' (aka 'long') vs 'int')
+  343 |   virtual streamsize xsputn(const char_type* __s, streamsize __n) {
+      |                      ^
+In file included from stanExports_estimate_dist.cc:5:
+In file included from ./stanExports_estimate_dist.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:31:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigen.h:25:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigenForward.h:31:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/IterativeSolvers:46:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/src/IterativeSolvers/IDRS.h:72:10: warning: variable 'replacements' set but not used [-Wunused-but-set-variable]
+   72 |                         Index replacements = 0;
+      |                               ^
+In file included from stanExports_estimate_dist.cc:5:
+In file included from ./stanExports_estimate_dist.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:31:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigen.h:25:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigenForward.h:37:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/SparseExtra:45:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/src/SparseExtra/MarketIO.h:246:7: warning: variable 'count' set but not used [-Wunused-but-set-variable]
+  246 |   int count = 0;
+      |       ^
+
+
+In file included from stanExports_estimate_dist.cc:5:
+In file included from ./stanExports_estimate_dist.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:43:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/io/dump.hpp:7:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim.hpp:14:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun.hpp:35:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun/binomial_coefficient_log.hpp:13:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/partials_propagator.hpp:8:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/operands_and_partials.hpp:57:1: warning: 'ops_partials_edge' defined as a struct template here but previously declared as a class template; this is valid, but may result in linker errors under the Microsoft C++ ABI [-Wmismatched-tags]
+   57 | struct ops_partials_edge<ViewElt, Op, require_st_arithmetic<Op>> {
+      | ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/operands_and_partials.hpp:45:1: note: did you mean struct here?
+   45 | class ops_partials_edge;
+      | ^~~~~
+      | struct
+In file included from stanExports_estimate_infections.cc:5:
+In file included from ./stanExports_estimate_infections.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:3:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun/Eigen.hpp:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/Sparse:26:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/SparseCore:61:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseCore/TriangularSolver.h:273:13: warning: variable 'count' set but not used [-Wunused-but-set-variable]
+  273 |       Index count = 0;
+      |             ^
+In file included from stanExports_estimate_infections.cc:5:
+In file included from ./stanExports_estimate_infections.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:3:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun/Eigen.hpp:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/Sparse:29:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/SparseLU:35:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseLU/SparseLU_heap_relax_snode.h:78:9: warning: variable 'nsuper_et_post' set but not used [-Wunused-but-set-variable]
+   78 |   Index nsuper_et_post = 0; // Number of relaxed snodes in postordered etree 
+      |         ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseLU/SparseLU_heap_relax_snode.h:79:9: warning: variable 'nsuper_et' set but not used [-Wunused-but-set-variable]
+   79 |   Index nsuper_et = 0; // Number of relaxed snodes in the original etree 
+      |         ^
+clang++ -arch arm64 -std=gnu++17 -I"/Library/Frameworks/R.framework/Resources/include" -DNDEBUG -I"../inst/include" -I"/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src" -DBOOST_DISABLE_ASSERTS -DEIGEN_NO_DEBUG -DBOOST_MATH_OVERFLOW_ERROR_POLICY=errno_on_error -DUSE_STANC3 -D_HAS_AUTO_PTR_ETC=0 -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/Rcpp/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppParallel/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include' -I/opt/R/arm64/include    -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppParallel/include' -D_REENTRANT -DSTAN_THREADS   -fPIC  -falign-functions=64 -Wall -g -O2   -c stanExports_estimate_secondary.cc -o stanExports_estimate_secondary.o
+In file included from stanExports_estimate_infections.cc:5:
+In file included from ./stanExports_estimate_infections.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:21:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/io/r_ostream.hpp:47:31: warning: 'rstan::io::r_cout_streambuf::xsputn' hides overloaded virtual function [-Woverloaded-virtual]
+   47 |       virtual std::streamsize xsputn(const char_type* s, int n) {
+      |                               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/streambuf:343:22: note: hidden overloaded virtual function 'std::basic_streambuf<char>::xsputn' declared here: type mismatch at 2nd parameter ('streamsize' (aka 'long') vs 'int')
+  343 |   virtual streamsize xsputn(const char_type* __s, streamsize __n) {
+      |                      ^
+In file included from stanExports_estimate_infections.cc:5:
+In file included from ./stanExports_estimate_infections.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:21:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/io/r_ostream.hpp:70:31: warning: 'rstan::io::r_cerr_streambuf::xsputn' hides overloaded virtual function [-Woverloaded-virtual]
+   70 |       virtual std::streamsize xsputn(const char_type* s, int n) {
+      |                               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/streambuf:343:22: note: hidden overloaded virtual function 'std::basic_streambuf<char>::xsputn' declared here: type mismatch at 2nd parameter ('streamsize' (aka 'long') vs 'int')
+  343 |   virtual streamsize xsputn(const char_type* __s, streamsize __n) {
+      |                      ^
+In file included from stanExports_estimate_infections.cc:5:
+In file included from ./stanExports_estimate_infections.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:31:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigen.h:25:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigenForward.h:31:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/IterativeSolvers:46:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/src/IterativeSolvers/IDRS.h:72:10: warning: variable 'replacements' set but not used [-Wunused-but-set-variable]
+   72 |                         Index replacements = 0;
+      |                               ^
+
+
+In file included from stanExports_estimate_infections.cc:5:
+In file included from ./stanExports_estimate_infections.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:31:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigen.h:25:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigenForward.h:37:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/SparseExtra:45:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/src/SparseExtra/MarketIO.h:246:7: warning: variable 'count' set but not used [-Wunused-but-set-variable]
+  246 |   int count = 0;
+      |       ^
+In file included from stanExports_estimate_infections.cc:5:
+In file included from ./stanExports_estimate_infections.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:43:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/io/dump.hpp:7:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim.hpp:14:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun.hpp:35:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun/binomial_coefficient_log.hpp:13:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/partials_propagator.hpp:8:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/operands_and_partials.hpp:57:1: warning: 'ops_partials_edge' defined as a struct template here but previously declared as a class template; this is valid, but may result in linker errors under the Microsoft C++ ABI [-Wmismatched-tags]
+   57 | struct ops_partials_edge<ViewElt, Op, require_st_arithmetic<Op>> {
+      | ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/operands_and_partials.hpp:45:1: note: did you mean struct here?
+   45 | class ops_partials_edge;
+      | ^~~~~
+      | struct
+In file included from stanExports_estimate_secondary.cc:5:
+In file included from ./stanExports_estimate_secondary.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:3:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun/Eigen.hpp:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/Sparse:26:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/SparseCore:61:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseCore/TriangularSolver.h:273:13: warning: variable 'count' set but not used [-Wunused-but-set-variable]
+  273 |       Index count = 0;
+      |             ^
+In file included from stanExports_estimate_secondary.cc:5:
+In file included from ./stanExports_estimate_secondary.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:3:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun/Eigen.hpp:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/Sparse:29:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/SparseLU:35:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseLU/SparseLU_heap_relax_snode.h:78:9: warning: variable 'nsuper_et_post' set but not used [-Wunused-but-set-variable]
+   78 |   Index nsuper_et_post = 0; // Number of relaxed snodes in postordered etree 
+      |         ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseLU/SparseLU_heap_relax_snode.h:79:9: warning: variable 'nsuper_et' set but not used [-Wunused-but-set-variable]
+   79 |   Index nsuper_et = 0; // Number of relaxed snodes in the original etree 
+      |         ^
+clang++ -arch arm64 -std=gnu++17 -I"/Library/Frameworks/R.framework/Resources/include" -DNDEBUG -I"../inst/include" -I"/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src" -DBOOST_DISABLE_ASSERTS -DEIGEN_NO_DEBUG -DBOOST_MATH_OVERFLOW_ERROR_POLICY=errno_on_error -DUSE_STANC3 -D_HAS_AUTO_PTR_ETC=0 -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/Rcpp/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppParallel/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include' -I/opt/R/arm64/include    -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppParallel/include' -D_REENTRANT -DSTAN_THREADS   -fPIC  -falign-functions=64 -Wall -g -O2   -c stanExports_estimate_truncation.cc -o stanExports_estimate_truncation.o
+In file included from stanExports_estimate_secondary.cc:5:
+In file included from ./stanExports_estimate_secondary.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:21:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/io/r_ostream.hpp:47:31: warning: 'rstan::io::r_cout_streambuf::xsputn' hides overloaded virtual function [-Woverloaded-virtual]
+   47 |       virtual std::streamsize xsputn(const char_type* s, int n) {
+      |                               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/streambuf:343:22: note: hidden overloaded virtual function 'std::basic_streambuf<char>::xsputn' declared here: type mismatch at 2nd parameter ('streamsize' (aka 'long') vs 'int')
+  343 |   virtual streamsize xsputn(const char_type* __s, streamsize __n) {
+      |                      ^
+In file included from stanExports_estimate_secondary.cc:5:
+In file included from ./stanExports_estimate_secondary.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:21:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/io/r_ostream.hpp:70:31: warning: 'rstan::io::r_cerr_streambuf::xsputn' hides overloaded virtual function [-Woverloaded-virtual]
+   70 |       virtual std::streamsize xsputn(const char_type* s, int n) {
+      |                               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/streambuf:343:22: note: hidden overloaded virtual function 'std::basic_streambuf<char>::xsputn' declared here: type mismatch at 2nd parameter ('streamsize' (aka 'long') vs 'int')
+  343 |   virtual streamsize xsputn(const char_type* __s, streamsize __n) {
+      |                      ^
+In file included from stanExports_estimate_secondary.cc:5:
+In file included from ./stanExports_estimate_secondary.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:31:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigen.h:25:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigenForward.h:31:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/IterativeSolvers:46:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/src/IterativeSolvers/IDRS.h:72:10: warning: variable 'replacements' set but not used [-Wunused-but-set-variable]
+   72 |                         Index replacements = 0;
+      |                               ^
+In file included from stanExports_estimate_secondary.cc:5:
+In file included from ./stanExports_estimate_secondary.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:31:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigen.h:25:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigenForward.h:37:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/SparseExtra:45:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/src/SparseExtra/MarketIO.h:246:7: warning: variable 'count' set but not used [-Wunused-but-set-variable]
+  246 |   int count = 0;
+      |       ^
+
+
+In file included from stanExports_dist_fit.cc:5:
+In file included from ./stanExports_dist_fit.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:1252:9: warning: variable 'ret' set but not used [-Wunused-but-set-variable]
+ 1252 |     int ret = stan::services::error_codes::CONFIG;
+      |         ^
+In file included from stanExports_estimate_secondary.cc:5:
+In file included from ./stanExports_estimate_secondary.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:43:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/io/dump.hpp:7:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim.hpp:14:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun.hpp:35:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun/binomial_coefficient_log.hpp:13:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/partials_propagator.hpp:8:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/operands_and_partials.hpp:57:1: warning: 'ops_partials_edge' defined as a struct template here but previously declared as a class template; this is valid, but may result in linker errors under the Microsoft C++ ABI [-Wmismatched-tags]
+   57 | struct ops_partials_edge<ViewElt, Op, require_st_arithmetic<Op>> {
+      | ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/operands_and_partials.hpp:45:1: note: did you mean struct here?
+   45 | class ops_partials_edge;
+      | ^~~~~
+      | struct
+In file included from stanExports_dist_fit.cc:5:
+./stanExports_dist_fit.h:621:11: warning: variable 'pos__' set but not used [-Wunused-but-set-variable]
+  621 |       int pos__ = std::numeric_limits<int>::min();
+      |           ^
+./stanExports_dist_fit.h:688:11: warning: variable 'pos__' set but not used [-Wunused-but-set-variable]
+  688 |       int pos__ = std::numeric_limits<int>::min();
+      |           ^
+In file included from stanExports_estimate_dist.cc:5:
+In file included from ./stanExports_estimate_dist.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:1252:9: warning: variable 'ret' set but not used [-Wunused-but-set-variable]
+ 1252 |     int ret = stan::services::error_codes::CONFIG;
+      |         ^
+In file included from stanExports_estimate_truncation.cc:5:
+In file included from ./stanExports_estimate_truncation.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:3:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun/Eigen.hpp:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/Sparse:26:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/SparseCore:61:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseCore/TriangularSolver.h:273:13: warning: variable 'count' set but not used [-Wunused-but-set-variable]
+  273 |       Index count = 0;
+      |             ^
+In file included from stanExports_estimate_truncation.cc:5:
+In file included from ./stanExports_estimate_truncation.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:3:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun/Eigen.hpp:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/Sparse:29:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/SparseLU:35:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseLU/SparseLU_heap_relax_snode.h:78:9: warning: variable 'nsuper_et_post' set but not used [-Wunused-but-set-variable]
+   78 |   Index nsuper_et_post = 0; // Number of relaxed snodes in postordered etree 
+      |         ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseLU/SparseLU_heap_relax_snode.h:79:9: warning: variable 'nsuper_et' set but not used [-Wunused-but-set-variable]
+   79 |   Index nsuper_et = 0; // Number of relaxed snodes in the original etree 
+      |         ^
+In file included from stanExports_estimate_dist.cc:5:
+./stanExports_estimate_dist.h:4521:11: warning: variable 'pos__' set but not used [-Wunused-but-set-variable]
+ 4521 |       int pos__ = std::numeric_limits<int>::min();
+      |           ^
+In file included from stanExports_estimate_truncation.cc:5:
+In file included from ./stanExports_estimate_truncation.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:21:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/io/r_ostream.hpp:47:31: warning: 'rstan::io::r_cout_streambuf::xsputn' hides overloaded virtual function [-Woverloaded-virtual]
+   47 |       virtual std::streamsize xsputn(const char_type* s, int n) {
+      |                               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/streambuf:343:22: note: hidden overloaded virtual function 'std::basic_streambuf<char>::xsputn' declared here: type mismatch at 2nd parameter ('streamsize' (aka 'long') vs 'int')
+  343 |   virtual streamsize xsputn(const char_type* __s, streamsize __n) {
+      |                      ^
+In file included from stanExports_estimate_truncation.cc:5:
+In file included from ./stanExports_estimate_truncation.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:21:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/io/r_ostream.hpp:70:31: warning: 'rstan::io::r_cerr_streambuf::xsputn' hides overloaded virtual function [-Woverloaded-virtual]
+   70 |       virtual std::streamsize xsputn(const char_type* s, int n) {
+      |                               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/streambuf:343:22: note: hidden overloaded virtual function 'std::basic_streambuf<char>::xsputn' declared here: type mismatch at 2nd parameter ('streamsize' (aka 'long') vs 'int')
+  343 |   virtual streamsize xsputn(const char_type* __s, streamsize __n) {
+      |                      ^
+In file included from stanExports_estimate_truncation.cc:5:
+In file included from ./stanExports_estimate_truncation.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:31:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigen.h:25:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigenForward.h:31:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/IterativeSolvers:46:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/src/IterativeSolvers/IDRS.h:72:10: warning: variable 'replacements' set but not used [-Wunused-but-set-variable]
+   72 |                         Index replacements = 0;
+      |                               ^
+In file included from stanExports_estimate_truncation.cc:5:
+In file included from ./stanExports_estimate_truncation.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:31:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigen.h:25:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigenForward.h:37:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/SparseExtra:45:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/src/SparseExtra/MarketIO.h:246:7: warning: variable 'count' set but not used [-Wunused-but-set-variable]
+  246 |   int count = 0;
+      |       ^
+clang++ -arch arm64 -std=gnu++17 -I"/Library/Frameworks/R.framework/Resources/include" -DNDEBUG -I"../inst/include" -I"/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src" -DBOOST_DISABLE_ASSERTS -DEIGEN_NO_DEBUG -DBOOST_MATH_OVERFLOW_ERROR_POLICY=errno_on_error -DUSE_STANC3 -D_HAS_AUTO_PTR_ETC=0 -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/Rcpp/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppParallel/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include' -I/opt/R/arm64/include    -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppParallel/include' -D_REENTRANT -DSTAN_THREADS   -fPIC  -falign-functions=64 -Wall -g -O2   -c stanExports_simulate_infections.cc -o stanExports_simulate_infections.o
+In file included from stanExports_estimate_truncation.cc:5:
+In file included from ./stanExports_estimate_truncation.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:43:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/io/dump.hpp:7:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim.hpp:14:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun.hpp:35:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun/binomial_coefficient_log.hpp:13:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/partials_propagator.hpp:8:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/operands_and_partials.hpp:57:1: warning: 'ops_partials_edge' defined as a struct template here but previously declared as a class template; this is valid, but may result in linker errors under the Microsoft C++ ABI [-Wmismatched-tags]
+   57 | struct ops_partials_edge<ViewElt, Op, require_st_arithmetic<Op>> {
+      | ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/operands_and_partials.hpp:45:1: note: did you mean struct here?
+   45 | class ops_partials_edge;
+      | ^~~~~
+      | struct
+
+
+In file included from stanExports_estimate_infections.cc:5:
+In file included from ./stanExports_estimate_infections.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:1252:9: warning: variable 'ret' set but not used [-Wunused-but-set-variable]
+ 1252 |     int ret = stan::services::error_codes::CONFIG;
+      |         ^
+In file included from stanExports_estimate_infections.cc:5:
+./stanExports_estimate_infections.h:7628:9: warning: variable 'start' set but not used [-Wunused-but-set-variable]
+ 7628 |     int start = std::numeric_limits<int>::min();
+      |         ^
+./stanExports_estimate_infections.h:10781:11: warning: variable 'pos__' set but not used [-Wunused-but-set-variable]
+ 10781 |       int pos__ = std::numeric_limits<int>::min();
+       |           ^
+In file included from stanExports_simulate_infections.cc:5:
+In file included from ./stanExports_simulate_infections.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:3:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun/Eigen.hpp:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/Sparse:26:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/SparseCore:61:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseCore/TriangularSolver.h:273:13: warning: variable 'count' set but not used [-Wunused-but-set-variable]
+  273 |       Index count = 0;
+      |             ^
+In file included from stanExports_simulate_infections.cc:5:
+In file included from ./stanExports_simulate_infections.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:3:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun/Eigen.hpp:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/Sparse:29:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/SparseLU:35:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseLU/SparseLU_heap_relax_snode.h:78:9: warning: variable 'nsuper_et_post' set but not used [-Wunused-but-set-variable]
+   78 |   Index nsuper_et_post = 0; // Number of relaxed snodes in postordered etree 
+      |         ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseLU/SparseLU_heap_relax_snode.h:79:9: warning: variable 'nsuper_et' set but not used [-Wunused-but-set-variable]
+   79 |   Index nsuper_et = 0; // Number of relaxed snodes in the original etree 
+      |         ^
+In file included from stanExports_simulate_infections.cc:5:
+In file included from ./stanExports_simulate_infections.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:21:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/io/r_ostream.hpp:47:31: warning: 'rstan::io::r_cout_streambuf::xsputn' hides overloaded virtual function [-Woverloaded-virtual]
+   47 |       virtual std::streamsize xsputn(const char_type* s, int n) {
+      |                               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/streambuf:343:22: note: hidden overloaded virtual function 'std::basic_streambuf<char>::xsputn' declared here: type mismatch at 2nd parameter ('streamsize' (aka 'long') vs 'int')
+  343 |   virtual streamsize xsputn(const char_type* __s, streamsize __n) {
+      |                      ^
+In file included from stanExports_simulate_infections.cc:5:
+In file included from ./stanExports_simulate_infections.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:21:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/io/r_ostream.hpp:70:31: warning: 'rstan::io::r_cerr_streambuf::xsputn' hides overloaded virtual function [-Woverloaded-virtual]
+   70 |       virtual std::streamsize xsputn(const char_type* s, int n) {
+      |                               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/streambuf:343:22: note: hidden overloaded virtual function 'std::basic_streambuf<char>::xsputn' declared here: type mismatch at 2nd parameter ('streamsize' (aka 'long') vs 'int')
+  343 |   virtual streamsize xsputn(const char_type* __s, streamsize __n) {
+      |                      ^
+In file included from stanExports_simulate_infections.cc:5:
+In file included from ./stanExports_simulate_infections.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:31:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigen.h:25:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigenForward.h:31:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/IterativeSolvers:46:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/src/IterativeSolvers/IDRS.h:72:10: warning: variable 'replacements' set but not used [-Wunused-but-set-variable]
+   72 |                         Index replacements = 0;
+      |                               ^
+In file included from stanExports_simulate_infections.cc:5:
+In file included from ./stanExports_simulate_infections.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:31:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigen.h:25:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigenForward.h:37:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/SparseExtra:45:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/src/SparseExtra/MarketIO.h:246:7: warning: variable 'count' set but not used [-Wunused-but-set-variable]
+  246 |   int count = 0;
+      |       ^
+In file included from stanExports_estimate_secondary.cc:5:
+In file included from ./stanExports_estimate_secondary.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:1252:9: warning: variable 'ret' set but not used [-Wunused-but-set-variable]
+ 1252 |     int ret = stan::services::error_codes::CONFIG;
+      |         ^
+In file included from stanExports_estimate_secondary.cc:5:
+./stanExports_estimate_secondary.h:6990:11: warning: variable 'pos__' set but not used [-Wunused-but-set-variable]
+ 6990 |       int pos__ = std::numeric_limits<int>::min();
+      |           ^
+In file included from stanExports_simulate_infections.cc:5:
+In file included from ./stanExports_simulate_infections.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:43:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/io/dump.hpp:7:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim.hpp:14:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun.hpp:35:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun/binomial_coefficient_log.hpp:13:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/partials_propagator.hpp:8:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/operands_and_partials.hpp:57:1: warning: 'ops_partials_edge' defined as a struct template here but previously declared as a class template; this is valid, but may result in linker errors under the Microsoft C++ ABI [-Wmismatched-tags]
+   57 | struct ops_partials_edge<ViewElt, Op, require_st_arithmetic<Op>> {
+      | ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/operands_and_partials.hpp:45:1: note: did you mean struct here?
+   45 | class ops_partials_edge;
+      | ^~~~~
+      | struct
+clang++ -arch arm64 -std=gnu++17 -I"/Library/Frameworks/R.framework/Resources/include" -DNDEBUG -I"../inst/include" -I"/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src" -DBOOST_DISABLE_ASSERTS -DEIGEN_NO_DEBUG -DBOOST_MATH_OVERFLOW_ERROR_POLICY=errno_on_error -DUSE_STANC3 -D_HAS_AUTO_PTR_ETC=0 -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/Rcpp/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppParallel/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include' -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include' -I/opt/R/arm64/include    -I'/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppParallel/include' -D_REENTRANT -DSTAN_THREADS   -fPIC  -falign-functions=64 -Wall -g -O2   -c stanExports_simulate_secondary.cc -o stanExports_simulate_secondary.o
+./stanExports_estimate_dist.h:2812:15: warning: unused variable 'y' [-Wunused-variable]
+ 2812 |   const auto& y = stan::math::to_ref(y_arg__);
+      |               ^
+./stanExports_estimate_dist.h:1102:12: note: in instantiation of function template specialization 'model_estimate_dist_namespace::primarycensored_ode<double, Eigen::Matrix<double, -1, 1>, double, double, nullptr>' requested here
+ 1102 |     return primarycensored_ode(t, y, theta, x_r, x_i, pstream__);
+      |            ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/coupled_ode_system.hpp:71:43: note: in instantiation of function template specialization 'model_estimate_dist_namespace::primarycensored_ode_variadic2_functor__::operator()<double, Eigen::Matrix<double, -1, 1>, double, double, nullptr>' requested here
+   71 |         [&](const Args&... args) { return f_(t, y, msgs_, args...); },
+      |                                           ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/stepper/dense_output_runge_kutta.hpp:329:13: note: in instantiation of member function 'stan::math::coupled_ode_system_impl<true, model_estimate_dist_namespace::primarycensored_ode_variadic2_functor__, double, const std::vector<double> &, const std::vector<double> &, const std::vector<int> &>::operator()' requested here
+  329 |             sys( get_current_state() , get_current_deriv() , m_t );
+      |             ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/check_adapter.hpp:153:26: note: in instantiation of function template specialization 'boost::numeric::odeint::dense_output_runge_kutta<boost::numeric::odeint::controlled_runge_kutta<boost::numeric::odeint::runge_kutta_dopri5<std::vector<double>>>>::do_step<std::reference_wrapper<stan::math::coupled_ode_system<model_estimate_dist_namespace::primarycensored_ode_variadic2_functor__, double, const std::vector<double> &, const std::vector<double> &, const std::vector<int> &>>>' requested here
+  153 |         return m_stepper.do_step(system);
+      |                          ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/detail/integrate_times.hpp:159:16: note: in instantiation of function template specialization 'boost::numeric::odeint::checked_stepper<boost::numeric::odeint::dense_output_runge_kutta<boost::numeric::odeint::controlled_runge_kutta<boost::numeric::odeint::runge_kutta_dopri5<std::vector<double>>>>, boost::numeric::odeint::max_step_checker>::do_step<std::reference_wrapper<stan::math::coupled_ode_system<model_estimate_dist_namespace::primarycensored_ode_variadic2_functor__, double, const std::vector<double> &, const std::vector<double> &, const std::vector<int> &>>>' requested here
+  159 |             st.do_step( system );
+      |                ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/integrate_times.hpp:51:20: note: (skipping 8 contexts in backtrace; use -ftemplate-backtrace-limit=0 to see all)
+   51 |     return detail::integrate_times(
+      |                    ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/services/util/initialize.hpp:129:33: note: in instantiation of function template specialization 'model_estimate_dist_namespace::model_estimate_dist::log_prob<false, true, double>' requested here
+  129 |       log_prob = model.template log_prob<false, Jacobian>(unconstrained,
+      |                                 ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/services/diagnose/diagnose.hpp:49:43: note: in instantiation of function template specialization 'stan::services::util::initialize<true, model_estimate_dist_namespace::model_estimate_dist, stan::io::var_context, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+   49 |   std::vector<double> cont_vector = util::initialize(
+      |                                           ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:481:45: note: in instantiation of function template specialization 'stan::services::diagnose::diagnose<model_estimate_dist_namespace::model_estimate_dist>' requested here
+  481 |     return_code = stan::services::diagnose::diagnose(model,
+      |                                             ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:1215:11: note: in instantiation of function template specialization 'rstan::(anonymous namespace)::command<model_estimate_dist_namespace::model_estimate_dist, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+ 1215 |     ret = command(args, model_, holder, names_oi_tidx_,
+      |           ^
+stanExports_estimate_dist.cc:15:79: note: in instantiation of member function 'rstan::stan_fit<model_estimate_dist_namespace::model_estimate_dist, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>::call_sampler' requested here
+   15 |     .method("call_sampler", &rstan::stan_fit<stan_model, boost::ecuyer1988> ::call_sampler)
+      |                                                                               ^
+In file included from stanExports_estimate_truncation.cc:5:
+In file included from ./stanExports_estimate_truncation.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:1252:9: warning: variable 'ret' set but not used [-Wunused-but-set-variable]
+ 1252 |     int ret = stan::services::error_codes::CONFIG;
+      |         ^
+In file included from stanExports_estimate_truncation.cc:5:
+./stanExports_estimate_truncation.h:6737:11: warning: variable 'pos__' set but not used [-Wunused-but-set-variable]
+ 6737 |       int pos__ = std::numeric_limits<int>::min();
+      |           ^
+In file included from stanExports_simulate_secondary.cc:5:
+In file included from ./stanExports_simulate_secondary.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:3:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun/Eigen.hpp:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/Sparse:26:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/SparseCore:61:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseCore/TriangularSolver.h:273:13: warning: variable 'count' set but not used [-Wunused-but-set-variable]
+  273 |       Index count = 0;
+      |             ^
+In file included from stanExports_simulate_secondary.cc:5:
+In file included from ./stanExports_simulate_secondary.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:3:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun/Eigen.hpp:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/Sparse:29:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/SparseLU:35:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseLU/SparseLU_heap_relax_snode.h:78:9: warning: variable 'nsuper_et_post' set but not used [-Wunused-but-set-variable]
+   78 |   Index nsuper_et_post = 0; // Number of relaxed snodes in postordered etree 
+      |         ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/Eigen/src/SparseLU/SparseLU_heap_relax_snode.h:79:9: warning: variable 'nsuper_et' set but not used [-Wunused-but-set-variable]
+   79 |   Index nsuper_et = 0; // Number of relaxed snodes in the original etree 
+      |         ^
+In file included from stanExports_estimate_dist.cc:5:
+./stanExports_estimate_dist.h:2812:15: warning: unused variable 'y' [-Wunused-variable]
+ 2812 |   const auto& y = stan::math::to_ref(y_arg__);
+      |               ^
+./stanExports_estimate_dist.h:1102:12: note: in instantiation of function template specialization 'model_estimate_dist_namespace::primarycensored_ode<double, Eigen::Matrix<stan::math::var_value<double>, -1, 1>, stan::math::var_value<double>, double, nullptr>' requested here
+ 1102 |     return primarycensored_ode(t, y, theta, x_r, x_i, pstream__);
+      |            ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/rev/functor/coupled_ode_system.hpp:130:38: note: in instantiation of function template specialization 'model_estimate_dist_namespace::primarycensored_ode_variadic2_functor__::operator()<double, Eigen::Matrix<stan::math::var_value<double>, -1, 1>, stan::math::var_value<double>, double, nullptr>' requested here
+  130 |         [&](auto&&... args) { return f_(t, y_vars, msgs_, args...); },
+      |                                      ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/stepper/dense_output_runge_kutta.hpp:329:13: note: in instantiation of member function 'stan::math::coupled_ode_system_impl<false, model_estimate_dist_namespace::primarycensored_ode_variadic2_functor__, stan::math::var_value<double>, const std::vector<stan::math::var_value<double>> &, const std::vector<double> &, const std::vector<int> &>::operator()' requested here
+  329 |             sys( get_current_state() , get_current_deriv() , m_t );
+      |             ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/check_adapter.hpp:153:26: note: in instantiation of function template specialization 'boost::numeric::odeint::dense_output_runge_kutta<boost::numeric::odeint::controlled_runge_kutta<boost::numeric::odeint::runge_kutta_dopri5<std::vector<double>>>>::do_step<std::reference_wrapper<stan::math::coupled_ode_system<model_estimate_dist_namespace::primarycensored_ode_variadic2_functor__, stan::math::var_value<double>, const std::vector<stan::math::var_value<double>> &, const std::vector<double> &, const std::vector<int> &>>>' requested here
+  153 |         return m_stepper.do_step(system);
+      |                          ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/detail/integrate_times.hpp:159:16: note: in instantiation of function template specialization 'boost::numeric::odeint::checked_stepper<boost::numeric::odeint::dense_output_runge_kutta<boost::numeric::odeint::controlled_runge_kutta<boost::numeric::odeint::runge_kutta_dopri5<std::vector<double>>>>, boost::numeric::odeint::max_step_checker>::do_step<std::reference_wrapper<stan::math::coupled_ode_system<model_estimate_dist_namespace::primarycensored_ode_variadic2_functor__, stan::math::var_value<double>, const std::vector<stan::math::var_value<double>> &, const std::vector<double> &, const std::vector<int> &>>>' requested here
+  159 |             st.do_step( system );
+      |                ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/integrate_times.hpp:51:20: note: (skipping 9 contexts in backtrace; use -ftemplate-backtrace-limit=0 to see all)
+   51 |     return detail::integrate_times(
+      |                    ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/services/util/initialize.hpp:167:31: note: in instantiation of function template specialization 'stan::model::log_prob_grad<true, true, model_estimate_dist_namespace::model_estimate_dist>' requested here
+  167 |       log_prob = stan::model::log_prob_grad<true, Jacobian>(
+      |                               ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/services/diagnose/diagnose.hpp:49:43: note: in instantiation of function template specialization 'stan::services::util::initialize<true, model_estimate_dist_namespace::model_estimate_dist, stan::io::var_context, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+   49 |   std::vector<double> cont_vector = util::initialize(
+      |                                           ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:481:45: note: in instantiation of function template specialization 'stan::services::diagnose::diagnose<model_estimate_dist_namespace::model_estimate_dist>' requested here
+  481 |     return_code = stan::services::diagnose::diagnose(model,
+      |                                             ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:1215:11: note: in instantiation of function template specialization 'rstan::(anonymous namespace)::command<model_estimate_dist_namespace::model_estimate_dist, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+ 1215 |     ret = command(args, model_, holder, names_oi_tidx_,
+      |           ^
+stanExports_estimate_dist.cc:15:79: note: in instantiation of member function 'rstan::stan_fit<model_estimate_dist_namespace::model_estimate_dist, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>::call_sampler' requested here
+   15 |     .method("call_sampler", &rstan::stan_fit<stan_model, boost::ecuyer1988> ::call_sampler)
+      |                                                                               ^
+In file included from stanExports_simulate_secondary.cc:5:
+In file included from ./stanExports_simulate_secondary.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:21:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/io/r_ostream.hpp:47:31: warning: 'rstan::io::r_cout_streambuf::xsputn' hides overloaded virtual function [-Woverloaded-virtual]
+   47 |       virtual std::streamsize xsputn(const char_type* s, int n) {
+      |                               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/streambuf:343:22: note: hidden overloaded virtual function 'std::basic_streambuf<char>::xsputn' declared here: type mismatch at 2nd parameter ('streamsize' (aka 'long') vs 'int')
+  343 |   virtual streamsize xsputn(const char_type* __s, streamsize __n) {
+      |                      ^
+In file included from stanExports_simulate_secondary.cc:5:
+In file included from ./stanExports_simulate_secondary.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:21:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/io/r_ostream.hpp:70:31: warning: 'rstan::io::r_cerr_streambuf::xsputn' hides overloaded virtual function [-Woverloaded-virtual]
+   70 |       virtual std::streamsize xsputn(const char_type* s, int n) {
+      |                               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/streambuf:343:22: note: hidden overloaded virtual function 'std::basic_streambuf<char>::xsputn' declared here: type mismatch at 2nd parameter ('streamsize' (aka 'long') vs 'int')
+  343 |   virtual streamsize xsputn(const char_type* __s, streamsize __n) {
+      |                      ^
+In file included from stanExports_simulate_secondary.cc:5:
+In file included from ./stanExports_simulate_secondary.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:31:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigen.h:25:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigenForward.h:31:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/IterativeSolvers:46:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/src/IterativeSolvers/IDRS.h:72:10: warning: variable 'replacements' set but not used [-Wunused-but-set-variable]
+   72 |                         Index replacements = 0;
+      |                               ^
+In file included from stanExports_simulate_secondary.cc:5:
+In file included from ./stanExports_simulate_secondary.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:31:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigen.h:25:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/RcppEigenForward.h:37:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/SparseExtra:45:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppEigen/include/unsupported/Eigen/src/SparseExtra/MarketIO.h:246:7: warning: variable 'count' set but not used [-Wunused-but-set-variable]
+  246 |   int count = 0;
+      |       ^
+In file included from stanExports_simulate_secondary.cc:5:
+In file included from ./stanExports_simulate_secondary.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:43:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/io/dump.hpp:7:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim.hpp:14:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun.hpp:35:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/fun/binomial_coefficient_log.hpp:13:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/partials_propagator.hpp:8:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/operands_and_partials.hpp:57:1: warning: 'ops_partials_edge' defined as a struct template here but previously declared as a class template; this is valid, but may result in linker errors under the Microsoft C++ ABI [-Wmismatched-tags]
+   57 | struct ops_partials_edge<ViewElt, Op, require_st_arithmetic<Op>> {
+      | ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/operands_and_partials.hpp:45:1: note: did you mean struct here?
+   45 | class ops_partials_edge;
+      | ^~~~~
+      | struct
+In file included from stanExports_simulate_infections.cc:5:
+In file included from ./stanExports_simulate_infections.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:1252:9: warning: variable 'ret' set but not used [-Wunused-but-set-variable]
+ 1252 |     int ret = stan::services::error_codes::CONFIG;
+      |         ^
+./stanExports_estimate_infections.h:4145:15: warning: unused variable 'y' [-Wunused-variable]
+ 4145 |   const auto& y = stan::math::to_ref(y_arg__);
+      |               ^
+./stanExports_estimate_infections.h:2435:12: note: in instantiation of function template specialization 'model_estimate_infections_namespace::primarycensored_ode<double, Eigen::Matrix<double, -1, 1>, double, double, nullptr>' requested here
+ 2435 |     return primarycensored_ode(t, y, theta, x_r, x_i, pstream__);
+      |            ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/coupled_ode_system.hpp:71:43: note: in instantiation of function template specialization 'model_estimate_infections_namespace::primarycensored_ode_variadic2_functor__::operator()<double, Eigen::Matrix<double, -1, 1>, double, double, nullptr>' requested here
+   71 |         [&](const Args&... args) { return f_(t, y, msgs_, args...); },
+      |                                           ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/stepper/dense_output_runge_kutta.hpp:329:13: note: in instantiation of member function 'stan::math::coupled_ode_system_impl<true, model_estimate_infections_namespace::primarycensored_ode_variadic2_functor__, double, const std::vector<double> &, const std::vector<double> &, const std::vector<int> &>::operator()' requested here
+  329 |             sys( get_current_state() , get_current_deriv() , m_t );
+      |             ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/check_adapter.hpp:153:26: note: in instantiation of function template specialization 'boost::numeric::odeint::dense_output_runge_kutta<boost::numeric::odeint::controlled_runge_kutta<boost::numeric::odeint::runge_kutta_dopri5<std::vector<double>>>>::do_step<std::reference_wrapper<stan::math::coupled_ode_system<model_estimate_infections_namespace::primarycensored_ode_variadic2_functor__, double, const std::vector<double> &, const std::vector<double> &, const std::vector<int> &>>>' requested here
+  153 |         return m_stepper.do_step(system);
+      |                          ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/detail/integrate_times.hpp:159:16: note: in instantiation of function template specialization 'boost::numeric::odeint::checked_stepper<boost::numeric::odeint::dense_output_runge_kutta<boost::numeric::odeint::controlled_runge_kutta<boost::numeric::odeint::runge_kutta_dopri5<std::vector<double>>>>, boost::numeric::odeint::max_step_checker>::do_step<std::reference_wrapper<stan::math::coupled_ode_system<model_estimate_infections_namespace::primarycensored_ode_variadic2_functor__, double, const std::vector<double> &, const std::vector<double> &, const std::vector<int> &>>>' requested here
+  159 |             st.do_step( system );
+      |                ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/integrate_times.hpp:51:20: note: (skipping 12 contexts in backtrace; use -ftemplate-backtrace-limit=0 to see all)
+   51 |     return detail::integrate_times(
+      |                    ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/services/util/initialize.hpp:94:36: note: in instantiation of function template specialization 'stan::io::random_var_context::random_var_context<model_estimate_infections_namespace::model_estimate_infections, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+   94 |       stan::io::random_var_context random_context(model, rng, init_radius,
+      |                                    ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/services/diagnose/diagnose.hpp:49:43: note: in instantiation of function template specialization 'stan::services::util::initialize<true, model_estimate_infections_namespace::model_estimate_infections, stan::io::var_context, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+   49 |   std::vector<double> cont_vector = util::initialize(
+      |                                           ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:481:45: note: in instantiation of function template specialization 'stan::services::diagnose::diagnose<model_estimate_infections_namespace::model_estimate_infections>' requested here
+  481 |     return_code = stan::services::diagnose::diagnose(model,
+      |                                             ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:1215:11: note: in instantiation of function template specialization 'rstan::(anonymous namespace)::command<model_estimate_infections_namespace::model_estimate_infections, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+ 1215 |     ret = command(args, model_, holder, names_oi_tidx_,
+      |           ^
+stanExports_estimate_infections.cc:15:79: note: in instantiation of member function 'rstan::stan_fit<model_estimate_infections_namespace::model_estimate_infections, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>::call_sampler' requested here
+   15 |     .method("call_sampler", &rstan::stan_fit<stan_model, boost::ecuyer1988> ::call_sampler)
+      |                                                                               ^
+In file included from stanExports_simulate_infections.cc:5:
+./stanExports_simulate_infections.h:6661:9: warning: variable 'start' set but not used [-Wunused-but-set-variable]
+ 6661 |     int start = std::numeric_limits<int>::min();
+      |         ^
+./stanExports_simulate_infections.h:8098:20: warning: unused variable 'jacobian__' [-Wunused-variable]
+ 8098 |     constexpr bool jacobian__ = false;
+      |                    ^~~~~~~~~~
+./stanExports_simulate_infections.h:8351:11: warning: variable 'pos__' set but not used [-Wunused-but-set-variable]
+ 8351 |       int pos__ = std::numeric_limits<int>::min();
+      |           ^
+./stanExports_simulate_infections.h:8368:11: warning: variable 'pos__' set but not used [-Wunused-but-set-variable]
+ 8368 |       int pos__ = std::numeric_limits<int>::min();
+      |           ^
+./stanExports_estimate_secondary.h:3332:15: warning: unused variable 'y' [-Wunused-variable]
+ 3332 |   const auto& y = stan::math::to_ref(y_arg__);
+      |               ^
+./stanExports_estimate_secondary.h:1622:12: note: in instantiation of function template specialization 'model_estimate_secondary_namespace::primarycensored_ode<double, Eigen::Matrix<double, -1, 1>, double, double, nullptr>' requested here
+ 1622 |     return primarycensored_ode(t, y, theta, x_r, x_i, pstream__);
+      |            ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/coupled_ode_system.hpp:71:43: note: in instantiation of function template specialization 'model_estimate_secondary_namespace::primarycensored_ode_variadic2_functor__::operator()<double, Eigen::Matrix<double, -1, 1>, double, double, nullptr>' requested here
+   71 |         [&](const Args&... args) { return f_(t, y, msgs_, args...); },
+      |                                           ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/stepper/dense_output_runge_kutta.hpp:329:13: note: in instantiation of member function 'stan::math::coupled_ode_system_impl<true, model_estimate_secondary_namespace::primarycensored_ode_variadic2_functor__, double, const std::vector<double> &, const std::vector<double> &, const std::vector<int> &>::operator()' requested here
+  329 |             sys( get_current_state() , get_current_deriv() , m_t );
+      |             ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/check_adapter.hpp:153:26: note: in instantiation of function template specialization 'boost::numeric::odeint::dense_output_runge_kutta<boost::numeric::odeint::controlled_runge_kutta<boost::numeric::odeint::runge_kutta_dopri5<std::vector<double>>>>::do_step<std::reference_wrapper<stan::math::coupled_ode_system<model_estimate_secondary_namespace::primarycensored_ode_variadic2_functor__, double, const std::vector<double> &, const std::vector<double> &, const std::vector<int> &>>>' requested here
+  153 |         return m_stepper.do_step(system);
+      |                          ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/detail/integrate_times.hpp:159:16: note: in instantiation of function template specialization 'boost::numeric::odeint::checked_stepper<boost::numeric::odeint::dense_output_runge_kutta<boost::numeric::odeint::controlled_runge_kutta<boost::numeric::odeint::runge_kutta_dopri5<std::vector<double>>>>, boost::numeric::odeint::max_step_checker>::do_step<std::reference_wrapper<stan::math::coupled_ode_system<model_estimate_secondary_namespace::primarycensored_ode_variadic2_functor__, double, const std::vector<double> &, const std::vector<double> &, const std::vector<int> &>>>' requested here
+  159 |             st.do_step( system );
+      |                ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/integrate_times.hpp:51:20: note: (skipping 12 contexts in backtrace; use -ftemplate-backtrace-limit=0 to see all)
+   51 |     return detail::integrate_times(
+      |                    ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/services/util/initialize.hpp:94:36: note: in instantiation of function template specialization 'stan::io::random_var_context::random_var_context<model_estimate_secondary_namespace::model_estimate_secondary, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+   94 |       stan::io::random_var_context random_context(model, rng, init_radius,
+      |                                    ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/services/diagnose/diagnose.hpp:49:43: note: in instantiation of function template specialization 'stan::services::util::initialize<true, model_estimate_secondary_namespace::model_estimate_secondary, stan::io::var_context, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+   49 |   std::vector<double> cont_vector = util::initialize(
+      |                                           ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:481:45: note: in instantiation of function template specialization 'stan::services::diagnose::diagnose<model_estimate_secondary_namespace::model_estimate_secondary>' requested here
+  481 |     return_code = stan::services::diagnose::diagnose(model,
+      |                                             ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:1215:11: note: in instantiation of function template specialization 'rstan::(anonymous namespace)::command<model_estimate_secondary_namespace::model_estimate_secondary, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+ 1215 |     ret = command(args, model_, holder, names_oi_tidx_,
+      |           ^
+stanExports_estimate_secondary.cc:15:79: note: in instantiation of member function 'rstan::stan_fit<model_estimate_secondary_namespace::model_estimate_secondary, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>::call_sampler' requested here
+   15 |     .method("call_sampler", &rstan::stan_fit<stan_model, boost::ecuyer1988> ::call_sampler)
+      |                                                                               ^
+./stanExports_estimate_truncation.h:3285:15: warning: unused variable 'y' [-Wunused-variable]
+ 3285 |   const auto& y = stan::math::to_ref(y_arg__);
+      |               ^
+./stanExports_estimate_truncation.h:1575:12: note: in instantiation of function template specialization 'model_estimate_truncation_namespace::primarycensored_ode<double, Eigen::Matrix<double, -1, 1>, double, double, nullptr>' requested here
+ 1575 |     return primarycensored_ode(t, y, theta, x_r, x_i, pstream__);
+      |            ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/coupled_ode_system.hpp:71:43: note: in instantiation of function template specialization 'model_estimate_truncation_namespace::primarycensored_ode_variadic2_functor__::operator()<double, Eigen::Matrix<double, -1, 1>, double, double, nullptr>' requested here
+   71 |         [&](const Args&... args) { return f_(t, y, msgs_, args...); },
+      |                                           ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/stepper/dense_output_runge_kutta.hpp:329:13: note: in instantiation of member function 'stan::math::coupled_ode_system_impl<true, model_estimate_truncation_namespace::primarycensored_ode_variadic2_functor__, double, const std::vector<double> &, const std::vector<double> &, const std::vector<int> &>::operator()' requested here
+  329 |             sys( get_current_state() , get_current_deriv() , m_t );
+      |             ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/check_adapter.hpp:153:26: note: in instantiation of function template specialization 'boost::numeric::odeint::dense_output_runge_kutta<boost::numeric::odeint::controlled_runge_kutta<boost::numeric::odeint::runge_kutta_dopri5<std::vector<double>>>>::do_step<std::reference_wrapper<stan::math::coupled_ode_system<model_estimate_truncation_namespace::primarycensored_ode_variadic2_functor__, double, const std::vector<double> &, const std::vector<double> &, const std::vector<int> &>>>' requested here
+  153 |         return m_stepper.do_step(system);
+      |                          ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/detail/integrate_times.hpp:159:16: note: in instantiation of function template specialization 'boost::numeric::odeint::checked_stepper<boost::numeric::odeint::dense_output_runge_kutta<boost::numeric::odeint::controlled_runge_kutta<boost::numeric::odeint::runge_kutta_dopri5<std::vector<double>>>>, boost::numeric::odeint::max_step_checker>::do_step<std::reference_wrapper<stan::math::coupled_ode_system<model_estimate_truncation_namespace::primarycensored_ode_variadic2_functor__, double, const std::vector<double> &, const std::vector<double> &, const std::vector<int> &>>>' requested here
+  159 |             st.do_step( system );
+      |                ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/integrate_times.hpp:51:20: note: (skipping 12 contexts in backtrace; use -ftemplate-backtrace-limit=0 to see all)
+   51 |     return detail::integrate_times(
+      |                    ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/services/util/initialize.hpp:94:36: note: in instantiation of function template specialization 'stan::io::random_var_context::random_var_context<model_estimate_truncation_namespace::model_estimate_truncation, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+   94 |       stan::io::random_var_context random_context(model, rng, init_radius,
+      |                                    ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/services/diagnose/diagnose.hpp:49:43: note: in instantiation of function template specialization 'stan::services::util::initialize<true, model_estimate_truncation_namespace::model_estimate_truncation, stan::io::var_context, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+   49 |   std::vector<double> cont_vector = util::initialize(
+      |                                           ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:481:45: note: in instantiation of function template specialization 'stan::services::diagnose::diagnose<model_estimate_truncation_namespace::model_estimate_truncation>' requested here
+  481 |     return_code = stan::services::diagnose::diagnose(model,
+      |                                             ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:1215:11: note: in instantiation of function template specialization 'rstan::(anonymous namespace)::command<model_estimate_truncation_namespace::model_estimate_truncation, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+ 1215 |     ret = command(args, model_, holder, names_oi_tidx_,
+      |           ^
+stanExports_estimate_truncation.cc:15:79: note: in instantiation of member function 'rstan::stan_fit<model_estimate_truncation_namespace::model_estimate_truncation, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>::call_sampler' requested here
+   15 |     .method("call_sampler", &rstan::stan_fit<stan_model, boost::ecuyer1988> ::call_sampler)
+      |                                                                               ^
+In file included from stanExports_estimate_secondary.cc:5:
+./stanExports_estimate_secondary.h:3332:15: warning: unused variable 'y' [-Wunused-variable]
+ 3332 |   const auto& y = stan::math::to_ref(y_arg__);
+      |               ^
+./stanExports_estimate_secondary.h:1622:12: note: in instantiation of function template specialization 'model_estimate_secondary_namespace::primarycensored_ode<double, Eigen::Matrix<stan::math::var_value<double>, -1, 1>, stan::math::var_value<double>, double, nullptr>' requested here
+ 1622 |     return primarycensored_ode(t, y, theta, x_r, x_i, pstream__);
+      |            ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/rev/functor/coupled_ode_system.hpp:130:38: note: in instantiation of function template specialization 'model_estimate_secondary_namespace::primarycensored_ode_variadic2_functor__::operator()<double, Eigen::Matrix<stan::math::var_value<double>, -1, 1>, stan::math::var_value<double>, double, nullptr>' requested here
+  130 |         [&](auto&&... args) { return f_(t, y_vars, msgs_, args...); },
+      |                                      ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/stepper/dense_output_runge_kutta.hpp:329:13: note: in instantiation of member function 'stan::math::coupled_ode_system_impl<false, model_estimate_secondary_namespace::primarycensored_ode_variadic2_functor__, stan::math::var_value<double>, const std::vector<stan::math::var_value<double>> &, const std::vector<double> &, const std::vector<int> &>::operator()' requested here
+  329 |             sys( get_current_state() , get_current_deriv() , m_t );
+      |             ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/check_adapter.hpp:153:26: note: in instantiation of function template specialization 'boost::numeric::odeint::dense_output_runge_kutta<boost::numeric::odeint::controlled_runge_kutta<boost::numeric::odeint::runge_kutta_dopri5<std::vector<double>>>>::do_step<std::reference_wrapper<stan::math::coupled_ode_system<model_estimate_secondary_namespace::primarycensored_ode_variadic2_functor__, stan::math::var_value<double>, const std::vector<stan::math::var_value<double>> &, const std::vector<double> &, const std::vector<int> &>>>' requested here
+  153 |         return m_stepper.do_step(system);
+      |                          ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/detail/integrate_times.hpp:159:16: note: in instantiation of function template specialization 'boost::numeric::odeint::checked_stepper<boost::numeric::odeint::dense_output_runge_kutta<boost::numeric::odeint::controlled_runge_kutta<boost::numeric::odeint::runge_kutta_dopri5<std::vector<double>>>>, boost::numeric::odeint::max_step_checker>::do_step<std::reference_wrapper<stan::math::coupled_ode_system<model_estimate_secondary_namespace::primarycensored_ode_variadic2_functor__, stan::math::var_value<double>, const std::vector<stan::math::var_value<double>> &, const std::vector<double> &, const std::vector<int> &>>>' requested here
+  159 |             st.do_step( system );
+      |                ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/integrate_times.hpp:51:20: note: (skipping 12 contexts in backtrace; use -ftemplate-backtrace-limit=0 to see all)
+   51 |     return detail::integrate_times(
+      |                    ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/services/util/initialize.hpp:167:31: note: in instantiation of function template specialization 'stan::model::log_prob_grad<true, true, model_estimate_secondary_namespace::model_estimate_secondary>' requested here
+  167 |       log_prob = stan::model::log_prob_grad<true, Jacobian>(
+      |                               ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/services/diagnose/diagnose.hpp:49:43: note: in instantiation of function template specialization 'stan::services::util::initialize<true, model_estimate_secondary_namespace::model_estimate_secondary, stan::io::var_context, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+   49 |   std::vector<double> cont_vector = util::initialize(
+      |                                           ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:481:45: note: in instantiation of function template specialization 'stan::services::diagnose::diagnose<model_estimate_secondary_namespace::model_estimate_secondary>' requested here
+  481 |     return_code = stan::services::diagnose::diagnose(model,
+      |                                             ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:1215:11: note: in instantiation of function template specialization 'rstan::(anonymous namespace)::command<model_estimate_secondary_namespace::model_estimate_secondary, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+ 1215 |     ret = command(args, model_, holder, names_oi_tidx_,
+      |           ^
+stanExports_estimate_secondary.cc:15:79: note: in instantiation of member function 'rstan::stan_fit<model_estimate_secondary_namespace::model_estimate_secondary, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>::call_sampler' requested here
+   15 |     .method("call_sampler", &rstan::stan_fit<stan_model, boost::ecuyer1988> ::call_sampler)
+      |                                                                               ^
+In file included from stanExports_simulate_secondary.cc:5:
+In file included from ./stanExports_simulate_secondary.h:23:
+In file included from /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/rstaninc.hpp:4:
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:1252:9: warning: variable 'ret' set but not used [-Wunused-but-set-variable]
+ 1252 |     int ret = stan::services::error_codes::CONFIG;
+      |         ^
+In file included from stanExports_simulate_secondary.cc:5:
+./stanExports_simulate_secondary.h:6460:20: warning: unused variable 'jacobian__' [-Wunused-variable]
+ 6460 |     constexpr bool jacobian__ = false;
+      |                    ^~~~~~~~~~
+./stanExports_simulate_secondary.h:6653:11: warning: variable 'pos__' set but not used [-Wunused-but-set-variable]
+ 6653 |       int pos__ = std::numeric_limits<int>::min();
+      |           ^
+./stanExports_simulate_secondary.h:6670:11: warning: variable 'pos__' set but not used [-Wunused-but-set-variable]
+ 6670 |       int pos__ = std::numeric_limits<int>::min();
+      |           ^
+In file included from stanExports_estimate_infections.cc:5:
+./stanExports_estimate_infections.h:4145:15: warning: unused variable 'y' [-Wunused-variable]
+ 4145 |   const auto& y = stan::math::to_ref(y_arg__);
+      |               ^
+./stanExports_estimate_infections.h:2435:12: note: in instantiation of function template specialization 'model_estimate_infections_namespace::primarycensored_ode<double, Eigen::Matrix<stan::math::var_value<double>, -1, 1>, stan::math::var_value<double>, double, nullptr>' requested here
+ 2435 |     return primarycensored_ode(t, y, theta, x_r, x_i, pstream__);
+      |            ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/rev/functor/coupled_ode_system.hpp:130:38: note: in instantiation of function template specialization 'model_estimate_infections_namespace::primarycensored_ode_variadic2_functor__::operator()<double, Eigen::Matrix<stan::math::var_value<double>, -1, 1>, stan::math::var_value<double>, double, nullptr>' requested here
+  130 |         [&](auto&&... args) { return f_(t, y_vars, msgs_, args...); },
+      |                                      ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/stepper/dense_output_runge_kutta.hpp:329:13: note: in instantiation of member function 'stan::math::coupled_ode_system_impl<false, model_estimate_infections_namespace::primarycensored_ode_variadic2_functor__, stan::math::var_value<double>, const std::vector<stan::math::var_value<double>> &, const std::vector<double> &, const std::vector<int> &>::operator()' requested here
+  329 |             sys( get_current_state() , get_current_deriv() , m_t );
+      |             ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/check_adapter.hpp:153:26: note: in instantiation of function template specialization 'boost::numeric::odeint::dense_output_runge_kutta<boost::numeric::odeint::controlled_runge_kutta<boost::numeric::odeint::runge_kutta_dopri5<std::vector<double>>>>::do_step<std::reference_wrapper<stan::math::coupled_ode_system<model_estimate_infections_namespace::primarycensored_ode_variadic2_functor__, stan::math::var_value<double>, const std::vector<stan::math::var_value<double>> &, const std::vector<double> &, const std::vector<int> &>>>' requested here
+  153 |         return m_stepper.do_step(system);
+      |                          ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/detail/integrate_times.hpp:159:16: note: in instantiation of function template specialization 'boost::numeric::odeint::checked_stepper<boost::numeric::odeint::dense_output_runge_kutta<boost::numeric::odeint::controlled_runge_kutta<boost::numeric::odeint::runge_kutta_dopri5<std::vector<double>>>>, boost::numeric::odeint::max_step_checker>::do_step<std::reference_wrapper<stan::math::coupled_ode_system<model_estimate_infections_namespace::primarycensored_ode_variadic2_functor__, stan::math::var_value<double>, const std::vector<stan::math::var_value<double>> &, const std::vector<double> &, const std::vector<int> &>>>' requested here
+  159 |             st.do_step( system );
+      |                ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/integrate_times.hpp:51:20: note: (skipping 12 contexts in backtrace; use -ftemplate-backtrace-limit=0 to see all)
+   51 |     return detail::integrate_times(
+      |                    ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/services/util/initialize.hpp:167:31: note: in instantiation of function template specialization 'stan::model::log_prob_grad<true, true, model_estimate_infections_namespace::model_estimate_infections>' requested here
+  167 |       log_prob = stan::model::log_prob_grad<true, Jacobian>(
+      |                               ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/services/diagnose/diagnose.hpp:49:43: note: in instantiation of function template specialization 'stan::services::util::initialize<true, model_estimate_infections_namespace::model_estimate_infections, stan::io::var_context, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+   49 |   std::vector<double> cont_vector = util::initialize(
+      |                                           ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:481:45: note: in instantiation of function template specialization 'stan::services::diagnose::diagnose<model_estimate_infections_namespace::model_estimate_infections>' requested here
+  481 |     return_code = stan::services::diagnose::diagnose(model,
+      |                                             ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:1215:11: note: in instantiation of function template specialization 'rstan::(anonymous namespace)::command<model_estimate_infections_namespace::model_estimate_infections, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+ 1215 |     ret = command(args, model_, holder, names_oi_tidx_,
+      |           ^
+stanExports_estimate_infections.cc:15:79: note: in instantiation of member function 'rstan::stan_fit<model_estimate_infections_namespace::model_estimate_infections, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>::call_sampler' requested here
+   15 |     .method("call_sampler", &rstan::stan_fit<stan_model, boost::ecuyer1988> ::call_sampler)
+      |                                                                               ^
+./stanExports_simulate_infections.h:3719:15: warning: unused variable 'y' [-Wunused-variable]
+ 3719 |   const auto& y = stan::math::to_ref(y_arg__);
+      |               ^
+./stanExports_simulate_infections.h:2009:12: note: in instantiation of function template specialization 'model_simulate_infections_namespace::primarycensored_ode<double, Eigen::Matrix<double, -1, 1>, double, double, nullptr>' requested here
+ 2009 |     return primarycensored_ode(t, y, theta, x_r, x_i, pstream__);
+      |            ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/coupled_ode_system.hpp:71:43: note: in instantiation of function template specialization 'model_simulate_infections_namespace::primarycensored_ode_variadic2_functor__::operator()<double, Eigen::Matrix<double, -1, 1>, double, double, nullptr>' requested here
+   71 |         [&](const Args&... args) { return f_(t, y, msgs_, args...); },
+      |                                           ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/stepper/dense_output_runge_kutta.hpp:329:13: note: in instantiation of member function 'stan::math::coupled_ode_system_impl<true, model_simulate_infections_namespace::primarycensored_ode_variadic2_functor__, double, const std::vector<double> &, const std::vector<double> &, const std::vector<int> &>::operator()' requested here
+  329 |             sys( get_current_state() , get_current_deriv() , m_t );
+      |             ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/check_adapter.hpp:153:26: note: in instantiation of function template specialization 'boost::numeric::odeint::dense_output_runge_kutta<boost::numeric::odeint::controlled_runge_kutta<boost::numeric::odeint::runge_kutta_dopri5<std::vector<double>>>>::do_step<std::reference_wrapper<stan::math::coupled_ode_system<model_simulate_infections_namespace::primarycensored_ode_variadic2_functor__, double, const std::vector<double> &, const std::vector<double> &, const std::vector<int> &>>>' requested here
+  153 |         return m_stepper.do_step(system);
+      |                          ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/detail/integrate_times.hpp:159:16: note: in instantiation of function template specialization 'boost::numeric::odeint::checked_stepper<boost::numeric::odeint::dense_output_runge_kutta<boost::numeric::odeint::controlled_runge_kutta<boost::numeric::odeint::runge_kutta_dopri5<std::vector<double>>>>, boost::numeric::odeint::max_step_checker>::do_step<std::reference_wrapper<stan::math::coupled_ode_system<model_simulate_infections_namespace::primarycensored_ode_variadic2_functor__, double, const std::vector<double> &, const std::vector<double> &, const std::vector<int> &>>>' requested here
+  159 |             st.do_step( system );
+      |                ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/integrate_times.hpp:51:20: note: (skipping 12 contexts in backtrace; use -ftemplate-backtrace-limit=0 to see all)
+   51 |     return detail::integrate_times(
+      |                    ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/services/util/initialize.hpp:94:36: note: in instantiation of function template specialization 'stan::io::random_var_context::random_var_context<model_simulate_infections_namespace::model_simulate_infections, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+   94 |       stan::io::random_var_context random_context(model, rng, init_radius,
+      |                                    ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/services/diagnose/diagnose.hpp:49:43: note: in instantiation of function template specialization 'stan::services::util::initialize<true, model_simulate_infections_namespace::model_simulate_infections, stan::io::var_context, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+   49 |   std::vector<double> cont_vector = util::initialize(
+      |                                           ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:481:45: note: in instantiation of function template specialization 'stan::services::diagnose::diagnose<model_simulate_infections_namespace::model_simulate_infections>' requested here
+  481 |     return_code = stan::services::diagnose::diagnose(model,
+      |                                             ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:1215:11: note: in instantiation of function template specialization 'rstan::(anonymous namespace)::command<model_simulate_infections_namespace::model_simulate_infections, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+ 1215 |     ret = command(args, model_, holder, names_oi_tidx_,
+      |           ^
+stanExports_simulate_infections.cc:15:79: note: in instantiation of member function 'rstan::stan_fit<model_simulate_infections_namespace::model_simulate_infections, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>::call_sampler' requested here
+   15 |     .method("call_sampler", &rstan::stan_fit<stan_model, boost::ecuyer1988> ::call_sampler)
+      |                                                                               ^
+In file included from stanExports_estimate_truncation.cc:5:
+./stanExports_estimate_truncation.h:3285:15: warning: unused variable 'y' [-Wunused-variable]
+ 3285 |   const auto& y = stan::math::to_ref(y_arg__);
+      |               ^
+./stanExports_estimate_truncation.h:1575:12: note: in instantiation of function template specialization 'model_estimate_truncation_namespace::primarycensored_ode<double, Eigen::Matrix<stan::math::var_value<double>, -1, 1>, stan::math::var_value<double>, double, nullptr>' requested here
+ 1575 |     return primarycensored_ode(t, y, theta, x_r, x_i, pstream__);
+      |            ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/rev/functor/coupled_ode_system.hpp:130:38: note: in instantiation of function template specialization 'model_estimate_truncation_namespace::primarycensored_ode_variadic2_functor__::operator()<double, Eigen::Matrix<stan::math::var_value<double>, -1, 1>, stan::math::var_value<double>, double, nullptr>' requested here
+  130 |         [&](auto&&... args) { return f_(t, y_vars, msgs_, args...); },
+      |                                      ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/stepper/dense_output_runge_kutta.hpp:329:13: note: in instantiation of member function 'stan::math::coupled_ode_system_impl<false, model_estimate_truncation_namespace::primarycensored_ode_variadic2_functor__, stan::math::var_value<double>, const std::vector<stan::math::var_value<double>> &, const std::vector<double> &, const std::vector<int> &>::operator()' requested here
+  329 |             sys( get_current_state() , get_current_deriv() , m_t );
+      |             ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/check_adapter.hpp:153:26: note: in instantiation of function template specialization 'boost::numeric::odeint::dense_output_runge_kutta<boost::numeric::odeint::controlled_runge_kutta<boost::numeric::odeint::runge_kutta_dopri5<std::vector<double>>>>::do_step<std::reference_wrapper<stan::math::coupled_ode_system<model_estimate_truncation_namespace::primarycensored_ode_variadic2_functor__, stan::math::var_value<double>, const std::vector<stan::math::var_value<double>> &, const std::vector<double> &, const std::vector<int> &>>>' requested here
+  153 |         return m_stepper.do_step(system);
+      |                          ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/detail/integrate_times.hpp:159:16: note: in instantiation of function template specialization 'boost::numeric::odeint::checked_stepper<boost::numeric::odeint::dense_output_runge_kutta<boost::numeric::odeint::controlled_runge_kutta<boost::numeric::odeint::runge_kutta_dopri5<std::vector<double>>>>, boost::numeric::odeint::max_step_checker>::do_step<std::reference_wrapper<stan::math::coupled_ode_system<model_estimate_truncation_namespace::primarycensored_ode_variadic2_functor__, stan::math::var_value<double>, const std::vector<stan::math::var_value<double>> &, const std::vector<double> &, const std::vector<int> &>>>' requested here
+  159 |             st.do_step( system );
+      |                ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/integrate_times.hpp:51:20: note: (skipping 12 contexts in backtrace; use -ftemplate-backtrace-limit=0 to see all)
+   51 |     return detail::integrate_times(
+      |                    ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/services/util/initialize.hpp:167:31: note: in instantiation of function template specialization 'stan::model::log_prob_grad<true, true, model_estimate_truncation_namespace::model_estimate_truncation>' requested here
+  167 |       log_prob = stan::model::log_prob_grad<true, Jacobian>(
+      |                               ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/services/diagnose/diagnose.hpp:49:43: note: in instantiation of function template specialization 'stan::services::util::initialize<true, model_estimate_truncation_namespace::model_estimate_truncation, stan::io::var_context, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+   49 |   std::vector<double> cont_vector = util::initialize(
+      |                                           ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:481:45: note: in instantiation of function template specialization 'stan::services::diagnose::diagnose<model_estimate_truncation_namespace::model_estimate_truncation>' requested here
+  481 |     return_code = stan::services::diagnose::diagnose(model,
+      |                                             ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:1215:11: note: in instantiation of function template specialization 'rstan::(anonymous namespace)::command<model_estimate_truncation_namespace::model_estimate_truncation, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+ 1215 |     ret = command(args, model_, holder, names_oi_tidx_,
+      |           ^
+stanExports_estimate_truncation.cc:15:79: note: in instantiation of member function 'rstan::stan_fit<model_estimate_truncation_namespace::model_estimate_truncation, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>::call_sampler' requested here
+   15 |     .method("call_sampler", &rstan::stan_fit<stan_model, boost::ecuyer1988> ::call_sampler)
+      |                                                                               ^
+./stanExports_simulate_secondary.h:3306:15: warning: unused variable 'y' [-Wunused-variable]
+ 3306 |   const auto& y = stan::math::to_ref(y_arg__);
+      |               ^
+./stanExports_simulate_secondary.h:1596:12: note: in instantiation of function template specialization 'model_simulate_secondary_namespace::primarycensored_ode<double, Eigen::Matrix<double, -1, 1>, double, double, nullptr>' requested here
+ 1596 |     return primarycensored_ode(t, y, theta, x_r, x_i, pstream__);
+      |            ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/stan/math/prim/functor/coupled_ode_system.hpp:71:43: note: in instantiation of function template specialization 'model_simulate_secondary_namespace::primarycensored_ode_variadic2_functor__::operator()<double, Eigen::Matrix<double, -1, 1>, double, double, nullptr>' requested here
+   71 |         [&](const Args&... args) { return f_(t, y, msgs_, args...); },
+      |                                           ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/stepper/dense_output_runge_kutta.hpp:329:13: note: in instantiation of member function 'stan::math::coupled_ode_system_impl<true, model_simulate_secondary_namespace::primarycensored_ode_variadic2_functor__, double, const std::vector<double> &, const std::vector<double> &, const std::vector<int> &>::operator()' requested here
+  329 |             sys( get_current_state() , get_current_deriv() , m_t );
+      |             ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/check_adapter.hpp:153:26: note: in instantiation of function template specialization 'boost::numeric::odeint::dense_output_runge_kutta<boost::numeric::odeint::controlled_runge_kutta<boost::numeric::odeint::runge_kutta_dopri5<std::vector<double>>>>::do_step<std::reference_wrapper<stan::math::coupled_ode_system<model_simulate_secondary_namespace::primarycensored_ode_variadic2_functor__, double, const std::vector<double> &, const std::vector<double> &, const std::vector<int> &>>>' requested here
+  153 |         return m_stepper.do_step(system);
+      |                          ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/detail/integrate_times.hpp:159:16: note: in instantiation of function template specialization 'boost::numeric::odeint::checked_stepper<boost::numeric::odeint::dense_output_runge_kutta<boost::numeric::odeint::controlled_runge_kutta<boost::numeric::odeint::runge_kutta_dopri5<std::vector<double>>>>, boost::numeric::odeint::max_step_checker>::do_step<std::reference_wrapper<stan::math::coupled_ode_system<model_simulate_secondary_namespace::primarycensored_ode_variadic2_functor__, double, const std::vector<double> &, const std::vector<double> &, const std::vector<int> &>>>' requested here
+  159 |             st.do_step( system );
+      |                ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/BH/include/boost/numeric/odeint/integrate/integrate_times.hpp:51:20: note: (skipping 12 contexts in backtrace; use -ftemplate-backtrace-limit=0 to see all)
+   51 |     return detail::integrate_times(
+      |                    ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/services/util/initialize.hpp:94:36: note: in instantiation of function template specialization 'stan::io::random_var_context::random_var_context<model_simulate_secondary_namespace::model_simulate_secondary, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+   94 |       stan::io::random_var_context random_context(model, rng, init_radius,
+      |                                    ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/StanHeaders/include/src/stan/services/diagnose/diagnose.hpp:49:43: note: in instantiation of function template specialization 'stan::services::util::initialize<true, model_simulate_secondary_namespace::model_simulate_secondary, stan::io::var_context, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+   49 |   std::vector<double> cont_vector = util::initialize(
+      |                                           ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:481:45: note: in instantiation of function template specialization 'stan::services::diagnose::diagnose<model_simulate_secondary_namespace::model_simulate_secondary>' requested here
+  481 |     return_code = stan::services::diagnose::diagnose(model,
+      |                                             ^
+/Library/Frameworks/R.framework/Versions/4.6/Resources/library/rstan/include/rstan/stan_fit.hpp:1215:11: note: in instantiation of function template specialization 'rstan::(anonymous namespace)::command<model_simulate_secondary_namespace::model_simulate_secondary, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>' requested here
+ 1215 |     ret = command(args, model_, holder, names_oi_tidx_,
+      |           ^
+stanExports_simulate_secondary.cc:15:79: note: in instantiation of member function 'rstan::stan_fit<model_simulate_secondary_namespace::model_simulate_secondary, boost::random::additive_combine_engine<boost::random::linear_congruential_engine<unsigned int, 40014, 0, 2147483563>, boost::random::linear_congruential_engine<unsigned int, 40692, 0, 2147483399>>>::call_sampler' requested here
+   15 |     .method("call_sampler", &rstan::stan_fit<stan_model, boost::ecuyer1988> ::call_sampler)
+      |                                                                               ^
+11 warnings generated.
+12 warnings generated.
+14 warnings generated.
+13 warnings generated.
+12 warnings generated.
+12 warnings generated.
+13 warnings generated.
+clang++ -arch arm64 -std=gnu++17 -dynamiclib -Wl,-headerpad_max_install_names -undefined dynamic_lookup -L/Library/Frameworks/R.framework/Resources/lib -L/opt/R/arm64/lib -o EpiNow2.so RcppExports.o stanExports_dist_fit.o stanExports_estimate_dist.o stanExports_estimate_infections.o stanExports_estimate_secondary.o stanExports_estimate_truncation.o stanExports_simulate_infections.o stanExports_simulate_secondary.o -L/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppParallel/lib -ltbb -ltbbmalloc -L/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppParallel/lib/ -Wl,-rpath,/Library/Frameworks/R.framework/Versions/4.6/Resources/library/RcppParallel/lib/ -ltbb -ltbbmalloc -F/Library/Frameworks/R.framework/.. -framework R
+ld: warning: ignoring duplicate libraries: '-ltbb', '-ltbbmalloc'
+installing to /Users/lshsa2/code/seabbs/seabbs.github.io/worktrees/epinow2-wren/posts/2026-12-20-epinow2-wren/bench/epinow2/library/00LOCK-EpiNow2/00new/EpiNow2/libs
+** R
+** data
+*** moving datasets to lazyload DB
+** inst
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+*** copying figures
+** building package indices
+** installing vignettes
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (EpiNow2)

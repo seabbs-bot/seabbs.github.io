@@ -1,0 +1,7 @@
+OMP: Warning #179: Function Can't set size of /tmp file failed:
+Error in vapply(delays[parametric], attr, "weight_prior", FUN.VALUE = logical(1)) : 
+  values must be length 1,
+ but FUN(X[[4]]) result is length 0
+Calls: system.time ... estimate_infections -> create_stan_delays -> vapply
+Timing stopped at: 0.013 0.001 0.015
+Execution halted
