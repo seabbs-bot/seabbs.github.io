@@ -1,7 +1,7 @@
 ---
 title: "EpiNow2 in Wren.jl"
 description: |
-  Rebuilding EpiNow2 from Wren.jl submodels and ComposableRecurrences.jl, then swapping in new parts and fitting many locations at once.
+  I rebuilt EpiNow2 in Wren.jl from small composable pieces. It is the same model, a bit faster on the CPU, and much easier to change.
 author:
   - name: Sam Abbott
     url: https://samabbott.co.uk
@@ -28,12 +28,13 @@ main pre.output {
 </style>
 ```
 
-<!-- todo: one-paragraph opener once the results are in. What we did, the headline numbers, and where to find the code. -->
-
-In this post I recreate the model behind [EpiNow2](https://epiforecasts.io/EpiNow2/) [@Abbott2020; @EpiNow2] in [Wren.jl](https://juliabayes.org/Wren.jl/), using [`ComposableRecurrences.jl`](https://composablerecurrences.epiaware.org/dev/) for the epidemiology.
-We fit both to the same 120 days of data, first EpiNow2 with Stan [@Carpenter2017] and then Wren on CPU and on GPU.
-Then, because the Wren version is built from small pieces, we put those pieces back together as a model of many locations with mixing between them.
+EpiNow2 gets used a lot in outbreak response, but it is hard to change.
+In this post I rebuild the model behind [EpiNow2](https://epiforecasts.io/EpiNow2/) [@Abbott2020; @EpiNow2] in [Wren.jl](https://juliabayes.org/Wren.jl/), out of small submodels, with [`ComposableRecurrences.jl`](https://composablerecurrences.epiaware.org/dev/) doing the epidemiology.
+It comes out as the same model, and on my laptop it fits a little faster than the Stan [@Carpenter2017] original.
+Simulating from it, swapping in a new reproduction number model and fitting many locations with mixing between them each take a few lines.
+The GPU is less of a win, for now.
 It follows on from my [post on `ComposableRecurrences.jl`](https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/), which ended with how keen I was to try it with Wren.
+<!-- check: the swap claim waits on the Rt swap section's results. -->
 
 ## A potted history of EpiNow2
 
