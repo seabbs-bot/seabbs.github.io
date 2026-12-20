@@ -572,11 +572,10 @@ chain = nuts(epinow2(data), 500, 4; adtype = AutoReactant(DEFAULT_AD),
 ```
 
 Reactant can't use Apple GPUs yet, so these runs are on my RTX 2070 (the very old and rubbish card from the [last post](https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/)).
-For the GPU, the delays are written in closed form rather than through `CensoredDistributions.jl`, which doesn't yet accept Reactant's traced numbers.
 
 The main downside of Wren for us right now is ecosystem fragmentation.
 Wren needs its own distributions, so none of our tooling for distributions works well with it, especially if you want the GPU.
-So we needed the closed-form delays and a custom negative binomial.
+So for the GPU we wrote the delays in closed form, as `CensoredDistributions.jl` doesn't yet accept Reactant's traced numbers, and we wrote a custom negative binomial.
 Ideally, updates to [Distributions.jl](https://github.com/JuliaStats/Distributions.jl) would unlock this.
 Then it can stay the core of the ecosystem.
 Otherwise, the ecosystem needs to find a new package to centre on.
