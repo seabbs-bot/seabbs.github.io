@@ -55,8 +55,8 @@ That ended, as these things often do, in burnout and a lack of development.
 
 EpiNow2 then joined the [Epiverse](https://epiverse-trace.github.io/), so others worked on it.
 I moved away from it, mostly because there was no funding for me to work on it.
-I continued to support it and add features, and added more when we were contracting with the US CDC, who used it for their [weekly Rt estimates](https://www.cdc.gov/cfa-modeling-and-forecasting/rt-estimates/) and other modelling tasks.
-<!-- check: link for the CDC weekly Rt estimates, and how to describe the contract. -->
+I continued to support it and add features, and added more when we were contracting with the US CDC, who used it for their weekly Rt estimates (via their [EpiNow2 pipeline](https://github.com/CDCgov/cfa-epinow2-pipeline)) and other modelling tasks.
+<!-- check: how to describe the CDC contract. -->
 When the Epiverse ended and the people working on it moved on, I kept supporting it.
 
 More recently, LLMs have let us make it a lot faster.
@@ -64,6 +64,33 @@ Most of this has come from custom adjoints, for example for the [delay convoluti
 <!-- check: "Seb" is Sebastian Funk (Sam's prompt says "SB"). Link a PR or two from that work. -->
 It has been a good test case for LLM-driven development between Seb Funk and me, as we are both leaning heavily on LLMs to make up for a lack of resources and time.
 I have written about how I use them [elsewhere](https://samabbott.co.uk/MunsterHowILLM/).
+
+## Why rewrite it?
+
+EpiNow2 is used by public health agencies in outbreak response, but they often struggle to customise it to their specific problem.
+Chris Whitty's line that "an 80% right paper before a policy decision is made is worth ten 95% right papers afterwards" gets quoted a lot in our field, and I have [written about it before](https://samabbott.co.uk/posts/2022-09-19-80-percent-good-enough/).
+The trouble is that 80% is a moving target.
+People use it to mean whatever they have done, or whatever they can offer, when in reality we could be doing so much better.
+A tool like EpiNow2 is often good enough as defined by what is available, but it is hard to adapt to the problem in front of you.
+
+When a tool doesn't fit, people often fall back to ad hoc modelling, and ad hoc models commonly contain mistakes.
+These can bias inference and so, perhaps, lead to the wrong decisions being made.
+I want to be kind here, as everyone is doing their best under a lot of pressure.
+As an example, a [recent paper in Science](https://doi.org/10.1126/science.aej4586) on the early stages of the 2026 Bundibugyo virus outbreak is a nice write-up of a lot of work.
+Noodling through the code, I think missing symptom onsets have been imputed by sampling backwards from report dates.
+This is a fairly common mistake (the [BDBV modelling hub](https://github.com/InsightNet-US/BDBV-Modeling-Hub/issues/61) made it too).
+Like imputing all reports back to onsets, it tends to over-smooth growth rate and reproduction number estimates.
+It also biases them in real time, which is exactly when they are needed.
+Adrian Lison has a nice paper on a better way to do this [@Lison2024], which we then implemented in [epinowcast](https://package.epinowcast.org).
+I made an [interactive](https://samabbott.co.uk/EpidemicDates/interactive/) to show this.
+<!-- check: wording on the Science paper. Sam's Bluesky thread (13 Nov 2026) is the source. Is naming it OK, or keep it general? -->
+
+I hope that composable tools can help here, by letting people build the model their problem needs from pieces that have already been tested, rather than starting from scratch each time.
+This is the pitch for [EpiAware](https://epiaware.org), and we make the case at more length in our paper on composable probabilistic models [@placeholder].
+<!-- check: composable models paper. The repo is private, so cite or link once public. -->
+Julia helps too.
+Its new trimming support lets us compile Julia code into a self-contained C++ library, and then wrap it in an R or Python package.
+I think we might be heading for a world where we can make [custom packages on demand](https://bsky.app/profile/seabbs.bsky.social/post/3n4xkawxsmk2l), built from a maintained core, tuned to someone's precise setting.
 
 ## The model
 
@@ -139,6 +166,11 @@ This makes the delay priors much tighter than they look, and we do the same in t
 ## The same model in Wren
 
 <!-- todo: the model as a set of submodels, each a short code block with a sentence before it. Each efficiency choice gets a short note and a dropdown linking to the Wren, JuliaBayes or ComposableRecurrences docs. -->
+
+We write the model as a set of Wren submodels, one for each part of EpiNow2.
+Each can be simulated from, checked and swapped on its own.
+This is what lets us follow a [workflow for infectious disease modelling](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/) [@Abbott2026workflow], where modularising the model is one of the stages.
+It is also what lets us reuse the same pieces for many locations later on.
 
 ### Simulating from the model before we fit it
 
