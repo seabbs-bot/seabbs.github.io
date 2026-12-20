@@ -63,8 +63,11 @@ independent(K) = I
     reports = Convolution(kernel)(infections; history = seed,
         gain = fraction_observed .* dow)
 
-    share = (trunc ~ truncation(priors.truncation, lags.truncation,
-        strata, days))
+    # Changed: every location shares the truncation, so its share of
+    # reports is one row, which broadcasts over the locations.
+    # Speed: under Reactant the transposed convolution runs a scalar loop
+    # per stratum, which stops tracing near 1000 locations.
+    share = (trunc ~ truncation(priors.truncation, lags.truncation, 1, days))
     expected = reports .* share
     obs ~ negative_binomial(expected, priors.dispersion)
 

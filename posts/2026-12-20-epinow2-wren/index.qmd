@@ -201,15 +201,15 @@ For a normal prior it is the same as dividing the standard deviation by $\sqrt{1
 
 ## The same model in Wren
 
+I am particularly interested in [JuliaBayes](https://juliabayes.org/) because it is community driven, as much of my work aims to be.
+Now that LLMs spam out so much code, community engagement and interaction are a real superpower for open source, so I think projects that put them right at the centre are really important.
+
 We write the model as a set of Wren submodels, one for each part of EpiNow2.
 Each can be simulated from, checked and swapped on its own.
 That lets us follow a [workflow for infectious disease modelling](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/) [@Abbott2026workflow], where modularising the model is one of the stages.
 We reuse the same pieces for many locations later on.
 `ComposableRecurrences.jl` does the epidemiology (the renewal, the delays, the random walk), and Wren does the probability.
 Every series is a matrix of strata by days, with one stratum for now.
-
-I am particularly interested in [JuliaBayes](https://juliabayes.org/) because it is community driven, as much of my work aims to be.
-Now that LLMs spam out so much code, community engagement and interaction are a real superpower for open source, so I think projects that put them right at the centre are really important.
 
 We start with the delays.
 A delay is a distribution with uncertain parameters, which we turn into masses on each day with double interval censoring (via [`CensoredDistributions.jl`](https://censoreddistributions.epiaware.org/dev/)).
