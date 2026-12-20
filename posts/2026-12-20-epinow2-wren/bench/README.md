@@ -34,3 +34,15 @@ Reactant cannot trace CensoredDistributions, so the Reactant runs take the close
 They match CensoredDistributions to 1e-14.
 Enzyme and ForwardDiff run on the CPU only.
 Reactant writes its compilation cache to `~/.julia/scratchspaces`.
+
+## Figures
+
+The supplied CSVs reproduce every figure in the post.
+
+```sh
+julia --project=. plot.jl
+julia --project=. plot.jl --dark
+```
+
+`plot.jl` writes light and dark SVGs (and `fit.png`, the social image) to the post folder.
+It skips any figure whose results are missing.
