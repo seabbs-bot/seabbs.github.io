@@ -608,6 +608,10 @@ The GPU chains ran one after another on one Julia thread.
 
 </details>
 
+## Swapping the reproduction number model
+
+<!-- todo: weekly random walk, then a daily random walk (samples badly in both, which is why it isn't EpiNow2's default), then a Hilbert space GP (EpiNow2's default), each swapped in as one argument. ComposableTimeSeries blocks for the walks. Runtime and ESS table for EpiNow2 and Wren across the three. -->
+
 ## Many locations, with mixing
 
 Fitting many locations at once, with infections mixing between them, is really hard to add to a model written in Stan.

@@ -62,7 +62,13 @@ obs <- obs_opts(scale = Normal(mean = 0.4, sd = 0.05))
 
 # Compile outside the timed region
 model <- epinow2_cmdstan_model()
-stan <- stan_opts(object = model, cores = 4, seed = seed)
+# EPINOW2_SAMPLES sets the total kept draws (EpiNow2's default is 2000) and
+# EPINOW2_WARMUP the warmup per chain (default 500).
+samples <- as.integer(Sys.getenv("EPINOW2_SAMPLES", "2000"))
+warmup <- as.integer(Sys.getenv("EPINOW2_WARMUP", "500"))
+stan <- stan_opts(
+  object = model, cores = 4, seed = seed, samples = samples, warmup = warmup
+)
 
 wall <- system.time(
   est <- estimate_infections(
