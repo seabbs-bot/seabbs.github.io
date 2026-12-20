@@ -15,6 +15,11 @@ Not rendered (leading underscore). Drop before merge if not wanted in the repo.
 - Write the model as a set of Wren submodels.
 - Make it very efficient. Say where we do that and link out in dropdowns (Wren and JuliaBayes docs) for readers who want more.
 - Style guidance is the steer Sam gave in git history on the CR post (`posts/2026-12-08-composable-recurrences`).
+- Use the Wren model to simulate prior predictive draws. Make the point that one model does prior simulation, fitting and prediction, unlike Stan (true of other Julia PPLs too).
+- All delays uncertain in both models.
+- Note that Julia's delay estimation tools are not yet as good as R's (epidist, epidisttree), and that Sam is building them up in EpiAware.
+- Why rewrite in Julia: EpiNow2 is widely used by public health agencies in outbreak response but hard to customise. Julia trim lets us compile to C++ and wrap it as a custom package (https://bsky.app/profile/seabbs.bsky.social/post/3n4xkawxsmk2l). Whitty's 80% is a moving target. People use it to mean what they have done or can offer, when we could do much better. Hard-to-customise tools lead to ad hoc modelling, which commonly has mistakes, so biased inference and perhaps wrong decisions. Be kind. Example: the Science BDBV paper imputes missing onsets with a backwards sample (https://bsky.app/profile/seabbs.bsky.social/post/3n27max5wnk2v). Composable tools may let us do better (epiaware.org, the composable models paper).
+- Cite the workflow paper where submodels come in, as they let us follow the workflow.
 
 ## Style rules (from the CR post history and Sam's CLAUDE.md)
 
