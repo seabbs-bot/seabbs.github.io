@@ -88,7 +88,7 @@ For example, I think a [recent paper in Science](https://doi.org/10.1126/science
 
 The paper is a nice write-up of a lot of work.
 Noodling through the code, I think missing symptom onsets have been imputed by sampling backwards from report dates.
-The [BDBV modelling hub](https://github.com/InsightNet-US/BDBV-Modeling-Hub/issues/61) made the same mistake.
+I have raised the same concern about the [BDBV modelling hub's](https://github.com/InsightNet-US/BDBV-Modeling-Hub/issues/61) data.
 Like imputing all reports back to onsets, it tends to over-smooth growth rate and reproduction number estimates.
 It also biases them in real time, which is exactly when they are needed.
 Adrian Lison has a nice paper on a better way to do this [@Lison2024], which we then implemented in [epinowcast](https://package.epinowcast.org).
