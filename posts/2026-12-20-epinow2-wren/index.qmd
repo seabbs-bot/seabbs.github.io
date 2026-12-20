@@ -134,7 +134,7 @@ The generation interval, incubation period, reporting delay and truncation are a
 
 We use EpiNow2's random walk model for the reproduction number rather than its default Gaussian process.
 I am not sure Gaussian processes are GPU friendly in Wren yet, and a random walk is a common choice in practice.
-Otherwise this is close to the default model, with a day-of-the-week effect, ascertainment, right truncation and depletion of susceptibles [@Bhatt2023].
+Otherwise it is EpiNow2's default model (including its day-of-the-week effect) plus ascertainment, right truncation and depletion of susceptibles [@Bhatt2023].
 
 We take the delays from EpiNow2's examples, with uncertain parameters in both models.
 In practice you would estimate them first, and for now the tools for that are better in R than in Julia.
@@ -166,11 +166,11 @@ est <- estimate_infections(
   gp = NULL,
   obs = obs_opts(scale = Normal(mean = 0.4, sd = 0.05)),
   forecast = NULL,
-  stan = stan_opts(cores = 4)
+  stan = stan_opts(backend = "cmdstanr", cores = 4)
 )
 ```
 
-That is all it takes, which is a lot of the point of EpiNow2.
+That is all it takes, which is a lot of the point of EpiNow2 (though main currently needs a one-line patch for this setup, see the boring details below).
 Setting `rw = 7` with `gp = NULL` gives a weekly random walk on the reproduction number.
 `pop` turns on depletion, and `scale` is the share of infections that end up as reported cases.
 The day-of-the-week effect and negative binomial reports are on by default.
@@ -404,7 +404,7 @@ The model reads in the same order as the maths above.
 Before fitting anything, we can check it is the same model as EpiNow2.
 We took five draws from the EpiNow2 posterior, ran them back through Stan at full precision, and put the same parameters through the Wren model.
 The reproduction numbers agree to about $10^{-15}$, and infections and reports to about $10^{-9}$.
-The small difference comes from EpiNow2 solving for the initial growth rate with Newton's method to a tolerance of $10^{-3}$, where `growth` finds the exact root.
+The small difference comes from EpiNow2 solving for the initial growth rate with Newton's method to a tolerance of $10^{-3}$, where `growth` solves to machine precision.
 The [check script](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/check.jl) also checks the Enzyme gradient against ForwardDiff.
 
 ### Simulating from the model before we fit it
@@ -456,7 +456,7 @@ chain = nuts(model, 500, 4; algorithm = DynamicHMC.NUTS(; max_depth = 12),
 
 `warmup()` sets up the same warmup windows and target acceptance as Stan's defaults in EpiNow2 (see [`fit.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/fit.jl)).
 The posteriors match EpiNow2's.
-Every scalar parameter's posterior mean is within 0.07 posterior standard deviations of EpiNow2's, and the standard deviations agree too.
+Every scalar parameter's posterior mean is within 0.08 posterior standard deviations of EpiNow2's, and the standard deviations agree too.
 
 ::: {.epinow2-figure .light-content}
 ![Posterior reproduction number, infections and reported cases over the 120 observed days, with EpiNow2 as filled bands and Wren as outlines (median, 50% and 90% intervals) and observed cases as points. The two fits are nearly indistinguishable.](fit-light.svg){width=100%}
@@ -479,7 +479,7 @@ My first version started the random walk from $R_1$, the obvious way to write it
 That fit took 88 seconds and got about 17 effective samples a second, against 26 for EpiNow2.
 The gradient wasn't the problem.
 Wren's NUTS (from [DynamicHMC](https://github.com/tpapp/DynamicHMC.jl)) adapted a step size of about 0.007.
-Stan's was about 0.017, so it took two or three times as many steps per draw.
+Stan's was about 0.016, so it took two or three times as many steps per draw.
 
 The problem was the geometry of the posterior.
 The data pin down the reproduction number over March much more tightly than they pin down $R_1$ or any single step, so the posterior is a long thin ridge in those parameters.
@@ -492,9 +492,9 @@ Doing the same in Wren gave the same step size as Stan, and the fit above.
 
 Wren 0.3.1 with Enzyme 0.13.220 and DynamicHMC 3.6.2, `ComposableRecurrences.jl` from its `dev` branch at [`16b5e65`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/16b5e65f65f72495c45ef1c0318c9b1c0a9db114) and `CensoredDistributions.jl` from its `dev` branch at [`83943ff`](https://github.com/EpiAware/CensoredDistributions.jl/commit/83943ff01d5d826a6d6f40854882eb0f3898687d), with Julia 1.13.5 on the same MacBook Pro.
 The timings exclude compilation, which took about three minutes for Enzyme.
-One chain on one thread took 30 seconds, so running four chains on four threads costs about 18% from contention.
 We time the log density and its gradient with Wren's [`@bmodel`](https://juliabayes.org/Wren.jl/stable/howtos/benchmarking/), at the EpiNow2 posterior mean, and report the fastest call.
 The chains ran on four Julia threads with one BLAS thread.
+The first, uncentred fit is from an earlier version of the code at [`c51935c`](https://github.com/seabbs-bot/seabbs.github.io/commit/c51935c).
 
 </details>
 
@@ -522,9 +522,9 @@ Then it can stay the core of the ecosystem.
 Otherwise, the ecosystem needs to find a new package to centre on.
 
 My first attempt was very slow, about 1,000 times slower than the CPU.
-The robots dug into the compiled code and found that my closed-form gamma delay ran a 256-term series as a loop for every day of every delay, about 15,000 loop steps per call.
+The robots dug into the compiled code and found that my closed-form gamma delay (used for the generation interval) ran a 256-term series as a loop for each lag, about 15,000 loop steps per call in all.
 On a GPU each of those steps costs a few microseconds, so it added up.
-Writing the series over the whole array instead cut the loops by a factor of 50.
+Writing the series over the whole array instead cut that to about 340 steps for the whole model.
 
 <details>
 <summary>How we found it</summary>
