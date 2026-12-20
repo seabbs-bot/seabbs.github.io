@@ -507,6 +507,7 @@ The [Reactant page in the Wren docs](https://juliabayes.org/Wren.jl/stable/expla
 
 With that fixed, the log density takes 5.8 milliseconds on the GPU and its gradient 7.3 milliseconds.
 That is still about 100 times slower than Enzyme on the CPU.
+Reactant on the Mac's CPU sits in between, at 0.12 milliseconds for the gradient, and its full fit took about three minutes (6 effective samples a second, against 33 for Enzyme).
 This is what I expected for one location.
 The model is a 120-day recurrence, where each day needs the one before it, so the GPU spends most of its time waiting to launch the next small step.
 The GPU should pay off when each step has a lot of work in it, which is what we get with many locations.

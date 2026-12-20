@@ -30,17 +30,19 @@ if BACKEND == "reactant"
     include(joinpath(@__DIR__, "reactant-raise.jl"))
     Reactant.set_default_backend(DEVICE)
     adtype = AutoReactant(DEFAULT_AD)
-    sim = simulate_locations(S; families = (;
-        gamma = censored_gamma_by_rate, lognormal = censored_lognormal))
 else
     DEVICE == "cpu" || error("Enzyme runs on the CPU only")
     adtype = DEFAULT_AD
-    sim = simulate_locations(S)
 end
-(; data, truth, tracked) = sim
+# Both backends take the closed-form delays, so they fit the same model.
+# Where a proposal sends a delay's rate to infinity, the closed forms give a
+# log density of NaN, which NUTS rejects, while Distributions' `Gamma`
+# throws and stops the run.
+(; data, truth, tracked) = simulate_locations(S; families = (;
+    gamma = censored_gamma_by_rate, lognormal = censored_lognormal))
 model = epinow2_multi(data)
 
-# As in `fit-cpu.jl`: Stan's 500 warmup iterations are windows of 75, 25,
+# As in `fit.jl`: Stan's 500 warmup iterations are windows of 75, 25,
 # 50, 100, 200 and 50.
 warmup(; init_steps = 75, middle_steps = 25, doubling_stages = 4,
     terminating_steps = 50) = DynamicHMC.default_warmup_stages(;
