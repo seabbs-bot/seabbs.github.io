@@ -675,6 +675,12 @@ The other benefit is the combination of a probabilistic programming language wit
 That makes models easier to read and cheaper in tokens for LLMs to write.
 It also gives us a way to encode expert domain knowledge, and to check it.
 
+Wren gets a lot of the way there, but not all of it.
+In Wren we can condition on or fix any value, but we can't easily swap out a submodel in the same way.
+To try a different reproduction number model, say a Gaussian process in place of the random walk, we have to either edit the model or write it to take its submodels as arguments up front.
+That limits how composable it is, as whoever writes the model decides what can be swapped.
+<!-- check: confirm with wren-model's test of submodels as arguments, and whether Wren has any way to replace a submodel after the fact. -->
+
 What is not clear to me is what level of abstraction is right for domain tools these days.
 Working at the level of the probabilistic programming language carries quite a lot of lock-in risk.
 [`ComposableTuringIDModels.jl`](https://composableturingidmodels.epiaware.org/dev/) is an example, as it is locked into Turing.
