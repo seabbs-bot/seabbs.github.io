@@ -236,14 +236,19 @@ The weekly steps reach the days they apply to through a fixed indicator matrix.
 ```julia
 const RANDOM_WALK = Recurrence([1.0])
 
-@wren function random_walk_log_R(prior, knot_to_day, strata)
-    @iid log_R1 ~ prior.log_R1 size = strata
+@wren function centred_random_walk_log_R(prior, knot_to_day, strata)
     step_sd ~ prior.step_sd
     @iid steps ~ Normal(0.0, step_sd) size = (strata, size(knot_to_day, 1))
-    return RANDOM_WALK(; history = reshape(log_R1, :, 1),
-        add = steps * knot_to_day)
+    walk = RANDOM_WALK(; history = zeros(strata, 1), add = steps * knot_to_day)
+    shift = vec(sum(walk; dims = 2)) ./ size(walk, 2)
+    log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ shift, prior.log_R1.σ * I)
+    return log_R_mean .+ walk .- shift
 end
 ```
+
+The parameter here is the mean of log $R_t$ over the 120 days, rather than its starting value, and the walk is centred on it.
+Drawing the mean given the steps keeps the prior on $R_1$ exactly as before, so it is the same model.
+This is what EpiNow2 does, and it matters a lot (more on that below).
 
 <details>
 <summary>Speed: one statement per array, and no indexing</summary>
@@ -269,6 +274,8 @@ end
 The renewal is a `Recurrence` over the generation interval with depletion.
 EpiNow2 floors the susceptible population so that it never runs out.
 `ComposableRecurrences.jl` didn't have that exact form, so we add one, which takes a few lines.
+The `coupling` argument mixes infections between strata, and it does nothing for now (`I` is the identity).
+We'll use it later.
 
 ```julia
 struct FlooredHazard{F}
@@ -280,10 +287,11 @@ function ComposableRecurrences.step(::FlooredHazard, θ, v, s)
     return y, s - y
 end
 
-function renewal(g, seed, population, floor)
+function renewal(g, seed, population, floor, coupling = I)
+    S0 = max.(population .- vec(sum(seed; dims = 2)), floor)
     pool = Depletion(PerStratum(population), FlooredHazard(floor);
-        pools = (S = PerStratum(population .- vec(sum(seed; dims = 2))),))
-    return Recurrence(g; modifiers = (pool,))
+        pools = (S = PerStratum(S0),))
+    return Recurrence(g; coupling, modifiers = (pool,))
 end
 ```
 
@@ -337,7 +345,8 @@ Then we put them together.
         priors, lags, seeding_time)
     strata, days = length(population), size(knot_to_day, 2)
 
-    R = exp.(rt ~ random_walk_log_R(priors.rt, knot_to_day, strata))
+    R = exp.(rt ~ centred_random_walk_log_R(priors.rt, knot_to_day,
+        strata))
     g = (gt ~ generation_interval(priors.generation_time, lags.generation))
 
     fraction_observed ~ priors.fraction_observed
@@ -353,11 +362,13 @@ Then we put them together.
 
     share = (trunc ~ truncation(priors.truncation, lags.truncation,
         strata, days))
-    obs ~ negative_binomial(reports .* share, priors.dispersion)
+    expected = reports .* share
+    obs ~ negative_binomial(expected, priors.dispersion)
 
     @track Rt = R
     @track latent_infections = hcat(seed, infections)
     @track expected_reports = reports
+    @track expected_observed = expected
     return nothing
 end
 ```
@@ -419,7 +430,7 @@ chain = nuts(model, 500, 4; algorithm = DynamicHMC.NUTS(; max_depth = 12),
     warmup_stages = warmup())
 ```
 
-`warmup()` sets up the same warmup windows and target acceptance as Stan's defaults in EpiNow2 (see [`fit-cpu.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/fit-cpu.jl)).
+`warmup()` sets up the same warmup windows and target acceptance as Stan's defaults in EpiNow2 (see [`fit.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/fit.jl)).
 The posteriors match EpiNow2's.
 Every scalar parameter's posterior mean is within 0.07 posterior standard deviations of EpiNow2's, and the standard deviations agree too.
 
@@ -434,20 +445,29 @@ Every scalar parameter's posterior mean is within 0.07 posterior standard deviat
 The only visible difference is in the last couple of weeks, where the reproduction number is least certain and EpiNow2's upper interval is a little wider.
 The reported cases are before truncation, as in EpiNow2's own plots, so the last few observed points sit below them.
 
-A single log density with its gradient takes 73 microseconds on one CPU thread.
-Four chains of 500 warmup and 500 sampling iterations took 88 seconds, against 40 for EpiNow2, with no divergences.
-That is about 17 effective samples a second for the reproduction numbers, against 26 for EpiNow2.
+A single log density with its gradient takes 72 microseconds on one CPU thread.
+Four chains of 500 warmup and 500 sampling iterations took 36 seconds, against 40 for EpiNow2, with no divergences.
+That is about 33 effective samples a second for the reproduction numbers, against 26 for EpiNow2.
+So on the CPU, with the same model, the same parameterisation and the same sampler settings, Wren is a little faster than Stan.
+I didn't expect that, and it is a single run on one data set, so I wouldn't read too much into the exact numbers.
 
-<!-- check: sampler gap. Pending wren-model's investigation, update with the conclusion. -->
-The gap is not in the gradient.
-Wren's NUTS (from [DynamicHMC](https://github.com/tpapp/DynamicHMC.jl)) adapts a step size of about 0.007, where Stan's is about 0.017, so it takes about twice as many steps per draw.
-Running four chains on four threads also costs about 1.5 times a single chain, likely from memory allocation in the gradient.
+My first version started the random walk from $R_1$, the obvious way to write it.
+That fit took 88 seconds and got about 17 effective samples a second, against 26 for EpiNow2.
+The gradient wasn't the problem.
+Wren's NUTS (from [DynamicHMC](https://github.com/tpapp/DynamicHMC.jl)) adapted a step size of about 0.007, where Stan's was about 0.017, so it took two or three times as many steps per draw.
+
+The reason was the geometry of the posterior, not the sampler.
+The data pin down the reproduction number over March much more tightly than they pin down $R_1$ or any single step, so the posterior is a long thin ridge in those parameters.
+EpiNow2 already works around this by making the mean of log $R_t$ the parameter and centring the walk on it.
+Doing the same in Wren gave the same step size as Stan, and the fit below.
+<!-- check: was EpiNow2's centring from the recent LLM-assisted parameterisation work? If so, say so. -->
 
 <details>
 <summary>Boring details</summary>
 
 Wren 0.3.1 with Enzyme 0.13.220 and DynamicHMC 3.6.2, `ComposableRecurrences.jl` from its `dev` branch at [`16b5e65`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/16b5e65f65f72495c45ef1c0318c9b1c0a9db114) and `CensoredDistributions.jl` from its `dev` branch at [`83943ff`](https://github.com/EpiAware/CensoredDistributions.jl/commit/83943ff01d5d826a6d6f40854882eb0f3898687d), with Julia 1.13.5 on the same MacBook Pro.
-The timings exclude compilation, which took a little under three minutes for Enzyme.
+The timings exclude compilation, which took about three minutes for Enzyme.
+One chain on one thread took 30 seconds, so running four chains on four threads costs about 18% from contention.
 We time the log density and its gradient with Wren's [`@bmodel`](https://juliabayes.org/Wren.jl/stable/howtos/benchmarking/), at the EpiNow2 posterior mean, and report the fastest call.
 The chains ran on four Julia threads with one BLAS thread.
 
