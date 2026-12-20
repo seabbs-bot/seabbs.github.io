@@ -475,7 +475,52 @@ The chains ran on four Julia threads with one BLAS thread.
 
 ## Fitting on GPU
 
-<!-- todo: the change needed (adtype = AutoReactant(...)), timings on the RTX 2070. Note that Reactant cannot use Apple GPUs. -->
+Moving to the GPU is a change to the gradient backend rather than to the model.
+Wren uses [Reactant](https://github.com/EnzymeAD/Reactant.jl) to compile the model and its gradient for the GPU.
+
+```julia
+using Reactant
+Reactant.set_default_backend("gpu")
+chain = nuts(model, 500, 4; adtype = AutoReactant(DEFAULT_AD), sampler...)
+```
+
+Reactant can't use Apple GPUs yet, so these runs are on my RTX 2070 (the very old and rubbish card from the [last post](https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/)).
+The model needs a couple of small changes to compile with Reactant.
+The delays are written in closed form rather than through `CensoredDistributions.jl`, which doesn't yet accept Reactant's traced numbers.
+That is it.
+
+My first attempt was very slow, about 1,000 times slower than the CPU.
+The robots dug into the compiled code and found that my closed-form gamma delay ran a 256-term series as a loop for every day of every delay, about 15,000 loop steps per call.
+On a GPU each of those steps costs a few microseconds, so it added up.
+Writing the series over the whole array instead cut the loops by a factor of 50.
+
+<details>
+<summary>How we found it</summary>
+
+Reactant compiles the model to [StableHLO](https://openxla.org/stablehlo), and `Reactant.@code_hlo` prints it.
+Counting the `while` loops and their trip counts pointed straight at the gamma delay.
+Before the fix, the log density had 11 loops and about 15,800 iterations.
+After, it had 3 loops and about 340 iterations: the random walk (120 days), the growth rate's Newton solve (up to 100 iterations) and the renewal (120 days).
+The [Reactant page in the Wren docs](https://juliabayes.org/Wren.jl/stable/explanations/reactant/) covers what does and doesn't compile well.
+
+</details>
+
+With that fixed, the log density takes 5.8 milliseconds on the GPU and its gradient 7.3 milliseconds.
+That is still about 100 times slower than Enzyme on the CPU.
+This is what I expected for one location.
+The model is a 120-day recurrence, where each day needs the one before it, so the GPU spends most of its time waiting to launch the next small step.
+The GPU should pay off when each step has a lot of work in it, which is what we get with many locations.
+
+<!-- todo: GPU NUTS fit numbers (running on archie). -->
+
+<details>
+<summary>Boring details</summary>
+
+NVIDIA GeForce RTX 2070 (8 GB) with an AMD Ryzen Threadripper 1950X, Julia 1.13.5 and Reactant 0.2.318.
+This machine is also my agent hub, and other jobs were running on it at the time, so these timings are noisy and likely pessimistic.
+The GPU chains ran one after another on one Julia thread.
+
+</details>
 
 ## Many locations, with mixing
 
