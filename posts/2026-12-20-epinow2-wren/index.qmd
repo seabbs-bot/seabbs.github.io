@@ -1,7 +1,7 @@
 ---
-title: "Rebuilding EpiNow2 from composable pieces in Wren.jl"
+title: "EpiNow2 in Wren.jl"
 description: |
-  Recreating EpiNow2 as Wren.jl submodels built on ComposableRecurrences.jl, simulating from each piece before fitting, swapping in new reproduction number models and extending it to many locations with mixing, all as fast as the Stan original. With a potted history of EpiNow2 and some thoughts on what level our domain tools should sit at.
+  Rebuilding EpiNow2 from Wren.jl submodels and ComposableRecurrences.jl, then swapping in new parts and fitting many locations at once.
 author:
   - name: Sam Abbott
     url: https://samabbott.co.uk
