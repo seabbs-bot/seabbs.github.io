@@ -566,7 +566,98 @@ The GPU chains ran one after another on one Julia thread.
 
 ## Many locations, with mixing
 
-<!-- todo: compose the submodels with a contact matrix between locations. Simulated data with known mixing, fit, recovery figure. CPU and GPU timings as the number of locations grows. -->
+The reason for writing the model as submodels is that we can reuse them.
+Here we fit many locations at once, with infections mixing between them.
+Each location $k$ gets its own reproduction number, initial infections, population and ascertainment.
+Everything else is shared.
+The renewal now takes its pressure from every location through a mixing matrix $K$,
+
+$$
+\lambda_{k,t} = R_{k,t} \sum_{j} K_{kj} \sum_{l=1}^{L} g_l \, I_{j,t-l}, \qquad K = (1 - m)\,\mathbb{1} + m P,
+$$
+
+where a share $m$ of each location's pressure comes from a fixed contact pattern $P$ (here in proportion to population, with rows summing to one) and the rest from itself.
+
+Every series in the single-location model is already locations by days, so the submodels carry over as they are.
+The only new piece is the mixing matrix.
+
+```julia
+@wren function mixing(prior, contacts, identity)
+    m ~ prior
+    return (1 - m) .* identity .+ m .* contacts
+end
+```
+
+The top-level model then changes in four lines and gains one.
+
+```julia
+K = (mix ~ mixing(priors.mixing, contacts, identity))
+@iid fraction_observed ~ priors.fraction_observed size = strata
+seed = (seed ~ seed_infections(log_I0_mean, priors.log_I0_sd, g, R[:, 1],
+    fraction_observed, seeding_time, K))
+infections = renewal(g, seed, population, priors.pop_floor, K)(R;
+    history = seed)
+share = (trunc ~ truncation(priors.truncation, lags.truncation, 1, days))
+```
+
+The `coupling` argument we left in the renewal earlier is where $K$ goes, and `ComposableRecurrences.jl` takes it from there.
+The truncation is the same for every location, so it is one row that broadcasts.
+With one location this is exactly the model above, which [`multi-check.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/multi-check.jl) checks.
+
+We simulate ten locations from the model itself, with $m = 0.2$ and populations between a hundred thousand and three million, and then fit it.
+This is where simulating from the model earns its keep again.
+My first go drew the true reproduction numbers from somewhere sensible and then fit with EpiNow2's prior on $R_1$, which is tuned to Italy in early 2020.
+That pulled everything off, and the mixing came out at 0.45 rather than 0.2.
+With the truth and the prior drawn from the same place (a prior on $R_1$ centred near 1), it recovers what we put in.
+
+::: {.epinow2-figure .light-content}
+![Posterior reproduction number for each of ten simulated locations (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the random walk step size and the reporting overdispersion against their true values.](multi-recovery-light.svg){width=100%}
+:::
+
+::: {.epinow2-figure .dark-content}
+![Posterior reproduction number for each of ten simulated locations (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the random walk step size and the reporting overdispersion against their true values.](multi-recovery-dark.svg){width=100%}
+:::
+
+The mixing share comes back as 0.19 (90% interval 0.12 to 0.27), and the 90% intervals for the reproduction number cover the truth on 98% of location-days.
+The fraction observed is only really identified in location 2, where the epidemic infects nearly everyone and depletion pins it down.
+Elsewhere it sits near its prior, as you would expect.
+
+The fit has 218 parameters, took 11 minutes on four CPU threads and got about 0.4 effective samples a second, with no divergences.
+That is a lot slower than one location, partly because the mixing ties the locations together and NUTS needs deeper trees (a tree depth of about 10, against 8).
+
+### Scaling up
+
+To see where the GPU might pay off, we time the log density and its gradient as the number of locations grows.
+
+::: {.epinow2-figure .light-content}
+![Time for one log density and gradient evaluation against the number of locations, for Enzyme and Reactant on the CPU, with the seed grown at the coupled rate (solid) or at each location's own rate (dashed).](multi-scaling-light.svg){width=100%}
+:::
+
+::: {.epinow2-figure .dark-content}
+![Time for one log density and gradient evaluation against the number of locations, for Enzyme and Reactant on the CPU, with the seed grown at the coupled rate (solid) or at each location's own rate (dashed).](multi-scaling-dark.svg){width=100%}
+:::
+
+On the CPU, Enzyme is faster up to a hundred locations, and Reactant has taken over by a thousand (39 against 59 milliseconds).
+The mixing matrix is dense, so the renewal costs the square of the number of locations each day.
+The bigger problem is the seed.
+Growing it at the rate of the coupled renewal needs `growth` to solve a system the size of the number of locations for its gradient, which costs the cube.
+At a thousand locations that is nearly all of a 2.6 second gradient.
+So the scaling runs past a hundred locations also use a cheaper option, which grows each location's seed at its own rate as the single-location model does.
+A contact pattern with structure (a few groups, or rank one as here) could be a coupling that costs far less, but that is more code than I wanted for this post.
+<!-- todo: GPU scaling and the GPU fit of ten locations, once the archie runs finish. -->
+
+<details>
+<summary>Things that got in the way</summary>
+
+These are the rough edges we hit, each with a small reproducer in the scripts.
+None are filed yet.
+
+- Wren's `AutoReactant` doesn't pass Reactant's `raise` options, which an Enzyme gradient through `ComposableRecurrences.jl`'s kernels needs, so [`reactant-raise.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/reactant-raise.jl) patches them in. This is a monkeypatch, and Wren needs a hook for compile options.
+- Without KernelAbstractions loaded, `ComposableRecurrences.jl` writes its loops out per location under Reactant, which runs into Reactant's cap on unique function names at a hundred locations.
+- Under Reactant, a transposed `Convolution` builds each location's row separately, which overflows the stack at about a thousand locations. That is why the truncation is one shared row.
+- A throw inside the log density stops NUTS. Distributions' `Gamma` and the growth rate's log can both throw for wild proposals, which DynamicHMC's initial step size search makes. The closed-form delays return `NaN` instead, and we start from a small step size.
+
+</details>
 
 ## What this could be
 
