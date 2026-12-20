@@ -655,6 +655,7 @@ None are filed yet.
 - Wren's `AutoReactant` doesn't pass Reactant's `raise` options, which an Enzyme gradient through `ComposableRecurrences.jl`'s kernels needs, so [`reactant-raise.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/reactant-raise.jl) patches them in. This is a monkeypatch, and Wren needs a hook for compile options.
 - Without KernelAbstractions loaded, `ComposableRecurrences.jl` writes its loops out per location under Reactant, which runs into Reactant's cap on unique function names at a hundred locations.
 - Under Reactant, a transposed `Convolution` builds each location's row separately, which overflows the stack at about a thousand locations. That is why the truncation is one shared row.
+- Reactant fails on a broadcast into a one-row view of a traced matrix, which `growth` uses with a coupling, so the coupled seed doesn't compile for a single location (where it is the same as the independent one anyway).
 - A throw inside the log density stops NUTS. Distributions' `Gamma` and the growth rate's log can both throw for wild proposals, which DynamicHMC's initial step size search makes. The closed-form delays return `NaN` instead, and we start from a small step size.
 
 </details>
