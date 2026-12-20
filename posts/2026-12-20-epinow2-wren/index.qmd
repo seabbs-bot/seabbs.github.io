@@ -55,7 +55,7 @@ That ended, as these things often do, in burnout and a lack of development.
 
 EpiNow2 then joined the [Epiverse](https://epiverse-trace.github.io/), so others worked on it.
 I moved away from it, mostly because there was no funding for me to work on it.
-Instead I went off to develop [epinowcast](https://package.epinowcast.org) [@Lison2024], to try and make a flexible model for the biases in surveillance and line list data.
+Instead I went off to develop [epinowcast](https://package.epinowcast.org) [@epinowcast], to try and make a flexible model for the biases in surveillance and line list data.
 It is used, but not as widely as EpiNow2, which is a shame as its methods are more robust and more flexible.
 I continued to support it and add features, and added more when we were contracting with the US CDC, who used it for their weekly Rt estimates (via their [EpiNow2 pipeline](https://github.com/CDCgov/cfa-epinow2-pipeline)) and other modelling tasks.
 <!-- check: how to describe the CDC contract. -->
