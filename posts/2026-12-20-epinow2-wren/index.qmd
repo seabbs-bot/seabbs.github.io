@@ -771,8 +771,7 @@ So we need to experiment with other levels of abstraction.
 Those are there to make up for a lack of resources, which is down to a lack of funding, or at least of focus on preparing the tools we will need in the future.
 
 If you got this far, thank you!
-If you try writing your own models in Wren, or have thoughts on what level these tools should sit at, I'd love to hear about it.
-And as ever, if you have ideas for how to fund any of this, please do get in touch (:)).
+As ever, if you have ideas for how to fund any of this, please do get in touch (:)).
 <!-- check: sign-off drafted in the style of the CR post. -->
 
 ## References
