@@ -277,7 +277,7 @@ end
 
 The parameter here is the mean of log $R_t$ over the 120 days, rather than its starting value, and the walk is centred on it.
 Drawing the mean given the steps keeps the prior on $R_1$ exactly as before, so it is the same model.
-EpiNow2 does the same, and it matters a lot (more on that below).
+EpiNow2 does the same, as it makes the posterior much easier to sample.
 
 ::: {.epinow2-figure .light-content}
 ![200 prior draws of the reproduction number from the weekly random walk, on a log scale.](submodel-random-walk-light.svg){width=100%}
@@ -548,24 +548,6 @@ In Stan that takes separate code.
 EpiNow2 has its own [`simulate_infections()`](https://epiforecasts.io/EpiNow2/reference/simulate_infections.html) with its own Stan model, and generated quantities for the predictions, all of which need to be kept in step with the model.
 Other Julia probabilistic programming languages, such as Turing, work the same way as Wren.
 
-A single log density with its gradient takes 72 microseconds on one CPU thread.
-Four chains of 500 warmup and 500 sampling iterations took 36 seconds, against 40 for EpiNow2, with no divergences.
-That is about 33 effective samples a second for the reproduction numbers, against 26 for EpiNow2.
-So on the CPU, with the same model, the same parameterisation and the same sampler settings, Wren is a little faster than Stan.
-I didn't expect that, and it is a single run on one data set, so I wouldn't read too much into the exact numbers.
-
-My first version started the random walk from $R_1$, the obvious way to write it.
-That fit took 88 seconds and got about 17 effective samples a second, against 26 for EpiNow2.
-The gradient wasn't the problem.
-Wren's NUTS (from [DynamicHMC](https://github.com/tpapp/DynamicHMC.jl)) adapted a step size of about 0.007.
-Stan's was about 0.016, so it took two or three times as many steps per draw.
-
-The problem was the geometry of the posterior.
-The data pin down the reproduction number over March much more tightly than they pin down $R_1$ or any single step, so the posterior is a long thin ridge in those parameters.
-EpiNow2 already works around this by making the mean of log $R_t$ the parameter and centring the walk on it.
-That came from Seb's robots [earlier this year](https://github.com/epiforecasts/EpiNow2/pull/1429), so the LLM-driven search for better parameterisations has now paid off twice.
-Doing the same in Wren gave the same step size as Stan, and the fit above.
-
 <details>
 <summary>Boring details</summary>
 
@@ -573,7 +555,6 @@ Wren 0.3.1 with Enzyme 0.13.220 and DynamicHMC 3.6.2, `ComposableRecurrences.jl`
 The timings exclude compilation, which took about three minutes for Enzyme (including a short warm-up run).
 We time the log density and its gradient with Wren's [`@bmodel`](https://juliabayes.org/Wren.jl/stable/howtos/benchmarking/), at the EpiNow2 posterior mean, and report the fastest call.
 The chains ran on four Julia threads with one BLAS thread.
-The first, uncentred fit is from an earlier version of the code at [`c51935c`](https://github.com/seabbs-bot/seabbs.github.io/commit/c51935c).
 
 </details>
 
@@ -623,7 +604,7 @@ The [Reactant page in the Wren docs](https://juliabayes.org/Wren.jl/stable/expla
 </details>
 
 With that fixed, the log density takes 5.8 milliseconds on the GPU and its gradient 7.3 milliseconds.
-That is still about 100 times slower than Enzyme on the CPU.
+That is still about 100 times slower than Enzyme on the CPU (72 microseconds).
 Reactant on the Mac's CPU sits in between, at 0.11 milliseconds for the gradient, and its full fit took about three minutes (6 effective samples a second, against 33 for Enzyme).
 This is what I expected for one location.
 The model is a 120-day recurrence, where each day needs the one before it, so the GPU spends most of its time waiting to launch the next small step.
