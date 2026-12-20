@@ -528,7 +528,7 @@ Every scalar parameter's posterior mean is within 0.08 posterior standard deviat
 ![Posterior reproduction number, infections and reported cases over the 120 observed days, with EpiNow2 as filled bands and Wren as outlines (median, 50% and 90% intervals) and observed cases as points. The two fits are nearly indistinguishable.](fit-dark.svg){width=100%}
 :::
 
-The only visible difference is in the last couple of weeks, where the reproduction number is least certain and EpiNow2's upper interval is a little wider.
+The two fits overlap throughout, including the last couple of weeks, where the reproduction number is least certain.
 The reported cases are before truncation, as in EpiNow2's own plots, so the last few observed points sit below them.
 
 Posterior predictions are the same `simulate` call as for the prior, now with the chain.
