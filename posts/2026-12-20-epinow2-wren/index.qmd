@@ -94,7 +94,26 @@ I think we might be heading for a world where we can make [custom packages on de
 
 ## The model
 
-<!-- todo: maths block for the single-location model, matching model.jl symbol for symbol. Weekly random walk on log Rt, seeding, renewal with depletion, delays with uncertain parameters, right truncation, day of the week, ascertainment, negative binomial. Then one short paragraph defining the symbols. -->
+For days $t = 1, \dots, T$ (with $T = 120$) the model is
+
+$$
+\begin{aligned}
+\log R_t &= \log R_1 + \sum_{k=1}^{\lfloor t/7 \rfloor} \epsilon_k, \qquad \epsilon_k \sim \operatorname{Normal}(0, \sigma), \\
+I_s &= \rho^{-1} \exp\big(\iota + r (s - 1)\big), \qquad s = -13, \dots, 0, \qquad R_1 \sum_{l=1}^{L} g_l e^{-r l} = 1, \\
+\lambda_t &= R_t \sum_{l=1}^{L} g_l \, I_{t-l}, \qquad S_t = \max\Big(N - \sum_{u < t} I_u, \; S_{\min}\Big), \\
+I_t &= S_t \big(1 - e^{-\lambda_t / S_t}\big), \\
+\mu_t &= \rho \, \omega_{\operatorname{dow}(t)} \sum_{d=0}^{D} w_d \, I_{t-d}, \\
+C_t &\sim \operatorname{NegBin}\big(F_{\tau}(T - t) \, \mu_t, \; \phi\big).
+\end{aligned}
+$$
+
+Here $R_t$ is the reproduction number, which takes a step $\epsilon_k$ each week, with step size $\sigma$.
+Infections $I_s$ before the first day grow at the rate $r$ that $R_1$ and the generation interval $g_l$ imply, from a level $\iota$ on the scale of reports.
+After that, the renewal gives the pressure $\lambda_t$, and depletion of the susceptible population $S_t$ (out of $N$, never below a floor $S_{\min}$) turns it into infections $I_t$.
+The delay $w_d$ from infection to report is the incubation period convolved with the reporting delay.
+A share $\rho$ of infections is reported, scaled by a day-of-the-week effect $\omega$ that averages to one over a week, to give expected reports $\mu_t$.
+Finally, the recent days are right truncated by the truncation delay's cumulative distribution $F_{\tau}$, and we observe reported cases $C_t$ with overdispersion $\phi$.
+The generation interval, incubation period, reporting delay and truncation are all distributions with uncertain parameters, discretised with double interval censoring [@Charniga2024].
 
 We use EpiNow2's random walk model for the reproduction number rather than its default Gaussian process.
 I am not sure Gaussian processes are GPU friendly in Wren yet, and a random walk is a common choice in practice.
@@ -165,16 +184,195 @@ This makes the delay priors much tighter than they look, and we do the same in t
 
 ## The same model in Wren
 
-<!-- todo: the model as a set of submodels, each a short code block with a sentence before it. Each efficiency choice gets a short note and a dropdown linking to the Wren, JuliaBayes or ComposableRecurrences docs. -->
-
 We write the model as a set of Wren submodels, one for each part of EpiNow2.
 Each can be simulated from, checked and swapped on its own.
 This is what lets us follow a [workflow for infectious disease modelling](https://samabbott.co.uk/a-workflow-for-infectious-disease-modelling/) [@Abbott2026workflow], where modularising the model is one of the stages.
 It is also what lets us reuse the same pieces for many locations later on.
+`ComposableRecurrences.jl` does the epidemiology (the renewal, the delays, the random walk), and Wren does the probability.
+Every series is a matrix of strata by days, with one stratum for now.
+
+We start with the delays.
+A delay is a distribution with uncertain parameters, which we turn into masses on each day with double interval censoring (via [`CensoredDistributions.jl`](https://censoreddistributions.epiaware.org/dev/)).
+The generation interval is the same thing without lag zero, and the reporting delay is the incubation period convolved with the delay from onset to report.
+
+```julia
+@wren function delay_pmf(prior, n)
+    a ~ prior.a
+    b ~ prior.b
+    return normalise(delay_masses(prior.family(a, b), n))
+end
+
+@wren function generation_interval(prior, n)
+    pmf = (gt ~ delay_pmf(prior, n))
+    return normalise(pmf[2:end])
+end
+
+@wren function reporting_delay(prior, n)
+    incubation = (inc ~ delay_pmf(prior.incubation, n.incubation))
+    reporting = (rep ~ delay_pmf(prior.reporting, n.reporting))
+    return delay_masses((incubation, reporting), n.total)
+end
+```
+
+`gt ~ delay_pmf(...)` is a submodel.
+Its parameters live under the prefix `gt`, and it gives back its return value, here the masses.
+
+<details>
+<summary>Speed: submodels return what the parent needs</summary>
+
+The parent model only ever uses what a submodel returns, never its parameters.
+The [Wren submodels tutorial](https://juliabayes.org/Wren.jl/stable/tutorials/submodels/) shows this makes gradients a lot faster, as Wren never has to build the submodel's parameters back up for the parent.
+
+EpiNow2 multiplies the log prior of each delay parameter by the number of observed days.
+For a normal prior that is the same as dividing its standard deviation by $\sqrt{120}$, which is what [`inputs.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/inputs.jl) does when it builds the priors.
+
+</details>
+
+The reproduction number is a weekly random walk on the log scale.
+A random walk is a recurrence that carries a value forward and adds a step each day, so it is a one-lag `Recurrence` from `ComposableRecurrences.jl`.
+The weekly steps reach the days they apply to through a fixed indicator matrix.
+
+```julia
+const RANDOM_WALK = Recurrence([1.0])
+
+@wren function random_walk_log_R(prior, knot_to_day, strata)
+    @iid log_R1 ~ prior.log_R1 size = strata
+    step_sd ~ prior.step_sd
+    @iid steps ~ Normal(0.0, step_sd) size = (strata, size(knot_to_day, 1))
+    return RANDOM_WALK(; history = reshape(log_R1, :, 1),
+        add = steps * knot_to_day)
+end
+```
+
+<details>
+<summary>Speed: one statement per array, and no indexing</summary>
+
+`@iid` draws a whole array in one statement rather than one `~` per element in a loop (see [defining models](https://juliabayes.org/Wren.jl/stable/tutorials/defining_models/)).
+Multiplying by an indicator matrix, rather than indexing days into weeks, keeps the model free of scalar indexing, which [Reactant needs](https://juliabayes.org/Wren.jl/stable/explanations/reactant/) to compile it for the GPU.
+The random walk operator is built once outside the model.
+
+</details>
+
+Infections before the first day grow at the rate the first reproduction number implies.
+`growth` solves for that rate, and `exponential_history` lays out the seed.
+
+```julia
+@wren function seed_infections(mean, sd, g, R1, fraction_observed, days)
+    log_I0 ~ MvNormalScale(mean, sd * I)
+    rate = growth(Recurrence(g), PerStratum(R1)).rate
+    I0 = exp.(log_I0 .- rate) ./ fraction_observed
+    return exponential_history(I0, rate, days)
+end
+```
+
+The renewal is a `Recurrence` over the generation interval with depletion.
+EpiNow2 floors the susceptible population so that it never runs out.
+`ComposableRecurrences.jl` didn't have that exact form, so we add one, which takes a few lines.
+
+```julia
+struct FlooredHazard{F}
+    floor::F
+end
+function ComposableRecurrences.step(::FlooredHazard, θ, v, s)
+    S = max(s, θ.floor)
+    y = -S * expm1(-v / S)
+    return y, s - y
+end
+
+function renewal(g, seed, population, floor)
+    pool = Depletion(PerStratum(population), FlooredHazard(floor);
+        pools = (S = PerStratum(population .- vec(sum(seed; dims = 2))),))
+    return Recurrence(g; modifiers = (pool,))
+end
+```
+
+<details>
+<summary>Speed: operators that carry their own gradients</summary>
+
+The renewal, the delays and the random walk are `ComposableRecurrences.jl` operators, which come with their own gradient rules (see the [performance page](https://composablerecurrences.epiaware.org/dev/benchmarks/performance)).
+A new depletion form is just a `step` method, and the package differentiates it with dual numbers, so we didn't have to write a gradient for it.
+
+</details>
+
+The day-of-the-week effect, the truncation and the observation model finish it off.
+The truncation is the share of each day's reports that have arrived by the last day.
+That is the transpose of the truncation delay's convolution applied to ones, which reads oddly but is one line.
+
+```julia
+@wren function day_of_week(dow_to_day)
+    n = size(dow_to_day, 1)
+    @iid weight ~ Exponential(1.0) size = n
+    return n .* ((weight ./ sum(weight))' * dow_to_day)
+end
+
+@wren function truncation(prior, n, strata, days)
+    pmf = (trunc ~ delay_pmf(prior, n))
+    return Convolution(pmf)'(ones(strata, days))
+end
+
+@wren function negative_binomial(expected, prior)
+    dispersion ~ prior
+    cases ~ NegativeBinomial2(expected, inv(dispersion^2))
+    return cases
+end
+```
+
+<details>
+<summary>Two things that differ from EpiNow2 on paper but not in practice</summary>
+
+EpiNow2 puts a Dirichlet prior on the day-of-the-week effect.
+Normalised independent Exponential(1) weights have the same distribution, and Reactant can trace them, which it can't yet do for Wren's simplex transform.
+
+`NegativeBinomial2` is Stan's `neg_binomial_2` written as a small distribution type over the whole array.
+That gives one statement for all 120 days, and it sidesteps a Reactant problem with the log beta function for large counts.
+The [code](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/model.jl) has both.
+
+</details>
+
+Then we put them together.
+
+```julia
+@wren function epinow2(population, log_I0_mean, knot_to_day, dow_to_day,
+        priors, lags, seeding_time)
+    strata, days = length(population), size(knot_to_day, 2)
+
+    R = exp.(rt ~ random_walk_log_R(priors.rt, knot_to_day, strata))
+    g = (gt ~ generation_interval(priors.generation_time, lags.generation))
+
+    fraction_observed ~ priors.fraction_observed
+    seed = (seed ~ seed_infections(log_I0_mean, priors.log_I0_sd, g, R[:, 1],
+        fraction_observed, seeding_time))
+    infections = renewal(g, seed, population, priors.pop_floor)(R;
+        history = seed)
+
+    dow = (dow ~ day_of_week(dow_to_day))
+    kernel = (delay ~ reporting_delay(priors.reporting, lags))
+    reports = Convolution(kernel)(infections; history = seed,
+        gain = fraction_observed .* dow)
+
+    share = (trunc ~ truncation(priors.truncation, lags.truncation,
+        strata, days))
+    obs ~ negative_binomial(reports .* share, priors.dispersion)
+
+    @track Rt = R
+    @track latent_infections = hcat(seed, infections)
+    @track expected_reports = reports
+    return nothing
+end
+```
+
+`@track` keeps quantities we want to look at afterwards, and Wren skips them when it computes gradients.
+The model reads in the same order as the maths above, which I think is the main thing.
+
+Before fitting anything, we can check it is the same model as EpiNow2.
+We took five draws from the EpiNow2 posterior, ran them back through Stan at full precision, and put the same parameters through the Wren model.
+The reproduction numbers agree to about $10^{-15}$, and infections and reports to about $10^{-9}$.
+The small difference comes from EpiNow2 solving for the initial growth rate with Newton's method to a tolerance of $10^{-3}$, where `growth` finds the exact root.
+The [check script](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/check.jl) also checks the Enzyme gradient against ForwardDiff.
 
 ### Simulating from the model before we fit it
 
-<!-- todo: prior predictive draws from the same @wren model with simulate(). Short code block and a figure. -->
+<!-- todo: prior predictive code (from prior-predictive.jl) and figure. -->
 
 The same model code simulates from the prior, fits the data and makes posterior predictions.
 In Stan that takes separate code.
@@ -184,7 +382,38 @@ It does make it a lot easier to follow a [modular Bayesian workflow](https://sam
 
 ## Fitting on CPU
 
-<!-- todo: nuts() call, timing, ESS per second, comparison with EpiNow2 posteriors (figure). -->
+Fitting is then one call to `nuts`, with Enzyme for the gradients by default.
+
+```julia
+model = epinow2(data)
+chain = nuts(model, 500, 4; algorithm = DynamicHMC.NUTS(; max_depth = 12),
+    warmup_stages = warmup())
+```
+
+`warmup()` sets up the same warmup windows and target acceptance as Stan's defaults in EpiNow2 (see [`fit-cpu.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/fit-cpu.jl)).
+The posteriors match EpiNow2's.
+Every scalar parameter's posterior mean is within 0.07 posterior standard deviations of EpiNow2's, and the standard deviations agree too.
+
+<!-- todo: figure of Rt, infections and reports, EpiNow2 against Wren. -->
+
+A single log density with its gradient takes 73 microseconds on one CPU thread.
+Four chains of 500 warmup and 500 sampling iterations took 83 seconds, against 40 for EpiNow2, with no divergences.
+That is about 16 effective samples a second for the reproduction numbers, against 26 for EpiNow2.
+
+<!-- check: sampler gap. Pending wren-model's investigation, update with the conclusion. -->
+The gap is not in the gradient.
+Wren's NUTS (from [DynamicHMC](https://github.com/tpapp/DynamicHMC.jl)) adapts a step size of about 0.007, where Stan's is about 0.017, so it takes about twice as many steps per draw.
+Running four chains on four threads also costs about 1.5 times a single chain, likely from memory allocation in the gradient.
+
+<details>
+<summary>Boring details</summary>
+
+Wren 0.3.1 with Enzyme 0.13.220 and DynamicHMC 3.6.2, `ComposableRecurrences.jl` from its `dev` branch at [`16b5e65`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/16b5e65f65f72495c45ef1c0318c9b1c0a9db114) and `CensoredDistributions.jl` from its `dev` branch at [`83943ff`](https://github.com/EpiAware/CensoredDistributions.jl/commit/83943ff01d5d826a6d6f40854882eb0f3898687d), with Julia 1.13.5 on the same MacBook Pro.
+The timings exclude compilation, which took about three minutes for Enzyme.
+We time the log density and its gradient with Wren's [`@bmodel`](https://juliabayes.org/Wren.jl/stable/howtos/benchmarking/), at the EpiNow2 posterior mean, and report the fastest call.
+The chains ran on four Julia threads with one BLAS thread.
+
+</details>
 
 ## Fitting on GPU
 
