@@ -227,7 +227,8 @@ else
     save_figure("multi-recovery", figure; png = false)
 end
 
-# 4. Multi-location model: time per log density and gradient by locations.
+# 4. Multi-location model: time per log density and gradient by locations,
+# with a line per backend, device and seed.
 bench_files = path.("results-multi", multi_files("bench-"))
 if isempty(bench_files)
     println("Skipping multi-scaling: no results-multi/bench-*.csv")
@@ -238,30 +239,53 @@ else
     backend_names = Dict("enzyme" => "Enzyme", "reactant" => "Reactant")
     timings.series = [backend_names[b] * " · " * uppercase(d)
         for (b, d) in zip(timings.backend, timings.device)]
-    styles = [
-        "Enzyme · CPU" => (brick, :solid),
-        "Reactant · CPU" => (slate, :solid),
-        "Reactant · GPU" => (teal, :dash),
+    colours = [
+        "Enzyme · CPU" => brick,
+        "Reactant · CPU" => slate,
+        "Reactant · GPU" => teal,
     ]
-    figure = Figure(size = (760, 520))
+    seeds = ["coupled" => (:solid, "Seed coupled to mixing"),
+        "independent" => (:dash, "Seed per location")]
+    # With one location the two seeds are the same model, so the single
+    # location timing starts both lines.
+    in_seed(r, seed) = r.seed == seed || r.locations == 1
+
+    figure = Figure(size = (760, 560))
     axis = Axis(figure[1, 1]; xscale = log10, yscale = log10,
         xlabel = "Locations (120 days each)",
         ylabel = "Time per log density and gradient",
         xticks = ([1, 10, 100, 1000, 3000], ["1", "10", "100", "1k", "3k"]),
         yticks = (10.0 .^ (-2:4),
             ["10 µs", "100 µs", "1 ms", "10 ms", "100 ms", "1 s", "10 s"]))
-    present = filter(s -> first(s) in timings.series, styles)
-    for (name, (colour, linestyle)) in present
-        rows = sort(filter(r -> r.series == name, timings), :locations)
+    # Linear scaling from the one-location Enzyme CPU time.
+    reference = filter(r -> r.series == "Enzyme · CPU" && r.locations == 1,
+        timings)
+    if !isempty(reference)
+        x = [1, maximum(timings.locations)]
+        lines!(axis, x, first(reference.lp_and_grad_ms) .* x;
+            color = (muted, 0.6), linewidth = 1, linestyle = :dot)
+    end
+    present = filter(c -> first(c) in timings.series, colours)
+    for (name, colour) in present, (seed, (linestyle, _)) in seeds
+        rows = sort(filter(r -> r.series == name && in_seed(r, seed),
+            timings), :locations)
+        nrow(rows) > 1 || continue
         scatterlines!(axis, rows.locations, rows.lp_and_grad_ms;
-            color = colour, linestyle, linewidth = 2, markersize = 12,
+            color = colour, linestyle, linewidth = 2, markersize = 10,
             strokecolor = paper, strokewidth = 1)
     end
-    Legend(figure[0, 1],
-        [[LineElement(color = c, linestyle = s, linewidth = 2),
+    legend_style = (; orientation = :horizontal, framevisible = false,
+        labelsize = 14, patchsize = (26, 12), tellwidth = false)
+    Legend(figure[-1, 1],
+        [[LineElement(color = c, linewidth = 2),
             MarkerElement(color = c, marker = :circle, markersize = 8)]
-            for (_, (c, s)) in present],
-        first.(present); orientation = :horizontal, framevisible = false,
-        labelsize = 15, patchsize = (28, 13))
+            for (_, c) in present],
+        first.(present); legend_style...)
+    Legend(figure[0, 1],
+        vcat([LineElement(color = ink, linestyle = s, linewidth = 2)
+                for (_, (s, _)) in seeds],
+            LineElement(color = (muted, 0.6), linestyle = :dot)),
+        vcat([label for (_, (_, label)) in seeds], "Linear in locations");
+        legend_style...)
     save_figure("multi-scaling", figure; png = false)
 end

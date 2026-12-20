@@ -630,11 +630,11 @@ That is a lot slower than one location, partly because the mixing ties the locat
 To see where the GPU might pay off, we time the log density and its gradient as the number of locations grows.
 
 ::: {.epinow2-figure .light-content}
-![Time for one log density and gradient evaluation against the number of locations, for Enzyme and Reactant on the CPU, with the seed grown at the coupled rate (solid) or at each location's own rate (dashed).](multi-scaling-light.svg){width=100%}
+![Time for one log density and gradient evaluation against the number of locations, for Enzyme and Reactant on the CPU, with the seed grown at the coupled rate (solid) or at each location's own rate (dashed), and linear scaling for reference (dotted).](multi-scaling-light.svg){width=100%}
 :::
 
 ::: {.epinow2-figure .dark-content}
-![Time for one log density and gradient evaluation against the number of locations, for Enzyme and Reactant on the CPU, with the seed grown at the coupled rate (solid) or at each location's own rate (dashed).](multi-scaling-dark.svg){width=100%}
+![Time for one log density and gradient evaluation against the number of locations, for Enzyme and Reactant on the CPU, with the seed grown at the coupled rate (solid) or at each location's own rate (dashed), and linear scaling for reference (dotted).](multi-scaling-dark.svg){width=100%}
 :::
 
 On the CPU, Enzyme is faster up to a hundred locations, and Reactant has taken over by a thousand (39 against 59 milliseconds).
@@ -643,6 +643,7 @@ The bigger problem is the seed.
 Growing it at the rate of the coupled renewal needs `growth` to solve a system the size of the number of locations for its gradient, which costs the cube.
 At a thousand locations that is nearly all of a 2.6 second gradient.
 So the scaling runs past a hundred locations also use a cheaper option, which grows each location's seed at its own rate as the single-location model does.
+With that, the cost grows roughly in line with the number of locations, up to three thousand.
 A contact pattern with structure (a few groups, or rank one as here) could be a coupling that costs far less, but that is more code than I wanted for this post.
 <!-- todo: GPU scaling and the GPU fit of ten locations, once the archie runs finish. -->
 
