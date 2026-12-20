@@ -1,7 +1,7 @@
 ---
-title: "EpiNow2 in Wren.jl: the same model, on CPU and GPU, then in many places at once."
+title: "Rebuilding EpiNow2 from composable pieces in Wren.jl"
 description: |
-  Recreating the EpiNow2 model in Wren.jl with ComposableRecurrences.jl, fitting it on CPU and GPU against an EpiNow2 baseline, and then composing it into a model of many locations with mixing. With a potted history of EpiNow2 and some thoughts on what level of abstraction our domain tools should live at.
+  Recreating EpiNow2 as Wren.jl submodels built on ComposableRecurrences.jl, simulating from each piece before fitting, swapping in new reproduction number models and extending it to many locations with mixing, all as fast as the Stan original. With a potted history of EpiNow2 and some thoughts on what level our domain tools should sit at.
 author:
   - name: Sam Abbott
     url: https://samabbott.co.uk
