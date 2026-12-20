@@ -1,0 +1,15 @@
+backend,device,locations,parameters,lp_ms,lp_and_grad_ms,setup_s,error
+enzyme,cpu,1,38,0.028667,0.07425,224.2905249595642,""
+reactant,cpu,1,0,NaN,NaN,33.80982208251953,"MethodError: no method matching standardize_start_index(::Int64, ::Int64, ::CartesianIndex{2}, ::Int64)
+The function `standardize_start_index` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  standardize_start_index(::Int64, ::Union{Nothing, Int64},"
+enzyme,cpu,10,218,0.099792,0.234459,10.848774909973145,""
+reactant,cpu,10,218,0.19112500000000002,0.890458,75.13953614234924,""
+enzyme,cpu,100,2018,4.516083000000001,6.802209,11.270334005355835,""
+reactant,cpu,100,0,NaN,NaN,64.95784306526184,"Mod
+""builtin.module""() ({
+  ""func.func""() <{function_type = (tensor<100xf64>, tensor<100xf64>, tensor<100x100xf64>, tensor<100x100xf64>, tensor<120x17xf64>, tensor<120x7xf64>, tensor<120x100xf64>, tensor<2018xf64>) -> (), sym_name = ""WrenCore._VecModelLP{WrenCoreReactantExt.var\22#_reactant_evaluati"
+enzyme,cpu,1000,0,NaN,NaN,25.463533878326416,"ArgumentError: pools is non-negative, got -20290.060982612922"
+reactant,cpu,1000,0,NaN,NaN,25.25991702079773,StackOverflowError:

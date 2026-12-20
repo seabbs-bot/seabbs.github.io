@@ -1,23 +1,32 @@
-# Time the log density and its gradient on the CPU, with Enzyme and with
-# Reactant, at the posterior mean of the EpiNow2 fit.
+# Time the log density and its gradient at the posterior mean of the
+# EpiNow2 fit, with Enzyme, ForwardDiff and Reactant.
 #
-#   julia -t 1 --project=. bench.jl
+#   julia -t 1 --project=. bench.jl                 # all backends, CPU
+#   julia -t 1 --project=. bench.jl reactant gpu    # on a CUDA machine
 #
-# Writes `results-wren/bench-cpu.csv`. Each time is the fastest of repeated
-# calls after compilation, from `Wren.benchmark_model` (`@bmodel`). Reactant
-# takes the closed-form delays of `closed-form-delays.jl`, as it cannot trace
-# CensoredDistributions; Enzyme is timed with both.
+# The first argument picks one backend (enzyme, forwarddiff or reactant) and
+# the second the device for Reactant (cpu or gpu). Writes
+# `results-wren/bench-DEVICE[-BACKEND].csv` and a versions file. Each time
+# is the fastest of repeated calls after compilation, from
+# `Wren.benchmark_model` (`@bmodel`). Reactant takes the closed-form delays of
+# `closed-form-delays.jl`, as it cannot trace CensoredDistributions; Enzyme
+# is timed with both.
 include(joinpath(@__DIR__, "model.jl"))
 include(joinpath(@__DIR__, "inputs.jl"))
 include(joinpath(@__DIR__, "stan.jl"))
 include(joinpath(@__DIR__, "closed-form-delays.jl"))
+include(joinpath(@__DIR__, "versions.jl"))
 using Enzyme, ForwardDiff, Reactant
 using ADTypes: AutoForwardDiff
 using LinearAlgebra: BLAS
 using Statistics: mean
 
+const BACKEND = isempty(ARGS) ? "all" : ARGS[1]
+const DEVICE = length(ARGS) < 2 ? "cpu" : ARGS[2]
+DEVICE == "gpu" && BACKEND != "reactant" &&
+    error("Enzyme and ForwardDiff run on the CPU only; use `reactant gpu`")
 BLAS.set_num_threads(1)
-Reactant.set_default_backend("cpu")
+Reactant.set_default_backend(DEVICE)
 
 censored = epinow2_data()
 closed_form = epinow2_data(; families = (;
@@ -26,30 +35,35 @@ draws = read_stan_draws()
 posterior_mean = mapcols(x -> [mean(x)], draws)[1, :]
 at = FromValues(stan_values(posterior_mean, censored))
 
-backends = [
-    ("Enzyme", "CensoredDistributions", censored, DEFAULT_AD),
-    ("ForwardDiff", "CensoredDistributions", censored, AutoForwardDiff()),
-    ("Enzyme", "closed form", closed_form, DEFAULT_AD),
-    ("Reactant (Enzyme)", "closed form", closed_form,
-        AutoReactant(DEFAULT_AD)),
-]
+backends = filter(b -> BACKEND in ("all", first(b)), [
+    ("enzyme", "CensoredDistributions", censored, DEFAULT_AD),
+    ("forwarddiff", "CensoredDistributions", censored, AutoForwardDiff()),
+    ("enzyme", "closed form", closed_form, DEFAULT_AD),
+    ("reactant", "closed form", closed_form, AutoReactant(DEFAULT_AD)),
+])
 rows = map(backends) do (name, delays, data, adtype)
     t0 = time()
     try
         b = benchmark_model(epinow2(data), adtype; latent_source = at,
             seconds = 5)
-        (; backend = name, delays, lp_us = b.lp_bench.time * 1e6,
+        (; backend = name, device = DEVICE, delays,
+            lp_us = b.lp_bench.time * 1e6,
             lp_and_grad_us = b.lp_and_grad_bench.time * 1e6,
             setup_s = time() - t0, error = "")
     catch e
         msg = first(sprint(showerror, e), 300)
         @warn "$name failed" msg
-        (; backend = name, delays, lp_us = NaN, lp_and_grad_us = NaN,
+        (; backend = name, device = DEVICE, delays, lp_us = NaN,
+            lp_and_grad_us = NaN,
             setup_s = time() - t0, error = msg)
     end
 end |> DataFrame
 
-mkpath(joinpath(@__DIR__, "results-wren"))
-CSV.write(joinpath(@__DIR__, "results-wren", "bench-cpu.csv"), rows)
+out = joinpath(@__DIR__, "results-wren")
+mkpath(out)
+run = BACKEND == "all" ? DEVICE : "$DEVICE-$BACKEND"
+CSV.write(joinpath(out, "bench-$run.csv"), rows)
+write_versions(joinpath(out, "versions-bench-$run.txt");
+    devices = Reactant.XLA.device_kind.(Reactant.devices()))
 show(rows; allcols = true)
 println()

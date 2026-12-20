@@ -1,26 +1,31 @@
-# Fit the Wren model with NUTS on the CPU, four chains on four threads, with
-# EpiNow2's sampler settings, and summarise it as the EpiNow2 baseline does.
+# Fit the Wren model with NUTS, four chains, with EpiNow2's sampler settings,
+# and summarise it as the EpiNow2 baseline does.
 #
-#   julia -t 4 --project=. fit-cpu.jl enzyme
-#   julia -t 4 --project=. fit-cpu.jl reactant
+#   julia -t 4 --project=. fit.jl enzyme           # CPU, a chain per thread
+#   julia -t 4 --project=. fit.jl reactant         # Reactant on the CPU
+#   julia -t 1 --project=. fit.jl reactant gpu     # on a CUDA machine
 #
 # Writes timeseries, parameters, diagnostics, timing and versions files to
-# `results-wren/`, suffixed by the backend. The timed run follows a short
-# run that compiles the model, so the wall time excludes compilation.
+# `results-wren/`, suffixed by the device and backend. The timed run follows
+# a short run that compiles the model, so the wall time excludes compilation.
 include(joinpath(@__DIR__, "model.jl"))
 include(joinpath(@__DIR__, "inputs.jl"))
 include(joinpath(@__DIR__, "closed-form-delays.jl"))
-using Enzyme, DynamicHMC, FlexiChains, MCMCDiagnosticTools, Random, TOML
+include(joinpath(@__DIR__, "versions.jl"))
+using Enzyme, DynamicHMC, FlexiChains, MCMCDiagnosticTools, Random
 using LinearAlgebra: BLAS
 using Statistics: mean, std, quantile
 
 const BACKEND = isempty(ARGS) ? "enzyme" : ARGS[1]
+const DEVICE = length(ARGS) < 2 ? "cpu" : ARGS[2]
+DEVICE == "gpu" && BACKEND != "reactant" &&
+    error("Enzyme runs on the CPU only; use `reactant gpu`")
 const ITERATIONS = parse(Int, get(ENV, "WREN_ITERATIONS", "500"))
 BLAS.set_num_threads(1)
 
 if BACKEND == "reactant"
     @eval using Reactant
-    Reactant.set_default_backend("cpu")
+    Reactant.set_default_backend(DEVICE)
     adtype = AutoReactant(DEFAULT_AD)
     data = epinow2_data(; families = (;
         gamma = censored_gamma_by_rate, lognormal = censored_lognormal))
@@ -144,8 +149,9 @@ diagnostics = DataFrame([(;
 
 min_ess_R = minimum(R_summary.ess_bulk)
 min_ess_all = min(min_ess_R, minimum(parameters.ess_bulk))
-timing = DataFrame(; backend = BACKEND, threads = Threads.nthreads(),
-    chains = 4, draws_per_chain = ITERATIONS, compile_s, wall_time_s = wall_s,
+timing = DataFrame(; backend = BACKEND, device = DEVICE,
+    threads = Threads.nthreads(), chains = 4, draws_per_chain = ITERATIONS,
+    compile_s, wall_time_s = wall_s,
     total_draws = 4 * ITERATIONS, min_ess_bulk_R = min_ess_R,
     min_ess_bulk_all = min_ess_all, ess_per_s_R_wall = min_ess_R / wall_s,
     ess_per_s_all_wall = min_ess_all / wall_s)
@@ -155,23 +161,11 @@ mkpath(out)
 for (name, df) in ("timeseries" => timeseries, "parameters" => parameters,
         "parameters-R" => R_summary, "diagnostics" => diagnostics,
         "timing" => timing)
-    CSV.write(joinpath(out, "$name-cpu-$BACKEND.csv"), df)
+    CSV.write(joinpath(out, "$name-$DEVICE-$BACKEND.csv"), df)
 end
-const PACKAGES = ["Wren", "WrenCore", "WrenDists", "ComposableRecurrences",
-    "CensoredDistributions", "Enzyme", "Reactant", "DynamicHMC",
-    "FlexiChains"]
-open(joinpath(out, "versions-cpu-$BACKEND.txt"), "w") do io
-    println(io, "julia: ", VERSION, "  threads: ", Threads.nthreads(),
-        "  BLAS threads: ", BLAS.get_num_threads())
-    println(io, "cpu: ", Sys.cpu_info()[1].model, " (", Sys.CPU_THREADS,
-        " logical)")
-    manifest = TOML.parsefile(joinpath(@__DIR__, "Manifest.toml"))["deps"]
-    for name in PACKAGES
-        entry = only(manifest[name])
-        rev = haskey(entry, "repo-rev") ? " ($(entry["repo-rev"]))" : ""
-        println(io, name, ": ", entry["version"], rev)
-    end
-end
+write_versions(joinpath(out, "versions-$DEVICE-$BACKEND.txt");
+    devices = BACKEND == "reactant" ?
+        Reactant.XLA.device_kind.(Reactant.devices()) : ())
 show(timing; allcols = true)
 println()
 show(diagnostics; allcols = true)

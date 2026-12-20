@@ -26,6 +26,20 @@ include(joinpath(@__DIR__, "inputs.jl"))
     return (1 - m) .* identity .+ m .* contacts
 end
 
+# == Reproduction number ==
+
+# The weekly random walk of `model.jl`, with its steps written as standard
+# normal noise times the step size, as EpiNow2 writes them.
+# Speed: with many locations sharing one step size, steps drawn with that
+# size make a funnel that NUTS explores slowly and with bias.
+@wren function noncentred_random_walk_log_R(prior, knot_to_day, strata)
+    @iid log_R1 ~ prior.log_R1 size = strata
+    step_sd ~ prior.step_sd
+    @iid noise ~ Normal(0.0, 1.0) size = (strata, size(knot_to_day, 1))
+    return RANDOM_WALK(; history = reshape(log_R1, :, 1),
+        add = (step_sd .* noise) * knot_to_day)
+end
+
 # == The model ==
 
 # The single-location model with the lines marked "new" or "changed".
@@ -33,7 +47,8 @@ end
         knot_to_day, dow_to_day, priors, lags, seeding_time)
     strata, days = length(population), size(knot_to_day, 2)
 
-    R = exp.(rt ~ random_walk_log_R(priors.rt, knot_to_day, strata))
+    R = exp.(rt ~ noncentred_random_walk_log_R(priors.rt, knot_to_day,
+        strata))  # changed: non-centred
     g = (gt ~ generation_interval(priors.generation_time, lags.generation))
     K = (mix ~ mixing(priors.mixing, contacts, identity))  # new
 
@@ -80,9 +95,10 @@ proportionate_contacts(population) =
 # The priors, delays and calendar of the EpiNow2 baseline for `S` locations
 # with populations `population` and cases `cases` (`nothing` to simulate).
 # The initial infections are centred on the log mean of each location's
-# first week of cases, as in EpiNow2.
+# first week of cases, as in EpiNow2. `log_R1_prior` replaces the baseline's
+# prior on the initial log Rt when given.
 function multi_data(population; cases = nothing, log_I0_mean = nothing,
-        mixing_prior = Beta(2.0, 5.0),
+        mixing_prior = Beta(2.0, 5.0), log_R1_prior = nothing,
         contacts = proportionate_contacts(population), kwargs...)
     base = epinow2_data(; kwargs...)
     S = length(population)
@@ -92,5 +108,7 @@ function multi_data(population; cases = nothing, log_I0_mean = nothing,
     end
     return (; base..., cases, population = Float64.(population),
         log_I0_mean, contacts, identity = Matrix{Float64}(I, S, S),
-        priors = (; base.priors..., mixing = mixing_prior))
+        priors = (; base.priors..., mixing = mixing_prior,
+            rt = log_R1_prior === nothing ? base.priors.rt :
+                (; base.priors.rt..., log_R1 = log_R1_prior)))
 end

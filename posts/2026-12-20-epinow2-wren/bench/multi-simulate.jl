@@ -18,7 +18,8 @@ centre(d) = d.μ
 # Known parameters for `S` locations. Each location's Rt starts between 1.3
 # and 1.9, falls by about half over three weeks from a week between 2 and 5,
 # then rises a little six to ten weeks later, with noise on every step.
-function true_values(S, data; rng = Xoshiro(20201220), m = 0.2)
+function true_values(S, data; rng = Xoshiro(20201220), m = 0.2,
+        step_sd = 0.1)
     n_steps = size(data.knot_to_day, 1)
     steps = 0.03 .* randn(rng, S, n_steps)
     for i in 1:S
@@ -31,7 +32,7 @@ function true_values(S, data; rng = Xoshiro(20201220), m = 0.2)
     delay(d) = VarNamedTuple(; a = centre(d.a), b = centre(d.b))
     return VarNamedTuple(;
         rt = VarNamedTuple(; log_R1 = log.(1.3 .+ 0.6 .* rand(rng, S)),
-            step_sd = 0.1, steps),
+            step_sd, noise = steps ./ step_sd),
         gt = VarNamedTuple(; gt = delay(p.generation_time)),
         mix = VarNamedTuple(; m),
         fraction_observed = 0.3 .+ 0.2 .* rand(rng, S),
@@ -51,7 +52,13 @@ populations(S; rng = Xoshiro(1)) = round.(10 .^ (5 .+ 1.5 .* rand(rng, S)))
 # initial infections centred as EpiNow2 centres them), the true values and
 # the simulated tracked quantities. `kwargs` pass to `multi_data`, so the
 # closed-form delays can be used.
-function simulate_locations(S; seed = 1, m = 0.2, kwargs...)
+#
+# EpiNow2's prior on the initial Rt, log-normal with mean 2 and sd 0.1, is
+# set for the Italian data. The locations here start between 1.3 and 1.9,
+# so the initial log Rt gets a wider prior centred on log 1.5.
+function simulate_locations(S; seed = 1, m = 0.2,
+        log_R1_prior = Normal(log(1.5), 0.2), kwargs...)
+    kwargs = (; log_R1_prior, kwargs...)
     population = populations(S; rng = Xoshiro(seed))
     data = multi_data(population; kwargs...)
     truth = true_values(S, data; rng = Xoshiro(seed + 1), m)

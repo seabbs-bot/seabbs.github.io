@@ -73,14 +73,30 @@ const RANDOM_WALK = Recurrence([1.0])
         add = steps * knot_to_day)
 end
 
+# The same walk as EpiNow2 parametrises it, which NUTS samples about twice
+# as fast. The data pin down the mean of log Rt over the observed days far
+# better than log R1 or any single step, so here that mean is the parameter.
+# Drawing it given the steps keeps the prior of R1: log R1 is the mean less
+# the walk's own mean, `shift`, as the walk starts at zero.
+@wren function centred_random_walk_log_R(prior, knot_to_day, strata)
+    step_sd ~ prior.step_sd
+    @iid steps ~ Normal(0.0, step_sd) size = (strata, size(knot_to_day, 1))
+    walk = RANDOM_WALK(; history = zeros(strata, 1), add = steps * knot_to_day)
+    shift = vec(sum(walk; dims = 2)) ./ size(walk, 2)
+    log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ shift, prior.log_R1.σ * I)
+    return log_R_mean .+ walk .- shift
+end
+
 # == Infections ==
 
 # Infections before the first observed day, growing at the rate that the
-# initial Rt and the generation interval `g` imply. `growth` solves for the
+# initial Rt and the generation interval `g` imply. `coupling` mixes strata,
+# and the default `I` leaves them independent. `growth` solves for the
 # rate and differentiates it with one Newton step from the root.
-@wren function seed_infections(mean, sd, g, R1, fraction_observed, days)
+@wren function seed_infections(mean, sd, g, R1, fraction_observed, days,
+        coupling = I)
     log_I0 ~ MvNormalScale(mean, sd * I)
-    rate = growth(Recurrence(g), PerStratum(R1)).rate
+    rate = growth(Recurrence(g; coupling), PerStratum(R1)).rate
     I0 = exp.(log_I0 .- rate) ./ fraction_observed
     return exponential_history(I0, rate, days)
 end
@@ -99,10 +115,13 @@ function ComposableRecurrences.step(::FlooredHazard, θ, v, s)
 end
 
 # The renewal equation, drawing infections from each stratum's population.
-function renewal(g, seed, population, floor)
+# The pool starts at the floor if the seeds alone exhaust the population, as
+# a sampler's first steps can propose.
+function renewal(g, seed, population, floor, coupling = I)
+    S0 = max.(population .- vec(sum(seed; dims = 2)), floor)
     pool = Depletion(PerStratum(population), FlooredHazard(floor);
-        pools = (S = PerStratum(population .- vec(sum(seed; dims = 2))),))
-    return Recurrence(g; modifiers = (pool,))
+        pools = (S = PerStratum(S0),))
+    return Recurrence(g; coupling, modifiers = (pool,))
 end
 
 # == Observations ==
@@ -160,7 +179,8 @@ end
         priors, lags, seeding_time)
     strata, days = length(population), size(knot_to_day, 2)
 
-    R = exp.(rt ~ random_walk_log_R(priors.rt, knot_to_day, strata))
+    R = exp.(rt ~ centred_random_walk_log_R(priors.rt, knot_to_day,
+        strata))
     g = (gt ~ generation_interval(priors.generation_time, lags.generation))
 
     fraction_observed ~ priors.fraction_observed

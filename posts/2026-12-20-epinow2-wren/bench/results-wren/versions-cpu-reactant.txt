@@ -1,5 +1,6 @@
 julia: 1.13.5  threads: 4  BLAS threads: 1
-cpu: Apple M4 Max (16 logical)
+cpu: Apple M4 Max (16 logical), Darwin aarch64
+device: cpu
 Wren: 0.3.1
 WrenCore: 0.3.2
 WrenDists: 0.1.7
