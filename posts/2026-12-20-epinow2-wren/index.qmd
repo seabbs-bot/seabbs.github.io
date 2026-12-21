@@ -296,6 +296,15 @@ Reactant can't trace its kernels yet, and Enzyme needs a slower mode to differen
 ![200 prior draws of the reproduction number from the Gaussian process, and their median, on a log scale.](submodel-gaussian-process-dark.svg){width=100%}
 :::
 
+EpiNow2 states log normal priors, such as those on $R_1$ and the length scale, by their mean and standard deviation.
+[`ReparameterisedDistributions.jl`](https://github.com/EpiAware/ReparameterisedDistributions.jl) turns those into the distribution's own parameters when we set up the priors.
+
+```julia
+using ReparameterisedDistributions: reparameterise, native
+R1 = native(reparameterise(LogNormal; mean = 2.0, sd = 0.1))
+ρ = native(reparameterise(LogNormal; mean = 21.0, sd = 7.0))
+```
+
 The prior starts tightly around a reproduction number of 2 and fans out smoothly from there.
 By July most draws are between 0.5 and 8.
 
@@ -618,17 +627,21 @@ EpiNow2 offers a few models for the reproduction number: a Gaussian process (the
 In Stan each of these is a code path in one program, switched on and off by flags in its data.
 In Wren the reproduction number model is just a submodel, so we can pass a different one in.
 
-A random walk carries a value forward and adds a step each day, so it is a one-lag `Recurrence` from `ComposableRecurrences.jl`.
+A random walk carries a value forward and adds a step each day.
+We take it from [`ComposableTimeSeries.jl`](https://github.com/EpiAware/ComposableTimeSeries.jl), a new package of time series blocks built on `ComposableRecurrences.jl`.
+Its blocks work inside a Wren submodel as they are, with Wren drawing the noise.
 The steps reach the days they apply to through a fixed matrix, the identity for a daily walk (`rw = 1` in EpiNow2) and an indicator of weeks for a weekly one (`rw = 7`).
 It is centred in the same way as the Gaussian process.
 
 ```julia
-const random_walk = Recurrence([1.0])
+import ComposableTimeSeries as CTS
+const walk_block = CTS.RandomWalk()
 
-@wren function centred_random_walk_log_R(prior, knot_to_day, strata)
+@wren function random_walk_log_R(prior, knot_to_day, strata)
     step_sd ~ prior.step_sd
-    @iid steps ~ Normal(0.0, step_sd) size = (strata, size(knot_to_day, 1))
-    walk = random_walk(; history = zeros(strata, 1), add = steps * knot_to_day)
+    @iid ε ~ Normal(0.0, 1.0) size = (strata, size(knot_to_day, 1))
+    walk = CTS.simulate(walk_block, (; σ = step_sd), ε * knot_to_day;
+        history = zeros(strata, 1))
     centre = vec(mean(walk; dims = 2))
     log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ centre .- walk[:, 1],
         prior.log_R1.σ * I)
@@ -639,9 +652,9 @@ end
 Swapping it in is one argument.
 
 ```julia
-daily = epinow2(data; rt_model = centred_random_walk_log_R(data.priors.rt,
+daily = epinow2(data; rt_model = random_walk_log_R(data.priors.rt,
     data.knots.daily, 1))
-weekly = epinow2(data; rt_model = centred_random_walk_log_R(data.priors.rt,
+weekly = epinow2(data; rt_model = random_walk_log_R(data.priors.rt,
     data.knots.weekly, 1))
 ```
 
@@ -664,17 +677,8 @@ The daily random walk doesn't sample well in either tool, so we ran it for longe
 That is why it isn't EpiNow2's default.
 The weekly random walk is the one place where Wren is as fast as EpiNow2.
 
-The random walks could also come from [`ComposableTimeSeries.jl`](https://github.com/EpiAware/ComposableTimeSeries.jl), a new package of time series blocks built on `ComposableRecurrences.jl`.
-Its blocks work inside a Wren submodel as they are, with Wren drawing the noise.
-
-```julia
-walk = CTS.simulate(RandomWalk(), (; σ = step_sd), ε * knot_to_day;
-    history = zeros(strata, 1))
-```
-
-An autoregressive process on the weekly changes is then a different block, [`AR(1)`](https://github.com/EpiAware/ComposableTimeSeries.jl), followed by a `Difference(1)`.
+An autoregressive process on the changes is then a different block, `AR(1)`, followed by a `Difference(1)`.
 It is very early days for the package, and we found a [couple](https://github.com/EpiAware/ComposableTimeSeries.jl/issues/25) of [rough edges](https://github.com/EpiAware/ComposableTimeSeries.jl/issues/26).
-<!-- todo: switch the random walk snippet above to ComposableTimeSeries once the gp-rework agent lands it, and fold this paragraph in. -->
 
 ## Many locations, with mixing
 
@@ -717,7 +721,6 @@ share = (trunc ~ truncation(priors.truncation, lags.truncation, 1, days))
 The `coupling` argument we left in the renewal earlier is where $K$ goes.
 With one location this is exactly the model above, which [`multi-check.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/multi-check.jl) checks.
 
-<!-- todo: the many locations model still uses the weekly random walk. Switch to the Gaussian process and rerun (gp-rework agent). -->
 We simulate ten locations from the model itself, with $m = 0.2$ and populations between a hundred thousand and three million, and then fit it.
 Simulating and fitting are the same calls as for one location.
 
@@ -733,15 +736,15 @@ That pulled everything off, and the mixing came out at 0.45 rather than 0.2.
 With the truth and the prior drawn from the same place (a prior on $R_1$ centred near 1), it recovers what we put in.
 
 ::: {.epinow2-figure .light-content}
-![Posterior reproduction number for each of ten simulated locations (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the random walk step size and the reporting overdispersion against their true values.](multi-recovery-light.svg){width=100%}
+![Posterior reproduction number for each of ten simulated locations (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the Gaussian process magnitude and length scale, and the reporting overdispersion against their true values.](multi-recovery-light.svg){width=100%}
 :::
 
 ::: {.epinow2-figure .dark-content}
-![Posterior reproduction number for each of ten simulated locations (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the random walk step size and the reporting overdispersion against their true values.](multi-recovery-dark.svg){width=100%}
+![Posterior reproduction number for each of ten simulated locations (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the Gaussian process magnitude and length scale, and the reporting overdispersion against their true values.](multi-recovery-dark.svg){width=100%}
 :::
 
-The mixing share comes back as 0.19 (90% interval 0.12 to 0.27), and the 90% intervals for the reproduction number cover the truth on 97% of location-days.
-The fraction observed is only really identified in location 2, where the epidemic infects nearly everyone and depletion pins it down.
+The mixing share comes back as 0.17 (90% interval 0.11 to 0.25), and the 90% intervals for the reproduction number cover the truth on 95% of location-days.
+The fraction observed is only really identified in location 1, where the epidemic infects nearly everyone and depletion pins it down.
 Elsewhere it sits near its prior.
 
 {{< include _tables/multi-fit.md >}}
