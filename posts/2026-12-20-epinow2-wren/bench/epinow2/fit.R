@@ -69,8 +69,11 @@ model <- epinow2_cmdstan_model()
 # EPINOW2_WARMUP the warmup per chain (default 500).
 samples <- as.integer(Sys.getenv("EPINOW2_SAMPLES", "2000"))
 warmup <- as.integer(Sys.getenv("EPINOW2_WARMUP", "500"))
+# EPINOW2_METRIC=dense_e asks Stan for a dense mass matrix (default diag_e).
+metric <- Sys.getenv("EPINOW2_METRIC", "diag_e")
 stan <- stan_opts(
-  object = model, cores = 4, seed = seed, samples = samples, warmup = warmup
+  object = model, cores = 4, seed = seed, samples = samples, warmup = warmup,
+  metric = metric
 )
 
 wall <- system.time(

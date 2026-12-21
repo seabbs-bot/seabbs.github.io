@@ -17,10 +17,12 @@
 using Wren, Wren.Dists
 using LinearAlgebra: I
 using Random: AbstractRNG
+using Statistics: mean
 using SpecialFunctions: loggamma
 using ComposableRecurrences
 using ComposableRecurrences: Depletion, delay_masses, growth,
-    exponential_history
+    exponential_history, Interfaces, @implements, Arguments, PieceInterface,
+    Step
 import CensoredDistributions, Distributions
 
 # == Delays ==
@@ -59,7 +61,7 @@ end
 
 # A random walk carries a value forward and adds each step to it.
 # Speed: built once rather than on every evaluation.
-const RANDOM_WALK = Recurrence([1.0])
+const random_walk = Recurrence([1.0])
 
 # A weekly random walk on log Rt. Each step lands on the first day of a
 # week through `knot_to_day`, a fixed steps × days indicator built once.
@@ -69,7 +71,7 @@ const RANDOM_WALK = Recurrence([1.0])
     @iid log_R1 ~ prior.log_R1 size = strata
     step_sd ~ prior.step_sd
     @iid steps ~ Normal(0.0, step_sd) size = (strata, size(knot_to_day, 1))
-    return RANDOM_WALK(; history = reshape(log_R1, :, 1),
+    return random_walk(; history = reshape(log_R1, :, 1),
         add = steps * knot_to_day)
 end
 
@@ -81,8 +83,8 @@ end
 @wren function centred_random_walk_log_R(prior, knot_to_day, strata)
     step_sd ~ prior.step_sd
     @iid steps ~ Normal(0.0, step_sd) size = (strata, size(knot_to_day, 1))
-    walk = RANDOM_WALK(; history = zeros(strata, 1), add = steps * knot_to_day)
-    shift = vec(sum(walk; dims = 2)) ./ size(walk, 2)
+    walk = random_walk(; history = zeros(strata, 1), add = steps * knot_to_day)
+    shift = vec(mean(walk; dims = 2))
     log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ shift, prior.log_R1.σ * I)
     return log_R_mean .+ walk .- shift
 end
@@ -103,8 +105,9 @@ end
 
 # EpiNow2's depletion form: the hazard R λ / S on the susceptible pool S,
 # with S floored at `floor` as EpiNow2 does, so the pool is never empty.
-# A new form is a `step` method, and ComposableRecurrences differentiates
-# it with dual numbers.
+# It is ComposableRecurrences' `Hazard(false)` with that floor added.
+# A new form is a `step` method, and its `step_pullback` is the step's
+# derivative in closed form, as the built-in forms have.
 struct FlooredHazard{F}
     floor::F
 end
@@ -113,6 +116,26 @@ function ComposableRecurrences.step(::FlooredHazard, θ, v, s)
     y = -S * expm1(-v / S)
     return y, s - y
 end
+# With x = v / S: ∂y/∂v = exp(-x), ∂y/∂S = 1 - exp(-x) - x exp(-x), and
+# the pool left is s - y.
+function ComposableRecurrences.step_pullback(::FlooredHazard, θ, v, s, ȳ,
+        s̄′)
+    floored = s <= θ.floor
+    S = ifelse(floored, θ.floor, s)
+    x = v / S
+    em = expm1(-x)
+    e = em + 1
+    w = ȳ - s̄′
+    S̄ = w * (-em - x * e)
+    return w * e, s̄′ + ifelse(floored, zero(S̄), S̄),
+        (; floor = ifelse(floored, S̄, zero(S̄)))
+end
+# Registered as a piece whose pullback CR checks against dual numbers, above
+# and below the floor.
+@implements PieceInterface{(:pullback,)} FlooredHazard [
+    Arguments(; piece = FlooredHazard(1.0), role = Step(),
+        args = ([2.0, 0.5], [80.0, 0.3], 100.0)),
+]
 
 # The renewal equation, drawing infections from each stratum's population.
 # The pool starts at the floor if the seeds alone exhaust the population, as
@@ -174,13 +197,15 @@ end
 
 # Series are strata × days. `priors` and `lags` hold numbers only, and the
 # arrays are separate arguments, so Wren can pass each to Enzyme as it is.
+# `rt_model` is the submodel for log Rt, strata × days, built with its own
+# inputs, so another Rt process is one argument.
 # Speed: each submodel's return value is used, never its parameters.
 @wren function epinow2(population, log_I0_mean, knot_to_day, dow_to_day,
-        priors, lags, seeding_time)
+        priors, lags, seeding_time; rt_model = centred_random_walk_log_R(
+            priors.rt, knot_to_day, length(population)))
     strata, days = length(population), size(knot_to_day, 2)
 
-    R = exp.(rt ~ centred_random_walk_log_R(priors.rt, knot_to_day,
-        strata))
+    R = exp.(rt ~ rt_model)
     g = (gt ~ generation_interval(priors.generation_time, lags.generation))
 
     fraction_observed ~ priors.fraction_observed
@@ -207,8 +232,9 @@ end
 end
 
 # The model for the data `d`, conditioned on its case counts.
-function epinow2(d::NamedTuple)
+function epinow2(d::NamedTuple; rt_model = centred_random_walk_log_R(
+        d.priors.rt, d.knot_to_day, length(d.population)))
     model = epinow2(d.population, d.log_I0_mean, d.knot_to_day,
-        d.dow_to_day, d.priors, d.lags, d.seeding_time)
+        d.dow_to_day, d.priors, d.lags, d.seeding_time; rt_model)
     return model | (obs = (cases = d.cases,),)
 end

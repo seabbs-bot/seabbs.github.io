@@ -27,7 +27,7 @@ function true_values(S, data; rng = Xoshiro(20201220), m = 0.2,
     log_R1 = [rand(rng, p.rt.log_R1) for _ in 1:S]
     steps = step_sd .* randn(rng, S, n_steps)
     # The model's parameter is the mean of log Rt over the observed days.
-    walk = RANDOM_WALK(; history = zeros(S, 1),
+    walk = random_walk(; history = zeros(S, 1),
         add = steps * data.knot_to_day)
     log_R_mean = log_R1 .+ vec(sum(walk; dims = 2)) ./ size(walk, 2)
     return VarNamedTuple(;

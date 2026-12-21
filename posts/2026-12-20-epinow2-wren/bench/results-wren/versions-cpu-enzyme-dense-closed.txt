@@ -1,0 +1,11 @@
+julia: 1.13.5  threads: 4  BLAS threads: 1
+cpu: Apple M4 Max (16 logical), Darwin aarch64
+Wren: 0.3.1
+WrenCore: 0.3.2
+WrenDists: 0.1.7
+ComposableRecurrences: 0.3.0 (16b5e65f65f72495c45ef1c0318c9b1c0a9db114)
+CensoredDistributions: 0.3.0 (83943ff01d5d826a6d6f40854882eb0f3898687d)
+Enzyme: 0.13.220
+Reactant: 0.2.318
+DynamicHMC: 3.6.2
+FlexiChains: 0.7.6

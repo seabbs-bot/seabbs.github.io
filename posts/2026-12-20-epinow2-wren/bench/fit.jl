@@ -5,15 +5,19 @@
 #   julia -t 4 --project=. fit.jl reactant         # Reactant on the CPU
 #   julia -t 1 --project=. fit.jl reactant gpu     # on a CUDA machine
 #
-# Writes timeseries, parameters, diagnostics, timing and versions files to
-# `results-wren/`, suffixed by the device and backend. The timed run follows
-# a short run that compiles the model, so the wall time excludes compilation.
+# Writes timeseries, parameters, diagnostics, timing, per-chain timing and
+# versions files to `results-wren/`, suffixed by the device and backend. The
+# timed run follows a short run that compiles the model, so the wall time
+# excludes compilation. `WREN_METRIC=dense` adapts a dense mass matrix in
+# place of Stan's diagonal one, and adds `-dense` to the suffix.
+# `WREN_DELAYS=closed` gives Enzyme the closed-form delays that Reactant
+# always takes, and adds `-closed` to the suffix.
 include(joinpath(@__DIR__, "model.jl"))
 include(joinpath(@__DIR__, "inputs.jl"))
 include(joinpath(@__DIR__, "closed-form-delays.jl"))
 include(joinpath(@__DIR__, "versions.jl"))
 using Enzyme, DynamicHMC, FlexiChains, MCMCDiagnosticTools, Random
-using LinearAlgebra: BLAS
+using LinearAlgebra: BLAS, Diagonal, Symmetric
 using Statistics: mean, std, quantile
 
 const BACKEND = isempty(ARGS) ? "enzyme" : ARGS[1]
@@ -21,18 +25,23 @@ const DEVICE = length(ARGS) < 2 ? "cpu" : ARGS[2]
 DEVICE == "gpu" && BACKEND != "reactant" &&
     error("Enzyme runs on the CPU only; use `reactant gpu`")
 const ITERATIONS = parse(Int, get(ENV, "WREN_ITERATIONS", "500"))
+const DENSE = get(ENV, "WREN_METRIC", "diagonal") == "dense"
+const CLOSED = BACKEND == "reactant" ||
+    get(ENV, "WREN_DELAYS", "censored") == "closed"
+const RUN = "$DEVICE-$BACKEND" * (DENSE ? "-dense" : "") *
+    (CLOSED && BACKEND != "reactant" ? "-closed" : "")
 BLAS.set_num_threads(1)
 
 if BACKEND == "reactant"
     @eval using Reactant
     Reactant.set_default_backend(DEVICE)
     adtype = AutoReactant(DEFAULT_AD)
-    data = epinow2_data(; families = (;
-        gamma = censored_gamma_by_rate, lognormal = censored_lognormal))
 else
     adtype = DEFAULT_AD
-    data = epinow2_data()
 end
+data = CLOSED ? epinow2_data(; families = (;
+    gamma = censored_gamma_by_rate, lognormal = censored_lognormal)) :
+    epinow2_data()
 model = epinow2(data)
 
 # EpiNow2's defaults: 500 warmup and 500 kept draws per chain, a target
@@ -41,18 +50,22 @@ model = epinow2(data)
 warmup(; init_steps = 75, middle_steps = 25, doubling_stages = 4,
     terminating_steps = 50) = DynamicHMC.default_warmup_stages(;
     init_steps, middle_steps, doubling_stages, terminating_steps,
+    M = DENSE ? Symmetric : Diagonal,
     stepsize_adaptation = DynamicHMC.DualAveraging(; δ = 0.9))
-sampler = (; algorithm = DynamicHMC.NUTS(; max_depth = 12), adtype,
-    progress = false)
+sampler = (; algorithm = DynamicHMC.NUTS(; max_depth = 12), adtype)
 
 compile_s = @elapsed nuts(Xoshiro(0), model, 20, 1; sampler...,
+    progress = false,
     warmup_stages = warmup(; init_steps = 20, middle_steps = 20,
         doubling_stages = 1, terminating_steps = 20))
 # A short warmup with `WREN_ITERATIONS` below 500, for testing the script.
 stages = ITERATIONS < 500 ? warmup(; init_steps = 20, middle_steps = 20,
     doubling_stages = 1, terminating_steps = 20) : warmup()
+# The progress recorder keeps when each chain's warmup and sampling start
+# and end.
+recorder = Wren.MCMCProgress.RecordingBackend()
 wall_s = @elapsed chain = nuts(Xoshiro(1), model, ITERATIONS, 4;
-    sampler..., warmup_stages = stages)
+    sampler..., warmup_stages = stages, progress = recorder)
 
 # == Summaries ==
 
@@ -147,9 +160,26 @@ diagnostics = DataFrame([(;
     mean_acceptance = mean(stat(:acceptance_rate)[:, j]),
 ) for j in 1:4])
 
+# Each chain's warmup and sampling in seconds, as in EpiNow2's
+# `timing_chains.csv`.
+function chain_times(recorder)
+    phases = [(c, p) for (event, c, p) in
+        filter(x -> x[1] === :phase_closed, recorder.calls)]
+    return DataFrame([begin
+        own = [p for (c, p) in phases if c == j]
+        sampling = only(filter(p -> p.name == "Sampling", own))
+        start = minimum(p.opened for p in own)
+        (; chain_id = j, warmup = (sampling.opened - start) / 1e9,
+            sampling = (sampling.closed - sampling.opened) / 1e9,
+            total = (sampling.closed - start) / 1e9)
+    end for j in sort(unique(first.(phases)))])
+end
+timing_chains = chain_times(recorder)
+
 min_ess_R = minimum(R_summary.ess_bulk)
 min_ess_all = min(min_ess_R, minimum(parameters.ess_bulk))
 timing = DataFrame(; backend = BACKEND, device = DEVICE,
+    metric = DENSE ? "dense" : "diagonal",
     threads = Threads.nthreads(), chains = 4, draws_per_chain = ITERATIONS,
     compile_s, wall_time_s = wall_s,
     total_draws = 4 * ITERATIONS, min_ess_bulk_R = min_ess_R,
@@ -160,10 +190,10 @@ out = joinpath(@__DIR__, "results-wren")
 mkpath(out)
 for (name, df) in ("timeseries" => timeseries, "parameters" => parameters,
         "parameters-R" => R_summary, "diagnostics" => diagnostics,
-        "timing" => timing)
-    CSV.write(joinpath(out, "$name-$DEVICE-$BACKEND.csv"), df)
+        "timing" => timing, "timing_chains" => timing_chains)
+    CSV.write(joinpath(out, "$name-$RUN.csv"), df)
 end
-write_versions(joinpath(out, "versions-$DEVICE-$BACKEND.txt");
+write_versions(joinpath(out, "versions-$RUN.txt");
     devices = BACKEND == "reactant" ?
         Reactant.XLA.device_kind.(Reactant.devices()) : ())
 show(timing; allcols = true)

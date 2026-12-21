@@ -1,0 +1,2 @@
+backend,device,metric,threads,chains,draws_per_chain,compile_s,wall_time_s,total_draws,min_ess_bulk_R,min_ess_bulk_all,ess_per_s_R_wall,ess_per_s_all_wall
+enzyme,cpu,dense,4,4,500,170.013824083,11.2665635,2000,1814.8409868926622,1430.760970269026,161.08203596355375,126.99178150187731

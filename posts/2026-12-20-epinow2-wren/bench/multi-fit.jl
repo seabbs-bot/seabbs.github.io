@@ -44,27 +44,14 @@ model = epinow2_multi(data)
 
 # As in `fit.jl`: Stan's 500 warmup iterations are windows of 75, 25,
 # 50, 100, 200 and 50.
-# The step size starts at `initial_stepsize` below, without a search.
 warmup(; init_steps = 75, middle_steps = 25, doubling_stages = 4,
     terminating_steps = 50) = DynamicHMC.default_warmup_stages(;
     init_steps, middle_steps, doubling_stages, terminating_steps,
-    stepsize_search = nothing,
     stepsize_adaptation = DynamicHMC.DualAveraging(; δ = 0.9))
+# As in `fit.jl`, each chain starts from a prior draw and DynamicHMC
+# searches for its first step size.
 sampler = (; algorithm = DynamicHMC.NUTS(; max_depth = 12), adtype,
     progress = false)
-
-# Each chain starts from a prior draw, except that the initial infections
-# start at their prior centres (EpiNow2 centres them on the data), the
-# fraction observed at its prior centre and the mixing share at its prior
-# mean, 2/7. From a prior draw the gradient is large, near 10^6, and the
-# search for a first step size can fail and propose points so far out that
-# a delay's masses go negative and `growth` throws, so NUTS starts from a
-# small step size instead. From the prior alone, one chain in four stalled.
-init = FromValues(VarNamedTuple(;
-    seed = VarNamedTuple(; log_I0 = data.log_I0_mean),
-    fraction_observed = fill(data.priors.fraction_observed.μ, S),
-    mix = VarNamedTuple(; m = 2 / 7)), FromPrior())
-sampler = (; sampler..., init, initial_stepsize = 1e-4)
 
 compile_s = @elapsed nuts(Xoshiro(0), model, 20, 1; sampler...,
     warmup_stages = warmup(; init_steps = 20, middle_steps = 20,
