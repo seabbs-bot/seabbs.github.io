@@ -748,7 +748,7 @@ With the truth and the prior drawn from the same place (a prior on $R_1$ centred
 ![Posterior reproduction number for each of ten simulated locations (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the random walk step size and the reporting overdispersion against their true values.](multi-recovery-dark.svg){width=100%}
 :::
 
-The mixing share comes back as 0.19 (90% interval 0.12 to 0.27), and the 90% intervals for the reproduction number cover the truth on 98% of location-days.
+The mixing share comes back as 0.19 (90% interval 0.12 to 0.27), and the 90% intervals for the reproduction number cover the truth on 97% of location-days.
 The fraction observed is only really identified in location 2, where the epidemic infects nearly everyone and depletion pins it down.
 Elsewhere it sits near its prior.
 
