@@ -17,7 +17,6 @@
 # (the growth rate's Newton solve) counts at its maximum.
 include(joinpath(@__DIR__, "model.jl"))
 include(joinpath(@__DIR__, "inputs.jl"))
-include(joinpath(@__DIR__, "closed-form-delays.jl"))
 using Enzyme, Reactant
 import WrenDists as WD
 Reactant.set_default_backend("cpu")

@@ -8,14 +8,14 @@
 # the second the device for Reactant (cpu or gpu). Writes
 # `results-wren/bench-DEVICE[-BACKEND].csv` and a versions file. Each time
 # is the fastest of repeated calls after compilation, from
-# `Wren.benchmark_model` (`@bmodel`). Reactant takes the closed-form delays of
-# `closed-form-delays.jl`, as it cannot trace CensoredDistributions; Enzyme
-# is timed with both.
+# `Wren.benchmark_model` (`@bmodel`). The model's delays are in closed form
+# (`closed-form-delays.jl`); Enzyme and ForwardDiff are also timed with
+# CensoredDistributions' delays, which Reactant cannot trace.
 include(joinpath(@__DIR__, "model.jl"))
 include(joinpath(@__DIR__, "inputs.jl"))
 include(joinpath(@__DIR__, "stan.jl"))
-include(joinpath(@__DIR__, "closed-form-delays.jl"))
 include(joinpath(@__DIR__, "versions.jl"))
+import CensoredDistributions, Distributions
 using Enzyme, ForwardDiff, Reactant
 using ADTypes: AutoForwardDiff
 using LinearAlgebra: BLAS
@@ -28,9 +28,11 @@ DEVICE == "gpu" && BACKEND != "reactant" &&
 BLAS.set_num_threads(1)
 Reactant.set_default_backend(DEVICE)
 
-censored = epinow2_data()
-closed_form = epinow2_data(; families = (;
-    gamma = censored_gamma_by_rate, lognormal = censored_lognormal))
+closed_form = epinow2_data()
+gamma_distribution(shape, rate) = Distributions.Gamma(shape, inv(rate))
+lognormal_distribution(μ, σ) = Distributions.LogNormal(μ, σ)
+censored = epinow2_data(; families = (;
+    gamma = gamma_distribution, lognormal = lognormal_distribution))
 draws = read_stan_draws()
 posterior_mean = mapcols(x -> [mean(x)], draws)[1, :]
 at = FromValues(stan_values(posterior_mean, censored))

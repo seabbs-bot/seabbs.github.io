@@ -11,7 +11,6 @@ include(joinpath(@__DIR__, "inputs.jl"))
 include(joinpath(@__DIR__, "gp.jl"))
 include(joinpath(@__DIR__, "gp-model.jl"))
 include(joinpath(@__DIR__, "stan.jl"))
-include(joinpath(@__DIR__, "closed-form-delays.jl"))
 using Enzyme, ForwardDiff, Reactant
 using ADTypes: AutoForwardDiff
 

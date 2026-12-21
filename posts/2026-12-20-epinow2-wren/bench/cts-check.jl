@@ -7,7 +7,6 @@
 include(joinpath(@__DIR__, "model.jl"))
 include(joinpath(@__DIR__, "inputs.jl"))
 include(joinpath(@__DIR__, "stan.jl"))
-include(joinpath(@__DIR__, "closed-form-delays.jl"))
 include(joinpath(@__DIR__, "gp.jl"))
 include(joinpath(@__DIR__, "gp-model.jl"))
 include(joinpath(@__DIR__, "cts.jl"))
@@ -17,7 +16,7 @@ using ADTypes: AutoForwardDiff
 relerr(a, b) = maximum(abs.(a .- b) ./ abs.(b))
 draws = CSV.read(joinpath(DATA_DIR, "check_draws.csv"), DataFrame)
 rt_prior(d) = merge(d.priors.rt, (; φ = Uniform(-1.0, 1.0)))
-cts_model(d, rt) = epinow2_rt(rt(rt_prior(d), d.knot_to_day, 1), d)
+cts_model(d, rt) = epinow2(d; rt_model = rt(rt_prior(d), d.knot_to_day, 1))
 
 # EpiNow2's walk as standard normal draws scaled by the step sd.
 function cts_values(row, data, rt)

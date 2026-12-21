@@ -5,18 +5,18 @@
 #   julia -t 4 --project=. fit.jl reactant         # Reactant on the CPU
 #   julia -t 1 --project=. fit.jl reactant gpu     # on a CUDA machine
 #
-# Writes timeseries, parameters, diagnostics, timing, per-chain timing and
-# versions files to `results-wren/`, suffixed by the device and backend. The
+# Writes timeseries, parameters, diagnostics, timing, per-chain timing,
+# draws and versions files to `results-wren/`, suffixed by the device and
+# backend. The
 # timed run follows a short run that compiles the model, so the wall time
 # excludes compilation. `WREN_METRIC=dense` adapts a dense mass matrix in
 # place of Stan's diagonal one, and adds `-dense` to the suffix.
-# `WREN_DELAYS=closed` gives Enzyme the closed-form delays that Reactant
-# always takes, and adds `-closed` to the suffix.
+# `WREN_SEED=s` seeds the sampler with `s` in place of 1, and adds `-s<s>`.
 include(joinpath(@__DIR__, "model.jl"))
 include(joinpath(@__DIR__, "inputs.jl"))
-include(joinpath(@__DIR__, "closed-form-delays.jl"))
 include(joinpath(@__DIR__, "versions.jl"))
 using Enzyme, DynamicHMC, FlexiChains, MCMCDiagnosticTools, Random
+import Distributions
 using LinearAlgebra: BLAS, Diagonal, Symmetric
 using Statistics: mean, std, quantile
 
@@ -26,10 +26,9 @@ DEVICE == "gpu" && BACKEND != "reactant" &&
     error("Enzyme runs on the CPU only; use `reactant gpu`")
 const ITERATIONS = parse(Int, get(ENV, "WREN_ITERATIONS", "500"))
 const DENSE = get(ENV, "WREN_METRIC", "diagonal") == "dense"
-const CLOSED = BACKEND == "reactant" ||
-    get(ENV, "WREN_DELAYS", "censored") == "closed"
+const SEED = parse(Int, get(ENV, "WREN_SEED", "1"))
 const RUN = "$DEVICE-$BACKEND" * (DENSE ? "-dense" : "") *
-    (CLOSED && BACKEND != "reactant" ? "-closed" : "")
+    (SEED == 1 ? "" : "-s$SEED")
 BLAS.set_num_threads(1)
 
 if BACKEND == "reactant"
@@ -39,9 +38,7 @@ if BACKEND == "reactant"
 else
     adtype = DEFAULT_AD
 end
-data = CLOSED ? epinow2_data(; families = (;
-    gamma = censored_gamma_by_rate, lognormal = censored_lognormal)) :
-    epinow2_data()
+data = epinow2_data()
 model = epinow2(data)
 
 # EpiNow2's defaults: 500 warmup and 500 kept draws per chain, a target
@@ -64,7 +61,7 @@ stages = ITERATIONS < 500 ? warmup(; init_steps = 20, middle_steps = 20,
 # The progress recorder keeps when each chain's warmup and sampling start
 # and end.
 recorder = Wren.MCMCProgress.RecordingBackend()
-wall_s = @elapsed chain = nuts(Xoshiro(1), model, ITERATIONS, 4;
+wall_s = @elapsed chain = nuts(Xoshiro(SEED), model, ITERATIONS, 4;
     sampler..., warmup_stages = stages, progress = recorder)
 
 # == Summaries ==
@@ -111,6 +108,11 @@ scalars = [
         for i in 1:size(data.knot_to_day, 1)]...,
 ]
 parameters = DataFrame([summarise(n, x) for (n, x) in scalars])
+# Every draw of those parameters, one row each, for pairs plots against
+# EpiNow2's `draws.csv.gz`.
+draws = DataFrame([(; chain = j, iteration = i, parameter = n,
+    value = x[i, j]) for (n, x) in scalars for j in axes(x, 2)
+    for i in axes(x, 1)])
 R_summary = DataFrame([summarise("R[$t]", R[:, :, t]) for t in axes(R, 3)])
 
 # Reported cases drawn from the expected reports before truncation, as
@@ -134,6 +136,7 @@ series = [
     ("R", R, dates),
     ("infections", draw_array(chain, @vn(latent_infections)),
         vcat(seed_dates, dates)),
+    ("r", draw_array(chain, @vn(growth_rate)), dates[2:end]),
     ("reports", draw_array(chain, @vn(expected_reports)), dates),
     ("obs_reports", draw_array(chain, @vn(expected_observed)), dates),
     ("imputed_reports", Float64.(imputed_reports(chain)), dates),
@@ -193,6 +196,7 @@ for (name, df) in ("timeseries" => timeseries, "parameters" => parameters,
         "timing" => timing, "timing_chains" => timing_chains)
     CSV.write(joinpath(out, "$name-$RUN.csv"), df)
 end
+CSV.write(joinpath(out, "draws-$RUN.csv.gz"), draws; compress = true)
 write_versions(joinpath(out, "versions-$RUN.txt");
     devices = BACKEND == "reactant" ?
         Reactant.XLA.device_kind.(Reactant.devices()) : ())

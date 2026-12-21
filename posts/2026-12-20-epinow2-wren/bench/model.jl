@@ -23,17 +23,20 @@ using ComposableRecurrences
 using ComposableRecurrences: Depletion, delay_masses, growth,
     exponential_history, Interfaces, @implements, Arguments, PieceInterface,
     Step
-import CensoredDistributions, Distributions
 
 # == Delays ==
+
+include(joinpath(@__DIR__, "closed-form-delays.jl"))
 
 # Masses on lags 0 to n - 1, renormalised over those lags as EpiNow2 does.
 normalise(p) = p ./ sum(p)
 
-# Delay families by the parameters EpiNow2 samples. The CensoredDistributions
-# extension of ComposableRecurrences double interval censors them.
-gamma_by_rate(shape, rate) = Distributions.Gamma(shape, inv(rate))
-lognormal(μ, σ) = Distributions.LogNormal(μ, σ)
+# Delay families by the parameters EpiNow2 samples, double interval censored
+# in closed form (`closed-form-delays.jl`), so the same model runs on the CPU
+# and under Reactant. They match CensoredDistributions to rounding
+# (`check.jl`).
+gamma_by_rate(shape, rate) = censored_gamma_by_rate(shape, rate)
+lognormal(μ, σ) = censored_lognormal(μ, σ)
 
 # A delay with uncertain parameters, returned as its masses. `prior.family`
 # builds the delay from its two parameters.
@@ -226,6 +229,8 @@ end
 
     @track Rt = R
     @track latent_infections = hcat(seed, infections)
+    # The daily growth rate of infections, as EpiNow2 reports it.
+    @track growth_rate = diff(log.(infections); dims = 2)
     @track expected_reports = reports
     @track expected_observed = expected
     return nothing
