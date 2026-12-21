@@ -30,7 +30,7 @@ main pre.output {
 
 EpiNow2 gets used a lot in outbreak response, but it is hard to change.
 In this post I rebuild the model behind [EpiNow2](https://epiforecasts.io/EpiNow2/) [@Abbott2020; @EpiNow2] in [Wren.jl](https://juliabayes.org/Wren.jl/), out of small submodels, with [`ComposableRecurrences.jl`](https://composablerecurrences.epiaware.org/dev/) doing the epidemiology.
-It comes out as the same model, and on my laptop it fits a bit faster than the Stan [@Carpenter2017] original. <!-- check: once the Wren dense seeds are in. -->
+It comes out as the same model, and on my laptop it fits a bit faster than the Stan [@Carpenter2017] original.
 Simulating from it, swapping in a new reproduction number model and fitting many locations with mixing between them each take a few lines.
 The GPU is less of a win, for now.
 It follows on from my [post on `ComposableRecurrences.jl`](https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/), which ended with how keen I was to try it with Wren.
@@ -140,7 +140,7 @@ Otherwise it is EpiNow2's default model (including its day-of-the-week effect) p
 We take the delays from EpiNow2's examples, with uncertain parameters in both models.
 In practice you would estimate them first, and for now the tools for that are better in R than in Julia.
 In R there is [epidist](https://epidist.epinowcast.org) and [epidisttree](https://epidisttree.epinowcast.org) [@Charniga2024].
-I am working on building these up within [EpiAware](https://epiaware.org), starting with [`CensoredDistributions.jl`](https://censoreddistributions.epiaware.org/dev/), which we use below to discretise the delays.
+I am working on building these up within [EpiAware](https://epiaware.org), starting with [`CensoredDistributions.jl`](https://censoreddistributions.epiaware.org/dev/), which we use below to check our delays.
 <!-- check: epidisttree link and citation, and the CensoredDistributions docs URL. -->
 
 ## The baseline: EpiNow2 with Stan
@@ -209,7 +209,7 @@ We reuse the same pieces for many locations later on.
 Every series is a matrix of strata by days, with one stratum for now.
 
 We start with the delays.
-A delay is a distribution with uncertain parameters, which we turn into masses on each day with double interval censoring (via [`CensoredDistributions.jl`](https://censoreddistributions.epiaware.org/dev/)).
+A delay is a distribution with uncertain parameters, which we turn into masses on each day with double interval censoring, written out in closed form.
 The generation interval is the same thing without lag zero, and the reporting delay is the incubation period convolved with the delay from onset to report.
 
 ```julia
@@ -260,13 +260,13 @@ A random walk is a recurrence that carries a value forward and adds a step each 
 The weekly steps reach the days they apply to through a fixed indicator matrix.
 
 ```julia
-const RANDOM_WALK = Recurrence([1.0])
+const random_walk = Recurrence([1.0])
 
 @wren function centred_random_walk_log_R(prior, knot_to_day, strata)
     step_sd ~ prior.step_sd
     @iid steps ~ Normal(0.0, step_sd) size = (strata, size(knot_to_day, 1))
-    walk = RANDOM_WALK(; history = zeros(strata, 1), add = steps * knot_to_day)
-    shift = vec(sum(walk; dims = 2)) ./ size(walk, 2)
+    walk = random_walk(; history = zeros(strata, 1), add = steps * knot_to_day)
+    shift = vec(mean(walk; dims = 2))
     log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ shift, prior.log_R1.σ * I)
     return log_R_mean .+ walk .- shift
 end
@@ -364,7 +364,8 @@ We will see this again in the full prior predictive.
 <summary>Speed: operators that carry their own gradients</summary>
 
 The renewal, the delays and the random walk are `ComposableRecurrences.jl` operators, which come with their own gradient rules (see the [performance page](https://composablerecurrences.epiaware.org/dev/benchmarks/performance)).
-A new depletion form is just a `step` method, and the package differentiates it with dual numbers, so we didn't have to write a gradient for it.
+A new depletion form is just a `step` method, and the package can differentiate it with dual numbers.
+We also wrote its gradient by hand, as the built-in forms have, and the package checks it against the dual numbers.
 
 </details>
 
@@ -440,11 +441,11 @@ Then we put them together.
 
 ```julia
 @wren function epinow2(population, log_I0_mean, knot_to_day, dow_to_day,
-        priors, lags, seeding_time)
+        priors, lags, seeding_time; rt_model = centred_random_walk_log_R(
+            priors.rt, knot_to_day, length(population)))
     strata, days = length(population), size(knot_to_day, 2)
 
-    R = exp.(rt ~ centred_random_walk_log_R(priors.rt, knot_to_day,
-        strata))
+    R = exp.(rt ~ rt_model)
     g = (gt ~ generation_interval(priors.generation_time, lags.generation))
 
     fraction_observed ~ priors.fraction_observed
@@ -465,13 +466,15 @@ Then we put them together.
 
     @track Rt = R
     @track latent_infections = hcat(seed, infections)
+    @track growth_rate = diff(log.(infections); dims = 2)
     @track expected_reports = reports
     @track expected_observed = expected
     return nothing
 end
 ```
 
-`@track` keeps quantities we want to look at afterwards, and Wren doesn't recompute them for every gradient.
+`@track` keeps quantities we want to look at afterwards, such as the growth rate, and Wren doesn't recompute them for every gradient.
+The reproduction number model is an argument, which we come back to later.
 The model reads in the same order as the maths above.
 
 Given the same parameters as five EpiNow2 posterior draws, it gives the same reproduction numbers, infections and reports as EpiNow2 ([`check.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/check.jl)).
@@ -514,7 +517,6 @@ chain = nuts(model, 500, 4; algorithm = DynamicHMC.NUTS(; max_depth = 12),
 
 `warmup()` sets up the same warmup windows and target acceptance as Stan's defaults in EpiNow2 (see [`fit.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/fit.jl)).
 The posteriors match EpiNow2's.
-Every scalar parameter's posterior mean is within 0.08 posterior standard deviations of EpiNow2's, and the standard deviations agree too.
 
 ::: {.epinow2-figure .light-content}
 ![Posterior reproduction number, infections and reported cases over the 120 observed days, with EpiNow2 as filled bands and Wren as outlines (median, 50% and 90% intervals) and observed cases as points. The two fits are nearly indistinguishable.](fit-light.svg){width=100%}
@@ -547,21 +549,12 @@ In Stan that takes separate code.
 EpiNow2 has its own [`simulate_infections()`](https://epiforecasts.io/EpiNow2/reference/simulate_infections.html) with its own Stan model, and generated quantities for the predictions, all of which need to be kept in step with the model.
 Other Julia probabilistic programming languages, such as Turing, work the same way as Wren.
 
-With the same sampler settings, Wren and EpiNow2 get about the same number of effective samples a second on the CPU.
-Both use a diagonal mass matrix by default.
-A dense one learns how the parameters move together during warmup, and it makes both a lot faster here.
-With a dense mass matrix and the delays written in closed form, Wren is a bit faster than EpiNow2.
-
-{{< include _tables/metric.md >}}
-
-: Fitting the model on the CPU with a diagonal and a dense mass matrix, from [`tables.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/tables.jl). The dense EpiNow2 fits vary a lot by seed, because one chain often settles on a small step size.
-
-<!-- todo: Wren dense runs at two more seeds; revisit "a bit faster" once they are in. -->
+On the CPU, Wren is a bit faster than EpiNow2 (see the table in the next section).
 
 <details>
 <summary>Boring details</summary>
 
-Wren 0.3.1 with Enzyme 0.13.220 and DynamicHMC 3.6.2, `ComposableRecurrences.jl` from its `dev` branch at [`16b5e65`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/16b5e65f65f72495c45ef1c0318c9b1c0a9db114) and `CensoredDistributions.jl` from its `dev` branch at [`83943ff`](https://github.com/EpiAware/CensoredDistributions.jl/commit/83943ff01d5d826a6d6f40854882eb0f3898687d), with Julia 1.13.5 on the same MacBook Pro.
+Wren 0.3.1 with Enzyme 0.13.220, DynamicHMC 3.6.2 and `ComposableRecurrences.jl` from its `dev` branch at [`16b5e65`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/16b5e65f65f72495c45ef1c0318c9b1c0a9db114), with Julia 1.13.5 on the same MacBook Pro.
 The timings exclude compilation, which took about three minutes for Enzyme (including a short warm-up run).
 We time the log density and its gradient with Wren's [`@bmodel`](https://juliabayes.org/Wren.jl/stable/howtos/benchmarking/), at the EpiNow2 posterior mean, and report the fastest call.
 The chains ran on four Julia threads with one BLAS thread.
@@ -576,8 +569,6 @@ Wren uses [Reactant](https://github.com/EnzymeAD/Reactant.jl) to compile the mod
 ```julia
 using Reactant
 Reactant.set_default_backend("gpu")
-data = epinow2_data(; families = (;
-    gamma = censored_gamma_by_rate, lognormal = censored_lognormal))
 chain = nuts(epinow2(data), 500, 4; adtype = AutoReactant(DEFAULT_AD),
     algorithm = DynamicHMC.NUTS(; max_depth = 12),
     warmup_stages = warmup())
@@ -585,26 +576,7 @@ chain = nuts(epinow2(data), 500, 4; adtype = AutoReactant(DEFAULT_AD),
 
 Reactant can't use Apple GPUs yet, so these runs are on my RTX 2070 (the very old and rubbish card from the [last post](https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/)).
 
-For the GPU we wrote the delays in closed form and a custom negative binomial, for reasons I get into [at the end](#what-is-still-hard).
-
-My first attempt was very slow, thousands of times slower than the CPU.
-The robots dug into the compiled code and found that my closed-form gamma delay (used for the generation interval) ran a 256-term series as a loop for each lag, about 15,800 loop steps per call in all.
-On a GPU each of those steps costs a few microseconds, so it added up.
-Writing the series over the whole array instead cut that to about 340 steps for the whole model.
-
-<details>
-<summary>How we found it</summary>
-
-Reactant compiles the model to [StableHLO](https://openxla.org/stablehlo), and `Reactant.@code_hlo` prints it.
-Counting the `while` loops and their trip counts pointed straight at the gamma delay.
-Before the fix, the log density had 11 loops and about 15,800 iterations (21 loops and 31,400 iterations with its gradient).
-After, it had 3 loops and 339 iterations (5 loops and 579 with its gradient).
-These are the random walk (120 days), the growth rate's Newton solve (up to 100 iterations) and the renewal (120 days).
-[`hlo-loops.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/hlo-loops.jl) counts them, with the old delay kept for comparison.
-The [Reactant page in the Wren docs](https://juliabayes.org/Wren.jl/stable/explanations/reactant/) covers what does and doesn't compile well.
-
-</details>
-
+My first attempt was thousands of times slower than the CPU, because of how one of the delays compiled ([`hlo-loops.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/hlo-loops.jl)).
 With that fixed, the GPU is still a lot slower than the CPU for one location, and Reactant on the CPU sits in between.
 
 {{< include _tables/runtime.md >}}
@@ -662,7 +634,6 @@ model = epinow2(data; rt_model = centred_gp_log_R(gp.prior, gp.basis, 1))
 ```
 
 As before, it gives the same reproduction numbers, infections and reports as EpiNow2 with its default Gaussian process ([`gp-check.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/gp-check.jl)).
-A Hilbert space Gaussian process is a matrix product with a fixed basis, so it should be as happy on a GPU as anything else in the model, and it compiles with Reactant.
 
 {{< include _tables/rt-swap.md >}}
 
@@ -771,13 +742,8 @@ To see where the GPU might pay off, we time the log density and its gradient as 
 :::
 
 On the CPU, Enzyme is faster up to a few hundred locations, and Reactant is faster after that.
-The mixing matrix is dense, so the renewal costs the square of the number of locations each day.
-The bigger problem is the seed.
-Growing it at the rate of the coupled renewal needs `growth` to solve a system the size of the number of locations for its gradient, which costs the cube ([CR#1177](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1177)).
-At a thousand locations that is nearly all of the gradient's cost.
-So the scaling runs past a hundred locations also use a cheaper option, which grows each location's seed at its own rate as the single-location model does.
-With that, the cost grows roughly in line with the number of locations, up to three thousand.
-A contact pattern with structure (a few groups, or rank one as here) could be a coupling that costs far less, but that is more code than I wanted for this post.
+Most of the cost at scale is growing the seed at the rate the mixed renewal implies, which gets expensive quickly ([CR#1177](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1177)).
+Growing each location's seed at its own rate instead, the cost grows roughly in line with the number of locations, up to three thousand.
 <!-- todo: GPU scaling and the GPU fit of ten locations, once the archie runs finish. -->
 
 <details>
