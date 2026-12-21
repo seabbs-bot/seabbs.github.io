@@ -1,7 +1,11 @@
 # Write ../data/spec.json, the model contract for the Wren recreation.
 # Run from this folder with `Rscript spec.R` after `Rscript fit.R`.
-# Every number is read from the Stan data EpiNow2 built for the fit.
-d <- readRDS("fit/stan_data.rds")
+# Every number is read from the Stan data EpiNow2 built for the default fit,
+# with its Gaussian process on Rt. The random walks that can replace it are
+# set up as EpiNow2 sets them up, and checked against the Stan data of the
+# random walk fits where those exist.
+.libPaths(c(file.path(getwd(), "library"), .libPaths()))
+d <- readRDS(file.path("fit", "results", "stan_data.rds"))
 cases <- data.table::fread("../data/cases.csv")
 
 group <- function(x, groups, i) x[groups[i]:(groups[i + 1] - 1)]
@@ -61,8 +65,27 @@ prior <- function(k) {
     Normal = c("mean", "sd")
   )
   c(list(dist = dist), setNames(as.list(p), pn),
-    list(lower = d$params_lower[k]))
+    list(lower = d$params_lower[k], upper = d$params_upper[k]))
 }
+# The prior of the parameter with Stan id `id` (as `param_id_alpha`).
+prior_of <- function(id) prior(d$params_variable_lookup[id])
+
+# A random walk with a step every `days` days: EpiNow2 places a step on each
+# multiple of `days` (`rt_state_spec()`), here as the observed days the steps
+# land on. A walk fitted by `fit.R` must agree.
+random_walk_knots <- function(days) {
+  knots <- seq_len(d$it %/% days) * days
+  fitted <- file.path("fit", paste0("results-rw", days), "stan_data.rds")
+  if (file.exists(fitted)) {
+    rw <- readRDS(fitted)
+    stopifnot(rw$n_rw_knots == length(knots))
+    stopifnot(all(rw$state_seg == findInterval(
+      seq_len(d$it), sort(unique(c(1L, knots)))
+    )))
+  }
+  knots
+}
+step_sd <- distspec::get_parameters(EpiNow2:::rw_component(1L)$sd)
 
 spec <- list(
   source = paste(
@@ -142,22 +165,38 @@ spec <- list(
       applies_to = "R_1, the first observed day",
       user_spec = "LogNormal(mean = 2, sd = 0.1)"
     )),
-    random_walk = list(
-      step_every_days = 7,
-      n_steps = d$n_rw_knots,
-      segment_of_day = d$state_seg,
-      step_sd_prior = prior(4),
-      steps_prior = "Normal(0, step_sd)",
+    gaussian_process = list(
+      kernel = "Matern 3/2", nu = d$gp_nu, M = d$gp_M,
+      boundary_scale = d$gp_boundary_scale, n_free = d$gp_n_free,
+      diff = d$gp_diff,
+      alpha_prior = prior_of(d$param_id_alpha),
+      rho_prior = prior_of(d$param_id_rho),
+      eta_prior = "Normal(0, 1)",
       note = paste(
-        "log R_t = log R_1 + sum of the steps up to segment_of_day[t].",
-        "Knots at observed days 7, 14, ..., 119, so R changes on days 7,",
-        "14, ... (1-indexed). EpiNow2 samples a level and centres the walk",
-        "over the 120 days, then applies the prior to R_1 with a Jacobian",
-        "adjustment. This is the same model as R_1 ~ prior with",
-        "uncentred steps."
+        "Hilbert space approximate GP (gp_opts() defaults) on the daily",
+        "changes in log R: with diff = 1 the GP has n_free - 1 points,",
+        "1, ..., n_free - 1, on the domain centre +/- L with L =",
+        "boundary_scale times their half-range, and log R_t is the sum",
+        "of the changes up to day t. EpiNow2 centres log R over the",
+        "observed days and applies the prior to R_1 with a Jacobian",
+        "adjustment. rho_prior is truncated at its upper bound."
       )
     ),
-    gaussian_process = NULL
+    random_walk = list(
+      step_sd_prior = list(
+        dist = "Normal", mean = step_sd$mean, sd = step_sd$sd, lower = 0
+      ),
+      steps_prior = "Normal(0, step_sd)",
+      knots = list(daily = random_walk_knots(1), weekly = random_walk_knots(7)),
+      note = paste(
+        "Alternatives to the GP: rt_opts(rw = 1) and rt_opts(rw = 7) with",
+        "gp = NULL. log R_t = log R_1 + the sum of the steps on knot days",
+        "up to t. The daily walk has a step on day 1 too, which the",
+        "centring cancels but its prior keeps. As for the GP, EpiNow2",
+        "centres log R and applies the prior to R_1, which is the same",
+        "model as R_1 ~ prior with uncentred steps."
+      )
+    )
   ),
   infections = list(
     initial_infections = list(
@@ -213,14 +252,16 @@ spec <- list(
     "params[1]" = "R level (centred, natural scale); not R_1",
     "params[2]" = "fraction_observed",
     "params[3]" = "reporting_overdispersion",
-    "params[4]" = "random walk step sd",
+    "params[4]" = "GP magnitude alpha (random walk step sd in rw fits)",
+    "params[5]" = "GP length scale rho",
     "initial_infections[1]" = "log initial infections (reported scale)",
     "delay_params[1:2]" = "generation time gamma shape, rate",
     "delay_params[3:4]" = "incubation lognormal meanlog, sdlog",
     "delay_params[5:6]" = "reporting lognormal meanlog, sdlog",
     "delay_params[7:8]" = "truncation lognormal meanlog, sdlog",
     "day_of_week_simplex[1:7]" = "Monday to Sunday",
-    "state_rw_steps[1:17]" = "random walk steps",
+    "state_gp_eta[1:M]" = "GP basis coefficients",
+    "state_rw_steps" = "random walk steps (rw fits)",
     "R[1:120]" = "Rt on each observed day"
   )
 )

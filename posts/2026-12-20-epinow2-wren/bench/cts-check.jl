@@ -1,20 +1,20 @@
 # Check the ComposableTimeSeries Rt submodels inside the EpiNow2 model: at
-# EpiNow2's posterior draws (with φ = 0 the AR(1) walk is the random walk)
-# against EpiNow2's Rt and infections, Enzyme against ForwardDiff and
-# Reactant against Enzyme. Writes `results-gp/cts-check.csv`.
+# the posterior draws of EpiNow2's weekly random walk fit (with φ = 0 the
+# AR(1) walk is the random walk) against EpiNow2's Rt and infections,
+# Enzyme against ForwardDiff and Reactant against Enzyme. Writes
+# `results-rw7/cts-check.csv`.
 #
 #   julia --project=<env with ComposableTimeSeries> cts-check.jl
 include(joinpath(@__DIR__, "model.jl"))
 include(joinpath(@__DIR__, "inputs.jl"))
 include(joinpath(@__DIR__, "stan.jl"))
-include(joinpath(@__DIR__, "gp.jl"))
-include(joinpath(@__DIR__, "gp-model.jl"))
 include(joinpath(@__DIR__, "cts.jl"))
 using Enzyme, ForwardDiff, Reactant
 using ADTypes: AutoForwardDiff
 
 relerr(a, b) = maximum(abs.(a .- b) ./ abs.(b))
-draws = CSV.read(joinpath(DATA_DIR, "check_draws.csv"), DataFrame)
+draws = CSV.read(joinpath(@__DIR__, "epinow2", "results-rw7",
+    "check_draws.csv"), DataFrame)
 rt_prior(d) = merge(d.priors.rt, (; φ = Uniform(-1.0, 1.0)))
 cts_model(d, rt) = epinow2(d; rt_model = rt(rt_prior(d), d.knot_to_day, 1))
 
@@ -56,6 +56,7 @@ for rt in (cts_random_walk_log_R, cts_ar_walk_log_R)
             grad_reactant_vs_enzyme = relerr(grad_rx, grad)))
     end
 end
-CSV.write(joinpath(@__DIR__, "results-gp", "cts-check.csv"), checks)
+mkpath(joinpath(@__DIR__, "results-rw7"))
+CSV.write(joinpath(@__DIR__, "results-rw7", "cts-check.csv"), checks)
 show(checks; allcols = true)
 println()

@@ -1,5 +1,7 @@
 # Fit the EpiNow2 baseline with cmdstanr and export summaries.
 # Run from this folder with `Rscript fit.R` after `Rscript install.R`.
+# `EPINOW2_RT=rw EPINOW2_RW=7 Rscript fit.R` fits a weekly random walk on Rt
+# in place of the default Gaussian process (see `settings.R`).
 .libPaths(c(file.path(getwd(), "library"), .libPaths()))
 suppressPackageStartupMessages({
   library(EpiNow2)
@@ -12,15 +14,9 @@ stopifnot(
 )
 seed <- 20261220L
 set.seed(seed)
-# The random walk's step length in days, and where results go. The post
-# uses a weekly walk; EPINOW2_RW=1 gives a daily one.
-rw_days <- as.integer(Sys.getenv("EPINOW2_RW", "7"))
-out <- Sys.getenv("EPINOW2_OUT", "results")
+source("settings.R")
 dir.create(out, showWarnings = FALSE)
-dir.create("fit", showWarnings = FALSE)
-# The Wren model reads its data from ../data, so only the default run
-# writes there; other runs keep their inputs with their results.
-data_dir <- if (out == "results") "../data" else out
+dir.create(fit_dir, showWarnings = FALSE, recursive = TRUE)
 dir.create(data_dir, showWarnings = FALSE)
 
 # Patch a bug on main --------------------------------------------------------
@@ -55,25 +51,26 @@ delays <- delay_opts(example_incubation_period + example_reporting_delay)
 truncation <- trunc_opts(
   LogNormal(meanlog = Normal(0.9, 0.1), sdlog = Normal(0.6, 0.1), max = 10)
 )
-# Weekly random walk on Rt, no Gaussian process. Susceptible depletion over
-# the whole time series with Italy's population (rounded to 60 million).
+# EpiNow2's default Gaussian process on Rt, or a random walk in its place
+# (`rw_days` is 0 for the Gaussian process). Susceptible depletion over the
+# whole time series with Italy's population (rounded to 60 million).
 rt <- rt_opts(
   prior = LogNormal(mean = 2, sd = 0.1), rw = rw_days,
   pop = Fixed(60e6), pop_period = "all"
 )
+gp <- if (rt_model == "gp") gp_opts() else NULL
 obs <- obs_opts(scale = Normal(mean = 0.4, sd = 0.05))
 
 # Compile outside the timed region
 model <- epinow2_cmdstan_model()
-# EPINOW2_SAMPLES sets the total kept draws (EpiNow2's default is 2000) and
-# EPINOW2_WARMUP the warmup per chain (default 500).
-samples <- as.integer(Sys.getenv("EPINOW2_SAMPLES", "2000"))
-warmup <- as.integer(Sys.getenv("EPINOW2_WARMUP", "500"))
-# EPINOW2_METRIC=dense_e asks Stan for a dense mass matrix (default diag_e).
-metric <- Sys.getenv("EPINOW2_METRIC", "diag_e")
+# EPINOW2_SAMPLES sets the total kept draws and EPINOW2_WARMUP the warmup
+# per chain: EpiNow2's defaults of 2000 and 500, except for the daily random
+# walk, which needs 8000 and 1000.
+daily <- rw_days == 1
+samples <- as.integer(Sys.getenv("EPINOW2_SAMPLES", if (daily) 8000 else 2000))
+warmup <- as.integer(Sys.getenv("EPINOW2_WARMUP", if (daily) 1000 else 500))
 stan <- stan_opts(
-  object = model, cores = 4, seed = seed, samples = samples, warmup = warmup,
-  metric = metric
+  object = model, cores = 4, seed = seed, samples = samples, warmup = warmup
 )
 
 wall <- system.time(
@@ -83,7 +80,7 @@ wall <- system.time(
     delays = delays,
     truncation = truncation,
     rt = rt,
-    gp = NULL,
+    gp = gp,
     obs = obs,
     forecast = NULL,
     stan = stan,
@@ -92,8 +89,8 @@ wall <- system.time(
 )[["elapsed"]]
 
 fit <- est$fit
-fit$save_object("fit/fit.rds")
-saveRDS(est$args, "fit/stan_data.rds")
+fit$save_object(file.path(fit_dir, "fit.rds"))
+saveRDS(est$args, file.path(fit_dir, "stan_data.rds"))
 jsonlite::write_json(
   fit$init(), file.path(data_dir, "stan_inits.json"),
   auto_unbox = TRUE, digits = NA, pretty = TRUE
@@ -105,10 +102,10 @@ jsonlite::write_json(
 saveRDS(
   list(
     generation_time = generation_time, delays = delays,
-    truncation = truncation, rt = rt, obs = obs,
+    truncation = truncation, rt = rt, gp = gp, obs = obs,
     stan = stan[setdiff(names(stan), "object")]
   ),
-  "fit/opts.rds"
+  file.path(fit_dir, "opts.rds")
 )
 
 # Summaries -----------------------------------------------------------------
@@ -152,7 +149,7 @@ scalar_vars <- c(
   "initial_infections[1]",
   grep("^delay_params\\[", variables(draws), value = TRUE),
   grep("^day_of_week_simplex\\[", variables(draws), value = TRUE),
-  grep("^state_rw_steps\\[", variables(draws), value = TRUE)
+  grep(paste0("^", state, "\\["), variables(draws), value = TRUE)
 )
 par_summary <- as.data.table(summarise_draws(
   subset_draws(draws, variable = scalar_vars),
@@ -202,7 +199,8 @@ fwrite(
     max_treedepth = max_td,
     adapt_delta = fit$metadata()$adapt_delta,
     mean_stepsize = sampler[, mean(stepsize__), by = .chain]$V1,
-    mean_n_leapfrog = sampler[, mean(n_leapfrog__), by = .chain]$V1
+    mean_n_leapfrog = sampler[, mean(n_leapfrog__), by = .chain]$V1,
+    mean_treedepth = sampler[, mean(treedepth__), by = .chain]$V1
   ),
   file.path(out, "diagnostics.csv")
 )
@@ -212,7 +210,7 @@ key <- subset_draws(
   draws,
   variable = c(
     "R", "params", "initial_infections", "delay_params",
-    "day_of_week_simplex"
+    "day_of_week_simplex", state
   )
 )
 fwrite(as.data.table(key), file.path(out, "draws.csv.gz"))
@@ -234,6 +232,8 @@ cat("Machine: ", system("sysctl -n machdep.cpu.brand_string", intern = TRUE),
   ", ", parallel::detectCores(), " cores\n",
   sep = ""
 )
+rt_label <- if (rt_model == "gp") "gp_opts()" else paste0("rw = ", rw_days)
+cat("Rt model: ", rt_label, "\n", sep = "")
 cat("Seed: ", seed, "\n\n", sep = "")
 print(sessionInfo())
 sink()

@@ -1,8 +1,8 @@
 | Rt model | Fit | Fit time | ESS per second |
 |:---|:---|---:|---:|
-| Weekly random walk | EpiNow2 | 40 s | 25.8 |
-| Weekly random walk | Wren | 31 s | 38.4 |
-| Daily random walk | EpiNow2 | 114 s | 10.9 |
-| Daily random walk | Wren | 3 min | 5.2 |
-| Gaussian process | EpiNow2 | 39 s | 46.4 |
-| Gaussian process | Wren | 69 s | 16.2 |
+| Gaussian process | EpiNow2 | 42 s | 43.2 |
+| Gaussian process | Wren | 77 s | 14.4 |
+| Daily random walk | EpiNow2 | 110 s | 11.3 |
+| Daily random walk | Wren | 4 min | 3.8 |
+| Weekly random walk | EpiNow2 | 37 s | 27.8 |
+| Weekly random walk | Wren | 34 s | 34.9 |

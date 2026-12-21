@@ -1,5 +1,7 @@
-# Write ../data/check_draws.csv for an exact cross-check of the Wren model.
-# Run from this folder with `Rscript check_draws.R` after `Rscript fit.R`.
+# Write check_draws.csv for an exact cross-check of the Wren model, to
+# ../data for the default fit and to the results folder of other fits.
+# Run from this folder with `Rscript check_draws.R` after `Rscript fit.R`,
+# with the same `EPINOW2_RT` and `EPINOW2_RW` (see `settings.R`).
 # CmdStan saves draws to 6 significant figures, so the transformed
 # quantities in the fit do not match the saved parameters to 1e-8. We take
 # five draws of the parameters and recompute the transformed quantities from
@@ -11,11 +13,12 @@ suppressPackageStartupMessages({
   library(posterior)
   library(data.table)
 })
-fit <- readRDS("fit/fit.rds")
-stan_data <- readRDS("fit/stan_data.rds")
+source("settings.R")
+fit <- readRDS(file.path(fit_dir, "fit.rds"))
+stan_data <- readRDS(file.path(fit_dir, "stan_data.rds"))
 pars <- c(
   "params", "initial_infections", "delay_params", "day_of_week_simplex",
-  "state_rw_steps"
+  state
 )
 keep <- c(1, 500, 1000, 1500, 2000)
 fitted <- subset_draws(
@@ -30,7 +33,7 @@ fitted <- as_draws_matrix(m)
 # we compile a copy of the pinned model that also outputs the parameters and
 # transformed parameters as generated quantities (prefixed `chk_`).
 src <- system.file("stan", package = "EpiNow2")
-chk_dir <- file.path(getwd(), "fit", "stan_check")
+chk_dir <- file.path(getwd(), fit_dir, "stan_check")
 unlink(chk_dir, recursive = TRUE)
 dir.create(chk_dir, recursive = TRUE)
 invisible(file.copy(
@@ -43,6 +46,7 @@ types <- c(
   delay_params = "vector[delay_params_length]",
   day_of_week_simplex = "vector[week_effect]",
   state_rw_steps = "vector[n_rw_knots]",
+  state_gp_eta = "vector[sum(gp_n_coef)]",
   R = "vector[estimate_r > 0 ? ot_h : 0]",
   infections = "vector[t]",
   reports = "vector[ot_h]",
@@ -58,9 +62,9 @@ model <- epinow2_cmdstan_model(dir = chk_dir)
 gq <- model$generate_quantities(
   fitted_params = fitted, data = stan_data, seed = 1, sig_figs = 18
 )
-out <- as.data.table(gq$draws(paste0("chk_", chk), format = "draws_df"))
-out[, c(".chain", ".iteration", ".draw") := NULL]
-setnames(out, sub("^chk_", "", names(out)))
-out[, draw := keep]
-setcolorder(out, "draw")
-fwrite(out, "../data/check_draws.csv")
+checked <- as.data.table(gq$draws(paste0("chk_", chk), format = "draws_df"))
+checked[, c(".chain", ".iteration", ".draw") := NULL]
+setnames(checked, sub("^chk_", "", names(checked)))
+checked[, draw := keep]
+setcolorder(checked, "draw")
+fwrite(checked, file.path(data_dir, "check_draws.csv"))

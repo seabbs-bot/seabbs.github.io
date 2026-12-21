@@ -71,12 +71,12 @@ function swap_row(process, tool, t)
         rate(t.ess_per_s_R_wall[1])]
 end
 swaps = [
-    ("Weekly random walk", "EpiNow2", ("epinow2", "results", "timing.csv")),
-    ("Weekly random walk", "Wren", ("results-wren", "timing-cpu-enzyme.csv")),
+    ("Gaussian process", "EpiNow2", ("epinow2", "results", "timing.csv")),
+    ("Gaussian process", "Wren", ("results-wren", "timing-cpu-enzyme.csv")),
     ("Daily random walk", "EpiNow2", ("epinow2", "results-rw1", "timing.csv")),
     ("Daily random walk", "Wren", ("results-rw1", "timing-cpu-enzyme.csv")),
-    ("Gaussian process", "EpiNow2", ("epinow2", "results-gp", "timing.csv")),
-    ("Gaussian process", "Wren", ("results-gp", "timing-cpu-enzyme.csv")),
+    ("Weekly random walk", "EpiNow2", ("epinow2", "results-rw7", "timing.csv")),
+    ("Weekly random walk", "Wren", ("results-rw7", "timing-cpu-enzyme.csv")),
 ]
 write_table("rt-swap",
     ["Rt model", "Fit", "Fit time", "ESS per second"],

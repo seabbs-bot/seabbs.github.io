@@ -2,7 +2,7 @@
 
 julia_version = "1.13.5"
 manifest_format = "2.1"
-project_hash = "918cb8fa38c4044d56925a1945a95430cab14cf7"
+project_hash = "57c5f40694c29f7cbd1eb52e8b7352e42683d9e0"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -28,6 +28,13 @@ weakdeps = ["ChainRulesCore", "Test"]
     [deps.AbstractFFTs.extensions]
     AbstractFFTsChainRulesCoreExt = "ChainRulesCore"
     AbstractFFTsTestExt = "Test"
+
+[[deps.AbstractGPs]]
+deps = ["ChainRulesCore", "Distributions", "FillArrays", "IrrationalConstants", "KernelFunctions", "LinearAlgebra", "PDMats", "Random", "RecipesBase", "Reexport", "Statistics", "StatsBase", "Test"]
+git-tree-sha1 = "85cefe3b9d6f48fbd366c6ea5186b2a15f8fdccb"
+registries = "General"
+uuid = "99985d1d-32ba-4be9-9821-2ec096f28918"
+version = "0.5.25"
 
 [[deps.AbstractMCMC]]
 deps = ["BangBang", "ConsoleProgressMonitor", "Dates", "Distributed", "LogDensityProblems", "Logging", "LoggingExtras", "ProgressLogging", "Random", "StatsBase", "TerminalLoggers", "UUIDs"]
@@ -136,6 +143,14 @@ git-tree-sha1 = "e092fa223bf66a3c41f9c022bd074d916dc303e7"
 registries = "General"
 uuid = "27a7e980-b3e6-11e9-2bcd-0b925532e340"
 version = "0.4.2"
+
+[[deps.ApproximateGPs]]
+deps = ["AbstractGPs", "ChainRulesCore", "Distances", "Distributions", "FastGaussQuadrature", "FillArrays", "ForwardDiff", "GPLikelihoods", "IrrationalConstants", "KernelFunctions", "LinearAlgebra", "LogExpFunctions", "PDMats", "Random", "Reexport", "SparseArrays", "SpecialFunctions", "Statistics", "StatsBase", "Test"]
+git-tree-sha1 = "668f9dfacee8d343b10a472f97d3f44fb2219b93"
+repo-rev = "5904e18eb87e22e6f4f76ed67b0e78a92b073d58"
+repo-url = "https://github.com/JuliaGaussianProcesses/ApproximateGPs.jl"
+uuid = "298c2ebc-0411-48ad-af38-99e88101b606"
+version = "0.4.6"
 
 [[deps.ArgCheck]]
 git-tree-sha1 = "f9e9a66c9b7be1ad7372bbd9b062d9230c30c5ce"
@@ -1333,6 +1348,13 @@ registries = "General"
 uuid = "38e38edf-8417-5370-95a0-9cbb8c7f171a"
 version = "1.9.5"
 
+[[deps.GPLikelihoods]]
+deps = ["ChainRulesCore", "Distributions", "FastGaussQuadrature", "Functors", "InverseFunctions", "IrrationalConstants", "LinearAlgebra", "Random", "SpecialFunctions", "StatsFuns", "Test"]
+git-tree-sha1 = "bcfb651aaf11056ecb667eb2566729ce01cd18bd"
+registries = "General"
+uuid = "6031954c-0455-49d7-b3b9-3e1c99afaf40"
+version = "0.4.9"
+
 [[deps.GPUArrays]]
 deps = ["Adapt", "GPUArraysCore", "KernelAbstractions", "LLVM", "LinearAlgebra", "Printf", "Random", "Reexport", "ScopedValues", "Serialization", "SparseArrays", "Statistics"]
 git-tree-sha1 = "574e443e2545f8622b716676c9358ca8a7ea57b4"
@@ -1759,6 +1781,25 @@ git-tree-sha1 = "19fa81989298fc2fb103fee29b03c5284f17e8a5"
 registries = "General"
 uuid = "5ab0869b-81aa-558d-bb23-cbf5423bbe9b"
 version = "0.6.13"
+
+[[deps.KernelFunctions]]
+deps = ["Compat", "CompositionsBase", "Distances", "FillArrays", "Functors", "IrrationalConstants", "LinearAlgebra", "LogExpFunctions", "Random", "SpecialFunctions", "Statistics", "StatsBase", "TensorCore", "Test"]
+git-tree-sha1 = "f80013541ea04b4cf04e820e3ce4e94e1120426b"
+registries = "General"
+uuid = "ec8451be-7e33-11e9-00cf-bbf324bd1392"
+version = "0.11.2"
+
+    [deps.KernelFunctions.extensions]
+    KernelFunctionsChainRulesCoreExt = "ChainRulesCore"
+    KernelFunctionsKroneckerExt = "Kronecker"
+    KernelFunctionsPDMatsExt = "PDMats"
+    KernelFunctionsZygoteRulesExt = "ZygoteRules"
+
+    [deps.KernelFunctions.weakdeps]
+    ChainRulesCore = "d360d2e6-b24c-11e9-a2a3-2a2ae2dbcce4"
+    Kronecker = "2c470bb0-bcc8-11e8-3dad-c9649493f05e"
+    PDMats = "90014a1f-27ba-587c-ab20-58faa44d9150"
+    ZygoteRules = "700de1a5-db45-46bc-99cf-38207098b444"
 
 [[deps.LAME_jll]]
 deps = ["Artifacts", "LazyJLLWrappers", "Libdl", "mpg123_jll"]
@@ -3477,7 +3518,9 @@ version = "1.1.0"
 [[deps.Wren]]
 deps = ["ADTypes", "DensityInterface", "DifferentiationInterface", "DynamicHMC", "EnzymeCore", "FlexiChains", "LinearAlgebra", "MCMCProgress", "ProgressLogging", "Random", "Reexport", "StatsAPI", "Term", "TerminalLoggers", "VarNames", "WrenCore", "WrenDists"]
 git-tree-sha1 = "8df611f00f1c3f7721113749334bf3f2a0ec6820"
-registries = "General"
+repo-rev = "ed1d95f871e58ffab910a52abb865846e2991e9e"
+repo-subdir = "Wren"
+repo-url = "https://github.com/JuliaBayes/Wren.jl"
 uuid = "bcabdda7-19af-429b-97ac-a6b557ca0f6c"
 version = "0.3.1"
 
@@ -3490,10 +3533,12 @@ version = "0.3.1"
 
 [[deps.WrenCore]]
 deps = ["ADTypes", "Accessors", "Chairmarks", "DensityInterface", "DifferentiationInterface", "DocStringExtensions", "EnzymeCore", "FillArrays", "LinearAlgebra", "LogDensityProblems", "Plaice", "Preferences", "Random", "RuntimeGeneratedFunctions", "Statistics", "StatsAPI", "Test", "VarNames"]
-git-tree-sha1 = "901bd236382795025e088c8a58d3762c54b6e5dc"
-registries = "General"
+git-tree-sha1 = "4bb0c0747555b24ee86c1a8ce610b7dab9f390b1"
+repo-rev = "ed1d95f871e58ffab910a52abb865846e2991e9e"
+repo-subdir = "WrenCore"
+repo-url = "https://github.com/JuliaBayes/Wren.jl"
 uuid = "008b59e7-bbda-4991-901b-b08f5cfc584d"
-version = "0.3.2"
+version = "0.3.1"
 
     [deps.WrenCore.extensions]
     WrenCoreDistributionsExt = ["Distributions"]
@@ -3519,8 +3564,10 @@ version = "0.3.2"
 
 [[deps.WrenDists]]
 deps = ["DensityInterface", "EnzymeCore", "FillArrays", "IrrationalConstants", "LinearAlgebra", "LogExpFunctions", "Plaice", "Random", "ReactantCore", "SpecialFunctions", "Test", "VarNames"]
-git-tree-sha1 = "994e745e1677b7544e823ad246e770735ffd7451"
-registries = "General"
+git-tree-sha1 = "34b13f8aff8de6fc83e555cc39a9d6612d858d05"
+repo-rev = "ed1d95f871e58ffab910a52abb865846e2991e9e"
+repo-subdir = "WrenDists"
+repo-url = "https://github.com/JuliaBayes/Wren.jl"
 uuid = "2ad4af40-d7c9-42b2-92b0-e09d37d1e75a"
 version = "0.1.7"
 weakdeps = ["DifferentiationInterface", "Distributions", "Reactant"]
@@ -3528,6 +3575,21 @@ weakdeps = ["DifferentiationInterface", "Distributions", "Reactant"]
     [deps.WrenDists.extensions]
     WrenDistsReactantExt = "Reactant"
     WrenDistsTestUtils = ["DifferentiationInterface", "Distributions"]
+
+[[deps.WrenOpt]]
+deps = ["LinearAlgebra", "Plaice", "SparseArrays", "StaticArrays", "Statistics", "WrenCore", "WrenDists"]
+git-tree-sha1 = "b5aaa0c257d611c648f0767b70605622f8acfd3d"
+repo-rev = "ed1d95f871e58ffab910a52abb865846e2991e9e"
+repo-subdir = "WrenOpt"
+repo-url = "https://github.com/JuliaBayes/Wren.jl"
+uuid = "31588de9-5ba0-4f75-8ae2-f785ac004c79"
+version = "0.1.0"
+weakdeps = ["CensoredDistributions", "ComposableRecurrences", "Distributions", "EpiAwareADTools"]
+
+    [deps.WrenOpt.extensions]
+    WrenOptDelaysExt = ["ComposableRecurrences", "CensoredDistributions", "Distributions"]
+    WrenOptGammaExt = ["ComposableRecurrences", "Distributions", "EpiAwareADTools"]
+    WrenOptRecurrencesExt = "ComposableRecurrences"
 
 [[deps.XZ_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl"]

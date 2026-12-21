@@ -5,6 +5,7 @@ posterior 1.7.0
 primarycensored 1.6.0.1000
 distspec 0.3.2
 Machine: Apple M4 Max, 16 cores
+Rt model: rw = 1
 Seed: 20261220
 
 R version 4.6.0 (2026-04-24)

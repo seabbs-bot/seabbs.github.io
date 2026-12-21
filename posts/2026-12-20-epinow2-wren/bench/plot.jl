@@ -329,12 +329,16 @@ submodel_figure("delays", "delays") do figure, delays
     end
 end
 
-submodel_figure("random-walk", "random-walk") do figure, walk
-    axis = small_axis(figure[1, 1], "Reproduction number";
-        xticks = MONTH_TICKS, yscale = log10,
-        yticks = ([0.25, 0.5, 1, 2, 4, 8], ["0.25", "0.5", "1", "2", "4", "8"]))
-    threshold!(axis)
-    draw_lines!(axis, walk, :date; x = day)
+# The Gaussian process on Rt, EpiNow2's default, and the weekly random walk.
+for name in ("gaussian-process", "random-walk")
+    submodel_figure(name, name) do figure, walk
+        axis = small_axis(figure[1, 1], "Reproduction number";
+            xticks = MONTH_TICKS, yscale = log10,
+            yticks = ([0.25, 0.5, 1, 2, 4, 8],
+                ["0.25", "0.5", "1", "2", "4", "8"]))
+        threshold!(axis)
+        draw_lines!(axis, walk, :date; x = day)
+    end
 end
 
 submodel_figure("seed-infections", "seed-infections") do figure, seed
@@ -399,7 +403,8 @@ using PairPlots
 pair_parameters = [
     "params[2]" => "Ascertainment",
     "params[3]" => "Over-\ndispersion",
-    "params[4]" => "Random walk\nstep sd",
+    "params[4]" => "GP\nmagnitude",
+    "params[5]" => "GP length\nscale",
     "delay_params[1]" => "Generation\ntime shape",
     "delay_params[2]" => "Generation\ntime rate",
     "delay_params[7]" => "Truncation\nmeanlog",

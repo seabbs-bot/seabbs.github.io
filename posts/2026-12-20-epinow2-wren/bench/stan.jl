@@ -9,20 +9,27 @@ read_stan_draws(file = joinpath(EPINOW2_RESULTS, "draws.csv.gz")) =
     CSV.read(file, DataFrame)
 
 stan_vector(row, name, n) = [row["$(name)[$(i)]"] for i in 1:n]
+# Every element of a vector, however long.
+stan_vector(row, name) = stan_vector(row, name,
+    count(c -> startswith(c, "$name["), names(row)))
 
-# The random walk steps are the jumps in log Rt on the knot days, so they
-# follow from Rt when the draws leave them out.
+# The Rt submodel's parameters: the Gaussian process's magnitude, length
+# scale and basis coefficients, or a random walk's step sd and steps, as
+# the draws hold. Both have the mean of log Rt, and the random walks R1.
+function stan_rt_values(row)
+    log_R = log.(stan_vector(row, "R"))
+    centred = (; log_R1 = log_R[1:1], log_R_mean = [mean(log_R)])
+    hasproperty(row, "state_gp_eta[1]") && return VarNamedTuple(; centred...,
+        α = row["params[4]"], ρ = row["params[5]"],
+        η = reshape(stan_vector(row, "state_gp_eta"), 1, :))
+    return VarNamedTuple(; centred..., step_sd = row["params[4]"],
+        steps = reshape(stan_vector(row, "state_rw_steps"), 1, :))
+end
+
 function stan_values(row, data)
-    days, n_steps = size(data.cases, 2), size(data.knot_to_day, 1)
-    log_R = log.(stan_vector(row, "R", days))
-    knots = [findfirst(==(1.0), data.knot_to_day[k, :]) for k in 1:n_steps]
-    steps = reshape(hasproperty(row, "state_rw_steps[1]") ?
-        stan_vector(row, "state_rw_steps", n_steps) :
-        log_R[knots] .- log_R[knots .- 1], 1, :)
     θ = stan_vector(row, "delay_params", 8)
     return VarNamedTuple(;
-        rt = VarNamedTuple(; log_R1 = log_R[1:1], log_R_mean = [mean(log_R)],
-            step_sd = row["params[4]"], steps),
+        rt = stan_rt_values(row),
         gt = VarNamedTuple(; gt = VarNamedTuple(; a = θ[1], b = θ[2])),
         fraction_observed = row["params[2]"],
         seed = VarNamedTuple(; log_I0 = [row["initial_infections[1]"]]),

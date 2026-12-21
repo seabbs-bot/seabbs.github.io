@@ -10,8 +10,8 @@
 #   statement over all days, with no `~` in a loop;
 # - the renewal, the delays, the random walk and the truncation are
 #   ComposableRecurrences operators, which carry their own gradients;
-# - fixed inputs (indicators, the random walk operator) are built once,
-#   outside the model;
+# - fixed inputs (indicators, the Gaussian process basis, the random walk
+#   operator) are built once, outside the model;
 # - nothing indexes single elements in the hot path, so Reactant can trace
 #   the model.
 using Wren, Wren.Dists
@@ -62,12 +62,41 @@ end
 
 # == Reproduction number ==
 
-# A random walk carries a value forward and adds each step to it.
+# EpiNow2's default: an approximate Gaussian process with a Matérn 3/2 kernel
+# on the daily changes in log Rt. ApproximateGPs.jl builds its Hilbert space
+# basis once, outside the model (`gp_basis` in `inputs.jl`): `basis.ϕ`,
+# summed over days so that the changes add up to log Rt, and the basis
+# frequencies `basis.ω`. Each basis function is weighted by the square root
+# of the kernel's spectral density, ApproximateGPs' `spectral_weights`,
+# written out here: Enzyme needs runtime activity for `spectral_weights`
+# and Reactant cannot trace KernelFunctions' kernels yet.
+matern32_weights(α, ρ, ω) = @. 2α * (√3 / ρ)^1.5 / (3 / ρ^2 + ω^2)
+
+# The mean of log Rt over the observed days is the parameter, as in
+# EpiNow2, as the data pin it down far better than R1 and NUTS samples it
+# faster. Drawing it given the process keeps the prior of R1: log R1 is the
+# mean less the process's own mean, `centre`, plus its first day.
+# Speed: one matrix product, with nothing indexed.
+@wren function gp_log_R(prior, basis, strata)
+    α ~ prior.α
+    ρ ~ prior.ρ
+    @iid η ~ Normal(0.0, 1.0) size = (strata, length(basis.ω))
+    walk = (η .* matern32_weights(α, ρ, basis.ω)') * basis.ϕ
+    centre = vec(mean(walk; dims = 2))
+    log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ centre .- walk[:, 1],
+        prior.log_R1.σ * I)
+    return log_R_mean .+ walk .- centre
+end
+
+# The alternatives are random walks. A random walk carries a value forward
+# and adds each step to it.
 # Speed: built once rather than on every evaluation.
 const random_walk = Recurrence([1.0])
 
-# A weekly random walk on log Rt. Each step lands on the first day of a
-# week through `knot_to_day`, a fixed steps × days indicator built once.
+# A random walk on log Rt. Each step lands on its day through
+# `knot_to_day`, a fixed steps × days indicator built once: weekly, as
+# `rt_opts(rw = 7)`, or daily, as `rt_opts(rw = 1)`, where it is the
+# identity `I(days)`.
 # Speed: one `@iid` statement per array, and a matrix product in place of
 # indexing days into weeks.
 @wren function random_walk_log_R(prior, knot_to_day, strata)
@@ -78,18 +107,16 @@ const random_walk = Recurrence([1.0])
         add = steps * knot_to_day)
 end
 
-# The same walk as EpiNow2 parametrises it, which NUTS samples about twice
-# as fast. The data pin down the mean of log Rt over the observed days far
-# better than log R1 or any single step, so here that mean is the parameter.
-# Drawing it given the steps keeps the prior of R1: log R1 is the mean less
-# the walk's own mean, `shift`, as the walk starts at zero.
+# The same walk centred as the Gaussian process is, as EpiNow2 parametrises
+# it, which NUTS samples about twice as fast.
 @wren function centred_random_walk_log_R(prior, knot_to_day, strata)
     step_sd ~ prior.step_sd
     @iid steps ~ Normal(0.0, step_sd) size = (strata, size(knot_to_day, 1))
     walk = random_walk(; history = zeros(strata, 1), add = steps * knot_to_day)
-    shift = vec(mean(walk; dims = 2))
-    log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ shift, prior.log_R1.σ * I)
-    return log_R_mean .+ walk .- shift
+    centre = vec(mean(walk; dims = 2))
+    log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ centre .- walk[:, 1],
+        prior.log_R1.σ * I)
+    return log_R_mean .+ walk .- centre
 end
 
 # == Infections ==
@@ -203,10 +230,9 @@ end
 # `rt_model` is the submodel for log Rt, strata × days, built with its own
 # inputs, so another Rt process is one argument.
 # Speed: each submodel's return value is used, never its parameters.
-@wren function epinow2(population, log_I0_mean, knot_to_day, dow_to_day,
-        priors, lags, seeding_time; rt_model = centred_random_walk_log_R(
-            priors.rt, knot_to_day, length(population)))
-    strata, days = length(population), size(knot_to_day, 2)
+@wren function epinow2(population, log_I0_mean, dow_to_day, priors, lags,
+        seeding_time; rt_model)
+    strata, days = length(population), size(dow_to_day, 2)
 
     R = exp.(rt ~ rt_model)
     g = (gt ~ generation_interval(priors.generation_time, lags.generation))
@@ -236,10 +262,11 @@ end
     return nothing
 end
 
-# The model for the data `d`, conditioned on its case counts.
-function epinow2(d::NamedTuple; rt_model = centred_random_walk_log_R(
-        d.priors.rt, d.knot_to_day, length(d.population)))
-    model = epinow2(d.population, d.log_I0_mean, d.knot_to_day,
-        d.dow_to_day, d.priors, d.lags, d.seeding_time; rt_model)
+# The model for the data `d`, conditioned on its case counts, with
+# EpiNow2's default Gaussian process on Rt unless `rt_model` swaps it.
+function epinow2(d::NamedTuple; rt_model = gp_log_R(d.priors.rt,
+        d.gp_basis, length(d.population)))
+    model = epinow2(d.population, d.log_I0_mean, d.dow_to_day, d.priors,
+        d.lags, d.seeding_time; rt_model)
     return model | (obs = (cases = d.cases,),)
 end

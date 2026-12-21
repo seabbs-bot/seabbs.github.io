@@ -1,5 +1,6 @@
-# Time the log density and its gradient at the posterior mean of the
-# EpiNow2 fit, with Enzyme, ForwardDiff and Reactant.
+# Time the log density and its gradient of the model, with EpiNow2's
+# default Gaussian process on Rt, at the posterior mean of the EpiNow2 fit,
+# with Enzyme, ForwardDiff and Reactant, as written and optimised by WrenOpt.
 #
 #   julia -t 1 --project=. bench.jl                 # all backends, CPU
 #   julia -t 1 --project=. bench.jl reactant gpu    # on a CUDA machine
@@ -10,13 +11,14 @@
 # is the fastest of repeated calls after compilation, from
 # `Wren.benchmark_model` (`@bmodel`). The model's delays are in closed form
 # (`closed-form-delays.jl`); Enzyme and ForwardDiff are also timed with
-# CensoredDistributions' delays, which Reactant cannot trace.
+# CensoredDistributions' delays, which Reactant cannot trace. `optimised`
+# marks the model after `optimize_model`, which the fits use.
 include(joinpath(@__DIR__, "model.jl"))
 include(joinpath(@__DIR__, "inputs.jl"))
 include(joinpath(@__DIR__, "stan.jl"))
 include(joinpath(@__DIR__, "versions.jl"))
 import CensoredDistributions, Distributions
-using Enzyme, ForwardDiff, Reactant
+using Enzyme, ForwardDiff, Reactant, WrenOpt
 using ADTypes: AutoForwardDiff
 using LinearAlgebra: BLAS
 using Statistics: mean
@@ -38,24 +40,29 @@ posterior_mean = mapcols(x -> [mean(x)], draws)[1, :]
 at = FromValues(stan_values(posterior_mean, censored))
 
 backends = filter(b -> BACKEND in ("all", first(b)), [
-    ("enzyme", "CensoredDistributions", censored, DEFAULT_AD),
-    ("forwarddiff", "CensoredDistributions", censored, AutoForwardDiff()),
-    ("enzyme", "closed form", closed_form, DEFAULT_AD),
-    ("reactant", "closed form", closed_form, AutoReactant(DEFAULT_AD)),
+    ("enzyme", "CensoredDistributions", censored, DEFAULT_AD, false),
+    ("enzyme", "CensoredDistributions", censored, DEFAULT_AD, true),
+    ("forwarddiff", "CensoredDistributions", censored, AutoForwardDiff(),
+        false),
+    ("enzyme", "closed form", closed_form, DEFAULT_AD, false),
+    ("enzyme", "closed form", closed_form, DEFAULT_AD, true),
+    ("reactant", "closed form", closed_form, AutoReactant(DEFAULT_AD), false),
+    ("reactant", "closed form", closed_form, AutoReactant(DEFAULT_AD), true),
 ])
-rows = map(backends) do (name, delays, data, adtype)
+rows = map(backends) do (name, delays, data, adtype, optimised)
     t0 = time()
     try
-        b = benchmark_model(epinow2(data), adtype; latent_source = at,
-            seconds = 5)
-        (; backend = name, device = DEVICE, delays,
+        model = epinow2(data)
+        b = benchmark_model(optimised ? optimize_model(model) : model,
+            adtype; latent_source = at, seconds = 5)
+        (; backend = name, device = DEVICE, delays, optimised,
             lp_us = b.lp_bench.time * 1e6,
             lp_and_grad_us = b.lp_and_grad_bench.time * 1e6,
             setup_s = time() - t0, error = "")
     catch e
         msg = first(sprint(showerror, e), 300)
         @warn "$name failed" msg
-        (; backend = name, device = DEVICE, delays, lp_us = NaN,
+        (; backend = name, device = DEVICE, delays, optimised, lp_us = NaN,
             lp_and_grad_us = NaN,
             setup_s = time() - t0, error = msg)
     end

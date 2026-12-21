@@ -2,9 +2,10 @@
 #
 #   julia --project=. multi-check.jl
 #
-# 1. With one location it is the single-location model: at five EpiNow2
-#    posterior draws its log joint equals that of `epinow2` plus the prior
-#    of the mixing share, which has nothing to mix.
+# 1. With one location it is the single-location model with the weekly
+#    random walk: at five posterior draws of EpiNow2's weekly random walk
+#    fit its log joint equals that of `epinow2` plus the prior of the
+#    mixing share, which has nothing to mix.
 # 2. On ten simulated locations, its Enzyme gradient matches ForwardDiff.
 # 3. Under Reactant on the CPU, with the closed-form delays, its log density
 #    and gradient match Enzyme.
@@ -24,10 +25,12 @@ rows = NamedTuple[]
 # == One location against `epinow2` ==
 
 single_data = epinow2_data()
-single = epinow2(single_data)
+single = epinow2(single_data; rt_model = centred_random_walk_log_R(
+    single_data.priors.rt, single_data.knot_to_day, 1))
 one_location = epinow2_multi(multi_data(single_data.population;
     cases = single_data.cases, log_I0_mean = single_data.log_I0_mean))
-draws = CSV.read(joinpath(DATA_DIR, "check_draws.csv"), DataFrame)
+draws = CSV.read(joinpath(@__DIR__, "epinow2", "results-rw7",
+    "check_draws.csv"), DataFrame)
 m = 0.3
 for row in eachrow(draws)
     values = stan_values(row, single_data)

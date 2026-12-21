@@ -2,6 +2,11 @@
 # and `data/cases.csv`, which the R scripts in `epinow2/` write.
 using CSV, DataFrames, Dates, JSON
 using ComposableRecurrences
+using ApproximateGPs: HilbertSpaceApproximation, HilbertSpaceBasis
+using LinearAlgebra: I
+using Random: AbstractRNG
+using SpecialFunctions: erfc, erfcinv
+import WrenDists, WrenDists.Plaice
 
 const DATA_DIR = joinpath(@__DIR__, "data")
 
@@ -20,14 +25,48 @@ function delay_prior(d, family, names)
     return (; family, a, b)
 end
 
+# A log normal cut at `upper`, as EpiNow2's Gaussian process length scale
+# prior `LogNormal(mean = 21, sd = 7, max = 60)`. The density leaves out the
+# normalising constant, which does not depend on the parameters, and the
+# bounds come from the transform.
+struct UpperTruncatedLogNormal{T <: Number} <: WrenDists.UnivariateDist
+    μ::T
+    σ::T
+    upper::T
+end
+Wren.logdensityof(d::UpperTruncatedLogNormal, x::Number) =
+    logdensityof(LogNormal(d.μ, d.σ), x)
+Plaice.scalar_to_scalar_bijector(d::UpperTruncatedLogNormal) =
+    Plaice.Untruncate(zero(d.upper), d.upper)
+function Base.rand(rng::AbstractRNG, d::UpperTruncatedLogNormal)
+    p = rand(rng) * erfc(-((log(d.upper) - d.μ) / d.σ) / √2) / 2
+    return exp(d.μ - d.σ * √2 * erfcinv(2p))
+end
+
 # A fixed `n × days` indicator with a one at (index[t], t).
 indicator(index, n) = Float64[index[t] == i for i in 1:n, t in eachindex(index)]
 
-# A fixed steps × days indicator with a one on the first day of each segment
-# after the first, where the random walk steps.
-function knots(segments)
-    starts = [t for t in 2:length(segments) if segments[t] != segments[t - 1]]
-    return Float64[t == s for s in starts, t in eachindex(segments)]
+# A fixed steps × days indicator with a one on the day each random walk step
+# lands. A step every day is the identity, which costs nothing to copy.
+function knot_indicator(knots, days)
+    knots == 1:days && return I(days)
+    return Float64[t == k for k in knots, t in 1:days]
+end
+
+# EpiNow2's Gaussian process on the daily changes in log Rt, as a basis ×
+# days matrix and its frequencies. The changes are at points 1 to n - 1, and
+# ApproximateGPs.jl places the Hilbert space basis around them with EpiNow2's
+# number of functions and boundary factor. Summing the changes from zero is
+# summing the basis, so log Rt is one product with the summed basis.
+function gp_basis(gp)
+    @assert only(gp["nu"]) == 1.5 && only(gp["diff"]) == 1
+    m, n = only(gp["M"]), only(gp["n_free"])
+    points = collect(1.0:(n - 1))
+    approximation = HilbertSpaceApproximation(; m,
+        c = only(gp["boundary_scale"]))
+    basis = HilbertSpaceBasis(approximation, points)
+    ϕ = permutedims(basis(points))  # basis × points
+    return (; ϕ = hcat(zeros(m), cumsum(ϕ; dims = 2)), ω = vec(basis.Ω))
 end
 
 function epinow2_data(; families = (; gamma = gamma_by_rate, lognormal),
@@ -37,12 +76,18 @@ function epinow2_data(; families = (; gamma = gamma_by_rate, lognormal),
     inc, rd, tr = rep["incubation_period"], rep["reporting_delay"],
         spec["truncation"]
     rt, obs = spec["rt"], spec["observation"]
+    gp, walk = rt["gaussian_process"], rt["random_walk"]
+    α, ρ = gp["alpha_prior"], gp["rho_prior"]
     lognormal_names = ("meanlog", "sdlog")
 
     priors = (;
         rt = (;
             log_R1 = Normal(rt["initial"]["meanlog"], rt["initial"]["sdlog"]),
-            step_sd = HalfNormal(0.0, rt["random_walk"]["step_sd_prior"]["sd"]),
+            α = HalfNormal(α["mean"], α["sd"]),
+            ρ = UpperTruncatedLogNormal(ρ["meanlog"], ρ["sdlog"],
+                Float64(ρ["upper"])),
+            step_sd = HalfNormal(walk["step_sd_prior"]["mean"],
+                walk["step_sd_prior"]["sd"]),
         ),
         generation_time = delay_prior(gt, families.gamma, ("shape", "rate")),
         reporting = (;
@@ -57,7 +102,9 @@ function epinow2_data(; families = (; gamma = gamma_by_rate, lognormal),
         pop_floor = Float64(spec["infections"]["population"]["pop_floor"]),
     )
 
-    segments = Int.(rt["random_walk"]["segment_of_day"])
+    days = nrow(cases)
+    knots = (; daily = knot_indicator(Int.(walk["knots"]["daily"]), days),
+        weekly = knot_indicator(Int.(walk["knots"]["weekly"]), days))
     weekdays = Int.(obs["day_of_week"]["day_of_week"])
     lags = (;
         generation = gt["pmf_length"],
@@ -73,7 +120,10 @@ function epinow2_data(; families = (; gamma = gamma_by_rate, lognormal),
         seeding_time = spec["time"]["seeding_time"],
         priors, lags,
         log_I0_mean = [spec["infections"]["initial_infections"]["mean_value"]],
-        knot_to_day = knots(segments),
+        gp_basis = gp_basis(gp),
+        knots,
+        # The weekly walk's knots, which the many locations model uses.
+        knot_to_day = knots.weekly,
         dow_to_day = indicator(weekdays, 7),
     )
 end

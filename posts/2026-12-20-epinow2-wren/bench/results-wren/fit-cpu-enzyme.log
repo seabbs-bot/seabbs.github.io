@@ -1,0 +1,16 @@
+Doing AD preparation... done in 0.01 seconds.
+Sampling done in 77.23 seconds.
+Constructing chain... took 0.03 seconds
+1×14 DataFrame
+ Row │ rt      backend  device  optimised  threads  chains  draws_per_chain  compile_s  wall_time_s  total_draws  min_ess_bulk_R  min_ess_bulk_all  ess_per_s_R_wall  ess_per_s_all_wall
+     │ String  String   String  Bool       Int64    Int64   Int64            Float64    Float64      Int64        Float64         Float64           Float64           Float64
+─────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   1 │ gp      enzyme   cpu          true        4       4              500    163.401      77.3208         2000         1110.67           1110.67           14.3645             14.3645
+4×8 DataFrame
+ Row │ chain  divergences  max_treedepth_hits  max_treedepth  target_acceptance  step_size   mean_tree_depth  mean_acceptance
+     │ Int64  Int64        Int64               Int64          Float64            Float64     Float64          Float64
+─────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   1 │     1            0                   0             12                0.9  0.00854107            8.998         0.948113
+   2 │     2            0                   0             12                0.9  0.0093844             8.986         0.955535
+   3 │     3           18                   0             12                0.9  0.0122724             8.332         0.85272
+   4 │     4            1                   0             12                0.9  0.00881761            8.994         0.944977

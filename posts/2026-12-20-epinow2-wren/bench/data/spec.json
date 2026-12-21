@@ -123,13 +123,35 @@
       "meanlog": 0.691898740460652,
       "sdlog": 0.0499687922466328,
       "lower": 0,
+      "upper": "Inf",
       "applies_to": "R_1, the first observed day",
       "user_spec": "LogNormal(mean = 2, sd = 0.1)"
     },
+    "gaussian_process": {
+      "kernel": "Matern 3/2",
+      "nu": [1.5],
+      "M": [45],
+      "boundary_scale": [2.58900178550471],
+      "n_free": [120],
+      "diff": [1],
+      "alpha_prior": {
+        "dist": "Normal",
+        "mean": 0,
+        "sd": 0.01,
+        "lower": 0,
+        "upper": "Inf"
+      },
+      "rho_prior": {
+        "dist": "LogNormal",
+        "meanlog": 2.99184217989451,
+        "sdlog": 0.324592845974501,
+        "lower": 0,
+        "upper": 60
+      },
+      "eta_prior": "Normal(0, 1)",
+      "note": "Hilbert space approximate GP (gp_opts() defaults) on the daily changes in log R: with diff = 1 the GP has n_free - 1 points, 1, ..., n_free - 1, on the domain centre +/- L with L = boundary_scale times their half-range, and log R_t is the sum of the changes up to day t. EpiNow2 centres log R over the observed days and applies the prior to R_1 with a Jacobian adjustment. rho_prior is truncated at its upper bound."
+    },
     "random_walk": {
-      "step_every_days": 7,
-      "n_steps": 17,
-      "segment_of_day": [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 13, 13, 13, 13, 13, 13, 13, 14, 14, 14, 14, 14, 14, 14, 15, 15, 15, 15, 15, 15, 15, 16, 16, 16, 16, 16, 16, 16, 17, 17, 17, 17, 17, 17, 17, 18, 18],
       "step_sd_prior": {
         "dist": "Normal",
         "mean": 0,
@@ -137,9 +159,12 @@
         "lower": 0
       },
       "steps_prior": "Normal(0, step_sd)",
-      "note": "log R_t = log R_1 + sum of the steps up to segment_of_day[t]. Knots at observed days 7, 14, ..., 119, so R changes on days 7, 14, ... (1-indexed). EpiNow2 samples a level and centres the walk over the 120 days, then applies the prior to R_1 with a Jacobian adjustment. This is the same model as R_1 ~ prior with uncentred steps."
-    },
-    "gaussian_process": null
+      "knots": {
+        "daily": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120],
+        "weekly": [7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119]
+      },
+      "note": "Alternatives to the GP: rt_opts(rw = 1) and rt_opts(rw = 7) with gp = NULL. log R_t = log R_1 + the sum of the steps on knot days up to t. The daily walk has a step on day 1 too, which the centring cancels but its prior keeps. As for the GP, EpiNow2 centres log R and applies the prior to R_1, which is the same model as R_1 ~ prior with uncentred steps."
+    }
   },
   "infections": {
     "initial_infections": {
@@ -171,8 +196,9 @@
       "mean": 0.4,
       "sd": 0.05,
       "lower": 0,
+      "upper": "Inf",
       "name": "fraction_observed",
-      "upper": "none"
+      "upper.1": "none"
     },
     "family": "negative binomial (neg_binomial_2)",
     "overdispersion": {
@@ -180,6 +206,7 @@
       "mean": 0,
       "sd": 0.25,
       "lower": 0,
+      "upper": "Inf",
       "name": "reporting_overdispersion",
       "phi": "1 / reporting_overdispersion^2"
     },
@@ -189,14 +216,16 @@
     "params[1]": "R level (centred, natural scale); not R_1",
     "params[2]": "fraction_observed",
     "params[3]": "reporting_overdispersion",
-    "params[4]": "random walk step sd",
+    "params[4]": "GP magnitude alpha (random walk step sd in rw fits)",
+    "params[5]": "GP length scale rho",
     "initial_infections[1]": "log initial infections (reported scale)",
     "delay_params[1:2]": "generation time gamma shape, rate",
     "delay_params[3:4]": "incubation lognormal meanlog, sdlog",
     "delay_params[5:6]": "reporting lognormal meanlog, sdlog",
     "delay_params[7:8]": "truncation lognormal meanlog, sdlog",
     "day_of_week_simplex[1:7]": "Monday to Sunday",
-    "state_rw_steps[1:17]": "random walk steps",
+    "state_gp_eta[1:M]": "GP basis coefficients",
+    "state_rw_steps": "random walk steps (rw fits)",
     "R[1:120]": "Rt on each observed day"
   }
 }

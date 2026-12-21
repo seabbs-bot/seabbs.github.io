@@ -44,10 +44,14 @@ save("delays", vcat(
     insertcols!(long(truncation_pmf, 0:(lags.truncation - 1); name = :lag),
         1, :delay => "Right truncation")))
 
-# The weekly random walk on log Rt, as Rt.
-log_R = draw(centred_random_walk_log_R(priors.rt, data.knot_to_day, strata))
-R = [exp.(vec(x)) for x in log_R]
-save("random-walk", long(R, dates; name = :date))
+# EpiNow2's default Gaussian process on log Rt, as Rt, and the weekly
+# random walk that can replace it.
+as_R(log_R) = [exp.(vec(x)) for x in log_R]
+R = as_R(draw(gp_log_R(priors.rt, data.gp_basis, strata)))
+save("gaussian-process", long(R, dates; name = :date))
+walk = as_R(draw(centred_random_walk_log_R(priors.rt, data.knots.weekly,
+    strata)))
+save("random-walk", long(walk, dates; name = :date))
 
 # Seed infections, with the generation interval at its prior mean, Rt at
 # the median of its initial prior and the prior mean ascertainment.

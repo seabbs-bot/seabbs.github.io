@@ -1,0 +1,8 @@
+backend,device,seed,locations,parameters,lp_ms,lp_and_grad_ms,setup_s,error
+reactant,gpu,independent,1,38,4.045897000000001,6.051703000000001,254.29833793640137,""
+reactant,gpu,coupled,10,218,7.862866000000001,11.956967,385.32152795791626,""
+reactant,gpu,coupled,100,0,NaN,NaN,942.2373418807983,RESOURCE_EXHAUSTED: Underlying backend ran out of memory trying to instantiate command buffer with 35 (total of 32 alive graphs in the process). You can try to (a) Give more memory to the driver by reducing XLA_CLIENT_MEM_FRACTION (b) Disable command buffers with 'XLA_FLAGS=--xla_gpu_enable_command_
+reactant,gpu,independent,100,0,NaN,NaN,167.67988991737366,RESOURCE_EXHAUSTED: Underlying backend ran out of memory trying to instantiate command buffer with 29 (total of 14 alive graphs in the process). You can try to (a) Give more memory to the driver by reducing XLA_CLIENT_MEM_FRACTION (b) Disable command buffers with 'XLA_FLAGS=--xla_gpu_enable_command_
+reactant,gpu,coupled,1000,0,NaN,NaN,125.79579997062683,StackOverflowError:
+reactant,gpu,independent,1000,20018,10.434183,38.284327,175.9664590358734,""
+reactant,gpu,independent,3000,60018,32.558696000000005,161.673473,306.67615485191345,""

@@ -3,6 +3,9 @@
 Run these commands from this folder with Julia 1.13.5.
 `epinow2/` fits the EpiNow2 baseline and writes `data/`, which the Julia scripts read (see `epinow2/README.md`).
 `model.jl` is the model shown in the post, and `inputs.jl` reads the data and priors from `data/spec.json`.
+Its Rt model is EpiNow2's default, an approximate Gaussian process whose Hilbert space basis comes from ApproximateGPs.jl.
+Daily and weekly random walks replace it through the `rt_model` keyword of `epinow2(data)`.
+The fits run on the model optimised by WrenOpt's `optimize_model`.
 
 ```sh
 julia --project=. -e 'using Pkg; Pkg.instantiate()'
@@ -11,6 +14,9 @@ julia --project=. prior-predictive.jl
 julia -t 1 --project=. bench.jl
 julia -t 4 --project=. fit.jl enzyme
 julia -t 4 --project=. fit.jl reactant
+WREN_RT=rw1 julia -t 4 --project=. fit.jl enzyme
+WREN_RT=rw7 julia -t 4 --project=. fit.jl enzyme
+julia --project=. rt-swap-summary.jl
 ```
 
 On a Linux machine with a CUDA GPU, the same scripts run Reactant on the GPU:
@@ -21,12 +27,15 @@ julia -t 1 --project=. bench.jl reactant gpu
 julia -t 1 --project=. fit.jl reactant gpu
 ```
 
-`check.jl` compares the model with five EpiNow2 posterior draws (`data/check_draws.csv`), Enzyme with ForwardDiff, and Reactant with Enzyme.
+`check.jl` compares the model with five EpiNow2 posterior draws (`data/check_draws.csv`), Enzyme with ForwardDiff, Reactant with Enzyme, the closed-form delays with CensoredDistributions, the Gaussian process weights with ApproximateGPs' `spectral_weights`, and the model optimised by WrenOpt with the model as written.
+It does the same for the daily and weekly random walks, against the EpiNow2 fits in `epinow2/results-rw1/` and `epinow2/results-rw7/`.
 `prior-predictive.jl` simulates 200 draws from the model without its data, and writes quantiles by day and 20 trajectories.
-`bench.jl` times the log density and its gradient at the EpiNow2 posterior mean on one thread.
+`bench.jl` times the log density and its gradient at the EpiNow2 posterior mean on one thread, for the model as written and optimised by WrenOpt.
 Its arguments pick a backend (`enzyme`, `forwarddiff` or `reactant`, default all) and a device (`cpu` or `gpu`, default `cpu`).
 `fit.jl` runs NUTS with EpiNow2's settings: four chains on four threads, 500 warmup and 500 kept draws each, a target acceptance of 0.9 and a maximum tree depth of 12.
-It writes summaries in the shapes of `epinow2/results/` to `results-wren/`, with the device and backend in each filename, and a versions file naming the device.
+`WREN_RT` picks the Rt model (`gp`, the default, `rw1` or `rw7`), and the daily walk runs 1000 warmup and 2000 kept draws per chain, as its EpiNow2 fit does.
+It writes summaries in the shapes of `epinow2/results/` to `results-wren/` (`results-rw1/` and `results-rw7/` for the random walks), with the device and backend in each filename, and a versions file naming the device.
+`rt-swap-summary.jl` collects the fit time, effective sample size and sampler diagnostics of the six fits (three Rt models, EpiNow2 and Wren) in `results-wren/rt-swap-summary.csv`.
 Its `predicted_cases` are posterior predictive draws from the same model, deconditioned and simulated at each posterior draw.
 The wall time excludes compilation, which a short run does first.
 
