@@ -27,7 +27,9 @@ function μs(x)
     x < 1000 ? @sprintf("%.0f µs", x) : @sprintf("%.1f ms", x / 1000)
 end
 seconds(x) = isnothing(x) ? dash : x < 120 ? @sprintf("%.0f s", x) :
-    @sprintf("%.0f min", x / 60)
+    x < 7200 ? @sprintf("%.0f min", x / 60) : @sprintf("%.1f h", x / 3600)
+# Two significant figures below 1, one decimal place above.
+rate(x) = x < 1 ? @sprintf("%.2g", x) : @sprintf("%.1f", x)
 
 # == Single location ==
 
@@ -57,7 +59,7 @@ rows = map(fits) do (name, device, t, grad, _)
     compile = hasproperty(t, :compile_s) ? seconds(t.compile_s[1]) : dash
     [name, device, μs(grad), compile, seconds(t.wall_time_s[1]),
         @sprintf("%.0f", t.min_ess_bulk_R[1]),
-        @sprintf("%.1f", t.ess_per_s_R_wall[1])]
+        rate(t.ess_per_s_R_wall[1])]
 end
 write_table("runtime",
     ["Fit", "Device", "Gradient", "Compile", "Fit time", "Min ESS (Rt)",
@@ -92,7 +94,7 @@ function swap_row(process, tool, t)
     isnothing(t) && return [process, tool, "not yet run", dash, dash]
     return [process, tool, seconds(t.wall_time_s[1]),
         @sprintf("%.0f", t.min_ess_bulk_R[1]),
-        @sprintf("%.1f", t.ess_per_s_R_wall[1])]
+        rate(t.ess_per_s_R_wall[1])]
 end
 swaps = [
     ("Weekly random walk", "EpiNow2", ("epinow2", "results", "timing.csv")),
@@ -115,7 +117,7 @@ function metric_row(name, metric, delays, t)
     isnothing(t) && return [name, metric, delays, "not yet run", dash, dash]
     return [name, metric, delays, seconds(t.wall_time_s[1]),
         @sprintf("%.0f", t.min_ess_bulk_R[1]),
-        @sprintf("%.1f", t.ess_per_s_R_wall[1])]
+        rate(t.ess_per_s_R_wall[1])]
 end
 metric_runs = [
     ("EpiNow2 (Stan)", "Diagonal", "EpiNow2", ("epinow2", "results", "timing.csv")),

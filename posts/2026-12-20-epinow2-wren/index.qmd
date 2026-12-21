@@ -615,13 +615,11 @@ This is what I expected for one location.
 The model is a 120-day recurrence, where each day needs the one before it, so the GPU spends most of its time waiting to launch the next small step.
 The GPU should pay off when each step has a lot of work in it, which is what we get with many locations.
 
-<!-- todo: GPU NUTS fit numbers (running on archie). -->
-
 <details>
 <summary>Boring details</summary>
 
 NVIDIA GeForce RTX 2070 (8 GB) with an AMD Ryzen Threadripper 1950X, Julia 1.13.5 and Reactant 0.2.318.
-This machine is also my agent hub, and other jobs were running on it at the time, so these timings are noisy and likely pessimistic.
+This machine is also my agent hub, and other jobs were running on it at the time, including another GPU job using most of the card's memory, so these timings are noisy and likely pessimistic.
 The GPU chains ran one after another on one Julia thread.
 
 </details>
