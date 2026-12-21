@@ -660,7 +660,7 @@ end
 It is centred in the same way as the random walk, and swapping it in is one argument.
 
 ```julia
-model = epinow2_rt(centred_gp_log_R(gp.prior, gp.basis, 1), data)
+model = epinow2(data; rt_model = centred_gp_log_R(gp.prior, gp.basis, 1))
 ```
 
 As before, it gives the same reproduction numbers, infections and reports as EpiNow2 with its default Gaussian process ([`gp-check.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/gp-check.jl)).
