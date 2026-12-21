@@ -1,7 +1,7 @@
 ---
 title: "EpiNow2 in Wren.jl"
 description: |
-  I rebuilt EpiNow2 in Wren.jl from small composable pieces. It is the same model, a bit faster on the CPU, and much easier to change.
+  I rebuilt EpiNow2 in Wren.jl from small composable pieces. It is the same model, a bit slower on the CPU, and much easier to change.
 author:
   - name: Sam Abbott
     url: https://samabbott.co.uk
@@ -30,11 +30,10 @@ main pre.output {
 
 EpiNow2 gets used a lot in outbreak response, but it is hard to change.
 In this post I rebuild the model behind [EpiNow2](https://epiforecasts.io/EpiNow2/) [@Abbott2020; @EpiNow2] in [Wren.jl](https://juliabayes.org/Wren.jl/), out of small submodels, with [`ComposableRecurrences.jl`](https://composablerecurrences.epiaware.org/dev/) doing the epidemiology.
-It comes out as the same model, and on my laptop it fits a bit faster than the Stan [@Carpenter2017] original.
+It comes out as the same model, and on my laptop it fits in about twice the time of the Stan [@Carpenter2017] original.
 Simulating from it, swapping in a new reproduction number model and fitting many locations with mixing between them each take a few lines.
 The GPU is less of a win, for now.
 It follows on from my [post on `ComposableRecurrences.jl`](https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/), which ended with how keen I was to try it with Wren.
-<!-- check: the swap claim waits on the Rt swap section's results. -->
 
 ## A potted history of EpiNow2
 
@@ -116,7 +115,7 @@ For days $t = 1, \dots, T$ (with $T = 120$) the model is
 
 $$
 \begin{aligned}
-\log R_t &= \log R_1 + \sum_{k=1}^{\lfloor t/7 \rfloor} \epsilon_k, \qquad \epsilon_k \sim \operatorname{Normal}(0, \sigma), \\
+\log R_t &= \log R_1 + \sum_{u=2}^{t} \delta_u, \qquad \delta \sim \operatorname{GP}\big(0, k_{\alpha, \ell}\big), \\
 I_s &= \rho^{-1} \exp\big(\iota + r (s - 1)\big), \qquad s = -13, \dots, 0, \qquad R_1 \sum_{l=1}^{L} g_l e^{-r l} = 1, \\
 \lambda_t &= R_t \sum_{l=1}^{L} g_l \, I_{t-l}, \qquad S_t = \max\Big(N - \sum_{u < t} I_u, \; S_{\min}\Big), \\
 I_t &= S_t \big(1 - e^{-\lambda_t / S_t}\big), \\
@@ -125,7 +124,7 @@ C_t &\sim \operatorname{NegBin}\big(F_{\tau}(T - t) \, \mu_t, \; \phi\big).
 \end{aligned}
 $$
 
-Here $R_t$ is the reproduction number, which takes a step $\epsilon_k$ each week, with step size $\sigma$.
+Here $R_t$ is the reproduction number, whose daily changes $\delta_u$ on the log scale follow a Gaussian process with a Matérn 3/2 kernel $k$, magnitude $\alpha$ and length scale $\ell$.
 Infections $I_s$ before the first day grow at the rate $r$ that $R_1$ and the generation interval $g_l$ imply, from a level $\iota$ on the scale of reports.
 After that, the renewal gives the pressure $\lambda_t$, and depletion of the susceptible population $S_t$ (out of $N$, never below a floor $S_{\min}$) turns it into infections $I_t$.
 The delay $w_d$ from infection to report is the incubation period convolved with the reporting delay.
@@ -133,9 +132,7 @@ A share $\rho$ of infections is reported, scaled by a day-of-the-week effect $\o
 Finally, the recent days are right truncated by the truncation delay's cumulative distribution $F_{\tau}$, and we observe reported cases $C_t$ with $\phi = 1/\kappa^2$ for overdispersion $\kappa$.
 The generation interval, incubation period, reporting delay and truncation are all distributions with uncertain parameters, discretised with double interval censoring [@Charniga2024].
 
-We use EpiNow2's random walk model for the reproduction number rather than its default Gaussian process.
-I am not sure Gaussian processes are GPU friendly in Wren yet, and a random walk is a common choice in practice.
-Otherwise it is EpiNow2's default model (including its day-of-the-week effect) plus ascertainment, right truncation and depletion of susceptibles [@Bhatt2023].
+This is EpiNow2's default model (including its Gaussian process and day-of-the-week effect) plus ascertainment, right truncation and depletion of susceptibles [@Bhatt2023].
 
 We take the delays from EpiNow2's examples, with uncertain parameters in both models.
 In practice you would estimate them first, and for now the tools for that are better in R than in Julia.
@@ -161,10 +158,9 @@ est <- estimate_infections(
     LogNormal(meanlog = Normal(0.9, 0.1), sdlog = Normal(0.6, 0.1), max = 10)
   ),
   rt = rt_opts(
-    prior = LogNormal(mean = 2, sd = 0.1), rw = 7,
+    prior = LogNormal(mean = 2, sd = 0.1),
     pop = Fixed(60e6), pop_period = "all"
   ),
-  gp = NULL,
   obs = obs_opts(scale = Normal(mean = 0.4, sd = 0.05)),
   forecast = NULL,
   stan = stan_opts(backend = "cmdstanr", cores = 4)
@@ -172,11 +168,11 @@ est <- estimate_infections(
 ```
 
 EpiNow2 main currently needs a one-line patch for this setup (see the boring details below).
-Setting `rw = 7` with `gp = NULL` gives a weekly random walk on the reproduction number.
+The Gaussian process on the reproduction number is the default, so it needs no arguments.
 `pop` turns on depletion, and `scale` is the share of infections that end up as reported cases.
 The day-of-the-week effect and negative binomial reports are on by default.
 
-With EpiNow2's default sampler settings (4 chains of 500 warmup and 500 sampling iterations) this fits in well under a minute on my laptop, with no divergences (the runtimes are in a table further down, next to Wren's).
+With EpiNow2's default sampler settings (4 chains of 500 warmup and 500 sampling iterations) this fits in under a minute on my laptop, with a handful of divergences (the runtimes are in a table further down, next to Wren's).
 A lot of that speed is down to [recent work](https://github.com/epiforecasts/EpiNow2/pull/1561) on custom adjoints and parameterisations.
 
 <details>
@@ -185,7 +181,7 @@ A lot of that speed is down to [recent work](https://github.com/epiforecasts/Epi
 EpiNow2 1.9.0.9000 at [`13fdbce`](https://github.com/epiforecasts/EpiNow2/commit/13fdbce63f4a231018dadd6651ec161b5b16d642), CmdStan 2.40.0 and cmdstanr 0.9.0.9001, with R 4.6.0 on a MacBook Pro with an Apple M4 Max.
 The four chains ran in parallel, one core each, with `adapt_delta = 0.9` and `max_treedepth = 12` (the EpiNow2 defaults).
 The time is the wall time of the `estimate_infections()` call, so it includes data preparation but not compilation.
-Warmup took between 10 and 29 seconds per chain and sampling about 10, so the slowest chain's warmup sets the total.
+Warmup took between 17 and 24 seconds per chain and sampling about 16.
 
 With a delay made of two parts plus truncation, EpiNow2 main currently stops with an error when it sets the prior weights for the delays ([EpiNow2#1671](https://github.com/epiforecasts/EpiNow2/issues/1671)).
 The [fit script](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/epinow2/fit.R) patches that one line before fitting.
@@ -255,45 +251,60 @@ The [Wren submodels tutorial](https://juliabayes.org/Wren.jl/stable/tutorials/su
 
 </details>
 
-The reproduction number is a weekly random walk on the log scale.
-A random walk is a recurrence that carries a value forward and adds a step each day, so it is a one-lag `Recurrence` from `ComposableRecurrences.jl`.
-The weekly steps reach the days they apply to through a fixed indicator matrix.
+The reproduction number is EpiNow2's default, an approximate Gaussian process on the daily changes in log $R_t$, using a Hilbert space basis [@Riutort-Mayol2023].
+The basis doesn't depend on any parameters, so [`ApproximateGPs.jl`](https://github.com/JuliaGaussianProcesses/ApproximateGPs.jl) builds it once outside the model.
+Each basis function is then weighted by the kernel's spectral density, and summing the changes gives log $R_t$.
 
 ```julia
-const random_walk = Recurrence([1.0])
+using ApproximateGPs: HilbertSpaceApproximation, HilbertSpaceBasis
 
-@wren function centred_random_walk_log_R(prior, knot_to_day, strata)
-    step_sd ~ prior.step_sd
-    @iid steps ~ Normal(0.0, step_sd) size = (strata, size(knot_to_day, 1))
-    walk = random_walk(; history = zeros(strata, 1), add = steps * knot_to_day)
-    shift = vec(mean(walk; dims = 2))
-    log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ shift, prior.log_R1.σ * I)
-    return log_R_mean .+ walk .- shift
+points = collect(1.0:(days - 1))
+basis = HilbertSpaceBasis(HilbertSpaceApproximation(; m = 45, c = 2.589),
+    points)
+gp_basis = (; ϕ = hcat(zeros(45), cumsum(permutedims(basis(points)); dims = 2)),
+    ω = vec(basis.Ω))
+```
+
+```julia
+matern32_weights(α, ρ, ω) = @. 2α * (√3 / ρ)^1.5 / (3 / ρ^2 + ω^2)
+
+@wren function gp_log_R(prior, basis, strata)
+    α ~ prior.α
+    ρ ~ prior.ρ
+    @iid η ~ Normal(0.0, 1.0) size = (strata, length(basis.ω))
+    walk = (η .* matern32_weights(α, ρ, basis.ω)') * basis.ϕ
+    centre = vec(mean(walk; dims = 2))
+    log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ centre .- walk[:, 1],
+        prior.log_R1.σ * I)
+    return log_R_mean .+ walk .- centre
 end
 ```
 
-The parameter here is the mean of log $R_t$ over the 120 days, rather than its starting value, and the walk is centred on it.
-Drawing the mean given the steps keeps the prior on $R_1$ exactly as before, so it is the same model.
+The parameter here is the mean of log $R_t$ over the 120 days, rather than its starting value.
+Drawing it given the process keeps the prior on $R_1$ exactly as before, so it is the same model.
 EpiNow2 does the same, as it makes the posterior much easier to sample.
 
+`ApproximateGPs.jl` can also give the weights (`spectral_weights`), but we write them out.
+Reactant can't trace its kernels yet, and Enzyme needs a slower mode to differentiate through them.
+<!-- check: link an ApproximateGPs issue once raised (reproducers from the gp-rework agent). -->
+
 ::: {.epinow2-figure .light-content}
-![200 prior draws of the reproduction number from the weekly random walk, on a log scale.](submodel-random-walk-light.svg){width=100%}
+![200 prior draws of the reproduction number from the Gaussian process, and their median, on a log scale.](submodel-gaussian-process-light.svg){width=100%}
 :::
 
 ::: {.epinow2-figure .dark-content}
-![200 prior draws of the reproduction number from the weekly random walk, on a log scale.](submodel-random-walk-dark.svg){width=100%}
+![200 prior draws of the reproduction number from the Gaussian process, and their median, on a log scale.](submodel-gaussian-process-dark.svg){width=100%}
 :::
 
-The prior is centred on a reproduction number of about 2 and fans out week by week.
-By July a few draws are above 8 or below 0.5.
+The prior starts tightly around a reproduction number of 2 and fans out smoothly from there.
+By July most draws are between 0.5 and 8.
 
 <details>
 <summary>Speed: one statement per array, and no indexing</summary>
 
 `@iid` draws a whole array in one statement rather than one `~` per element in a loop (see [defining models](https://juliabayes.org/Wren.jl/stable/tutorials/defining_models/)).
-Multiplying by an indicator matrix, rather than indexing days into weeks, keeps the model free of scalar indexing.
+The whole process is one matrix product, with no scalar indexing.
 That lets one model run under both Enzyme and [Reactant](https://juliabayes.org/Wren.jl/stable/explanations/reactant/), which we need for the GPU.
-The random walk operator is built once outside the model.
 
 </details>
 
@@ -440,10 +451,9 @@ The [code](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20
 Then we put them together.
 
 ```julia
-@wren function epinow2(population, log_I0_mean, knot_to_day, dow_to_day,
-        priors, lags, seeding_time; rt_model = centred_random_walk_log_R(
-            priors.rt, knot_to_day, length(population)))
-    strata, days = length(population), size(knot_to_day, 2)
+@wren function epinow2(population, log_I0_mean, dow_to_day, priors, lags,
+        seeding_time; rt_model)
+    strata, days = length(population), size(dow_to_day, 2)
 
     R = exp.(rt ~ rt_model)
     g = (gt ~ generation_interval(priors.generation_time, lags.generation))
@@ -474,7 +484,7 @@ end
 ```
 
 `@track` keeps quantities we want to look at afterwards, such as the growth rate, and Wren doesn't recompute them for every gradient.
-The reproduction number model is an argument, which we come back to later.
+The reproduction number model is an argument, `gp_log_R` by default, which we come back to later.
 The model reads in the same order as the maths above.
 
 Given the same parameters as five EpiNow2 posterior draws, it gives the same reproduction numbers, infections and reports as EpiNow2 ([`check.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/check.jl)).
@@ -511,9 +521,15 @@ Fitting is then one call to `nuts`, with Enzyme for the gradients by default.
 
 ```julia
 model = epinow2(data)
-chain = nuts(model, 500, 4; algorithm = DynamicHMC.NUTS(; max_depth = 12),
+fast = optimize_model(model)
+chain = nuts(fast, 500, 4; algorithm = DynamicHMC.NUTS(; max_depth = 12),
     warmup_stages = warmup())
 ```
+
+`optimize_model` comes from WrenOpt, a cool new feature in a development branch of Wren ([Wren.jl#458](https://github.com/JuliaBayes/Wren.jl/pull/458)).
+It reads the model as a graph and rewrites the parts it knows a cheaper way to compute, while keeping the same log density.
+Here it works out sums of the data once rather than on every gradient, and uses cheaper forms for the seed's growth rate, the truncation and the day-of-the-week effect.
+That makes a gradient about a fifth faster.
 
 `warmup()` sets up the same warmup windows and target acceptance as Stan's defaults in EpiNow2 (see [`fit.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/fit.jl)).
 The posteriors match EpiNow2's.
@@ -549,12 +565,12 @@ In Stan that takes separate code.
 EpiNow2 has its own [`simulate_infections()`](https://epiforecasts.io/EpiNow2/reference/simulate_infections.html) with its own Stan model, and generated quantities for the predictions, all of which need to be kept in step with the model.
 Other Julia probabilistic programming languages, such as Turing, work the same way as Wren.
 
-On the CPU, Wren is a bit faster than EpiNow2 (see the table in the next section).
+On the CPU, Wren is slower than EpiNow2, with about a third of the effective samples per second (see the table in the next section).
 
 <details>
 <summary>Boring details</summary>
 
-Wren 0.3.1 with Enzyme 0.13.220, DynamicHMC 3.6.2 and `ComposableRecurrences.jl` from its `dev` branch at [`16b5e65`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/16b5e65f65f72495c45ef1c0318c9b1c0a9db114), with Julia 1.13.5 on the same MacBook Pro.
+Wren from [Wren.jl#458](https://github.com/JuliaBayes/Wren.jl/pull/458) at `ed1d95f`, with Enzyme 0.13.220, DynamicHMC 3.6.2, `ApproximateGPs.jl` 0.4.6 and `ComposableRecurrences.jl` from its `dev` branch at [`16b5e65`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/16b5e65f65f72495c45ef1c0318c9b1c0a9db114), with Julia 1.13.5 on the same MacBook Pro.
 The timings exclude compilation, which took about three minutes for Enzyme (including a short warm-up run).
 The chains ran on four Julia threads with one BLAS thread.
 
@@ -578,6 +594,7 @@ Reactant can't use Apple GPUs yet, so these runs are on my RTX 2070 (the very ol
 My first attempt was thousands of times slower than the CPU, because of how one of the delays compiled ([`hlo-loops.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/hlo-loops.jl)).
 With that fixed, the GPU is still a lot slower than the CPU for one location, and Reactant on the CPU sits in between.
 
+<!-- todo: the Reactant rows are still from the weekly random walk. Rerun with the Gaussian process (gp-rework agent). -->
 {{< include _tables/runtime.md >}}
 
 : Runtimes for one location, from [`tables.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/tables.jl). Fit time is four chains of 500 warmup and 500 sampling iterations, excluding compilation. Effective samples are for the least well sampled reproduction number.
@@ -601,41 +618,51 @@ EpiNow2 offers a few models for the reproduction number: a Gaussian process (the
 In Stan each of these is a code path in one program, switched on and off by flags in its data.
 In Wren the reproduction number model is just a submodel, so we can pass a different one in.
 
-The obvious first swap is a daily random walk in place of the weekly one, which in EpiNow2 is `rw = 1`.
-It doesn't sample well in either tool, so we ran it for longer, with 1,000 warmup and 2,000 sampling iterations per chain.
-That is why it isn't EpiNow2's default.
-
-The default is an approximate Gaussian process on the daily changes in log $R_t$, using a Hilbert space basis [@Riutort-Mayol2023].
-The basis is fixed, so we build it once outside the model, and the submodel is a few lines.
+A random walk carries a value forward and adds a step each day, so it is a one-lag `Recurrence` from `ComposableRecurrences.jl`.
+The steps reach the days they apply to through a fixed matrix, the identity for a daily walk (`rw = 1` in EpiNow2) and an indicator of weeks for a weekly one (`rw = 7`).
+It is centred in the same way as the Gaussian process.
 
 ```julia
-# Square root of the Matérn 3/2 spectral density at frequencies ω.
-matern32(α, ρ, ω) = @. 2α * (√3 / ρ)^1.5 / (3 / ρ^2 + ω^2)
+const random_walk = Recurrence([1.0])
 
-@wren function centred_gp_log_R(prior, basis, strata)
-    α ~ prior.α
-    ρ ~ prior.ρ
-    @iid η ~ Normal(0.0, 1.0) size = (strata, length(basis.ω))
-    walk = (η .* matern32(α, ρ, basis.ω)') * basis.ϕ
-    shift = vec(mean(walk; dims = 2))
-    log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ shift, prior.log_R1.σ * I)
-    return log_R_mean .+ walk .- shift
+@wren function centred_random_walk_log_R(prior, knot_to_day, strata)
+    step_sd ~ prior.step_sd
+    @iid steps ~ Normal(0.0, step_sd) size = (strata, size(knot_to_day, 1))
+    walk = random_walk(; history = zeros(strata, 1), add = steps * knot_to_day)
+    centre = vec(mean(walk; dims = 2))
+    log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ centre .- walk[:, 1],
+        prior.log_R1.σ * I)
+    return log_R_mean .+ walk .- centre
 end
 ```
 
-It is centred in the same way as the random walk, and swapping it in is one argument.
+Swapping it in is one argument.
 
 ```julia
-model = epinow2(data; rt_model = centred_gp_log_R(gp.prior, gp.basis, 1))
+daily = epinow2(data; rt_model = centred_random_walk_log_R(data.priors.rt,
+    data.knots.daily, 1))
+weekly = epinow2(data; rt_model = centred_random_walk_log_R(data.priors.rt,
+    data.knots.weekly, 1))
 ```
 
-As before, it gives the same reproduction numbers, infections and reports as EpiNow2 with its default Gaussian process ([`gp-check.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/gp-check.jl)).
+As before, each gives the same reproduction numbers, infections and reports as EpiNow2 with the same settings ([`check.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/check.jl)).
+
+::: {.callout-note}
+## Swapping submodels in Wren
+
+As far as I can tell, passing a submodel in as an argument is the only way to swap one in Wren right now.
+That means whoever writes the model decides up front what can be swapped.
+I hope Wren gets a way to swap out a submodel in an existing model, in the same way we can already change the distribution on the right of a `~`.
+
+:::
 
 {{< include _tables/rt-swap.md >}}
 
-: Fitting each reproduction number model in EpiNow2 and in Wren (Enzyme, CPU), from [`tables.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/tables.jl). The daily random walk ran for 1,000 warmup and 2,000 sampling iterations per chain, the others for 500 of each.
+: Fitting each reproduction number model in EpiNow2 and in Wren (Enzyme with WrenOpt, CPU), from [`tables.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/tables.jl). The daily random walk ran for 1,000 warmup and 2,000 sampling iterations per chain, the others for 500 of each.
 
-<!-- todo: rewrite once the Gaussian process is the main model. -->
+The daily random walk doesn't sample well in either tool, so we ran it for longer.
+That is why it isn't EpiNow2's default.
+The weekly random walk is the one place where Wren is as fast as EpiNow2.
 
 The random walks could also come from [`ComposableTimeSeries.jl`](https://github.com/EpiAware/ComposableTimeSeries.jl), a new package of time series blocks built on `ComposableRecurrences.jl`.
 Its blocks work inside a Wren submodel as they are, with Wren drawing the noise.
@@ -647,6 +674,7 @@ walk = CTS.simulate(RandomWalk(), (; σ = step_sd), ε * knot_to_day;
 
 An autoregressive process on the weekly changes is then a different block, [`AR(1)`](https://github.com/EpiAware/ComposableTimeSeries.jl), followed by a `Difference(1)`.
 It is very early days for the package, and we found a [couple](https://github.com/EpiAware/ComposableTimeSeries.jl/issues/25) of [rough edges](https://github.com/EpiAware/ComposableTimeSeries.jl/issues/26).
+<!-- todo: switch the random walk snippet above to ComposableTimeSeries once the gp-rework agent lands it, and fold this paragraph in. -->
 
 ## Many locations, with mixing
 
@@ -689,6 +717,7 @@ share = (trunc ~ truncation(priors.truncation, lags.truncation, 1, days))
 The `coupling` argument we left in the renewal earlier is where $K$ goes.
 With one location this is exactly the model above, which [`multi-check.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/multi-check.jl) checks.
 
+<!-- todo: the many locations model still uses the weekly random walk. Switch to the Gaussian process and rerun (gp-rework agent). -->
 We simulate ten locations from the model itself, with $m = 0.2$ and populations between a hundred thousand and three million, and then fit it.
 Simulating and fitting are the same calls as for one location.
 
@@ -760,7 +789,7 @@ We built EpiNow2 out of submodels that each read like a line of the maths.
 We simulated from each piece, and from the whole model, before fitting anything.
 The same model gave us prior and posterior predictions without any extra code.
 We extended it to many locations by adding one submodel and changing a few lines.
-And it all runs as fast as a heavily optimised Stan model.
+And it fits in about twice the time of a heavily optimised Stan model.
 
 That combination makes models easier to read and cheaper in tokens for LLMs to write.
 It also gives us a way to encode expert domain knowledge, and to check it.
@@ -788,11 +817,6 @@ It is a big deal for making these models fast, and it is still where most of the
 Most of the rough edges in this post were in Enzyme or Reactant rather than in the model.
 `ComposableRecurrences.jl` is fast largely because it hand-writes the gradients for its operators, rather than leaving them to the AD tools.
 That is a lot of work.
-
-The third is composability itself.
-In Wren we can condition on or fix any value, but we can't easily swap out a submodel in the same way.
-To try a different reproduction number model, say a Gaussian process in place of the random walk, we have to either edit the model or write it to take its submodels as arguments up front.
-That limits how composable it is, as whoever writes the model decides what can be swapped.
 
 What is not clear to me is what level of abstraction is right for domain tools these days.
 Working at the level of the probabilistic programming language carries quite a lot of lock-in risk.
