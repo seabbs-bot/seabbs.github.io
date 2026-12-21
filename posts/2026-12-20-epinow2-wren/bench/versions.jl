@@ -3,8 +3,9 @@ using TOML
 using LinearAlgebra: BLAS
 
 const PACKAGES = ["Wren", "WrenCore", "WrenDists", "WrenOpt",
-    "ComposableRecurrences", "CensoredDistributions", "ApproximateGPs",
-    "Enzyme", "Reactant", "DynamicHMC", "FlexiChains"]
+    "ComposableRecurrences", "ComposableTimeSeries", "CensoredDistributions",
+    "ReparameterisedDistributions", "ApproximateGPs", "Enzyme", "Reactant",
+    "DynamicHMC", "FlexiChains"]
 
 # `devices` names the Reactant devices, as
 # `Reactant.XLA.device_kind.(Reactant.devices())`, or is empty without it.

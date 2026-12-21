@@ -55,7 +55,7 @@ truncation <- trunc_opts(
 # (`rw_days` is 0 for the Gaussian process). Susceptible depletion over the
 # whole time series with Italy's population (rounded to 60 million).
 rt <- rt_opts(
-  prior = LogNormal(mean = 2, sd = 0.1), rw = rw_days,
+  prior = LogNormal(mean = rt_prior$mean, sd = rt_prior$sd), rw = rw_days,
   pop = Fixed(60e6), pop_period = "all"
 )
 gp <- if (rt_model == "gp") gp_opts() else NULL

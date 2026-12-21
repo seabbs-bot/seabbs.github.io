@@ -5,10 +5,11 @@
 # mixing matrix, and a top-level model that passes the matrix to the seeding
 # and the renewal and gives each location its own ascertainment.
 #
-# Shared by all locations: the delays, the overdispersion, the random walk's
-# step size, the day-of-week effect and the mixing share `m`.
-# One per location: the mean log Rt and its weekly steps, the initial
-# infections, the population and the fraction observed.
+# Shared by all locations: the delays, the overdispersion, the Gaussian
+# process magnitude and length scale, the day-of-week effect and the mixing
+# share `m`. One per location: the mean log Rt and its Gaussian process
+# coefficients, the initial infections, the population and the fraction
+# observed.
 #
 # The speed choices of `model.jl` carry over. The mixing matrix is dense, so
 # each day of the renewal costs S² for S locations; a contact pattern with
@@ -42,11 +43,10 @@ independent(K) = I
 
 # The single-location model with the lines marked "new" or "changed".
 @wren function epinow2_multi(population, log_I0_mean, contacts, identity,
-        knot_to_day, dow_to_day, priors, lags, seeding_time, seed_coupling)
-    strata, days = length(population), size(knot_to_day, 2)
+        gp_basis, dow_to_day, priors, lags, seeding_time, seed_coupling)
+    strata, days = length(population), size(dow_to_day, 2)
 
-    R = exp.(rt ~ centred_random_walk_log_R(priors.rt, knot_to_day,
-        strata))
+    R = exp.(rt ~ gp_log_R(priors.rt, gp_basis, strata))
     g = (gt ~ generation_interval(priors.generation_time, lags.generation))
     K = (mix ~ mixing(priors.mixing, contacts, identity))  # new
 
@@ -82,7 +82,7 @@ end
 # them.
 function epinow2_multi(d::NamedTuple)
     model = epinow2_multi(d.population, d.log_I0_mean, d.contacts,
-        d.identity, d.knot_to_day, d.dow_to_day, d.priors, d.lags,
+        d.identity, d.gp_basis, d.dow_to_day, d.priors, d.lags,
         d.seeding_time, d.seed_coupling)
     return d.cases === nothing ? model : model | (obs = (cases = d.cases,),)
 end

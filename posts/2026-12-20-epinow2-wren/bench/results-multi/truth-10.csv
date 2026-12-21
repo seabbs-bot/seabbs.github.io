@@ -1,4 +1,5 @@
 variable,location,value
 m,0,0.2
-step_sd,0,0.1
+α,0,0.01
+ρ,0,21.0
 dispersion,0,0.1

@@ -14,16 +14,20 @@ stan_vector(row, name) = stan_vector(row, name,
     count(c -> startswith(c, "$name["), names(row)))
 
 # The Rt submodel's parameters: the Gaussian process's magnitude, length
-# scale and basis coefficients, or a random walk's step sd and steps, as
-# the draws hold. Both have the mean of log Rt, and the random walks R1.
+# scale and basis coefficients, or a random walk's step sd and steps (also
+# scaled to standard normal draws), as the draws hold. Both have the mean
+# of log Rt, and the random walks R1.
 function stan_rt_values(row)
     log_R = log.(stan_vector(row, "R"))
     centred = (; log_R1 = log_R[1:1], log_R_mean = [mean(log_R)])
     hasproperty(row, "state_gp_eta[1]") && return VarNamedTuple(; centred...,
         α = row["params[4]"], ρ = row["params[5]"],
         η = reshape(stan_vector(row, "state_gp_eta"), 1, :))
-    return VarNamedTuple(; centred..., step_sd = row["params[4]"],
-        steps = reshape(stan_vector(row, "state_rw_steps"), 1, :))
+    step_sd = row["params[4]"]
+    steps = reshape(stan_vector(row, "state_rw_steps"), 1, :)
+    # The steps as standard normal draws, as the ComposableTimeSeries walk
+    # takes them.
+    return VarNamedTuple(; centred..., step_sd, steps, ε = steps ./ step_sd)
 end
 
 function stan_values(row, data)

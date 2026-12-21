@@ -85,7 +85,7 @@ end
 
 pick(vn, i = 1) = draw_array(chain, vn)[:, :, i]
 shared = [
-    ("m", @vn(mix.m)), ("step_sd", @vn(rt.step_sd)),
+    ("m", @vn(mix.m)), ("α", @vn(rt.α)), ("ρ", @vn(rt.ρ)),
     ("dispersion", @vn(obs.dispersion)),
 ]
 per_location = [
@@ -159,6 +159,6 @@ show(diagnostics; allcols = true)
 println()
 show(recovery; allcols = true)
 println()
-show(parameters[parameters.variable .∈ Ref(["m", "step_sd", "dispersion"]),
+show(parameters[parameters.variable .∈ Ref(["m", "α", "ρ", "dispersion"]),
     :]; allcols = true)
 println()

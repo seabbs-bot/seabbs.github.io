@@ -125,7 +125,10 @@
       "lower": 0,
       "upper": "Inf",
       "applies_to": "R_1, the first observed day",
-      "user_spec": "LogNormal(mean = 2, sd = 0.1)"
+      "by_moments": {
+        "mean": 2,
+        "sd": 0.1
+      }
     },
     "gaussian_process": {
       "kernel": "Matern 3/2",
@@ -146,7 +149,11 @@
         "meanlog": 2.99184217989451,
         "sdlog": 0.324592845974501,
         "lower": 0,
-        "upper": 60
+        "upper": 60,
+        "by_moments": {
+          "mean": 21,
+          "sd": 7
+        }
       },
       "eta_prior": "Normal(0, 1)",
       "note": "Hilbert space approximate GP (gp_opts() defaults) on the daily changes in log R: with diff = 1 the GP has n_free - 1 points, 1, ..., n_free - 1, on the domain centre +/- L with L = boundary_scale times their half-range, and log R_t is the sum of the changes up to day t. EpiNow2 centres log R over the observed days and applies the prior to R_1 with a Jacobian adjustment. rho_prior is truncated at its upper bound."

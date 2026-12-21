@@ -22,3 +22,5 @@ data_dir <- if (out == "results") "../data" else out
 fit_dir <- file.path("fit", out)
 # The latent state each Rt model samples.
 state <- if (rt_model == "gp") "state_gp_eta" else "state_rw_steps"
+# The Rt prior on the first day, by its mean and sd as EpiNow2 takes it.
+rt_prior <- list(mean = 2, sd = 0.1)

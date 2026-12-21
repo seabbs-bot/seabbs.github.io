@@ -2,7 +2,7 @@
 
 julia_version = "1.13.5"
 manifest_format = "2.1"
-project_hash = "57c5f40694c29f7cbd1eb52e8b7352e42683d9e0"
+project_hash = "362adb2e5fab640916e898cee08ac215e1ea99af"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -584,8 +584,8 @@ version = "1.5.5+2"
 
 [[deps.ComposableRecurrences]]
 deps = ["ConstructionBase", "DocStringExtensions", "ForwardDiff", "Interfaces", "LinearAlgebra", "PrecompileTools", "SparseArrays"]
-git-tree-sha1 = "750c24bc85d65c19ac6b3dcb863384c9361f33bc"
-repo-rev = "16b5e65f65f72495c45ef1c0318c9b1c0a9db114"
+git-tree-sha1 = "a7c1955aea82f7b547f263e9a0d05f7a186d4ca8"
+repo-rev = "27f1a7789f3e2be8ee176082094fa92686161b59"
 repo-url = "https://github.com/EpiAware/ComposableRecurrences.jl"
 uuid = "4e7e49c6-d082-4112-9a58-49588f39a74b"
 version = "0.3.0"
@@ -623,6 +623,20 @@ version = "0.3.0"
     Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
     Reactant = "3c362404-f566-11ee-1572-e11a4b42c853"
     ReverseDiff = "37e2e3b7-166d-5795-8a7a-e32c996b4267"
+
+[[deps.ComposableTimeSeries]]
+deps = ["ChangesOfVariables", "ComposableRecurrences", "Distributions", "DocStringExtensions", "InverseFunctions", "LinearAlgebra", "Random", "TransformVariables"]
+git-tree-sha1 = "fa6c827d18b86e346fed2ca4e2065ca3d12dc939"
+repo-rev = "3b8b75b1ab85fa6366e6fd70642fce1bf0ada7c0"
+repo-url = "https://github.com/EpiAware/ComposableTimeSeries.jl"
+uuid = "c9820dea-cbf3-45c8-b407-826debc66822"
+version = "0.1.0"
+
+    [deps.ComposableTimeSeries.extensions]
+    ComposableTimeSeriesGeneralisedFiltersExt = "GeneralisedFilters"
+
+    [deps.ComposableTimeSeries.weakdeps]
+    GeneralisedFilters = "3ef92589-7ab8-43f9-b5b9-a3a0c86ecbb7"
 
 [[deps.CompositionsBase]]
 git-tree-sha1 = "802bb88cd69dfd1509f6670416bd4434015693ad"
@@ -2805,6 +2819,26 @@ registries = "General"
 uuid = "05181044-ff0b-4ac5-8273-598c1e38db00"
 version = "1.0.1"
 
+[[deps.ReparameterisedDistributions]]
+deps = ["Distributions", "DocStringExtensions", "EpiAwareADTools", "Random", "SpecialFunctions"]
+git-tree-sha1 = "c2a00377bf58c98ff644bea9d3a14c546d9d0acf"
+repo-rev = "8c02c9656b47bb1c95958f87b70de22e1c04eb1a"
+repo-url = "https://github.com/EpiAware/ReparameterisedDistributions.jl"
+uuid = "7cd6e41d-e337-45a7-b8fc-acb99a44bf42"
+version = "0.3.0"
+
+    [deps.ReparameterisedDistributions.extensions]
+    ReparameterisedDistributionsEnzymeExt = "Enzyme"
+    ReparameterisedDistributionsMooncakeExt = "Mooncake"
+    ReparameterisedDistributionsRootsExt = "Roots"
+    ReparameterisedDistributionsTestExt = "Test"
+
+    [deps.ReparameterisedDistributions.weakdeps]
+    Enzyme = "7da242da-08ed-463a-9acd-ee780be4f1d9"
+    Mooncake = "da2b9cff-9c12-43a0-ae48-6db2b0edb7d6"
+    Roots = "f2b01f46-fcfa-551c-844a-d8ac1e96c665"
+    Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
 [[deps.Requires]]
 deps = ["UUIDs"]
 git-tree-sha1 = "62389eeff14780bfe55195b7204c0d8738436d64"
@@ -3403,6 +3437,21 @@ git-tree-sha1 = "0c45878dcfdcfa8480052b6ab162cdd138781742"
 registries = "General"
 uuid = "3bb67fe8-82b1-5028-8e26-92a6c54297fa"
 version = "0.11.3"
+
+[[deps.TransformVariables]]
+deps = ["ArgCheck", "Compat", "CompositionsBase", "ConstructionBase", "DocStringExtensions", "ForwardDiff", "IrrationalConstants", "LinearAlgebra", "LogExpFunctions", "Random", "StaticArrays"]
+git-tree-sha1 = "4c233089561202ce59c5d81e04bb64ad5ad6854d"
+registries = "General"
+uuid = "84d833dd-6860-57f9-a1a7-6da5db126cff"
+version = "0.8.30"
+weakdeps = ["Accessors", "ChangesOfVariables", "InverseFunctions", "Reactant", "SparseConnectivityTracer"]
+
+    [deps.TransformVariables.extensions]
+    AccessorsExt = "Accessors"
+    ChangesOfVariablesExt = "ChangesOfVariables"
+    InverseFunctionsExt = "InverseFunctions"
+    ReactantExt = "Reactant"
+    SparseConnectivityTracerExt = "SparseConnectivityTracer"
 
 [[deps.TransmuteDims]]
 deps = ["Adapt", "ChainRulesCore", "GPUArraysCore", "LinearAlgebra", "Requires", "Strided"]

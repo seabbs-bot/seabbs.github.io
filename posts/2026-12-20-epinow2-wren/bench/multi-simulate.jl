@@ -16,22 +16,22 @@ using Random: Xoshiro
 centre(d) = d.μ
 
 # Known parameters for `S` locations, drawn once from the model's priors
-# with a fixed seed: initial log Rt, random walk steps and the fraction
-# observed per location. The delays sit at their prior centres, and the
-# step size, overdispersion, day-of-week weights and mixing share are set.
+# with a fixed seed: initial log Rt, Gaussian process coefficients and the
+# fraction observed per location. The delays sit at their prior centres,
+# and the Gaussian process magnitude and length scale, overdispersion,
+# day-of-week weights and mixing share are set.
 function true_values(S, data; rng = Xoshiro(20201220), m = 0.2,
-        step_sd = 0.1)
+        α = 0.01, ρ = 21.0)
     p = data.priors
-    n_steps = size(data.knot_to_day, 1)
+    (; ϕ, ω) = data.gp_basis
     delay(d) = VarNamedTuple(; a = centre(d.a), b = centre(d.b))
     log_R1 = [rand(rng, p.rt.log_R1) for _ in 1:S]
-    steps = step_sd .* randn(rng, S, n_steps)
+    η = randn(rng, S, length(ω))
     # The model's parameter is the mean of log Rt over the observed days.
-    walk = random_walk(; history = zeros(S, 1),
-        add = steps * data.knot_to_day)
+    walk = (η .* matern32_weights(α, ρ, ω)') * ϕ
     log_R_mean = log_R1 .+ vec(sum(walk; dims = 2)) ./ size(walk, 2)
     return VarNamedTuple(;
-        rt = VarNamedTuple(; log_R_mean, step_sd, steps),
+        rt = VarNamedTuple(; α, ρ, η, log_R_mean),
         mix = VarNamedTuple(; m),
         fraction_observed = [rand(rng, p.fraction_observed) for _ in 1:S],
         seed = VarNamedTuple(; log_I0 = log.(5.0 .+ 45.0 .* rand(rng, S))),
@@ -73,9 +73,9 @@ function write_simulation(S; out = joinpath(@__DIR__, "results-multi"))
     (; data, truth, tracked) = simulate_locations(S)
     mkpath(out)
     loc = 1:S
-    scalars = DataFrame(; variable = ["m", "step_sd", "dispersion"],
-        location = 0, value = [truth[@vn(mix.m)], truth[@vn(rt.step_sd)],
-            truth[@vn(obs.dispersion)]])
+    scalars = DataFrame(; variable = ["m", "α", "ρ", "dispersion"],
+        location = 0, value = [truth[@vn(mix.m)], truth[@vn(rt.α)],
+            truth[@vn(rt.ρ)], truth[@vn(obs.dispersion)]])
     per_location = DataFrame(; location = loc, population = data.population,
         fraction_observed = truth[@vn(fraction_observed)],
         log_I0 = truth[@vn(seed.log_I0)],

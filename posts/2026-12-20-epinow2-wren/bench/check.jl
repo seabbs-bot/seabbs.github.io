@@ -10,8 +10,8 @@
 # default fit in `data/`, the random walks in `epinow2/results-rw1/` and
 # `epinow2/results-rw7/`. At each draw the script checks the model against
 # EpiNow2, its Enzyme gradient against ForwardDiff, the closed-form delays
-# against CensoredDistributions, the Gaussian process weights against
-# ApproximateGPs' `spectral_weights`, and the model optimised by WrenOpt
+# against CensoredDistributions, the Gaussian process basis and weights
+# against ApproximateGPs.jl's, and the model optimised by WrenOpt
 # against the model as written. It writes `check.csv` and, with the model
 # under Reactant against Enzyme, `check-reactant.csv` to `results-wren/`
 # for the Gaussian process and `results-rw1/` and `results-rw7/` for the
@@ -21,7 +21,8 @@ include(joinpath(@__DIR__, "inputs.jl"))
 include(joinpath(@__DIR__, "stan.jl"))
 using Enzyme, ForwardDiff, Reactant, WrenOpt
 using ADTypes: AutoForwardDiff
-using ApproximateGPs: HilbertSpaceBasis, spectral_weights
+using ApproximateGPs: HilbertSpaceApproximation, HilbertSpaceBasis,
+    spectral_weights
 using KernelFunctions: Matern32Kernel, with_lengthscale
 import CensoredDistributions, Distributions
 
@@ -36,11 +37,11 @@ rt_models = Dict(
     "gp" => (; rt_model = d -> gp_log_R(d.priors.rt, d.gp_basis, 1),
         draws = joinpath(DATA_DIR, "check_draws.csv"),
         out = joinpath(@__DIR__, "results-wren")),
-    "rw1" => (; rt_model = d -> centred_random_walk_log_R(d.priors.rt,
+    "rw1" => (; rt_model = d -> random_walk_log_R(d.priors.rt,
             d.knots.daily, 1),
         draws = joinpath(EPINOW2, "results-rw1", "check_draws.csv"),
         out = joinpath(@__DIR__, "results-rw1")),
-    "rw7" => (; rt_model = d -> centred_random_walk_log_R(d.priors.rt,
+    "rw7" => (; rt_model = d -> random_walk_log_R(d.priors.rt,
             d.knots.weekly, 1),
         draws = joinpath(EPINOW2, "results-rw7", "check_draws.csv"),
         out = joinpath(@__DIR__, "results-rw7")),
@@ -51,16 +52,26 @@ rt_models = Dict(
 gamma_distribution(shape, rate) = Distributions.Gamma(shape, inv(rate))
 lognormal_distribution(μ, σ) = Distributions.LogNormal(μ, σ)
 
-# The Gaussian process weights against ApproximateGPs' own, from a Matérn
-# 3/2 kernel with magnitude α and length scale ρ on the same basis.
+# The Gaussian process against ApproximateGPs.jl's Hilbert space
+# approximation, with EpiNow2's settings: the basis (summed over days, as
+# the model sums it) and the weights, from a Matérn 3/2 kernel with
+# magnitude α and length scale ρ.
+spec_gp = JSON.parsefile(joinpath(DATA_DIR, "spec.json"))["rt"]
+spec_gp = spec_gp["gaussian_process"]
+points = collect(1.0:(only(spec_gp["n_free"]) - 1))
+approximation = HilbertSpaceApproximation(; m = only(spec_gp["M"]),
+    c = only(spec_gp["boundary_scale"]))
+reference_basis = HilbertSpaceBasis(approximation, points)
+function gp_basis_error(data)
+    ϕ = cumsum(permutedims(reference_basis(points)); dims = 2)
+    return maximum(abs.(data.gp_basis.ϕ[:, 2:end] .- ϕ)) / maximum(abs.(ϕ))
+end
 function gp_weights_error(values, data)
     haskey(values, @vn(rt.α)) || return missing
     α, ρ = values[@vn(rt.α)], values[@vn(rt.ρ)]
     kernel = α^2 * with_lengthscale(Matern32Kernel(), ρ)
-    ω = data.gp_basis.ω
-    # Only the frequencies matter for the weights.
-    basis = HilbertSpaceBasis([1.0], [0.0], reshape(ω, :, 1))
-    return relerr(matern32_weights(α, ρ, ω), spectral_weights(basis, kernel))
+    return relerr(matern32_weights(α, ρ, data.gp_basis.ω),
+        spectral_weights(reference_basis, kernel))
 end
 
 data = epinow2_data()
@@ -100,6 +111,8 @@ for rt in RT
             obs_reports = relerr(vec(tq[:expected_observed]),
                 stan_vector(row, "obs_reports", 120)),
             negbin_vs_distributions = abs(negbin),
+            gp_basis_vs_approximategps = rt == "gp" ?
+                gp_basis_error(data) : missing,
             gp_weights_vs_approximategps = gp_weights_error(values, data),
             lp_enzyme_vs_forwarddiff = abs(lp - lp_fd),
             grad_enzyme_vs_forwarddiff = relerr(grad, grad_fd),

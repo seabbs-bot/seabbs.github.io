@@ -20,6 +20,7 @@ using Random: AbstractRNG
 using Statistics: mean
 using SpecialFunctions: loggamma
 using ComposableRecurrences
+import ComposableTimeSeries as CTS
 using ComposableRecurrences: Depletion, delay_masses, growth,
     exponential_history, Interfaces, @implements, Arguments, PieceInterface,
     Step
@@ -62,14 +63,32 @@ end
 
 # == Reproduction number ==
 
-# EpiNow2's default: an approximate Gaussian process with a Matérn 3/2 kernel
-# on the daily changes in log Rt. ApproximateGPs.jl builds its Hilbert space
-# basis once, outside the model (`gp_basis` in `inputs.jl`): `basis.ϕ`,
-# summed over days so that the changes add up to log Rt, and the basis
-# frequencies `basis.ω`. Each basis function is weighted by the square root
-# of the kernel's spectral density, ApproximateGPs' `spectral_weights`,
-# written out here: Enzyme needs runtime activity for `spectral_weights`
-# and Reactant cannot trace KernelFunctions' kernels yet.
+# EpiNow2's default: a Hilbert space approximate Gaussian process
+# (Riutort-Mayol et al. 2023) with a Matérn 3/2 kernel on the daily changes
+# in log Rt. ApproximateGPs.jl has the same approximation, but its weights
+# do not trace under Reactant yet, so it is written out here.
+
+# The Laplacian eigenfunctions on `centre ± L` at the time points `t`, as a
+# basis × points matrix, and their frequencies.
+function hilbert_basis(t, m, L)
+    centre = (first(t) + last(t)) / 2
+    ω = [π * j / 2L for j in 1:m]
+    ϕ = sin.(ω .* (t' .- centre .+ L)) ./ sqrt(L)
+    return (; ϕ, ω)
+end
+
+# The changes are on days 2 to n, and summing them from zero is summing the
+# basis, so log Rt is one product with the summed basis. `c` sets L as a
+# multiple of the half-range of the points. Speed: built once, outside the
+# model.
+function gp_walk_basis(days, m, c)
+    points = 1:(days - 1)
+    (; ϕ, ω) = hilbert_basis(points, m, c * (days - 2) / 2)
+    return (; ϕ = hcat(zeros(m), cumsum(ϕ; dims = 2)), ω)
+end
+
+# The square root of the Matérn 3/2 spectral density, with magnitude α and
+# length scale ρ, at the frequencies ω: the weight of each basis function.
 matern32_weights(α, ρ, ω) = @. 2α * (√3 / ρ)^1.5 / (3 / ρ^2 + ω^2)
 
 # The mean of log Rt over the observed days is the parameter, as in
@@ -88,31 +107,43 @@ matern32_weights(α, ρ, ω) = @. 2α * (√3 / ρ)^1.5 / (3 / ρ^2 + ω^2)
     return log_R_mean .+ walk .- centre
 end
 
-# The alternatives are random walks. A random walk carries a value forward
-# and adds each step to it.
+# The alternatives are random walks, as `rt_opts(rw = 7)` (weekly) or
+# `rt_opts(rw = 1)` (daily). ComposableTimeSeries.jl's `RandomWalk()` block
+# carries a value forward and adds each step, scaled by `σ`, to it.
 # Speed: built once rather than on every evaluation.
-const random_walk = Recurrence([1.0])
+const walk_block = CTS.RandomWalk()
 
-# A random walk on log Rt. Each step lands on its day through
-# `knot_to_day`, a fixed steps × days indicator built once: weekly, as
-# `rt_opts(rw = 7)`, or daily, as `rt_opts(rw = 1)`, where it is the
-# identity `I(days)`.
-# Speed: one `@iid` statement per array, and a matrix product in place of
-# indexing days into weeks.
+# Wren draws the steps as standard normal noise and the block scales and
+# adds them up. Each step lands on its day through `knot_to_day`, a fixed
+# steps × days indicator, or the identity `I(days)` for the daily walk. The
+# walk is centred as the Gaussian process is, as EpiNow2 parametrises it. A
+# series with strata needs its history given (CTS#25).
+# Speed: a matrix product in place of indexing days into weeks.
 @wren function random_walk_log_R(prior, knot_to_day, strata)
-    @iid log_R1 ~ prior.log_R1 size = strata
     step_sd ~ prior.step_sd
-    @iid steps ~ Normal(0.0, step_sd) size = (strata, size(knot_to_day, 1))
-    return random_walk(; history = reshape(log_R1, :, 1),
-        add = steps * knot_to_day)
+    @iid ε ~ Normal(0.0, 1.0) size = (strata, size(knot_to_day, 1))
+    walk = CTS.simulate(walk_block, (; σ = step_sd), ε * knot_to_day;
+        history = zeros(strata, 1))
+    centre = vec(mean(walk; dims = 2))
+    log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ centre .- walk[:, 1],
+        prior.log_R1.σ * I)
+    return log_R_mean .+ walk .- centre
 end
 
-# The same walk centred as the Gaussian process is, as EpiNow2 parametrises
-# it, which NUTS samples about twice as fast.
-@wren function centred_random_walk_log_R(prior, knot_to_day, strata)
+# Blocks compose: an AR(1) on the steps, summed by a `Difference(1)` block,
+# gives a walk whose steps are correlated. It needs a prior `prior.φ` on
+# the AR coefficient, and with φ = 0 it is the random walk.
+const ar_block = CTS.AR(1)
+const summed = CTS.Difference(1)
+
+@wren function ar_walk_log_R(prior, knot_to_day, strata)
     step_sd ~ prior.step_sd
-    @iid steps ~ Normal(0.0, step_sd) size = (strata, size(knot_to_day, 1))
-    walk = random_walk(; history = zeros(strata, 1), add = steps * knot_to_day)
+    @iid φ ~ prior.φ size = 1
+    @iid ε ~ Normal(0.0, 1.0) size = (strata, size(knot_to_day, 1))
+    steps = CTS.simulate(ar_block, (; φ, σ = step_sd), ε;
+        history = zeros(strata, 1))
+    walk = CTS.simulate(summed, (;), nothing;
+        input = steps * knot_to_day, history = zeros(strata, 1))
     centre = vec(mean(walk; dims = 2))
     log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ centre .- walk[:, 1],
         prior.log_R1.σ * I)

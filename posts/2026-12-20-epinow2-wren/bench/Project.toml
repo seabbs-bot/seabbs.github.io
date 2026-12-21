@@ -7,6 +7,7 @@ CUDA = "052768ef-5323-5732-b1bb-66c8b64840ba"
 CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
 CensoredDistributions = "b2eeebe4-5992-4301-9193-7ebc9f62c855"
 ComposableRecurrences = "4e7e49c6-d082-4112-9a58-49588f39a74b"
+ComposableTimeSeries = "c9820dea-cbf3-45c8-b407-826debc66822"
 DataFrames = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"
 Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"
 DifferentiationInterface = "a0c0ee7d-e4b9-4e03-894e-1c5f64a51d63"
@@ -23,6 +24,7 @@ MCMCDiagnosticTools = "be115224-59cd-429b-ad48-344e309966f0"
 PairPlots = "43a3c2be-4208-490b-832a-a21dcd55d7da"
 Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 Reactant = "3c362404-f566-11ee-1572-e11a4b42c853"
+ReparameterisedDistributions = "7cd6e41d-e337-45a7-b8fc-acb99a44bf42"
 SpecialFunctions = "276daf66-3868-5448-9aa4-cd146d93841b"
 Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
 Wren = "bcabdda7-19af-429b-97ac-a6b557ca0f6c"
@@ -33,7 +35,9 @@ WrenOpt = "31588de9-5ba0-4f75-8ae2-f785ac004c79"
 [sources]
 ApproximateGPs = {rev = "5904e18eb87e22e6f4f76ed67b0e78a92b073d58", url = "https://github.com/JuliaGaussianProcesses/ApproximateGPs.jl"}
 CensoredDistributions = {rev = "83943ff01d5d826a6d6f40854882eb0f3898687d", url = "https://github.com/EpiAware/CensoredDistributions.jl"}
-ComposableRecurrences = {rev = "16b5e65f65f72495c45ef1c0318c9b1c0a9db114", url = "https://github.com/EpiAware/ComposableRecurrences.jl"}
+ComposableRecurrences = {rev = "27f1a7789f3e2be8ee176082094fa92686161b59", url = "https://github.com/EpiAware/ComposableRecurrences.jl"}
+ComposableTimeSeries = {rev = "3b8b75b1ab85fa6366e6fd70642fce1bf0ada7c0", url = "https://github.com/EpiAware/ComposableTimeSeries.jl"}
+ReparameterisedDistributions = {rev = "8c02c9656b47bb1c95958f87b70de22e1c04eb1a", url = "https://github.com/EpiAware/ReparameterisedDistributions.jl"}
 Wren = {rev = "ed1d95f871e58ffab910a52abb865846e2991e9e", subdir = "Wren", url = "https://github.com/JuliaBayes/Wren.jl"}
 WrenCore = {rev = "ed1d95f871e58ffab910a52abb865846e2991e9e", subdir = "WrenCore", url = "https://github.com/JuliaBayes/Wren.jl"}
 WrenDists = {rev = "ed1d95f871e58ffab910a52abb865846e2991e9e", subdir = "WrenDists", url = "https://github.com/JuliaBayes/Wren.jl"}

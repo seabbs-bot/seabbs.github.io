@@ -49,7 +49,7 @@ save("delays", vcat(
 as_R(log_R) = [exp.(vec(x)) for x in log_R]
 R = as_R(draw(gp_log_R(priors.rt, data.gp_basis, strata)))
 save("gaussian-process", long(R, dates; name = :date))
-walk = as_R(draw(centred_random_walk_log_R(priors.rt, data.knots.weekly,
+walk = as_R(draw(random_walk_log_R(priors.rt, data.knots.weekly,
     strata)))
 save("random-walk", long(walk, dates; name = :date))
 

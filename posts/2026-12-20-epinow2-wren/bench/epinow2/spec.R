@@ -5,6 +5,7 @@
 # set up as EpiNow2 sets them up, and checked against the Stan data of the
 # random walk fits where those exist.
 .libPaths(c(file.path(getwd(), "library"), .libPaths()))
+source("settings.R")
 d <- readRDS(file.path("fit", "results", "stan_data.rds"))
 cases <- data.table::fread("../data/cases.csv")
 
@@ -86,6 +87,10 @@ random_walk_knots <- function(days) {
   knots
 }
 step_sd <- distspec::get_parameters(EpiNow2:::rw_component(1L)$sd)
+# The mean and sd that log normal priors are given by, before EpiNow2 turns
+# them into meanlog and sdlog: the Rt prior of `fit.R` and the length scale
+# prior of `gp_opts()`.
+length_scale <- as.list(formals(EpiNow2::gp_opts)$ls)
 
 spec <- list(
   source = paste(
@@ -163,14 +168,16 @@ spec <- list(
   rt = list(
     initial = c(prior(1), list(
       applies_to = "R_1, the first observed day",
-      user_spec = "LogNormal(mean = 2, sd = 0.1)"
+      by_moments = rt_prior
     )),
     gaussian_process = list(
       kernel = "Matern 3/2", nu = d$gp_nu, M = d$gp_M,
       boundary_scale = d$gp_boundary_scale, n_free = d$gp_n_free,
       diff = d$gp_diff,
       alpha_prior = prior_of(d$param_id_alpha),
-      rho_prior = prior_of(d$param_id_rho),
+      rho_prior = c(prior_of(d$param_id_rho), list(
+        by_moments = list(mean = length_scale$mean, sd = length_scale$sd)
+      )),
       eta_prior = "Normal(0, 1)",
       note = paste(
         "Hilbert space approximate GP (gp_opts() defaults) on the daily",

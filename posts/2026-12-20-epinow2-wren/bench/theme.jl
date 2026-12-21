@@ -22,7 +22,11 @@ set_theme!(Theme(
     ),
 ))
 
+# `PLOT_ONLY=a,b` saves only the figures named.
+const ONLY = split(get(ENV, "PLOT_ONLY", ""), ","; keepempty = false)
+
 function save_figure(name, figure; png = true)
+    isempty(ONLY) || name in ONLY || return nothing
     stem = joinpath(@__DIR__, "..", name)
     mktempdir(dirname(stem); prefix = ".figure-") do directory
         svg = joinpath(directory, "figure.svg")

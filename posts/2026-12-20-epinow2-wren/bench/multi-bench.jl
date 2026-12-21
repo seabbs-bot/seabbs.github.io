@@ -57,10 +57,11 @@ for (S, backend, seed) in runs
         b = benchmark_model(epinow2_multi(data), adtype;
             latent_source = FromValues(truth), seconds = 5)
         (; backend, device = DEVICE, seed, locations = S,
-            # Per location: mean log Rt, the steps, log I0 and the fraction
-            # observed. Shared: 18 (delays 8, day of week 7, step size,
-            # overdispersion, mixing share).
-            parameters = (size(data.knot_to_day, 1) + 3) * S + 18,
+            # Per location: mean log Rt, the Gaussian process coefficients,
+            # log I0 and the fraction observed. Shared: 19 (delays 8, day
+            # of week 7, GP magnitude and length scale, overdispersion,
+            # mixing share).
+            parameters = (length(data.gp_basis.ω) + 3) * S + 19,
             lp_ms = b.lp_bench.time * 1e3,
             lp_and_grad_ms = b.lp_and_grad_bench.time * 1e3,
             setup_s = time() - t0, error = "")

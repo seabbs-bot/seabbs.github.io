@@ -7,9 +7,9 @@
 #   WREN_RT=rw7 julia -t 4 --project=. fit.jl      # a weekly random walk
 #
 # `WREN_RT` picks the Rt model: `gp`, EpiNow2's default Gaussian process
-# (the default), or the random walks that can replace it, `rw1` (daily) and
-# `rw7` (weekly). The daily walk runs 1000 warmup and 2000 kept draws per
-# chain, as its EpiNow2 fit does. Writes timeseries, parameters,
+# (the default), or the ComposableTimeSeries random walks that can replace
+# it, `rw1` (daily) and `rw7` (weekly). The daily walk runs 1000 warmup
+# and 2000 kept draws per chain, as its EpiNow2 fit does. Writes timeseries, parameters,
 # diagnostics, timing, per-chain timing, draws and versions files, suffixed
 # by the device and backend, to `results-wren/` for the Gaussian process
 # and `results-rw1/` or `results-rw7/` for the random walks. The sampler
@@ -50,8 +50,8 @@ end
 data = epinow2_data()
 rt_models = (;
     gp = gp_log_R(data.priors.rt, data.gp_basis, 1),
-    rw1 = centred_random_walk_log_R(data.priors.rt, data.knots.daily, 1),
-    rw7 = centred_random_walk_log_R(data.priors.rt, data.knots.weekly, 1),
+    rw1 = random_walk_log_R(data.priors.rt, data.knots.daily, 1),
+    rw7 = random_walk_log_R(data.priors.rt, data.knots.weekly, 1),
 )
 model = epinow2(data; rt_model = rt_models[Symbol(RT)])
 # WrenOpt precomputes what it can from the data and fixed inputs, with the
@@ -120,7 +120,9 @@ rt_scalars = RT == "gp" ? [
     state("state_gp_eta", @vn(rt.η))...,
 ] : [
     "params[4]" => pick(@vn(rt.step_sd)),
-    state("state_rw_steps", @vn(rt.steps))...,
+    # EpiNow2's steps are the walk's standard normal draws times its sd.
+    [name => x .* pick(@vn(rt.step_sd))
+        for (name, x) in state("state_rw_steps", @vn(rt.ε))]...,
 ]
 scalars = [
     "R[1]" => R[:, :, 1],

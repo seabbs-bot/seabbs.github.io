@@ -132,7 +132,13 @@ if inputs_present("prior-predictive", prior_files)
     draws = read_csv(prior_files[3])
     figure = Figure(size = (900, 660))
     panel_axes = stacked_axes(figure[1, 1],
-        ["Reproduction number", "Reported cases (log scale)"])
+        ["Reproduction number (log scale)", "Reported cases (log scale)"])
+    # A log scale needs positive limits before it is set; the data reset
+    # them once drawn.
+    ylims!(panel_axes[1], 0.1, 10)
+    panel_axes[1].yscale = log10
+    panel_axes[1].yticks = ([0.25, 0.5, 1, 2, 4, 8, 16, 32, 64, 128],
+        ["0.25", "0.5", "1", "2", "4", "8", "16", "32", "64", "128"])
     # Simulated cases include zeros, so we use a log scale that passes
     # through zero.
     panel_axes[2].yscale = Makie.pseudolog10
@@ -150,6 +156,7 @@ if inputs_present("prior-predictive", prior_files)
         end
     end
     observed_points!(panel_axes[2], cases; alpha = 0.5)
+    autolimits!(panel_axes[1])
     Legend(figure[0, 1],
         [[PolyElement(color = (slate, BAND_ALPHA[1])),
                 LineElement(color = slate, linewidth = 2)],
@@ -198,8 +205,8 @@ else
     end
     linkaxes!(location_axes...)
     # Shared parameters as a 50% and 90% interval against the truth.
-    labels = ["m" => "Mixing (m)", "step_sd" => "Random walk step sd",
-        "dispersion" => "Reporting overdispersion"]
+    labels = ["m" => "Mixing (m)", "α" => "GP magnitude",
+        "ρ" => "GP length scale", "dispersion" => "Reporting overdispersion"]
     for (k, (name, label)) in enumerate(labels)
         row = only(filter(r -> r.variable == name, shared))
         axis = Axis(figure[2, 1][1, k]; title = label, titlealign = :left,
