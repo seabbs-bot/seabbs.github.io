@@ -1,7 +1,7 @@
-# Double interval censored gamma and lognormal delays in closed form, for
-# Reactant and as a faster option on the CPU. CensoredDistributions builds on
-# Distributions.jl, whose types take `Real` parameters, and Reactant traces
-# numbers that are not `Real`.
+# Double interval censored gamma and lognormal delays in closed form, the
+# model's delays on the CPU and under Reactant. CensoredDistributions, which
+# `check.jl` checks them against, builds on Distributions.jl, whose types
+# take `Real` parameters, and Reactant traces numbers that are not `Real`.
 #
 # With a primary event uniform over one day, the censored CDF is
 #   F_pc(t) = G(t) - G(t - 1),  G(t) = ∫_0^t F(x) dx,
@@ -14,7 +14,8 @@
 # `delay_masses` method as a delay.
 #
 # Speed, on the CPU: these run in about a microsecond, against about five
-# for CensoredDistributions' numerical integral, and the masses' derivative
+# for CensoredDistributions (the same analytical form, but it evaluates each
+# CDF several times per lag), and the masses' derivative
 # in a delay's two parameters is one forward pass with two dual partials
 # (the Enzyme rule at the end), in place of a reverse pass through the
 # series. A gamma delay's gradient takes about 4 us in place of 23, and a
