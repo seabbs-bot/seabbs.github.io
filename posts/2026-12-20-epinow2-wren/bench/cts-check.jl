@@ -27,9 +27,9 @@ rows = NamedTuple[]
 const recurrence_walk = Recurrence([1.0])
 @wren function recurrence_walk_log_R(prior, knot_to_day, strata)
     step_sd ~ prior.step_sd
-    @iid ε ~ Normal(0.0, 1.0) size = (strata, size(knot_to_day, 1))
+    @iid steps ~ Normal(0.0, step_sd) size = (strata, size(knot_to_day, 1))
     walk = recurrence_walk(; history = zeros(strata, 1),
-        add = (step_sd .* ε) * knot_to_day)
+        add = steps * knot_to_day)
     centre = vec(mean(walk; dims = 2))
     log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ centre .- walk[:, 1],
         prior.log_R1.σ * I)

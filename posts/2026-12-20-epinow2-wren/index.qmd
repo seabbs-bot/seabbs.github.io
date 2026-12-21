@@ -579,7 +579,7 @@ On the CPU, Wren is slower than EpiNow2, with about a third of the effective sam
 <details>
 <summary>Boring details</summary>
 
-Wren from [Wren.jl#458](https://github.com/JuliaBayes/Wren.jl/pull/458) at `ed1d95f`, with Enzyme 0.13.220, DynamicHMC 3.6.2, `ApproximateGPs.jl` 0.4.6 and `ComposableRecurrences.jl` from its `dev` branch at [`16b5e65`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/16b5e65f65f72495c45ef1c0318c9b1c0a9db114), with Julia 1.13.5 on the same MacBook Pro.
+Wren from [Wren.jl#458](https://github.com/JuliaBayes/Wren.jl/pull/458) at `ed1d95f`, with Enzyme 0.13.220, DynamicHMC 3.6.2, `ApproximateGPs.jl` 0.4.6 and `ComposableRecurrences.jl` from its `dev` branch at [`27f1a77`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/27f1a7789f3e2be8ee176082094fa92686161b59), with Julia 1.13.5 on the same MacBook Pro.
 The timings exclude compilation, which took about three minutes for Enzyme (including a short warm-up run).
 The chains ran on four Julia threads with one BLAS thread.
 
@@ -629,7 +629,7 @@ In Wren the reproduction number model is just a submodel, so we can pass a diffe
 
 A random walk carries a value forward and adds a step each day.
 We take it from [`ComposableTimeSeries.jl`](https://github.com/EpiAware/ComposableTimeSeries.jl), a new package of time series blocks built on `ComposableRecurrences.jl`.
-Its blocks work inside a Wren submodel as they are, with Wren drawing the noise.
+Its blocks work inside a Wren submodel as they are, with Wren drawing the steps.
 The steps reach the days they apply to through a fixed matrix, the identity for a daily walk (`rw = 1` in EpiNow2) and an indicator of weeks for a weekly one (`rw = 7`).
 It is centred in the same way as the Gaussian process.
 
@@ -639,8 +639,8 @@ const walk_block = CTS.RandomWalk()
 
 @wren function random_walk_log_R(prior, knot_to_day, strata)
     step_sd ~ prior.step_sd
-    @iid ε ~ Normal(0.0, 1.0) size = (strata, size(knot_to_day, 1))
-    walk = CTS.simulate(walk_block, (; σ = step_sd), ε * knot_to_day;
+    @iid steps ~ Normal(0.0, step_sd) size = (strata, size(knot_to_day, 1))
+    walk = CTS.simulate(walk_block, (; σ = 1.0), steps * knot_to_day;
         history = zeros(strata, 1))
     centre = vec(mean(walk; dims = 2))
     log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ centre .- walk[:, 1],

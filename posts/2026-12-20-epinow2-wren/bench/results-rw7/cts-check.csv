@@ -1,14 +1,14 @@
 check,draw,Rt,infections,lp,grad
-rw1 CTS vs Recurrence,1,,,0.0,5.774888500083277e-16
-rw1 CTS vs Recurrence,500,,,0.0,1.596957027645044e-16
-rw1 CTS vs Recurrence,1000,,,0.0,1.1539446953798233e-16
-rw1 CTS vs Recurrence,1500,,,0.0,1.5195048036468287e-16
+rw1 CTS vs Recurrence,1,,,0.0,0.0
+rw1 CTS vs Recurrence,500,,,0.0,0.0
+rw1 CTS vs Recurrence,1000,,,0.0,0.0
+rw1 CTS vs Recurrence,1500,,,0.0,0.0
 rw1 CTS vs Recurrence,2000,,,0.0,0.0
-rw7 CTS vs Recurrence,1,,,0.0,2.6523449234658998e-15
+rw7 CTS vs Recurrence,1,,,0.0,0.0
 rw7 CTS vs Recurrence,500,,,0.0,0.0
-rw7 CTS vs Recurrence,1000,,,0.0,2.0926111636721057e-16
+rw7 CTS vs Recurrence,1000,,,0.0,0.0
 rw7 CTS vs Recurrence,1500,,,0.0,0.0
-rw7 CTS vs Recurrence,2000,,,0.0,5.772399983520764e-15
+rw7 CTS vs Recurrence,2000,,,0.0,0.0
 AR(1) φ = 0: Enzyme vs ForwardDiff,1,2.3702617329580723e-15,1.9038831591970407e-9,1.261923898709938e-11,2.142063230694804e-12
 AR(1) φ = 0: Reactant vs Enzyme,1,2.3702617329580723e-15,1.9038831591970407e-9,5.150013748789206e-11,6.830819645394946e-12
 AR(1) φ = 0: Enzyme vs ForwardDiff,500,2.7603660912058503e-15,1.2761593136371428e-9,9.094947017729282e-13,6.519745098086859e-12

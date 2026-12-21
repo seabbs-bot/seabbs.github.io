@@ -2,6 +2,7 @@
 # and `data/cases.csv`, which the R scripts in `epinow2/` write.
 using CSV, DataFrames, Dates, JSON
 using ComposableRecurrences
+using ApproximateGPs: HilbertSpaceApproximation, HilbertSpaceBasis
 using ReparameterisedDistributions: reparameterise, native
 import Distributions
 using LinearAlgebra: I
@@ -54,12 +55,21 @@ function knot_indicator(knots, days)
     return Float64[t == k for k in knots, t in 1:days]
 end
 
-# EpiNow2's Gaussian process basis, with its number of functions and
-# boundary factor (`gp_walk_basis` in `model.jl`).
+# EpiNow2's Gaussian process on the daily changes in log Rt, as a basis ×
+# days matrix and its frequencies. The changes are at points 1 to n - 1, and
+# ApproximateGPs.jl places the Hilbert space basis around them with EpiNow2's
+# number of functions and boundary factor. Summing the changes from zero is
+# summing the basis, so log Rt is one product with the summed basis.
+# Speed: built once, on plain numbers, so the model never sees it.
 function gp_basis(gp)
     @assert only(gp["nu"]) == 1.5 && only(gp["diff"]) == 1
-    return gp_walk_basis(only(gp["n_free"]), only(gp["M"]),
-        only(gp["boundary_scale"]))
+    m, n = only(gp["M"]), only(gp["n_free"])
+    points = collect(1.0:(n - 1))
+    approximation = HilbertSpaceApproximation(; m,
+        c = only(gp["boundary_scale"]))
+    basis = HilbertSpaceBasis(approximation, points)
+    ϕ = permutedims(basis(points))  # basis × points
+    return (; ϕ = hcat(zeros(m), cumsum(ϕ; dims = 2)), ω = vec(basis.Ω))
 end
 
 # EpiNow2 takes log normal priors by their mean and sd.

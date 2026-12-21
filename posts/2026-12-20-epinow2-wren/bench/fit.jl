@@ -120,9 +120,7 @@ rt_scalars = RT == "gp" ? [
     state("state_gp_eta", @vn(rt.η))...,
 ] : [
     "params[4]" => pick(@vn(rt.step_sd)),
-    # EpiNow2's steps are the walk's standard normal draws times its sd.
-    [name => x .* pick(@vn(rt.step_sd))
-        for (name, x) in state("state_rw_steps", @vn(rt.ε))]...,
+    state("state_rw_steps", @vn(rt.steps))...,
 ]
 scalars = [
     "R[1]" => R[:, :, 1],

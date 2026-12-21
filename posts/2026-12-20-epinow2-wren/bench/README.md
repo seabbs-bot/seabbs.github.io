@@ -3,8 +3,8 @@
 Run these commands from this folder with Julia 1.13.5.
 `epinow2/` fits the EpiNow2 baseline and writes `data/`, which the Julia scripts read (see `epinow2/README.md`).
 `model.jl` is the model shown in the post, and `inputs.jl` reads the data and priors from `data/spec.json`.
-Its Rt model is EpiNow2's default, a Hilbert space approximate Gaussian process written out in `model.jl`.
-ApproximateGPs.jl has the same approximation, but its spectral weights do not trace under Reactant yet.
+Its Rt model is EpiNow2's default, a Hilbert space approximate Gaussian process whose basis comes from ApproximateGPs.jl.
+Its spectral weights are written out in `model.jl`, as ApproximateGPs' `spectral_weights` does not trace under Reactant yet.
 Daily and weekly random walks, built from a ComposableTimeSeries.jl `RandomWalk()` block, replace it through the `rt_model` keyword of `epinow2(data)`.
 ReparameterisedDistributions.jl turns the log normal priors that EpiNow2 takes by their mean and sd into meanlog and sdlog.
 The fits run on the model optimised by WrenOpt's `optimize_model`.
@@ -29,7 +29,7 @@ julia -t 1 --project=. bench.jl reactant gpu
 julia -t 1 --project=. fit.jl reactant gpu
 ```
 
-`check.jl` compares the model with five EpiNow2 posterior draws (`data/check_draws.csv`), Enzyme with ForwardDiff, Reactant with Enzyme, the closed-form delays with CensoredDistributions, the Gaussian process basis and weights with ApproximateGPs.jl's, and the model optimised by WrenOpt with the model as written.
+`check.jl` compares the model with five EpiNow2 posterior draws (`data/check_draws.csv`), Enzyme with ForwardDiff, Reactant with Enzyme, the closed-form delays with CensoredDistributions, the Gaussian process weights with ApproximateGPs' `spectral_weights`, and the model optimised by WrenOpt with the model as written.
 It does the same for the daily and weekly random walks, against the EpiNow2 fits in `epinow2/results-rw1/` and `epinow2/results-rw7/`.
 `prior-predictive.jl` simulates 200 draws from the model without its data, and writes quantiles by day and 20 trajectories.
 `bench.jl` times the log density and its gradient at the EpiNow2 posterior mean on one thread, for the model as written and optimised by WrenOpt.
