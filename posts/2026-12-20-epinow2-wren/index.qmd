@@ -671,11 +671,8 @@ sim = simulate(epinow2_multi(data), FromValues(truth, FromPrior()))
 cases = parameters(sim)[@vn(obs.cases)]
 model = epinow2_multi(multi_data(population; cases))
 chain = nuts(model, 500, 4; algorithm = DynamicHMC.NUTS(; max_depth = 12),
-    warmup_stages = warmup(), init)
+    warmup_stages = warmup())
 ```
-
-The one addition is `init`, which starts the chains at the prior centres for the initial infections, the fraction observed and the mixing share.
-From a random prior draw, one chain in four stalled.
 My first go drew the true reproduction numbers from somewhere sensible and then fit with EpiNow2's prior on $R_1$, which is tuned to Italy in early 2020.
 That pulled everything off, and the mixing came out at 0.45 rather than 0.2.
 With the truth and the prior drawn from the same place (a prior on $R_1$ centred near 1), it recovers what we put in.
@@ -729,7 +726,8 @@ These are the rough edges we hit, each with a small reproducer.
 - Without KernelAbstractions loaded, `ComposableRecurrences.jl` writes its loops out per location under Reactant, which runs into Reactant's cap on unique function names at a hundred locations ([CR#1179](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1179)).
 - Under Reactant, a transposed `Convolution` builds each location's row separately, which overflows the stack at about a thousand locations ([CR#1178](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1178)). That is why the truncation is one shared row.
 - Reactant fails on a broadcast into a one-row view of a traced matrix, which `growth` uses with a coupling, so the coupled seed doesn't compile for a single location (where it is the same as the independent one anyway, [CR#1181](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1181)).
-- A throw inside the log density stops NUTS. Distributions' `Gamma` and the growth rate's log ([CR#1180](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1180)) can both throw for wild proposals, which DynamicHMC's initial step size search makes. The closed-form delays return `NaN` instead, and we start from a small step size.
+- A throw inside the log density stops NUTS. Distributions' `Gamma` and the growth rate's log ([CR#1180](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1180)) can both throw for wild proposals, which DynamicHMC's initial step size search makes. The closed-form delays return `NaN` instead, which the sampler just rejects.
+- CR's built-in hazard gives `NaN` once a location's susceptible pool is exactly empty ([CR#1183](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1183)), so we keep EpiNow2's floor on the pool.
 
 </details>
 
