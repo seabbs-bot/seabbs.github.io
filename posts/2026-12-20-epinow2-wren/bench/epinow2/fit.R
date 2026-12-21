@@ -18,7 +18,10 @@ rw_days <- as.integer(Sys.getenv("EPINOW2_RW", "7"))
 out <- Sys.getenv("EPINOW2_OUT", "results")
 dir.create(out, showWarnings = FALSE)
 dir.create("fit", showWarnings = FALSE)
-dir.create("../data", showWarnings = FALSE)
+# The Wren model reads its data from ../data, so only the default run
+# writes there; other runs keep their inputs with their results.
+data_dir <- if (out == "results") "../data" else out
+dir.create(data_dir, showWarnings = FALSE)
 
 # Patch a bug on main --------------------------------------------------------
 # create_stan_delays() looks up the `weight_prior` attribute with
@@ -42,7 +45,7 @@ patch_delay_weights()
 
 # Data: the last 120 days of the Italian example ---------------------------
 cases <- tail(as.data.table(example_confirmed), 120)
-fwrite(cases, "../data/cases.csv")
+fwrite(cases, file.path(data_dir, "cases.csv"))
 
 # Model ---------------------------------------------------------------------
 generation_time <- gt_opts(example_generation_time)
@@ -89,11 +92,11 @@ fit <- est$fit
 fit$save_object("fit/fit.rds")
 saveRDS(est$args, "fit/stan_data.rds")
 jsonlite::write_json(
-  fit$init(), "../data/stan_inits.json",
+  fit$init(), file.path(data_dir, "stan_inits.json"),
   auto_unbox = TRUE, digits = NA, pretty = TRUE
 )
 jsonlite::write_json(
-  est$args, "../data/stan_data.json",
+  est$args, file.path(data_dir, "stan_data.json"),
   auto_unbox = TRUE, digits = NA, pretty = TRUE
 )
 saveRDS(
