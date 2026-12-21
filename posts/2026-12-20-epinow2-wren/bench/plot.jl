@@ -393,3 +393,68 @@ submodel_figure("observation", "observation") do figure, counts
     lines!(axis, day(by_day.date), by_day.expected; color = ink,
         linewidth = 1.5)
 end
+
+# 6. Posterior pairs plot of a few parameters, EpiNow2 against Wren.
+using PairPlots
+pair_parameters = [
+    "params[2]" => "Ascertainment",
+    "params[3]" => "Over-\ndispersion",
+    "params[4]" => "Random walk\nstep sd",
+    "delay_params[1]" => "Generation\ntime shape",
+    "delay_params[2]" => "Generation\ntime rate",
+    "delay_params[7]" => "Truncation\nmeanlog",
+    "delay_params[8]" => "Truncation\nsdlog",
+]
+# A table with one column per parameter, named by its label.
+pair_table(draws) = DataFrame([Symbol(label) => draws[!, name]
+    for (name, label) in pair_parameters])
+
+epinow2_draws = path("epinow2", "results", "draws.csv.gz")
+wren_draws = path("results-wren", "draws-cpu-enzyme.csv.gz")
+if inputs_present("pairs", [epinow2_draws])
+    pair_series = Any[PairPlots.Series(pair_table(read_csv(epinow2_draws));
+            label = "EpiNow2 (Stan)", color = (brick, 0.5),
+            strokecolor = brick) =>
+        (PairPlots.Contourf(sigmas = 1:2), PairPlots.MarginHist())]
+    if isfile(wren_draws)
+        # Long draws, one row per chain, iteration and parameter.
+        wren = unstack(read_csv(wren_draws), [:chain, :iteration],
+            :parameter, :value)
+        push!(pair_series, PairPlots.Series(pair_table(wren);
+                label = "Wren (Enzyme, CPU)", color = teal) =>
+            (PairPlots.Contour(sigmas = 1:2, linewidth = 1.5),
+                PairPlots.MarginStepHist(linewidth = 1.5)))
+    else
+        println("Pairs plot without Wren: missing ",
+            relpath(wren_draws, @__DIR__))
+    end
+    figure = Figure(size = (900, 900), fontsize = 12)
+    pairplot(figure[1, 1], pair_series...;
+        legend = (; framevisible = false, labelsize = 15))
+    save_figure("pairs", figure; png = false)
+end
+
+# 7. Posterior predictive cases from Wren as bands, with the observed cases.
+if inputs_present("posterior-predictive", [cases_file, fit_files[3]])
+    cases = read_csv(cases_file)
+    wren = series(read_csv(fit_files[3]), "predicted_cases")
+    if isempty(wren)
+        println("Skipping posterior-predictive: no predicted_cases rows")
+    else
+        figure = Figure(size = (900, 340))
+        axis = Axis(figure[1, 1]; xticks = MONTH_TICKS,
+            ytickformat = with_commas)
+        quantile_bands!(axis, wren, teal)
+        observed_points!(axis, cases)
+        Legend(figure[0, 1],
+            [[PolyElement(color = (teal, BAND_ALPHA[2])),
+                    LineElement(color = teal, linewidth = 2)],
+                [MarkerElement(color = ink, marker = :circle,
+                    markersize = 6)]],
+            ["Wren posterior predictive (median, 50% and 90%)",
+                "Observed cases"];
+            orientation = :horizontal, framevisible = false,
+            labelsize = 15, patchsize = (28, 13))
+        save_figure("posterior-predictive", figure; png = false)
+    end
+end

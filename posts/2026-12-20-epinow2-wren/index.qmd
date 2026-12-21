@@ -533,7 +533,15 @@ Posterior predictions are the same `simulate` call as for the prior, now with th
 predicted = simulate(decondition(model, @vn(obs.cases)), chain)
 ```
 
-<!-- todo: posterior-predictive figure (Wren predicted cases vs EpiNow2's, observed as points). -->
+::: {.epinow2-figure .light-content}
+![Posterior predictive reported cases from the Wren model (median, 50% and 90% intervals), with the observed cases as points.](posterior-predictive-light.svg){width=100%}
+:::
+
+::: {.epinow2-figure .dark-content}
+![Posterior predictive reported cases from the Wren model (median, 50% and 90% intervals), with the observed cases as points.](posterior-predictive-dark.svg){width=100%}
+:::
+
+The observed cases sit inside the predictions throughout, including the last few days, where both fall away because of right truncation.
 
 In Stan that takes separate code.
 EpiNow2 has its own [`simulate_infections()`](https://epiforecasts.io/EpiNow2/reference/simulate_infections.html) with its own Stan model, and generated quantities for the predictions, all of which need to be kept in step with the model.
