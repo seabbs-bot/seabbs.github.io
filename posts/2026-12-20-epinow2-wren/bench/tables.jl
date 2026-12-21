@@ -85,3 +85,24 @@ write_table("multi-fit",
         "ESS per second", "Divergences", "Tree depth"],
     multi_rows; align = ["---:", "---:", ":---", "---:", "---:", "---:",
         "---:", "---:"])
+
+# == Swapping the reproduction number model ==
+
+function swap_row(process, tool, t)
+    isnothing(t) && return [process, tool, "not yet run", dash, dash]
+    return [process, tool, seconds(t.wall_time_s[1]),
+        @sprintf("%.0f", t.min_ess_bulk_R[1]),
+        @sprintf("%.1f", t.ess_per_s_R_wall[1])]
+end
+swaps = [
+    ("Weekly random walk", "EpiNow2", ("epinow2", "results", "timing.csv")),
+    ("Weekly random walk", "Wren", ("results-wren", "timing-cpu-enzyme.csv")),
+    ("Daily random walk", "EpiNow2", ("epinow2", "results-rw1", "timing.csv")),
+    ("Daily random walk", "Wren", ("results-rw1", "timing-cpu-enzyme.csv")),
+    ("Gaussian process", "EpiNow2", ("epinow2", "results-gp", "timing.csv")),
+    ("Gaussian process", "Wren", ("results-gp", "timing-cpu-enzyme.csv")),
+]
+write_table("rt-swap",
+    ["Rt model", "Fit", "Fit time", "Min ESS (Rt)", "ESS per second"],
+    [swap_row(p, tool, read_csv(f...)) for (p, tool, f) in swaps];
+    align = [":---", ":---", "---:", "---:", "---:"])

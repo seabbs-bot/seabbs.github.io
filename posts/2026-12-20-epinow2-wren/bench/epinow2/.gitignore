@@ -1,3 +1,4 @@
 library/
 fit/
 *.log
+*.rds

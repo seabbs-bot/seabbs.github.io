@@ -619,7 +619,63 @@ The GPU chains ran one after another on one Julia thread.
 
 ## Swapping the reproduction number model
 
-<!-- todo: weekly random walk, then a daily random walk (samples badly in both, which is why it isn't EpiNow2's default), then a Hilbert space GP (EpiNow2's default), each swapped in as one argument. ComposableTimeSeries blocks for the walks. Runtime and ESS table for EpiNow2 and Wren across the three. -->
+EpiNow2 offers a few models for the reproduction number: a Gaussian process (the default), random walks of any step length, or a fixed value.
+In Stan each of these is a code path in one program, switched on and off by flags in its data.
+In Wren the reproduction number model is just a submodel, so we can pass a different one in.
+
+The obvious first swap is a daily random walk in place of the weekly one, which in EpiNow2 is `rw = 1`.
+It doesn't sample well in either tool.
+There are 119 steps rather than 17, and the size of the steps and the steps themselves form a funnel that NUTS finds hard (EpiNow2 warns about low E-BFMI in every chain).
+So we ran it for longer, with 1,000 warmup and 2,000 sampling iterations per chain.
+That is why it isn't EpiNow2's default.
+<!-- todo: Wren daily walk fit. -->
+
+The default is an approximate Gaussian process on the daily changes in log $R_t$, using a Hilbert space basis [@Riutort-Mayol2023].
+The basis is fixed, so we build it once outside the model, and the submodel is a few lines.
+
+```julia
+# Square root of the Matérn 3/2 spectral density at frequencies ω.
+matern32(α, ρ, ω) = @. 2α * (√3 / ρ)^1.5 / (3 / ρ^2 + ω^2)
+
+@wren function centred_gp_log_R(prior, basis, strata)
+    α ~ prior.α
+    ρ ~ prior.ρ
+    @iid η ~ Normal(0.0, 1.0) size = (strata, length(basis.ω))
+    walk = (η .* matern32(α, ρ, basis.ω)') * basis.ϕ
+    shift = vec(mean(walk; dims = 2))
+    log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ shift, prior.log_R1.σ * I)
+    return log_R_mean .+ walk .- shift
+end
+```
+
+It is centred in the same way as the random walk, and swapping it in is one argument.
+
+```julia
+model = epinow2_rt(centred_gp_log_R(gp.prior, gp.basis, 1), data)
+```
+
+As before, it gives the same reproduction numbers, infections and reports as EpiNow2 with its default Gaussian process ([`gp-check.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/gp-check.jl)).
+A Hilbert space Gaussian process is a matrix product with a fixed basis, so it should be as happy on a GPU as anything else in the model, and it compiles with Reactant.
+
+{{< include _tables/rt-swap.md >}}
+
+: Fitting each reproduction number model in EpiNow2 and in Wren (Enzyme, CPU), from [`tables.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/tables.jl). The daily random walk ran for 1,000 warmup and 2,000 sampling iterations per chain, the others for 500 of each.
+
+With the Gaussian process, EpiNow2 is a lot faster than Wren.
+The Gaussian process submodel itself is cheap.
+Stan's Gaussian process model costs less per gradient than its random walk model, where ours costs a bit more, so I think the gap is in the rest of our model rather than the Gaussian process.
+<!-- todo: revisit once the model speed-up lands. -->
+
+The random walks could also come from [`ComposableTimeSeries.jl`](https://github.com/EpiAware/ComposableTimeSeries.jl), a new package of time series blocks built on `ComposableRecurrences.jl`.
+Its blocks work inside a Wren submodel as they are, with Wren drawing the noise.
+
+```julia
+walk = CTS.simulate(RandomWalk(), (; σ = step_sd), ε * knot_to_day;
+    history = zeros(strata, 1))
+```
+
+An autoregressive process on the weekly changes is then a different block, [`AR(1)`](https://github.com/EpiAware/ComposableTimeSeries.jl), followed by a `Difference(1)`.
+It is very early days for the package, and we found a [couple](https://github.com/EpiAware/ComposableTimeSeries.jl/issues/25) of [rough edges](https://github.com/EpiAware/ComposableTimeSeries.jl/issues/26).
 
 ## Many locations, with mixing
 
