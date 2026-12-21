@@ -106,3 +106,36 @@ write_table("rt-swap",
     ["Rt model", "Fit", "Fit time", "Min ESS (Rt)", "ESS per second"],
     [swap_row(p, tool, read_csv(f...)) for (p, tool, f) in swaps];
     align = [":---", ":---", "---:", "---:", "---:"])
+
+# == Mass matrix ==
+# EpiNow2 and Wren with a diagonal and a dense mass matrix. Stan's dense runs
+# differ only in their seed; results-dense is the post's usual seed.
+
+function metric_row(name, metric, delays, t)
+    isnothing(t) && return [name, metric, delays, "not yet run", dash, dash]
+    return [name, metric, delays, seconds(t.wall_time_s[1]),
+        @sprintf("%.0f", t.min_ess_bulk_R[1]),
+        @sprintf("%.1f", t.ess_per_s_R_wall[1])]
+end
+metric_runs = [
+    ("EpiNow2 (Stan)", "Diagonal", "EpiNow2", ("epinow2", "results", "timing.csv")),
+    ("EpiNow2 (Stan)", "Dense", "EpiNow2",
+        ("epinow2", "results-dense", "timing.csv")),
+    ("EpiNow2 (Stan), seed 2", "Dense", "EpiNow2",
+        ("epinow2", "results-dense-s2", "timing.csv")),
+    ("EpiNow2 (Stan), seed 3", "Dense", "EpiNow2",
+        ("epinow2", "results-dense-s3", "timing.csv")),
+    ("Wren, Enzyme", "Diagonal", "CensoredDistributions",
+        ("results-wren", "timing-cpu-enzyme.csv")),
+    ("Wren, Enzyme", "Diagonal", "Closed form",
+        ("results-wren", "timing-cpu-enzyme-closed.csv")),
+    ("Wren, Enzyme", "Dense", "CensoredDistributions",
+        ("results-wren", "timing-cpu-enzyme-dense.csv")),
+    ("Wren, Enzyme", "Dense", "Closed form",
+        ("results-wren", "timing-cpu-enzyme-dense-closed.csv")),
+]
+write_table("metric",
+    ["Fit", "Mass matrix", "Delays", "Fit time", "Min ESS (Rt)",
+        "ESS per second"],
+    [metric_row(n, m, d, read_csv(f...)) for (n, m, d, f) in metric_runs];
+    align = [":---", ":---", ":---", "---:", "---:", "---:"])

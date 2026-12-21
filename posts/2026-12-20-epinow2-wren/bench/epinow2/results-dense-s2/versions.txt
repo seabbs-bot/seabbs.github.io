@@ -1,0 +1,63 @@
+EpiNow2 1.9.0.9000 @ 13fdbce63f4a231018dadd6651ec161b5b16d642
+cmdstanr 0.9.0.9001
+CmdStan 2.40.0
+posterior 1.7.0
+primarycensored 1.6.0.1000
+distspec 0.3.2
+Machine: Apple M4 Max, 16 cores
+Seed: 2
+
+R version 4.6.0 (2026-04-24)
+Platform: aarch64-apple-darwin23
+Running under: macOS 27.2.1
+
+Matrix products: default
+BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib 
+LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] en_GB.UTF-8/en_GB.UTF-8/en_GB.UTF-8/C/en_GB.UTF-8/en_GB.UTF-8
+
+time zone: Europe/London
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] posterior_1.7.0    data.table_1.18.4  EpiNow2_1.9.0.9000 distspec_0.3.2    
+
+loaded via a namespace (and not attached):
+ [1] tensorA_0.36.2.1           generics_0.1.4            
+ [3] futile.options_1.0.1       primarycensored_1.6.0.1000
+ [5] magrittr_2.0.5             evaluate_1.0.5            
+ [7] grid_4.6.0                 timechange_0.4.0          
+ [9] RColorBrewer_1.1-3         runner_0.4.6              
+[11] R.oo_1.27.1                jsonlite_2.0.0            
+[13] processx_3.9.0             R.utils_2.13.0            
+[15] pkgbuild_1.4.8             backports_1.5.1           
+[17] ps_1.9.3                   formatR_1.14              
+[19] gridExtra_2.3              purrr_1.2.2               
+[21] QuickJSR_1.10.0            scales_1.4.0              
+[23] truncnorm_1.0-9            codetools_0.2-20          
+[25] abind_1.4-8                cli_3.6.6                 
+[27] rlang_1.2.0                cmdstanr_0.9.0.9001       
+[29] futile.logger_1.4.9        R.methodsS3_1.8.2         
+[31] withr_3.0.2                otel_0.2.0                
+[33] StanHeaders_2.32.10        tools_4.6.0               
+[35] rstan_2.32.7               inline_0.3.21             
+[37] parallel_4.6.0             rstantools_2.6.0          
+[39] checkmate_2.3.4            dplyr_1.2.1               
+[41] ggplot2_4.0.3              lambda.r_1.2.4            
+[43] curl_7.1.0                 vctrs_0.7.3               
+[45] R6_2.6.1                   matrixStats_1.5.0         
+[47] stats4_4.6.0               lifecycle_1.0.5           
+[49] lubridate_1.9.5            V8_8.2.0                  
+[51] pkgconfig_2.0.3            RcppParallel_5.1.11-2     
+[53] pillar_1.11.1              gtable_0.3.6              
+[55] loo_2.9.0                  glue_1.8.1                
+[57] Rcpp_1.1.1-1.1             xfun_0.58                 
+[59] tibble_3.3.1               tidyselect_1.2.1          
+[61] knitr_1.51                 farver_2.1.2              
+[63] patchwork_1.3.2            compiler_4.6.0            
+[65] S7_0.2.2                   distributional_0.7.1      

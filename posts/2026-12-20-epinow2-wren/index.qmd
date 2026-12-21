@@ -30,7 +30,7 @@ main pre.output {
 
 EpiNow2 gets used a lot in outbreak response, but it is hard to change.
 In this post I rebuild the model behind [EpiNow2](https://epiforecasts.io/EpiNow2/) [@Abbott2020; @EpiNow2] in [Wren.jl](https://juliabayes.org/Wren.jl/), out of small submodels, with [`ComposableRecurrences.jl`](https://composablerecurrences.epiaware.org/dev/) doing the epidemiology.
-It comes out as the same model, and on my laptop it fits a little faster than the Stan [@Carpenter2017] original.
+It comes out as the same model, and on my laptop it fits a bit faster than the Stan [@Carpenter2017] original. <!-- check: once the Wren dense seeds are in. -->
 Simulating from it, swapping in a new reproduction number model and fitting many locations with mixing between them each take a few lines.
 The GPU is less of a win, for now.
 It follows on from my [post on `ComposableRecurrences.jl`](https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/), which ended with how keen I was to try it with Wren.
@@ -547,7 +547,16 @@ In Stan that takes separate code.
 EpiNow2 has its own [`simulate_infections()`](https://epiforecasts.io/EpiNow2/reference/simulate_infections.html) with its own Stan model, and generated quantities for the predictions, all of which need to be kept in step with the model.
 Other Julia probabilistic programming languages, such as Turing, work the same way as Wren.
 
-On the CPU, Wren gets a few more effective samples a second than EpiNow2 (see the table in the next section).
+With the same sampler settings, Wren and EpiNow2 get about the same number of effective samples a second on the CPU.
+Both use a diagonal mass matrix by default.
+A dense one learns how the parameters move together during warmup, and it makes both a lot faster here.
+With a dense mass matrix and the delays written in closed form, Wren is a bit faster than EpiNow2.
+
+{{< include _tables/metric.md >}}
+
+: Fitting the model on the CPU with a diagonal and a dense mass matrix, from [`tables.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/tables.jl). The dense EpiNow2 fits vary a lot by seed, because one chain often settles on a small step size.
+
+<!-- todo: Wren dense runs at two more seeds; revisit "a bit faster" once they are in. -->
 
 <details>
 <summary>Boring details</summary>
