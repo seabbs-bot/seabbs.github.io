@@ -705,7 +705,7 @@ To see where the GPU might pay off, we time the log density and its gradient as 
 On the CPU, Enzyme is faster up to a few hundred locations, and Reactant is faster after that.
 The mixing matrix is dense, so the renewal costs the square of the number of locations each day.
 The bigger problem is the seed.
-Growing it at the rate of the coupled renewal needs `growth` to solve a system the size of the number of locations for its gradient, which costs the cube.
+Growing it at the rate of the coupled renewal needs `growth` to solve a system the size of the number of locations for its gradient, which costs the cube ([CR#1177](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1177)).
 At a thousand locations that is nearly all of the gradient's cost.
 So the scaling runs past a hundred locations also use a cheaper option, which grows each location's seed at its own rate as the single-location model does.
 With that, the cost grows roughly in line with the number of locations, up to three thousand.
@@ -715,14 +715,13 @@ A contact pattern with structure (a few groups, or rank one as here) could be a 
 <details>
 <summary>Things that got in the way</summary>
 
-These are the rough edges we hit, each with a small reproducer in the scripts.
-None are filed yet.
+These are the rough edges we hit, each with a small reproducer.
 
 - Wren's `AutoReactant` doesn't pass Reactant's `raise` options, which an Enzyme gradient through `ComposableRecurrences.jl`'s kernels needs, so [`reactant-raise.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/reactant-raise.jl) patches them in. This is a monkeypatch, and Wren needs a hook for compile options.
-- Without KernelAbstractions loaded, `ComposableRecurrences.jl` writes its loops out per location under Reactant, which runs into Reactant's cap on unique function names at a hundred locations.
-- Under Reactant, a transposed `Convolution` builds each location's row separately, which overflows the stack at about a thousand locations. That is why the truncation is one shared row.
-- Reactant fails on a broadcast into a one-row view of a traced matrix, which `growth` uses with a coupling, so the coupled seed doesn't compile for a single location (where it is the same as the independent one anyway).
-- A throw inside the log density stops NUTS. Distributions' `Gamma` and the growth rate's log can both throw for wild proposals, which DynamicHMC's initial step size search makes. The closed-form delays return `NaN` instead, and we start from a small step size.
+- Without KernelAbstractions loaded, `ComposableRecurrences.jl` writes its loops out per location under Reactant, which runs into Reactant's cap on unique function names at a hundred locations ([CR#1179](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1179)).
+- Under Reactant, a transposed `Convolution` builds each location's row separately, which overflows the stack at about a thousand locations ([CR#1178](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1178)). That is why the truncation is one shared row.
+- Reactant fails on a broadcast into a one-row view of a traced matrix, which `growth` uses with a coupling, so the coupled seed doesn't compile for a single location (where it is the same as the independent one anyway, [CR#1181](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1181)).
+- A throw inside the log density stops NUTS. Distributions' `Gamma` and the growth rate's log ([CR#1180](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1180)) can both throw for wild proposals, which DynamicHMC's initial step size search makes. The closed-form delays return `NaN` instead, and we start from a small step size.
 
 </details>
 
