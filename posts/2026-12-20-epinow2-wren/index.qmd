@@ -809,8 +809,10 @@ I think we might be heading for a world where we can make [custom packages on de
 The first problem is distributions.
 Wren needs its own distributions, so none of our tooling for distributions works well with it, especially if you want the GPU.
 `CensoredDistributions.jl` builds on Distributions.jl and works with Wren on the CPU through Enzyme.
-It doesn't support Wren's own distributions or Reactant, because it isn't clear yet which way the ecosystem is going.
-Under Reactant it fails at the first step, because Distributions.jl's `Gamma` and `LogNormal` only take real numbers, and Reactant's traced numbers aren't.
+It doesn't support Wren's own distributions, because it isn't clear yet which way the ecosystem is going.
+It can work under Reactant, but not with Distributions.jl's `Gamma` and `LogNormal`, as they only take real numbers and Reactant's traced numbers aren't.
+So I swap in small versions of my own to use the GPU.
+It is only one argument, but it is clunky and a bit awful, and it is only there because the ecosystem doesn't fit together yet, which is sad.
 Ideally, updates to [Distributions.jl](https://github.com/JuliaStats/Distributions.jl) would unlock this, so it can stay the core of the ecosystem.
 Otherwise, the ecosystem needs to find a new package to centre on, and perhaps something like [MeasureBase.jl](https://github.com/JuliaMath/MeasureBase.jl) could be that.
 <!-- check: MeasureBase as a possible common base is Sam's maybe. -->
