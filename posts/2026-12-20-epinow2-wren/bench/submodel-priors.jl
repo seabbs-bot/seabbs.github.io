@@ -72,13 +72,13 @@ save("renewal", long(infections, dates; name = :date))
 
 # Day of the week: the multipliers for the first week, by weekday.
 week = 1:7
-multipliers = [vec(x)[week] for x in draw(day_of_week(data.dow_to_day))]
+multipliers = [vec(x)[week] for x in draw(day_of_week(data.weekday))]
 save("day-of-week", long(multipliers, Dates.dayabbr.(dates[week]);
     name = :weekday))
 
 # Right truncation: the share of each day's reports made by the last day,
 # by days before the last day.
-share = draw(truncation(priors.truncation, lags.truncation, strata, days))
+share = draw(truncation(priors.truncation, lags.truncation, days))
 recent = 0:20
 save("truncation", long([vec(x)[end .- recent] for x in share], recent;
     name = :days_before_end))

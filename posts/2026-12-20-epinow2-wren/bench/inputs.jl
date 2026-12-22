@@ -46,9 +46,6 @@ function Base.rand(rng::AbstractRNG, d::UpperTruncatedLogNormal)
     return exp(d.μ - d.σ * √2 * erfcinv(2p))
 end
 
-# A fixed `n × days` indicator with a one at (index[t], t).
-indicator(index, n) = Float64[index[t] == i for i in 1:n, t in eachindex(index)]
-
 # A fixed steps × days indicator with a one on the day each random walk step
 # lands. A step every day is the identity, which costs nothing to copy.
 function knot_indicator(knots, days)
@@ -121,7 +118,6 @@ function epinow2_data(; families = (; gamma = gamma_by_rate, lognormal),
     days = nrow(cases)
     knots = (; daily = knot_indicator(Int.(walk["knots"]["daily"]), days),
         weekly = knot_indicator(Int.(walk["knots"]["weekly"]), days))
-    weekdays = Int.(obs["day_of_week"]["day_of_week"])
     lags = (;
         generation = gt["pmf_length"],
         incubation = inc["pmf_length"],
@@ -138,6 +134,6 @@ function epinow2_data(; families = (; gamma = gamma_by_rate, lognormal),
         log_I0_mean = [spec["infections"]["initial_infections"]["mean_value"]],
         gp_basis = gp_basis(gp),
         knots,
-        dow_to_day = indicator(weekdays, 7),
+        weekday = Int.(obs["day_of_week"]["day_of_week"]),
     )
 end

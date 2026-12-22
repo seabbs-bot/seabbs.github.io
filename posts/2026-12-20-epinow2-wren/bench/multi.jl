@@ -43,8 +43,8 @@ independent(K) = I
 
 # The single-location model with the lines marked "new" or "changed".
 @wren function epinow2_multi(population, log_I0_mean, contacts, identity,
-        gp_ϕ, hsgp, dow_to_day, priors, lags, seeding_time, seed_coupling)
-    strata, days = length(population), size(dow_to_day, 2)
+        gp_ϕ, hsgp, weekday, priors, lags, seeding_time, seed_coupling)
+    strata = length(population)
 
     R = exp.(rt ~ gp_log_R(priors.rt, gp_ϕ, hsgp, strata))
     g = (gt ~ generation_interval(priors.generation_time, lags.generation))
@@ -58,16 +58,13 @@ independent(K) = I
     infections = renewal(g, seed, population, priors.pop_floor, K)(R;
         history = seed)
 
-    dow = (dow ~ day_of_week(dow_to_day))
+    dow = (dow ~ day_of_week(weekday))
     kernel = (delay ~ reporting_delay(priors.reporting, lags))
     reports = Convolution(kernel)(infections; history = seed,
         gain = fraction_observed .* dow)
 
-    # Changed: every location shares the truncation, so its share of
-    # reports is one row, which broadcasts over the locations.
-    # Speed: under Reactant the transposed convolution runs a scalar loop
-    # per stratum, which stops tracing near 1000 locations.
-    share = (trunc ~ truncation(priors.truncation, lags.truncation, 1, days))
+    share = (trunc ~ truncation(priors.truncation, lags.truncation,
+        length(weekday)))
     expected = reports .* share
     obs ~ negative_binomial(expected, priors.dispersion)
 
@@ -82,7 +79,7 @@ end
 # them.
 function epinow2_multi(d::NamedTuple)
     model = epinow2_multi(d.population, d.log_I0_mean, d.contacts,
-        d.identity, d.gp_basis.ϕ, d.gp_basis.hsgp, d.dow_to_day, d.priors,
+        d.identity, d.gp_basis.ϕ, d.gp_basis.hsgp, d.weekday, d.priors,
         d.lags, d.seeding_time, d.seed_coupling)
     return d.cases === nothing ? model : model | (obs = (cases = d.cases,),)
 end

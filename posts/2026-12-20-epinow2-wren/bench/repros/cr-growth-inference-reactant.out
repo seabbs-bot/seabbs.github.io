@@ -1,0 +1,6 @@
+Reactant loaded: false
+vector kernel:            Any[Vector{Float64}]
+PerStratum matrix kernel: Any[Vector{Float64}]
+Reactant loaded: true
+vector kernel:            Any[Vector{Float64}]
+PerStratum matrix kernel: Any[Any]

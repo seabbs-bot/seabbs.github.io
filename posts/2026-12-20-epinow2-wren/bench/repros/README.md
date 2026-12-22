@@ -7,7 +7,8 @@ This is work in progress, and none of these are filed as issues unless linked.
 
 ## Where the time goes
 
-One log density and gradient of the Gaussian process model takes about 25 µs at best and 31 µs on average, and about 40 µs inside NUTS with four chains.
+One log density and gradient of the Gaussian process model takes about 25 µs at best and 31 µs on average on a quiet machine, and about 40 µs inside NUTS with four chains.
+With WrenOpt, our closed form delays are about 10 µs faster than CensoredDistributions on Distributions' types.
 It took about 51, 60 and 94 µs before the delays, the negative binomial and the basis copies were fixed in `../model.jl` and `../closed-form-delays.jl`.
 EpiNow2's Stan model takes 46 to 52 µs at best through BridgeStan.
 A version of the whole model written by hand takes 8 to 10 µs, so there is still room.
@@ -30,8 +31,9 @@ The `gradient-*.jl` scripts measured the older model, so run them at commit 8028
 | Wren | An array inside a `NamedTuple` argument needs runtime activity | `wren-namedtuple-arg.jl` | Open, avoided here with separate arguments |
 | WrenOpt | A custom density it traces needs runtime activity | `wrenopt-custom-density-runtime-activity.jl` | Open |
 | ApproximateGPs, KernelFunctions | `spectral_weights` needs runtime activity under Enzyme and does not trace under Reactant | `approximategps-spectral-weights.jl`, `approximategps-spectral-weights-pinpoint.jl`, `approximategps-wren-reactant.jl` | Open, avoided here with ComposableTimeSeries' `HSGP` |
-| CensoredDistributions, ConvolvedDistributions | Distributions' `LogNormal` and `Gamma` reject traced numbers, but a small type of our own with a `partial_expectation` and a `convolved_cdf` method traces, with the right gradient | `cd-duck-type-reactant.jl` | Works for a log normal, a gamma still needs a traceable incomplete gamma |
+| CensoredDistributions, ConvolvedDistributions | Distributions' `LogNormal` and `Gamma` reject traced numbers, but a small type of our own with a `partial_expectation` and a `convolved_cdf` method traces, with the right gradient | `cd-duck-type-reactant.jl`, `cd-gamma-duck-type-reactant.jl` | Works for both, with a gamma that brings its own incomplete gamma. WrenOpt's delays extension does not take these types |
 | ComposableRecurrences | `delay_masses(d, n)` gives the fixed censoring window the delay's number type, so a traced delay fails at `Uniform`; passing a delay already censored with a `Float64` window works | `cd-duck-type-reactant.jl` | Open, seen on dev bddaf30 |
 | ComposableRecurrences | `growth` for one stratum misses its fast route when the kernel is a plain vector, 1.3 µs and 200 allocations against 0.15 µs and 3 | `cr-growth-vector-kernel.jl` | Open, seen on dev bddaf30 |
 | ReproductionNumber | `Incidence` rejects a traced generation time, as `_gt_recurrence` takes only `AbstractVector{<:Real}` | `rn-incidence-reactant.jl` | Open, seen on ac55f30 |
 | Wren | `reduce_copies` skips the arguments of a submodel passed as an argument, so they are copied on every gradient, 98.7 KiB against 2.6 KiB | `wren-submodel-copies.jl` | Open, avoided here with `without_copies` |
+| ComposableRecurrences | `growth` for a `PerStratum` kernel infers as `Any` once Reactant is loaded, which brings back runtime activity | `cr-growth-inference-reactant.jl` | Open, seen on dev bddaf30 |

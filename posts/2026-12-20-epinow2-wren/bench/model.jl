@@ -8,8 +8,8 @@
 #   parameters for the gradient;
 # - priors on arrays are single `@iid` statements and the likelihood is one
 #   statement over all days, with no `~` in a loop;
-# - the renewal, the delays, the random walk and the truncation are
-#   ComposableRecurrences operators, which carry their own gradients;
+# - the renewal, the delays and the random walk are ComposableRecurrences
+#   operators, which carry their own gradients;
 # - fixed inputs (indicators, the Gaussian process basis, the random walk
 #   operator) are built once, outside the model;
 # - nothing indexes single elements in the hot path, so Reactant can trace
@@ -200,18 +200,17 @@ end
 # The day-of-week effect as a multiplier on each day, mean one over a week.
 # Normalised independent Exponential(1) weights are a Dirichlet(1) simplex,
 # which Reactant can trace where Wren's simplex transform cannot yet.
-@wren function day_of_week(dow_to_day)
-    n = size(dow_to_day, 1)
-    @iid weight ~ Exponential(1.0) size = n
-    return n .* ((weight ./ sum(weight))' * dow_to_day)
+# `weekday` is each day's place in the week, 1 to 7.
+@wren function day_of_week(weekday)
+    @iid weight ~ Exponential(1.0) size = 7
+    return (7 .* weight ./ sum(weight))[weekday]'
 end
 
 # The share of each day's reports made by the last day, from the right
-# truncation delay. It is the transpose of the delay's convolution applied
-# to ones.
-@wren function truncation(prior, n, strata, days)
+# truncation delay: its CDF at the days left, in one row for all strata.
+@wren function truncation(prior, n, days)
     pmf = (trunc ~ delay_pmf(prior, n))
-    return Convolution(pmf)'(ones(strata, days))
+    return cumsum(pmf)[min.(days:-1:1, n)]'
 end
 
 # Negative binomial counts with means `μ` and overdispersion `φ`, Stan's
@@ -250,10 +249,8 @@ end
 # `rt_model` is the submodel for log Rt, strata × days, built with its own
 # inputs, so another Rt process is one argument.
 # Speed: each submodel's return value is used, never its parameters.
-@wren function epinow2(population, log_I0_mean, dow_to_day, priors, lags,
+@wren function epinow2(population, log_I0_mean, weekday, priors, lags,
         seeding_time; rt_model)
-    strata, days = length(population), size(dow_to_day, 2)
-
     R = exp.(rt ~ rt_model)
     g = (gt ~ generation_interval(priors.generation_time, lags.generation))
 
@@ -263,13 +260,13 @@ end
     infections = renewal(g, seed, population, priors.pop_floor)(R;
         history = seed)
 
-    dow = (dow ~ day_of_week(dow_to_day))
+    dow = (dow ~ day_of_week(weekday))
     kernel = (delay ~ reporting_delay(priors.reporting, lags))
     reports = Convolution(kernel)(infections; history = seed,
         gain = fraction_observed .* dow)
 
     share = (trunc ~ truncation(priors.truncation, lags.truncation,
-        strata, days))
+        length(weekday)))
     expected = reports .* share
     obs ~ negative_binomial(expected, priors.dispersion)
 
@@ -292,7 +289,7 @@ without_copies(rt_model) = reduce_copies(rt_model, DEFAULT_AD; verbose = false)
 # EpiNow2's default Gaussian process on Rt unless `rt_model` swaps it.
 function epinow2(d::NamedTuple; rt_model = gp_log_R(d.priors.rt,
         d.gp_basis.ϕ, d.gp_basis.hsgp, length(d.population)))
-    model = epinow2(d.population, d.log_I0_mean, d.dow_to_day, d.priors,
+    model = epinow2(d.population, d.log_I0_mean, d.weekday, d.priors,
         d.lags, d.seeding_time; rt_model)
     return model | (obs = (cases = d.cases,),)
 end
