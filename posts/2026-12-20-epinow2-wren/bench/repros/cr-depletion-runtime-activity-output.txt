@@ -1,0 +1,2 @@
+f_plain     ok
+f_depletion EnzymeRuntimeActivityError: Detected potential need for runtime activity.

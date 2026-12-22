@@ -1,2 +1,2 @@
 rt,backend,device,optimised,threads,chains,draws_per_chain,compile_s,wall_time_s,total_draws,min_ess_bulk_R,min_ess_bulk_all,ess_per_s_R_wall,ess_per_s_all_wall
-gp,enzyme,cpu,true,4,4,500,159.614193125,77.332837791,2000,1164.5377413394951,1164.5377413394951,15.058774184477478,15.058774184477478
+gp,enzyme,cpu,true,4,4,500,161.339234375,74.727330166,2000,904.3886970387802,904.3886970387802,12.102515840319231,12.102515840319231

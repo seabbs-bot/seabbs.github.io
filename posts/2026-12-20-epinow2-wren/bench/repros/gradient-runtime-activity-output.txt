@@ -1,0 +1,6 @@
+plain adtype: AutoEnzyme(mode=ReverseMode{false, true, false, FFIABI, false, false}())
+plain, runtime activity           70.1 µs/grad, 233.5 KiB/grad, gc 0.106
+WrenOpt, runtime activity         61.7 µs/grad, 184.5 KiB/grad, gc 0.085
+static adtype: AutoEnzyme(mode=ReverseMode{false, false, false, FFIABI, false, false}())
+plain, no runtime activity        63.6 µs/grad, 230.4 KiB/grad, gc 0.094
+lp diff 0.0, grad max rel 2.320643111625255e-17

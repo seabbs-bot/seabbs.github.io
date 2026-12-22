@@ -2,7 +2,7 @@
 
 julia_version = "1.13.5"
 manifest_format = "2.1"
-project_hash = "362adb2e5fab640916e898cee08ac215e1ea99af"
+project_hash = "ce8a8cf26f873f46531cc9341e37478edd680d9b"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -431,8 +431,8 @@ version = "1.18.8+1"
 
 [[deps.CensoredDistributions]]
 deps = ["ConvolvedDistributions", "Distributions", "DocStringExtensions", "EpiAwareADTools", "LogExpFunctions", "Optimization", "OptimizationOptimJL", "PrecompileTools", "Random", "Statistics"]
-git-tree-sha1 = "c656447dcb3c6eb7b81ff189d78f439f72bbc856"
-repo-rev = "83943ff01d5d826a6d6f40854882eb0f3898687d"
+git-tree-sha1 = "e1ff9144d9ef08ad0ec93b9485737a844be19b7f"
+repo-rev = "4393605ab035a5bbae57dd49b16b6b13df95e1d2"
 repo-url = "https://github.com/EpiAware/CensoredDistributions.jl"
 uuid = "b2eeebe4-5992-4301-9193-7ebc9f62c855"
 version = "0.3.0"
@@ -584,8 +584,8 @@ version = "1.5.5+2"
 
 [[deps.ComposableRecurrences]]
 deps = ["ConstructionBase", "DocStringExtensions", "ForwardDiff", "Interfaces", "LinearAlgebra", "PrecompileTools", "SparseArrays"]
-git-tree-sha1 = "a7c1955aea82f7b547f263e9a0d05f7a186d4ca8"
-repo-rev = "27f1a7789f3e2be8ee176082094fa92686161b59"
+git-tree-sha1 = "eac0262d8b916e6f461ab31d772ea21cb8d167de"
+repo-rev = "bddaf30cda05798c6e3cad85940b8df671eeeedc"
 repo-url = "https://github.com/EpiAware/ComposableRecurrences.jl"
 uuid = "4e7e49c6-d082-4112-9a58-49588f39a74b"
 version = "0.3.0"
@@ -596,12 +596,15 @@ version = "0.3.0"
     ComposableRecurrencesDistributionsExt = "Distributions"
     ComposableRecurrencesEnzymeExt = "Enzyme"
     ComposableRecurrencesEnzymeTestUtilsExt = ["ADTypes", "Enzyme", "EnzymeTestUtils"]
+    ComposableRecurrencesEpiAwareADToolsExt = ["Distributions", "EpiAwareADTools"]
     ComposableRecurrencesFFTWExt = "FFTW"
+    ComposableRecurrencesFillArraysExt = "FillArrays"
     ComposableRecurrencesFunctorsExt = "Functors"
     ComposableRecurrencesGPUArraysExt = ["GPUArrays", "KernelAbstractions"]
     ComposableRecurrencesKernelAbstractionsExt = ["Adapt", "KernelAbstractions"]
     ComposableRecurrencesLogExpFunctionsExt = "LogExpFunctions"
     ComposableRecurrencesMooncakeExt = ["ADTypes", "Mooncake", "Random"]
+    ComposableRecurrencesMooncakeReverseDiffExt = ["Mooncake", "ReverseDiff"]
     ComposableRecurrencesReactantExt = "Reactant"
     ComposableRecurrencesReactantKernelAbstractionsExt = ["Adapt", "KernelAbstractions", "Reactant"]
     ComposableRecurrencesReverseDiffExt = "ReverseDiff"
@@ -614,7 +617,9 @@ version = "0.3.0"
     Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
     Enzyme = "7da242da-08ed-463a-9acd-ee780be4f1d9"
     EnzymeTestUtils = "12d8515a-0907-448a-8884-5fe00fdf1c5a"
+    EpiAwareADTools = "908e2895-a690-4874-a954-ca006cb9734d"
     FFTW = "7a1cc6ca-52ef-59f5-83cd-3a7055c09341"
+    FillArrays = "1a297f60-69ca-5386-bcde-b61e274b549b"
     Functors = "d9f16b24-f501-4c13-a1f2-28368ffc5196"
     GPUArrays = "0c68f7d7-f131-5f86-a1c3-88cf8149b2d7"
     KernelAbstractions = "63c18a36-062a-441e-b654-da1e3ab1ce7c"
@@ -625,18 +630,28 @@ version = "0.3.0"
     ReverseDiff = "37e2e3b7-166d-5795-8a7a-e32c996b4267"
 
 [[deps.ComposableTimeSeries]]
-deps = ["ChangesOfVariables", "ComposableRecurrences", "Distributions", "DocStringExtensions", "InverseFunctions", "LinearAlgebra", "Random", "TransformVariables"]
-git-tree-sha1 = "fa6c827d18b86e346fed2ca4e2065ca3d12dc939"
-repo-rev = "3b8b75b1ab85fa6366e6fd70642fce1bf0ada7c0"
+deps = ["ChangesOfVariables", "ComposableRecurrences", "DensityInterface", "Distributions", "DocStringExtensions", "EpiAwareADTools", "InverseFunctions", "LinearAlgebra", "LogExpFunctions", "PrecompileTools", "Random", "TransformVariables"]
+git-tree-sha1 = "645468b414268254300a47f6805775e71bfd52b5"
+repo-rev = "cdc9ad1009811a70135bf03da4faeef4de4e3dea"
 repo-url = "https://github.com/EpiAware/ComposableTimeSeries.jl"
 uuid = "c9820dea-cbf3-45c8-b407-826debc66822"
 version = "0.1.0"
 
     [deps.ComposableTimeSeries.extensions]
+    ComposableTimeSeriesBijectorsExt = "Bijectors"
+    ComposableTimeSeriesDistributionsInferenceExt = "DistributionsInference"
+    ComposableTimeSeriesGPUArraysCoreExt = "GPUArraysCore"
     ComposableTimeSeriesGeneralisedFiltersExt = "GeneralisedFilters"
+    ComposableTimeSeriesKernelFunctionsExt = "KernelFunctions"
+    ComposableTimeSeriesTemporalGPsExt = ["KernelFunctions", "TemporalGPs"]
 
     [deps.ComposableTimeSeries.weakdeps]
+    Bijectors = "76274a88-744f-5084-9051-94815aaf08c4"
+    DistributionsInference = "205dfa0f-445e-4692-a651-ee32c3bca9ae"
+    GPUArraysCore = "46192b85-c4d5-4398-a991-12ede77f4527"
     GeneralisedFilters = "3ef92589-7ab8-43f9-b5b9-a3a0c86ecbb7"
+    KernelFunctions = "ec8451be-7e33-11e9-00cf-bbf324bd1392"
+    TemporalGPs = "e155a3c4-0841-43e1-8b83-a0e4f03cc18f"
 
 [[deps.CompositionsBase]]
 git-tree-sha1 = "802bb88cd69dfd1509f6670416bd4434015693ad"
@@ -682,8 +697,8 @@ version = "0.6.3"
 
 [[deps.ConvolvedDistributions]]
 deps = ["Distributions", "DocStringExtensions", "EpiAwareADTools", "FastGaussQuadrature", "LogExpFunctions", "Random", "SpecialFunctions", "Statistics", "Test"]
-git-tree-sha1 = "25a60d569de4d1abde60d0f4940a88cb2bced1f3"
-repo-rev = "48a05e20c31a9dd1df319903ee519d76c520ce8c"
+git-tree-sha1 = "c4db60f9d34726817ac474e44020ccea19319952"
+repo-rev = "4c9d407dd5c95897d2c3a507f6cb86488a5116f4"
 repo-url = "https://github.com/EpiAware/ConvolvedDistributions.jl"
 uuid = "f5b942c9-bc5b-4664-8486-7f531bb06742"
 version = "0.5.0"
@@ -2839,6 +2854,22 @@ version = "0.3.0"
     Roots = "f2b01f46-fcfa-551c-844a-d8ac1e96c665"
     Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
+[[deps.ReproductionNumber]]
+deps = ["ComposableRecurrences", "ConvolvedDistributions", "Distributions", "DocStringExtensions", "EpiAwareADTools", "LinearAlgebra", "Roots"]
+git-tree-sha1 = "f350e04e43a335f1a79a7bec741209e3628af9b0"
+repo-rev = "ac55f307b00e946eaa49b5cd85ee411c8c561a3b"
+repo-url = "https://github.com/EpiAware/ReproductionNumber.jl"
+uuid = "97945c65-b3c0-46ba-a2f9-046b627fc8a2"
+version = "0.1.0"
+
+    [deps.ReproductionNumber.extensions]
+    ReproductionNumberLoweredDistributionsExt = "LoweredDistributions"
+    ReproductionNumberSciMLBaseExt = "SciMLBase"
+
+    [deps.ReproductionNumber.weakdeps]
+    LoweredDistributions = "8539b7eb-0b85-40d0-a8a6-65093c3d0137"
+    SciMLBase = "0bca4576-84f4-4d90-8ffe-ffa030f20462"
+
 [[deps.Requires]]
 deps = ["UUIDs"]
 git-tree-sha1 = "62389eeff14780bfe55195b7204c0d8738436d64"
@@ -3566,12 +3597,12 @@ version = "1.1.0"
 
 [[deps.Wren]]
 deps = ["ADTypes", "DensityInterface", "DifferentiationInterface", "DynamicHMC", "EnzymeCore", "FlexiChains", "LinearAlgebra", "MCMCProgress", "ProgressLogging", "Random", "Reexport", "StatsAPI", "Term", "TerminalLoggers", "VarNames", "WrenCore", "WrenDists"]
-git-tree-sha1 = "8df611f00f1c3f7721113749334bf3f2a0ec6820"
-repo-rev = "ed1d95f871e58ffab910a52abb865846e2991e9e"
+git-tree-sha1 = "7fbf3a5a99615512d7fbb25bede1a18b68120a1b"
+repo-rev = "567a28e333442bc644a81147c4e6ca1956c61d8a"
 repo-subdir = "Wren"
 repo-url = "https://github.com/JuliaBayes/Wren.jl"
 uuid = "bcabdda7-19af-429b-97ac-a6b557ca0f6c"
-version = "0.3.1"
+version = "0.3.3"
 
     [deps.Wren.extensions]
     WrenPathfinderExt = ["Accessors", "Pathfinder"]
@@ -3582,12 +3613,12 @@ version = "0.3.1"
 
 [[deps.WrenCore]]
 deps = ["ADTypes", "Accessors", "Chairmarks", "DensityInterface", "DifferentiationInterface", "DocStringExtensions", "EnzymeCore", "FillArrays", "LinearAlgebra", "LogDensityProblems", "Plaice", "Preferences", "Random", "RuntimeGeneratedFunctions", "Statistics", "StatsAPI", "Test", "VarNames"]
-git-tree-sha1 = "4bb0c0747555b24ee86c1a8ce610b7dab9f390b1"
-repo-rev = "ed1d95f871e58ffab910a52abb865846e2991e9e"
+git-tree-sha1 = "3e939768c50cfff2d289d24a984a5cb91a3cca09"
+repo-rev = "567a28e333442bc644a81147c4e6ca1956c61d8a"
 repo-subdir = "WrenCore"
 repo-url = "https://github.com/JuliaBayes/Wren.jl"
 uuid = "008b59e7-bbda-4991-901b-b08f5cfc584d"
-version = "0.3.1"
+version = "0.3.2"
 
     [deps.WrenCore.extensions]
     WrenCoreDistributionsExt = ["Distributions"]
@@ -3613,12 +3644,12 @@ version = "0.3.1"
 
 [[deps.WrenDists]]
 deps = ["DensityInterface", "EnzymeCore", "FillArrays", "IrrationalConstants", "LinearAlgebra", "LogExpFunctions", "Plaice", "Random", "ReactantCore", "SpecialFunctions", "Test", "VarNames"]
-git-tree-sha1 = "34b13f8aff8de6fc83e555cc39a9d6612d858d05"
-repo-rev = "ed1d95f871e58ffab910a52abb865846e2991e9e"
+git-tree-sha1 = "7ed4a429bf460e91060c85b6f1f00146fa14aaae"
+repo-rev = "567a28e333442bc644a81147c4e6ca1956c61d8a"
 repo-subdir = "WrenDists"
 repo-url = "https://github.com/JuliaBayes/Wren.jl"
 uuid = "2ad4af40-d7c9-42b2-92b0-e09d37d1e75a"
-version = "0.1.7"
+version = "0.1.8"
 weakdeps = ["DifferentiationInterface", "Distributions", "Reactant"]
 
     [deps.WrenDists.extensions]
@@ -3627,8 +3658,8 @@ weakdeps = ["DifferentiationInterface", "Distributions", "Reactant"]
 
 [[deps.WrenOpt]]
 deps = ["LinearAlgebra", "Plaice", "SparseArrays", "StaticArrays", "Statistics", "WrenCore", "WrenDists"]
-git-tree-sha1 = "b5aaa0c257d611c648f0767b70605622f8acfd3d"
-repo-rev = "ed1d95f871e58ffab910a52abb865846e2991e9e"
+git-tree-sha1 = "cdc65815d616c0d1fd4a57dc63a808dc2358e81c"
+repo-rev = "567a28e333442bc644a81147c4e6ca1956c61d8a"
 repo-subdir = "WrenOpt"
 repo-url = "https://github.com/JuliaBayes/Wren.jl"
 uuid = "31588de9-5ba0-4f75-8ae2-f785ac004c79"

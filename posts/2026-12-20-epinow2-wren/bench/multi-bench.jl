@@ -61,7 +61,7 @@ for (S, backend, seed) in runs
             # log I0 and the fraction observed. Shared: 19 (delays 8, day
             # of week 7, GP magnitude and length scale, overdispersion,
             # mixing share).
-            parameters = (length(data.gp_basis.ω) + 3) * S + 19,
+            parameters = (size(data.gp_basis.ϕ, 1) + 3) * S + 19,
             lp_ms = b.lp_bench.time * 1e3,
             lp_and_grad_ms = b.lp_and_grad_bench.time * 1e3,
             setup_s = time() - t0, error = "")

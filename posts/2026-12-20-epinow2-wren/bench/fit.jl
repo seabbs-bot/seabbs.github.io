@@ -9,13 +9,14 @@
 # `WREN_RT` picks the Rt model: `gp`, EpiNow2's default Gaussian process
 # (the default), or the ComposableTimeSeries random walks that can replace
 # it, `rw1` (daily) and `rw7` (weekly). The daily walk runs 1000 warmup
-# and 2000 kept draws per chain, as its EpiNow2 fit does. Writes timeseries, parameters,
-# diagnostics, timing, per-chain timing, draws and versions files, suffixed
-# by the device and backend, to `results-wren/` for the Gaussian process
-# and `results-rw1/` or `results-rw7/` for the random walks. The sampler
-# runs on the model optimised by WrenOpt (`WREN_OPT=false` for the model as
-# written). The timed run follows a short run that compiles the model, so
-# the wall time excludes compilation. `WREN_SEED=s` seeds the sampler with
+# and 2000 kept draws per chain, as its EpiNow2 fit does. Writes
+# timeseries, parameters, diagnostics, timing, per-chain timing, draws and
+# versions files, suffixed by the device and backend, to `results-wren/`
+# for the Gaussian process and `results-rw1/` or `results-rw7/` for the
+# random walks. The sampler runs on the model optimised by WrenOpt
+# (`WREN_OPT=false` for the model as written). The timed run follows a
+# short run that compiles the model, so the wall time excludes
+# compilation. `WREN_SEED=s` seeds the sampler with
 # `s` in place of 1, and adds `-s<s>`.
 include(joinpath(@__DIR__, "model.jl"))
 include(joinpath(@__DIR__, "inputs.jl"))
@@ -49,7 +50,7 @@ else
 end
 data = epinow2_data()
 rt_models = (;
-    gp = gp_log_R(data.priors.rt, data.gp_basis, 1),
+    gp = gp_log_R(data.priors.rt, data.gp_basis.ϕ, data.gp_basis.hsgp, 1),
     rw1 = random_walk_log_R(data.priors.rt, data.knots.daily, 1),
     rw7 = random_walk_log_R(data.priors.rt, data.knots.weekly, 1),
 )

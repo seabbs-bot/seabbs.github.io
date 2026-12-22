@@ -1,0 +1,8 @@
+kernel_map            ok
+eachrow_fixed_kernel  ok
+eachrow_scaled        ok
+eachrow_lengthscale   ok
+eachrow_both          ok
+spectral_weights      EnzymeRuntimeActivityError: Detected potential need for runtime activity.
+spectral_weights_scaledEnzymeRuntimeActivityError: Detected potential need for runtime activity.
+spectral_weights_lengthscaleEnzymeRuntimeActivityError: Detected potential need for runtime activity.

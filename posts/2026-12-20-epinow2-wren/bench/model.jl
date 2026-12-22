@@ -65,26 +65,25 @@ end
 
 # EpiNow2's default: a Hilbert space approximate Gaussian process
 # (Riutort-Mayol et al. 2023) with a Matérn 3/2 kernel on the daily changes
-# in log Rt. ApproximateGPs.jl builds the basis once, outside the model
-# (`gp_basis` in `inputs.jl`): `basis.ϕ`, summed over days so that the
-# changes add up to log Rt, and the frequencies `basis.ω`.
-
-# The square root of the Matérn 3/2 spectral density, with magnitude α and
-# length scale ρ, at the frequencies ω: the weight of each basis function.
-# ApproximateGPs' `spectral_weights` gives the same, but Reactant cannot
-# trace KernelFunctions' kernels yet.
-matern32_weights(α, ρ, ω) = @. 2α * (√3 / ρ)^1.5 / (3 / ρ^2 + ω^2)
+# in log Rt. Both parts are built once, outside the model (`gp_basis` in
+# `inputs.jl`): ApproximateGPs.jl's basis `ϕ`, summed over days so that the
+# changes add up to log Rt, and ComposableTimeSeries.jl's `HSGP` block
+# `hsgp`, whose `build` gives the weight of each basis function from the
+# kernel's spectral density, magnitude α and length scale ρ.
 
 # The mean of log Rt over the observed days is the parameter, as in
 # EpiNow2, as the data pin it down far better than R1 and NUTS samples it
 # faster. Drawing it given the process keeps the prior of R1: log R1 is the
 # mean less the process's own mean, `centre`, plus its first day.
-# Speed: one matrix product, with nothing indexed.
-@wren function gp_log_R(prior, basis, strata)
+# Speed: one matrix product, with nothing indexed. The basis and the block
+# are separate arguments, as Enzyme needs runtime activity for a NamedTuple
+# that holds an array.
+@wren function gp_log_R(prior, ϕ, hsgp, strata)
     α ~ prior.α
     ρ ~ prior.ρ
-    @iid η ~ Normal(0.0, 1.0) size = (strata, length(basis.ω))
-    walk = (η .* matern32_weights(α, ρ, basis.ω)') * basis.ϕ
+    @iid η ~ Normal(0.0, 1.0) size = (strata, size(ϕ, 1))
+    weights = CTS.build(hsgp, (; ℓ = ρ, σ = α)).forward
+    walk = (η .* weights') * ϕ
     centre = vec(mean(walk; dims = 2))
     log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ centre .- walk[:, 1],
         prior.log_R1.σ * I)
@@ -115,11 +114,11 @@ const walk_block = CTS.RandomWalk()
     return log_R_mean .+ walk .- centre
 end
 
-# Blocks compose: an AR(1) on the steps, summed by a `Difference(1)` block,
+# Blocks compose: an AR(1) on the steps, summed by a `Differencing(1)` block,
 # gives a walk whose steps are correlated. It needs a prior `prior.φ` on
 # the AR coefficient, and with φ = 0 it is the random walk.
 const ar_block = CTS.AR(1)
-const summed = CTS.Difference(1)
+const summed = CTS.Differencing(1)
 
 @wren function ar_walk_log_R(prior, knot_to_day, strata)
     step_sd ~ prior.step_sd
@@ -281,7 +280,7 @@ end
 # The model for the data `d`, conditioned on its case counts, with
 # EpiNow2's default Gaussian process on Rt unless `rt_model` swaps it.
 function epinow2(d::NamedTuple; rt_model = gp_log_R(d.priors.rt,
-        d.gp_basis, length(d.population)))
+        d.gp_basis.ϕ, d.gp_basis.hsgp, length(d.population)))
     model = epinow2(d.population, d.log_I0_mean, d.dow_to_day, d.priors,
         d.lags, d.seeding_time; rt_model)
     return model | (obs = (cases = d.cases,),)

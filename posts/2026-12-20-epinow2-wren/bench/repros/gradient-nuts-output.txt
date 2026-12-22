@@ -1,0 +1,4 @@
+runtime activity: AutoEnzyme(mode=ReverseMode{false, true, false, FFIABI, false, false}())
+loop: 70.7 µs/grad, 184.5 KiB/grad, gc 0.177
+1 chain: wall 65.0 s, 722430 grads, 88.5 µs/grad inside, 90.0 µs/grad wall×chains, gc 0.174, 243.3 KiB/grad all in
+4 chains: wall 78.1 s, 3040786 grads, 94.2 µs/grad inside, 102.7 µs/grad wall×chains, gc 0.169, 243.2 KiB/grad all in

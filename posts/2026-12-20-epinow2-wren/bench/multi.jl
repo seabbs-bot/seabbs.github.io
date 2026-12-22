@@ -43,10 +43,10 @@ independent(K) = I
 
 # The single-location model with the lines marked "new" or "changed".
 @wren function epinow2_multi(population, log_I0_mean, contacts, identity,
-        gp_basis, dow_to_day, priors, lags, seeding_time, seed_coupling)
+        gp_ϕ, hsgp, dow_to_day, priors, lags, seeding_time, seed_coupling)
     strata, days = length(population), size(dow_to_day, 2)
 
-    R = exp.(rt ~ gp_log_R(priors.rt, gp_basis, strata))
+    R = exp.(rt ~ gp_log_R(priors.rt, gp_ϕ, hsgp, strata))
     g = (gt ~ generation_interval(priors.generation_time, lags.generation))
     K = (mix ~ mixing(priors.mixing, contacts, identity))  # new
 
@@ -82,8 +82,8 @@ end
 # them.
 function epinow2_multi(d::NamedTuple)
     model = epinow2_multi(d.population, d.log_I0_mean, d.contacts,
-        d.identity, d.gp_basis, d.dow_to_day, d.priors, d.lags,
-        d.seeding_time, d.seed_coupling)
+        d.identity, d.gp_basis.ϕ, d.gp_basis.hsgp, d.dow_to_day, d.priors,
+        d.lags, d.seeding_time, d.seed_coupling)
     return d.cases === nothing ? model : model | (obs = (cases = d.cases,),)
 end
 

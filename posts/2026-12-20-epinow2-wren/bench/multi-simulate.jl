@@ -23,12 +23,13 @@ centre(d) = d.μ
 function true_values(S, data; rng = Xoshiro(20201220), m = 0.2,
         α = 0.01, ρ = 21.0)
     p = data.priors
-    (; ϕ, ω) = data.gp_basis
+    (; ϕ, hsgp) = data.gp_basis
     delay(d) = VarNamedTuple(; a = centre(d.a), b = centre(d.b))
     log_R1 = [rand(rng, p.rt.log_R1) for _ in 1:S]
-    η = randn(rng, S, length(ω))
+    η = randn(rng, S, size(ϕ, 1))
     # The model's parameter is the mean of log Rt over the observed days.
-    walk = (η .* matern32_weights(α, ρ, ω)') * ϕ
+    weights = CTS.build(hsgp, (; ℓ = ρ, σ = α)).forward
+    walk = (η .* weights') * ϕ
     log_R_mean = log_R1 .+ vec(sum(walk; dims = 2)) ./ size(walk, 2)
     return VarNamedTuple(;
         rt = VarNamedTuple(; α, ρ, η, log_R_mean),

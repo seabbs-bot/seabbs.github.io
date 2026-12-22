@@ -33,7 +33,8 @@ const EPINOW2 = joinpath(@__DIR__, "epinow2")
 # Each Rt model: its submodel for the data `d`, the EpiNow2 check draws and
 # where its results go.
 rt_models = Dict(
-    "gp" => (; rt_model = d -> gp_log_R(d.priors.rt, d.gp_basis, 1),
+    "gp" => (; rt_model = d -> gp_log_R(d.priors.rt, d.gp_basis.ϕ,
+            d.gp_basis.hsgp, 1),
         draws = joinpath(DATA_DIR, "check_draws.csv"),
         out = joinpath(@__DIR__, "results-wren")),
     "rw1" => (; rt_model = d -> random_walk_log_R(d.priors.rt,
@@ -51,16 +52,19 @@ rt_models = Dict(
 gamma_distribution(shape, rate) = Distributions.Gamma(shape, inv(rate))
 lognormal_distribution(μ, σ) = Distributions.LogNormal(μ, σ)
 
-# The Gaussian process weights against ApproximateGPs' own, from a Matérn
-# 3/2 kernel with magnitude α and length scale ρ on the same basis.
+# The Gaussian process weights from ComposableTimeSeries' `HSGP` block
+# against ApproximateGPs' own, from a Matérn 3/2 kernel with magnitude α and
+# length scale ρ, at the block's frequencies.
 function gp_weights_error(values, data)
     haskey(values, @vn(rt.α)) || return missing
     α, ρ = values[@vn(rt.α)], values[@vn(rt.ρ)]
     kernel = α^2 * with_lengthscale(Matern32Kernel(), ρ)
-    ω = data.gp_basis.ω
+    (; m, L) = data.gp_basis.hsgp
+    ω = [π * j / 2L for j in 1:m]
     # Only the frequencies matter for the weights.
     basis = HilbertSpaceBasis([1.0], [0.0], reshape(ω, :, 1))
-    return relerr(matern32_weights(α, ρ, ω), spectral_weights(basis, kernel))
+    weights = CTS.build(data.gp_basis.hsgp, (; ℓ = ρ, σ = α)).forward
+    return relerr(weights, spectral_weights(basis, kernel))
 end
 
 data = epinow2_data()

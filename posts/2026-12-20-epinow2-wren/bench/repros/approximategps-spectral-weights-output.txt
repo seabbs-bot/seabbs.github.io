@@ -1,0 +1,14 @@
+== f_api
+Enzyme runtime_activity=false failed: EnzymeRuntimeActivityError: Detected potential need for runtime activity.
+Enzyme runtime_activity=true: max rel err vs ForwardDiff 1.8182611065133272e-16
+Reactant failed: MethodError: no method matching with_lengthscale(::Matern32Kernel{Distances.Euclidean}, ::Reactant.TracedRNumber{Float64})
+== f_unscaled
+Enzyme runtime_activity=false: max rel err vs ForwardDiff 2.558912980716761e-16
+Enzyme runtime_activity=true: max rel err vs ForwardDiff 2.558912980716761e-16
+Reactant failed: MethodError: no method matching spectral_density(::Matern32Kernel{Distances.Euclidean}, ::Vector{Reactant.TracedRNumber{Float64}})
+== f_closed
+Enzyme runtime_activity=false: max rel err vs ForwardDiff 1.4074021393942214e-15
+Enzyme runtime_activity=true: max rel err vs ForwardDiff 1.4074021393942214e-15
+Reactant value 0.030529801815815782 vs 0.030529801815815782
+Reactant grad [1.2211920726326324, 0.0016947855290988627] vs ForwardDiff [1.2211920726326315, 0.0016947855290988646]
+closed form vs spectral_weights: 8.020956270612048e-16
