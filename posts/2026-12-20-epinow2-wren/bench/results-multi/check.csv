@@ -1,10 +1,10 @@
 check,draw,value
-one location vs epinow2 (log joint),1,1.9326762412674725e-12
-one location vs epinow2 (log joint),500,1.9326762412674725e-12
-one location vs epinow2 (log joint),1000,0.0
-one location vs epinow2 (log joint),1500,6.821210263296962e-13
-one location vs epinow2 (log joint),2000,9.094947017729282e-13
-Enzyme vs ForwardDiff lp,0,8.185452315956354e-12
-Enzyme vs ForwardDiff gradient (max rel),0,5.288677001014161e-13
-Reactant (closed form) vs Enzyme lp,0,6.639311322942376e-11
-Reactant (closed form) vs Enzyme gradient (max rel),0,2.238841951289002e-13
+one location vs epinow2 (log joint),1,3.183231456205249e-12
+one location vs epinow2 (log joint),500,7.275957614183426e-12
+one location vs epinow2 (log joint),1000,5.729816621169448e-11
+one location vs epinow2 (log joint),1500,2.2737367544323206e-12
+one location vs epinow2 (log joint),2000,3.092281986027956e-11
+Enzyme vs ForwardDiff lp,0,1.0186340659856796e-10
+Enzyme vs ForwardDiff gradient (max rel),0,6.134901526206427e-12
+Reactant (closed form) vs Enzyme lp,0,1.0913936421275139e-10
+Reactant (closed form) vs Enzyme gradient (max rel),0,5.625178468941495e-12

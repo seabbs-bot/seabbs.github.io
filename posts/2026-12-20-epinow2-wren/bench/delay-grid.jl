@@ -8,7 +8,7 @@
 # Writes `results-wren/delay-grid.csv`.
 include(joinpath(@__DIR__, "model.jl"))
 using CSV, DataFrames
-using SpecialFunctions: gamma_inc
+using SpecialFunctions: gamma_inc, loggamma
 import CensoredDistributions, Distributions
 
 grid(lo, hi, n) = exp.(range(log(lo), log(hi); length = n))
@@ -17,23 +17,22 @@ lags = 15
 # P(a, x) against SpecialFunctions, over shapes and the x the lags reach.
 p_err = maximum(Iterators.product(grid(0.1, 100.0, 40),
         grid(1e-3, 2000.0, 80))) do (a, x)
-    P, Q = incomplete_gamma(a, x)
+    w = exp(a * log(x) - x - loggamma(a + 1))
+    P = x < a + 1 ? w * gamma_series(a, x) : 1 - w * gamma_fraction(a, x)
+    Q = 1 - P
     p, q = gamma_inc(a, x)
     max(abs(P - p), abs(Q - q))
 end
 
-# `censored_masses` with the parts computed over the whole array at once.
-function censored_masses_arrays(d, lags)
-    t = collect(1.0:lags)
-    return masses_from_parts(d, t, integrated_cdf(d, t)...)
-end
+# The method Reactant traces, which works on whole arrays, on plain numbers.
+censored_masses_arrays(d, lags) =
+    invoke(censored_masses, Tuple{Any, Any}, d, lags)
 relerr(a, b) = maximum(abs.(a .- b)) / maximum(abs.(b))
 reference(d::CensoredGamma) = Distributions.Gamma(d.shape, d.scale)
 reference(d::CensoredLogNormal) = Distributions.LogNormal(d.μ, d.σ)
 
 function check(family, d)
     m = censored_masses(d, lags)
-    # The array form, which Reactant traces, called on plain numbers.
     traced = censored_masses_arrays(d, lags)
     cd = delay_masses(reference(d), lags)
     return (; family, a = getfield(d, 1), b = getfield(d, 2),

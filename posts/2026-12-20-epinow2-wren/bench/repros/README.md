@@ -7,10 +7,13 @@ This is work in progress, and none of these are filed as issues unless linked.
 
 ## Where the time goes
 
-One log density and gradient takes 40 to 54 µs at best, about 70 µs on average in a loop, and about 100 µs inside NUTS with four chains.
-It allocates about 184 KiB, and garbage collection takes 9 to 18% of the time across these runs.
-These loop and NUTS numbers are from ComposableRecurrences 27f1a77.
-The `gradient-*.jl` scripts were written for the model at commit 8028816, before the basis moved to its own argument, so run them there.
+One log density and gradient of the Gaussian process model takes about 25 µs at best and 31 µs on average, and about 40 µs inside NUTS with four chains.
+It took about 51, 60 and 94 µs before the delays, the negative binomial and the basis copies were fixed in `../model.jl` and `../closed-form-delays.jl`.
+EpiNow2's Stan model takes 46 to 52 µs at best through BridgeStan.
+A version of the whole model written by hand takes 8 to 10 µs, so there is still room.
+The fits and benchmark tables in `../results-*` are from before these changes and have not been rerun.
+
+The `gradient-*.jl` scripts measured the older model, so run them at commit 8028816.
 
 | Script | What it measures |
 |---|---|
@@ -18,23 +21,17 @@ The `gradient-*.jl` scripts were written for the model at commit 8028816, before
 | `gradient-runtime-activity.jl` | The gradient with and without Enzyme's runtime activity (about 10%) |
 | `gradient-allocations.jl` | Allocations in one gradient by type |
 
-`../results-wren/bench-cpu.csv` has the current benchmark on ComposableRecurrences 029980f.
-With WrenOpt, the CensoredDistributions delays (40 µs) now beat our closed form ones (54 µs).
-
 ## By package
 
 | Package | Problem | Script | Status |
 |---|---|---|---|
 | ComposableRecurrences | The transpose of a `Convolution` on a constant `Fill` series does not trace under Reactant | `cr-fill-transpose-reactant.jl` | Open, seen on dev 029980f |
-| ComposableRecurrences | A `Depletion` with a constant population needs runtime activity | `cr-depletion-runtime-activity.jl` | EpiAware/ComposableRecurrences.jl#1200, fixed on dev by #1213, not yet retested here |
+| ComposableRecurrences | A `Depletion` with a constant population needs runtime activity | `cr-depletion-runtime-activity.jl` | EpiAware/ComposableRecurrences.jl#1200, fixed on dev by #1213; our own `renewal` also needed a copy of the population |
 | Wren | An array inside a `NamedTuple` argument needs runtime activity | `wren-namedtuple-arg.jl` | Open, avoided here with separate arguments |
 | WrenOpt | A custom density it traces needs runtime activity | `wrenopt-custom-density-runtime-activity.jl` | Open |
 | ApproximateGPs, KernelFunctions | `spectral_weights` needs runtime activity under Enzyme and does not trace under Reactant | `approximategps-spectral-weights.jl`, `approximategps-spectral-weights-pinpoint.jl`, `approximategps-wren-reactant.jl` | Open, avoided here with ComposableTimeSeries' `HSGP` |
 | CensoredDistributions, ConvolvedDistributions | Distributions' `LogNormal` and `Gamma` reject traced numbers, but a small type of our own with a `partial_expectation` and a `convolved_cdf` method traces, with the right gradient | `cd-duck-type-reactant.jl` | Works for a log normal, a gamma still needs a traceable incomplete gamma |
 | ComposableRecurrences | `delay_masses(d, n)` gives the fixed censoring window the delay's number type, so a traced delay fails at `Uniform`; passing a delay already censored with a `Float64` window works | `cd-duck-type-reactant.jl` | Open, seen on dev bddaf30 |
-
-## Being looked at
-
-- Which rules allocate the dual numbers seen in the gradient. They may come from our own closed form delay rule.
-- What the step's gradient costs by each route: ComposableRecurrences' own forward-mode pass, a written `step_pullback`, or the user's backend through the plain loop (`NoAdjoint`).
-- Each piece of the model timed against EpiNow2's Stan functions.
+| ComposableRecurrences | `growth` for one stratum misses its fast route when the kernel is a plain vector, 1.3 µs and 200 allocations against 0.15 µs and 3 | `cr-growth-vector-kernel.jl` | Open, seen on dev bddaf30 |
+| ReproductionNumber | `Incidence` rejects a traced generation time, as `_gt_recurrence` takes only `AbstractVector{<:Real}` | `rn-incidence-reactant.jl` | Open, seen on ac55f30 |
+| Wren | `reduce_copies` skips the arguments of a submodel passed as an argument, so they are copied on every gradient, 98.7 KiB against 2.6 KiB | `wren-submodel-copies.jl` | Open, avoided here with `without_copies` |

@@ -1,0 +1,3 @@
+plain: true
+Recurrence  396.797821515
+Incidence   ArgumentError: the generation time must be a law with `maximum` and `cdf`, got a value of type Reactant.TracedRArray{Float64, 1}

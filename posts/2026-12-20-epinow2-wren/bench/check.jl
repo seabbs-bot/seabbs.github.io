@@ -74,7 +74,9 @@ reference_data = epinow2_data(; families = (;
 for rt in RT
     spec = rt_models[rt]
     model = epinow2(data; rt_model = spec.rt_model(data))
-    fast = optimize_model(model)
+    # As the fits run it.
+    fast = optimize_model(epinow2(data;
+        rt_model = without_copies(spec.rt_model(data))))
     draws = CSV.read(spec.draws, DataFrame)
     enzyme = VecModel(model, DEFAULT_AD)
     forward = VecModel(model, AutoForwardDiff())

@@ -19,7 +19,8 @@ BLAS.set_num_threads(1)
 data = epinow2_data()
 posterior_mean = mapcols(x -> [mean(x)], read_stan_draws())[1, :]
 at = FromValues(stan_values(posterior_mean, data))
-model = epinow2(data)
+model = epinow2(data; rt_model = without_copies(gp_log_R(data.priors.rt,
+    data.gp_basis.ϕ, data.gp_basis.hsgp, 1)))
 for (suffix, m) in ("" => model, "-optimised" => optimize_model(model))
     result = benchmark_model(m, DEFAULT_AD; latent_source = at)
     output = repr(MIME"text/plain"(), result)

@@ -39,6 +39,10 @@ draws = read_stan_draws()
 posterior_mean = mapcols(x -> [mean(x)], draws)[1, :]
 at = FromValues(stan_values(posterior_mean, censored))
 
+# The Rt model without the copies Enzyme does not need, as in `fit.jl`.
+rt_model(d) = without_copies(gp_log_R(d.priors.rt, d.gp_basis.ϕ,
+    d.gp_basis.hsgp, 1))
+
 backends = filter(b -> BACKEND in ("all", first(b)), [
     ("enzyme", "CensoredDistributions", censored, DEFAULT_AD, false),
     ("enzyme", "CensoredDistributions", censored, DEFAULT_AD, true),
@@ -52,7 +56,7 @@ backends = filter(b -> BACKEND in ("all", first(b)), [
 rows = map(backends) do (name, delays, data, adtype, optimised)
     t0 = time()
     try
-        model = epinow2(data)
+        model = epinow2(data; rt_model = rt_model(data))
         b = benchmark_model(optimised ? optimize_model(model) : model,
             adtype; latent_source = at, seconds = 5)
         (; backend = name, device = DEVICE, delays, optimised,

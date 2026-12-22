@@ -54,7 +54,7 @@ rt_models = (;
     rw1 = random_walk_log_R(data.priors.rt, data.knots.daily, 1),
     rw7 = random_walk_log_R(data.priors.rt, data.knots.weekly, 1),
 )
-model = epinow2(data; rt_model = rt_models[Symbol(RT)])
+model = epinow2(data; rt_model = without_copies(rt_models[Symbol(RT)]))
 # WrenOpt precomputes what it can from the data and fixed inputs, with the
 # same log density and parameters.
 fast = OPTIMISE ? optimize_model(model) : model

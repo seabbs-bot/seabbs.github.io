@@ -1,0 +1,3 @@
+submodel as passed:          98.7 KiB per gradient
+submodel's copies reduced:   2.6 KiB per gradient
+the same model on its own:   2.6 KiB per gradient

@@ -185,9 +185,12 @@ end
 # The renewal equation, drawing infections from each stratum's population.
 # The pool starts at the floor if the seeds alone exhaust the population, as
 # a sampler's first steps can propose.
+# Speed: `N` is a copy as Enzyme needs runtime activity for a struct that
+# holds both a model argument and an array the parameters reach.
 function renewal(g, seed, population, floor, coupling = I)
-    S0 = max.(population .- vec(sum(seed; dims = 2)), floor)
-    pool = Depletion(PerStratum(population), FlooredHazard(floor);
+    N = copy(population)
+    S0 = max.(N .- vec(sum(seed; dims = 2)), floor)
+    pool = Depletion(PerStratum(N), FlooredHazard(floor);
         pools = (S = PerStratum(S0),))
     return Recurrence(g; coupling, modifiers = (pool,))
 end
@@ -214,14 +217,16 @@ end
 # Negative binomial counts with means `μ` and overdispersion `φ`, Stan's
 # `neg_binomial_2`, over a whole array at once. A distribution is a type
 # with a log density and a sampler.
+# Speed: the terms in φ alone are worked out once, not once a day.
 struct NegativeBinomial2{M, P}
     μ::M
     φ::P
 end
 function Wren.logdensityof(d::NegativeBinomial2, y)
     (; μ, φ) = d
-    return sum(@. loggamma(y + φ) - loggamma(φ) - loggamma(y + 1) +
-        φ * (log(φ) - log(φ + μ)) + y * (log(μ) - log(φ + μ)))
+    return length(y) * (φ * log(φ) - loggamma(φ)) +
+        sum(@. loggamma(y + φ) - loggamma(y + 1) + y * log(μ) -
+            (y + φ) * log(μ + φ))
 end
 function Base.rand(rng::AbstractRNG, d::NegativeBinomial2)
     λ = rand.(Ref(rng), Gamma.(d.φ, d.μ ./ d.φ))
@@ -276,6 +281,12 @@ end
     @track expected_observed = expected
     return nothing
 end
+
+# Speed: under Enzyme, Wren copies a model's array arguments on every call
+# unless it finds the copy makes no difference. It checks the arguments of
+# the whole model but not those of a submodel passed to it, so the fits check
+# the Rt model on its own, which saves copying the basis for each gradient.
+without_copies(rt_model) = reduce_copies(rt_model, DEFAULT_AD; verbose = false)
 
 # The model for the data `d`, conditioned on its case counts, with
 # EpiNow2's default Gaussian process on Rt unless `rt_model` swaps it.

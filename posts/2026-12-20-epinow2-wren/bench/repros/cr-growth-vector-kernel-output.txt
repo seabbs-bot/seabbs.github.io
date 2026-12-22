@@ -1,0 +1,3 @@
+false true same rate true
+1.262 μs (200 allocs: 8.125 KiB)
+153.075 ns (3 allocs: 96 bytes)

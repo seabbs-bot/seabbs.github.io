@@ -4,7 +4,7 @@ Run these commands from this folder with Julia 1.13.5.
 `epinow2/` fits the EpiNow2 baseline and writes `data/`, which the Julia scripts read (see `epinow2/README.md`).
 `model.jl` is the model shown in the post, and `inputs.jl` reads the data and priors from `data/spec.json`.
 Its Rt model is EpiNow2's default, a Hilbert space approximate Gaussian process whose basis comes from ApproximateGPs.jl.
-Its spectral weights are written out in `model.jl`, as ApproximateGPs' `spectral_weights` does not trace under Reactant yet.
+Its spectral weights come from ComposableTimeSeries.jl's `HSGP` block.
 Daily and weekly random walks, built from a ComposableTimeSeries.jl `RandomWalk()` block, replace it through the `rt_model` keyword of `epinow2(data)`.
 ReparameterisedDistributions.jl turns the log normal priors that EpiNow2 takes by their mean and sd into meanlog and sdlog.
 The fits run on the model optimised by WrenOpt's `optimize_model`.
