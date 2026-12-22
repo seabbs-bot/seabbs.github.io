@@ -30,6 +30,8 @@ With WrenOpt, the CensoredDistributions delays (40 µs) now beat our closed form
 | Wren | An array inside a `NamedTuple` argument needs runtime activity | `wren-namedtuple-arg.jl` | Open, avoided here with separate arguments |
 | WrenOpt | A custom density it traces needs runtime activity | `wrenopt-custom-density-runtime-activity.jl` | Open |
 | ApproximateGPs, KernelFunctions | `spectral_weights` needs runtime activity under Enzyme and does not trace under Reactant | `approximategps-spectral-weights.jl`, `approximategps-spectral-weights-pinpoint.jl`, `approximategps-wren-reactant.jl` | Open, avoided here with ComposableTimeSeries' `HSGP` |
+| CensoredDistributions, ConvolvedDistributions | Distributions' `LogNormal` and `Gamma` reject traced numbers, but a small type of our own with a `partial_expectation` and a `convolved_cdf` method traces, with the right gradient | `cd-duck-type-reactant.jl` | Works for a log normal, a gamma still needs a traceable incomplete gamma |
+| ComposableRecurrences | `delay_masses(d, n)` gives the fixed censoring window the delay's number type, so a traced delay fails at `Uniform`; passing a delay already censored with a `Float64` window works | `cd-duck-type-reactant.jl` | Open, seen on dev bddaf30 |
 
 ## Being looked at
 
