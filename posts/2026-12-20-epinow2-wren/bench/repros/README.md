@@ -10,6 +10,7 @@ This is work in progress, and none of these are filed as issues unless linked.
 One log density and gradient takes 40 to 54 µs at best, about 70 µs on average in a loop, and about 100 µs inside NUTS with four chains.
 It allocates about 184 KiB, and garbage collection takes 9 to 18% of the time across these runs.
 These loop and NUTS numbers are from ComposableRecurrences 27f1a77.
+The `gradient-*.jl` scripts were written for the model at commit 8028816, before the basis moved to its own argument, so run them there.
 
 | Script | What it measures |
 |---|---|
@@ -33,5 +34,5 @@ With WrenOpt, the CensoredDistributions delays (40 µs) now beat our closed form
 ## Being looked at
 
 - Which rules allocate the dual numbers seen in the gradient. They may come from our own closed form delay rule.
-- Whether a step without a `step_pullback` should be differentiated by the user's AD backend. ComposableRecurrences always uses ForwardDiff there.
+- What the step's gradient costs by each route: ComposableRecurrences' own forward-mode pass, a written `step_pullback`, or the user's backend through the plain loop (`NoAdjoint`).
 - Each piece of the model timed against EpiNow2's Stan functions.
