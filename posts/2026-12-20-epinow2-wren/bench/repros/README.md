@@ -37,3 +37,4 @@ The `gradient-*.jl` scripts measured the older model, so run them at commit 8028
 | ReproductionNumber | `Incidence` rejects a traced generation time, as `_gt_recurrence` takes only `AbstractVector{<:Real}` | `rn-incidence-reactant.jl` | Open, seen on ac55f30 |
 | Wren | `reduce_copies` skips the arguments of a submodel passed as an argument, so they are copied on every gradient, 98.7 KiB against 2.6 KiB | `wren-submodel-copies.jl` | Open, avoided here with `without_copies` |
 | ComposableRecurrences | `growth` for a `PerStratum` kernel infers as `Any` once Reactant is loaded, which brings back runtime activity | `cr-growth-inference-reactant.jl` | Open, seen on dev bddaf30 |
+| ComposableRecurrences | `growth` for one location ignores a scaled coupling such as `2I` with a one-row `PerStratum` kernel, so its rate is wrong with no error | `cr-growth-scaled-coupling.jl` | Open, seen on dev 06ec0029 |

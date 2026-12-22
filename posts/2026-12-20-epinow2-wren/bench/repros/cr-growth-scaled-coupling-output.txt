@@ -1,0 +1,4 @@
+vector kernel      coupling true  growth 0.1444  actual 0.1444
+vector kernel      coupling 2.0  growth 0.4156  actual 0.4156
+PerStratum kernel  coupling true  growth 0.1444  actual 0.1444
+PerStratum kernel  coupling 2.0  growth 0.1444  actual 0.2665
