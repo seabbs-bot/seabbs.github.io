@@ -32,7 +32,7 @@ EpiNow2 gets used a lot in outbreak response, but it is hard to change.
 In this post I rebuild the model behind [EpiNow2](https://epiforecasts.io/EpiNow2/) [@Abbott2020; @EpiNow2] in [Wren.jl](https://juliabayes.org/Wren.jl/), out of small submodels, with [`ComposableRecurrences.jl`](https://composablerecurrences.epiaware.org/dev/) doing the epidemiology.
 It comes out as the same model, and on my laptop it fits about as fast as the Stan [@Carpenter2017] original, once Julia has compiled it.
 Simulating from it, swapping in a new reproduction number model and fitting many locations with mixing between them each take a few lines.
-The GPU is less of a win, for now.
+The GPU only starts to pay off at around a thousand locations, for now.
 It follows on from my [post on `ComposableRecurrences.jl`](https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/), which ended with how keen I was to try it with Wren.
 
 ## A potted history of EpiNow2
@@ -807,20 +807,22 @@ Two of the fits gave about 0.9 effective samples per second for the worst sample
 To see where the GPU might pay off, we time the log density and its gradient as the number of locations grows.
 
 ::: {.epinow2-figure .light-content}
-![Time for one log density and gradient evaluation against the number of locations, for Enzyme and Reactant on the CPU, with the seed grown at the coupled rate (solid) or at each location's own rate (dashed), and linear scaling for reference (dotted).](multi-scaling-light.svg){width=100%}
+![Time for one log density and gradient evaluation against the number of locations, for Enzyme on the CPU and Reactant on the CPU and GPU, with the seed grown at the coupled rate (solid) or at each location's own rate (dashed), and linear scaling for reference (dotted).](multi-scaling-light.svg){width=100%}
 :::
 
 ::: {.epinow2-figure .dark-content}
-![Time for one log density and gradient evaluation against the number of locations, for Enzyme and Reactant on the CPU, with the seed grown at the coupled rate (solid) or at each location's own rate (dashed), and linear scaling for reference (dotted).](multi-scaling-dark.svg){width=100%}
+![Time for one log density and gradient evaluation against the number of locations, for Enzyme on the CPU and Reactant on the CPU and GPU, with the seed grown at the coupled rate (solid) or at each location's own rate (dashed), and linear scaling for reference (dotted).](multi-scaling-dark.svg){width=100%}
 :::
 
 Most of the cost at scale is growing the seed at the rate the mixed renewal implies, which gets expensive quickly ([CR#1177](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1177)).
 At a thousand locations it takes nearly three seconds a gradient with Enzyme, and Reactant can't compile it at all ([CR#1178](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1178)).
 Growing each location's seed at its own rate instead takes 56 milliseconds.
 There, on the CPU, Enzyme is faster up to a few hundred locations and Reactant is faster after that.
+The GPU is over a hundred times slower than Enzyme for one location.
+It catches up by a thousand, and at three thousand it is nearly three times faster than Enzyme and about one and a half times faster than Reactant on the CPU.
+That is for one gradient on my old card, not a whole fit.
 The cost still grows faster than the number of locations, probably because every location mixes with every other.
 These timings use a newer `ComposableRecurrences.jl` than the fits ([`61c6f02`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/61c6f025)), which gives the same results.
-<!-- todo: GPU scaling and the GPU fit of ten locations, once the archie runs finish. -->
 
 <details>
 <summary>Things that got in the way</summary>
