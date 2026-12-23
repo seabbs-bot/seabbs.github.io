@@ -1,0 +1,2 @@
+wall_time_s,cmdstan_total_s,warmup_max_s,sampling_max_s,total_draws,min_ess_bulk_R,min_ess_bulk_all,ess_per_s_R_wall,ess_per_s_R_sampling,ess_per_s_all_wall,load
+192.871,190.981891870499,93.403,97.154,8000,918.473116921945,332.871606351277,4.76211103235813,4.81993900471746,1.72587691436907,3.77

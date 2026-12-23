@@ -1,2 +1,2 @@
-wall_time_s,cmdstan_total_s,warmup_max_s,sampling_max_s,total_draws,min_ess_bulk_R,min_ess_bulk_all,ess_per_s_R_wall,ess_per_s_R_sampling,ess_per_s_all_wall
-110.405,108.563464164734,30.873,79.494,8000,1243.8396883974,429.359019763378,11.2661536017155,11.4962769850492,3.88894542605297
+wall_time_s,cmdstan_total_s,warmup_max_s,sampling_max_s,total_draws,min_ess_bulk_R,min_ess_bulk_all,ess_per_s_R_wall,ess_per_s_R_sampling,ess_per_s_all_wall,load
+87.215,85.3046138286591,27.034,58.565,8000,862.678911303348,310.944833414228,9.89140527780024,10.1430778157029,3.56526782565187,5.28

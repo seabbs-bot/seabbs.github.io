@@ -1,8 +1,6 @@
-backend,device,delays,optimised,lp_us,lp_and_grad_us,setup_s,error
-enzyme,cpu,CensoredDistributions,false,19.708000000000002,90.042,146.3031690120697,""
-enzyme,cpu,CensoredDistributions,true,10.5835,40.167,112.29645895957947,""
-forwarddiff,cpu,CensoredDistributions,false,16.208000000000002,317.54200000000003,14.932048082351685,""
-enzyme,cpu,closed form,false,21.75,53.833000000000006,89.23188519477844,""
-enzyme,cpu,closed form,true,16.5,54.00000000000001,107.89706301689148,""
-reactant,cpu,closed form,false,83.25,379.125,78.0484881401062,""
-reactant,cpu,closed form,true,89.917,371.0,39.35582399368286,""
+backend,device,optimised,lp_us,lp_and_grad_us,setup_s,error
+enzyme,cpu,false,17.375000000000004,27.333000000000002,115.97306895256042,""
+enzyme,cpu,true,13.458,27.166,58.9021680355072,""
+forwarddiff,cpu,false,13.333,236.70800000000003,14.302167892456055,""
+reactant,cpu,false,67.666,267.583,53.182225942611694,""
+reactant,cpu,true,68.958,264.791,15.400433778762817,""

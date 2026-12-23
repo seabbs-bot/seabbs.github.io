@@ -1,2 +1,2 @@
-rt,backend,device,optimised,threads,chains,draws_per_chain,compile_s,wall_time_s,total_draws,min_ess_bulk_R,min_ess_bulk_all,ess_per_s_R_wall,ess_per_s_all_wall
-gp,enzyme,cpu,true,4,4,500,161.339234375,74.727330166,2000,904.3886970387802,904.3886970387802,12.102515840319231,12.102515840319231
+rt,backend,device,optimised,threads,chains,draws_per_chain,prepare_s,wall_time_s,total_draws,min_ess_bulk_R,min_ess_bulk_all,ess_per_s_R_wall,ess_per_s_all_wall,load
+gp,enzyme,cpu,true,4,4,500,0.153746792,37.257448625,2000,1239.2882087502574,1199.9596972112402,33.26283077576833,32.20724288689105,5.6904296875

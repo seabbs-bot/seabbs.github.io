@@ -1,0 +1,2 @@
+rt,backend,device,optimised,threads,chains,draws_per_chain,prepare_s,wall_time_s,total_draws,min_ess_bulk_R,min_ess_bulk_all,ess_per_s_R_wall,ess_per_s_all_wall,load
+gp,reactant,cpu,true,4,4,500,4.848304666,810.388908084,2000,1056.4002848381383,1056.4002848381383,1.3035719940143087,1.3035719940143087,7.5234375
