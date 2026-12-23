@@ -52,8 +52,6 @@ end
 
 # == The AR(1) walk with φ = 0 against EpiNow2 ==
 
-closed_form = epinow2_data(; families = (;
-    gamma = censored_gamma_by_rate, lognormal = censored_lognormal))
 ar_model(d) = epinow2(d; rt_model = ar_walk_log_R(
     merge(d.priors.rt, (; φ = Uniform(-1.0, 1.0))), d.knots.weekly, 1))
 function ar_values(row)
@@ -66,7 +64,7 @@ Reactant.set_default_backend("cpu")
 model = ar_model(data)
 enzyme = VecModel(model, DEFAULT_AD)
 forward = VecModel(model, AutoForwardDiff())
-reactant = VecModel(ar_model(closed_form), AutoReactant(DEFAULT_AD))
+reactant = VecModel(model, AutoReactant(DEFAULT_AD))
 for row in eachrow(read_draws("rw7"))
     values = ar_values(row)
     tq = tracked_quantities(simulate(model, FromValues(values)))

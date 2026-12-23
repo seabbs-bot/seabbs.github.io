@@ -31,45 +31,59 @@ seconds(x) = isnothing(x) ? dash : x < 120 ? @sprintf("%.0f s", x) :
 # Two significant figures below 1, one decimal place above.
 rate(x) = x < 1 ? @sprintf("%.2g", x) : @sprintf("%.1f", x)
 
+# A fit's timings, the median of each column over its seeds. The first seed's
+# file is as named and the others add `-s2`, `-s3` and so on, to the folder
+# for EpiNow2 and to the file for Wren. Files with no `load` column are from
+# before the final runs and are left out.
+function timings(parts...)
+    dir, file = joinpath(parts[1:(end - 1)]...), splitext(parts[end])[1]
+    seeds = first(parts) == "epinow2" ?
+        [("$dir$s", "$file.csv") for s in ["", "-s2", "-s3", "-s4"]] :
+        [(dir, "$file$s.csv") for s in ["", "-s2", "-s3", "-s4"]]
+    runs = filter(t -> !isnothing(t) && hasproperty(t, :load),
+        [read_csv(f...) for f in seeds])
+    isempty(runs) && return nothing
+    col(name) = all(hasproperty.(runs, name)) ?
+        median([t[1, name] for t in runs]) : nothing
+    return (; fit = col(:wall_time_s), prepare = col(:prepare_s),
+        ess_R = col(:ess_per_s_R_wall), ess_all = col(:ess_per_s_all_wall),
+        seeds = length(runs))
+end
+# Preparation, fit time and effective samples per second, for a table row.
+# EpiNow2's model is compiled once, when it is installed.
+function cells(t, ess = :ess_R)
+    isnothing(t) && return ["not yet run", dash, dash]
+    return [seconds(t.fit), seconds(t.prepare), rate(t[ess])]
+end
+columns = ["Fit time", "Preparation", "ESS per second"]
+
 # == Single location ==
 
-stan = read_csv("epinow2", "results", "timing.csv")
 fits = [
-    ("EpiNow2", "CPU", stan),
-    ("Wren", "CPU", read_csv("results-wren", "timing-cpu-enzyme.csv")),
-    ("Wren, Reactant", "CPU", read_csv("results-wren", "timing-cpu-reactant.csv")),
-    ("Wren, Reactant", "GPU", read_csv("results-wren", "timing-gpu-reactant.csv")),
+    ("EpiNow2", "CPU", ("epinow2", "results", "timing.csv")),
+    ("Wren", "CPU", ("results-wren", "timing-cpu-enzyme.csv")),
+    ("Wren, Reactant", "CPU", ("results-wren", "timing-cpu-reactant.csv")),
+    ("Wren, Reactant", "GPU", ("results-wren", "timing-gpu-reactant.csv")),
 ]
-rows = map(fits) do (name, device, t)
-    isnothing(t) && return [name, device, "not yet run", dash]
-    [name, device, seconds(t.wall_time_s[1]), rate(t.ess_per_s_R_wall[1])]
-end
-write_table("runtime", ["Fit", "Device", "Fit time", "ESS per second"],
-    rows; align = [":---", ":---", "---:", "---:"])
+write_table("runtime", ["Fit", "Device", columns...],
+    [[name, device, cells(timings(f...))...] for (name, device, f) in fits];
+    align = [":---", ":---", "---:", "---:", "---:"])
 
 # == Many locations ==
 
 multi_rows = Vector{Vector{String}}()
-for file in sort(filter(f -> startswith(f, "timing-S"),
+for file in sort(filter(f -> occursin(r"^timing-S\d+-\w+-\w+\.csv$", f),
         readdir(here("results-multi"))))
-    t = read_csv("results-multi", file)
-    run = replace(file, "timing-" => "", ".csv" => "")
-    d = read_csv("results-multi", "diagnostics-$run.csv")
-    S = t.locations[1]
-    push!(multi_rows, [string(S), uppercase(t.device[1]),
-        seconds(t.wall_time_s[1]), rate(t.ess_per_s_all_wall[1])])
+    t = timings("results-multi", file)
+    isnothing(t) && continue
+    S, device, _ = split(splitext(file)[1][9:end], "-")
+    push!(multi_rows, [S, uppercase(device), cells(t, :ess_all)...])
 end
-write_table("multi-fit",
-    ["Locations", "Device", "Fit time", "ESS per second"],
-    multi_rows; align = ["---:", ":---", "---:", "---:"])
+write_table("multi-fit", ["Locations", "Device", columns...],
+    multi_rows; align = ["---:", ":---", "---:", "---:", "---:"])
 
 # == Swapping the reproduction number model ==
 
-function swap_row(process, tool, t)
-    isnothing(t) && return [process, tool, "not yet run", dash]
-    return [process, tool, seconds(t.wall_time_s[1]),
-        rate(t.ess_per_s_R_wall[1])]
-end
 swaps = [
     ("Gaussian process", "EpiNow2", ("epinow2", "results", "timing.csv")),
     ("Gaussian process", "Wren", ("results-wren", "timing-cpu-enzyme.csv")),
@@ -79,7 +93,7 @@ swaps = [
     ("Weekly random walk", "Wren", ("results-rw7", "timing-cpu-enzyme.csv")),
 ]
 write_table("rt-swap",
-    ["Rt model", "Fit", "Fit time", "ESS per second"],
-    [swap_row(p, tool, read_csv(f...)) for (p, tool, f) in swaps];
-    align = [":---", ":---", "---:", "---:"])
+    ["Rt model", "Fit", columns...],
+    [[p, tool, cells(timings(f...))...] for (p, tool, f) in swaps];
+    align = [":---", ":---", "---:", "---:", "---:"])
 

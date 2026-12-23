@@ -1,61 +1,66 @@
-# Check the closed-form delays over the priors' tails: every mass is at least
-# zero and each set sums to at most one, P(a, x) matches SpecialFunctions,
-# the array form Reactant traces matches the CPU's, and the masses match
-# CensoredDistributions where both apply.
+# Check the closed forms for Wren's delays (`wren-delays.jl`) against
+# Distributions.jl's types, both censored by CensoredDistributions, over the
+# priors' tails: the masses by day, that none is below zero by more than
+# rounding, and the gradient of a weighted sum of them. Both ways of working
+# them out are checked, Enzyme on the CPU and Reactant.
 #
 #   julia --project=. delay-grid.jl
 #
 # Writes `results-wren/delay-grid.csv`.
 include(joinpath(@__DIR__, "model.jl"))
-using CSV, DataFrames
-using SpecialFunctions: gamma_inc, loggamma
-import CensoredDistributions, Distributions
+using CSV, DataFrames, Enzyme, ForwardDiff, Reactant
+import Distributions
+Reactant.set_default_backend("cpu")
 
 grid(lo, hi, n) = exp.(range(log(lo), log(hi); length = n))
-lags = 15
+const lags = 15
+weights = collect(1.0:lags)
+families = (;
+    gamma = (wren = Gamma,
+        reference = Distributions.Gamma,
+        a = grid(0.1, 60.0, 25), b = grid(0.05, 100.0, 25)),
+    lognormal = (wren = LogNormal,
+        reference = Distributions.LogNormal,
+        a = range(-3.0, 5.0; length = 25), b = grid(0.05, 100.0, 25)))
 
-# P(a, x) against SpecialFunctions, over shapes and the x the lags reach.
-p_err = maximum(Iterators.product(grid(0.1, 100.0, 40),
-        grid(1e-3, 2000.0, 80))) do (a, x)
-    w = exp(a * log(x) - x - loggamma(a + 1))
-    P = x < a + 1 ? w * gamma_series(a, x) : 1 - w * gamma_fraction(a, x)
-    Q = 1 - P
-    p, q = gamma_inc(a, x)
-    max(abs(P - p), abs(Q - q))
-end
+masses(family::Type{F}, a, b) where {F} = delay_masses(family(a, b), lags)
+weighted(family::Type{F}, a, b, w) where {F} =
+    sum(w .* masses(family, a, b))
+gradient(family::Type{F}, a, b, w) where {F} = Enzyme.gradient(Reverse,
+    Const(weighted), Const(family), a, b, Const(w))[2:3]
 
-# The method Reactant traces, which works on whole arrays, on plain numbers.
-censored_masses_arrays(d, lags) =
-    invoke(censored_masses, Tuple{Any, Any}, d, lags)
-relerr(a, b) = maximum(abs.(a .- b)) / maximum(abs.(b))
-reference(d::CensoredGamma) = Distributions.Gamma(d.shape, d.scale)
-reference(d::CensoredLogNormal) = Distributions.LogNormal(d.μ, d.σ)
+rows = [begin
+    x, y = ConcreteRNumber(1.0), ConcreteRNumber(2.0)
+    w = Reactant.to_rarray(weights)
+    rx_masses = @compile masses(wren, x, y)
+    rx_gradient = @compile gradient(wren, x, y, w)
+    [begin
+        m = masses(reference, a, b)
+        g = ForwardDiff.gradient(p -> weighted(reference, p..., weights),
+            [a, b])
+        ra, rb = ConcreteRNumber(a), ConcreteRNumber(b)
+        ways = (
+            enzyme = (masses(wren, a, b), gradient(wren, a, b, weights)),
+            reactant = (Array(rx_masses(wren, ra, rb)),
+                Float64.(rx_gradient(wren, ra, rb, w))))
+        [(; name, backend, a, b, min_mass = minimum(x), sum = sum(x),
+            max_error = maximum(abs.(x .- m)),
+            gradient_error = maximum(abs.(dx .- g) ./ max.(1, abs.(g))))
+            for (backend, (x, dx)) in pairs(ways)]
+    end for a in as for b in bs]
+end for (name, (wren, reference, as, bs)) in pairs(families)] |>
+    Iterators.flatten |> Iterators.flatten |> DataFrame
 
-function check(family, d)
-    m = censored_masses(d, lags)
-    traced = censored_masses_arrays(d, lags)
-    cd = delay_masses(reference(d), lags)
-    return (; family, a = getfield(d, 1), b = getfield(d, 2),
-        min_mass = minimum(m), sum = sum(m),
-        array_vs_scalar = maximum(abs.(traced .- m)),
-        vs_censoreddistributions = maximum(abs.(m .- cd)))
-end
-
-rows = vcat(
-    [check("gamma", censored_gamma_by_rate(k, r))
-        for k in grid(0.1, 50.0, 25), r in grid(0.01, 20.0, 25)],
-    [check("lognormal", censored_lognormal(μ, σ))
-        for μ in range(-3.0, 5.0; length = 25), σ in grid(0.05, 3.0, 25)],
-) |> vec |> DataFrame
-
-println("P and Q vs SpecialFunctions.gamma_inc: max abs error ", p_err)
-summary = combine(groupby(rows, :family),
-    :min_mass => minimum, :sum => maximum,
-    :array_vs_scalar => maximum, :vs_censoreddistributions => maximum)
-show(summary; allcols = true)
+show(combine(groupby(rows, [:name, :backend]), :min_mass => minimum,
+    :sum => maximum, :max_error => maximum, :gradient_error => maximum);
+    allcols = true)
 println()
 mkpath(joinpath(@__DIR__, "results-wren"))
 CSV.write(joinpath(@__DIR__, "results-wren", "delay-grid.csv"), rows)
-@assert p_err < 1e-12
+# Under Reactant a CDF within 1e-11 of one is set to one, which drops that
+# much of the tail and its gradient.
+tolerance = 2e-11
+@assert maximum(rows.max_error) < tolerance
 @assert minimum(rows.min_mass) >= 0
-@assert maximum(rows.sum) <= 1 + 1e-12
+@assert maximum(rows.sum) <= 1 + tolerance
+@assert maximum(rows.gradient_error) < 2e-8

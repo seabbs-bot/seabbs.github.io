@@ -16,10 +16,10 @@ using Random: Xoshiro
 centre(d) = d.μ
 
 # Known parameters for `S` locations, drawn once from the model's priors
-# with a fixed seed: initial log Rt, Gaussian process coefficients and the
-# fraction observed per location. The delays sit at their prior centres,
-# and the Gaussian process magnitude and length scale, overdispersion,
-# day-of-week weights and mixing share are set.
+# with a fixed seed: initial log Rt, Gaussian process coefficients, the
+# fraction observed and the population of each location. The delays sit at
+# their prior centres, and the Gaussian process magnitude and length scale,
+# overdispersion, day-of-week weights and mixing share are set.
 function true_values(S, data; rng = Xoshiro(20201220), m = 0.2,
         α = 0.01, ρ = 21.0)
     p = data.priors
@@ -34,7 +34,8 @@ function true_values(S, data; rng = Xoshiro(20201220), m = 0.2,
     return VarNamedTuple(;
         rt = VarNamedTuple(; α, ρ, η, log_R_mean),
         mix = VarNamedTuple(; m),
-        fraction_observed = [rand(rng, p.fraction_observed) for _ in 1:S],
+        fraction_observed = rand(rng, p.fraction_observed),
+        relative_population = [rand(rng, p.population) for _ in 1:S],
         seed = VarNamedTuple(; log_I0 = log.(5.0 .+ 45.0 .* rand(rng, S))),
         gt = VarNamedTuple(; gt = delay(p.generation_time)),
         dow = VarNamedTuple(; weight = [1.1, 1.15, 1.1, 1.05, 1.0, 0.8, 0.7]),
@@ -45,25 +46,25 @@ function true_values(S, data; rng = Xoshiro(20201220), m = 0.2,
     )
 end
 
-# Populations between 100 thousand and 3 million, log uniform.
+# Prior mean populations between 100 thousand and 3 million, log uniform.
 populations(S; rng = Xoshiro(1)) = round.(10 .^ (5 .+ 1.5 .* rand(rng, S)))
 
 # Simulate `S` locations. Returns the fitting data (with the cases and the
 # initial infections centred as EpiNow2 centres them), the true values and
-# the simulated tracked quantities. `kwargs` pass to `multi_data`, so the
-# closed-form delays can be used.
+# the simulated tracked quantities. `kwargs` pass to `multi_data`.
 #
 # EpiNow2's prior on the initial Rt, log-normal with mean 2 and sd 0.1, is
 # set for the Italian data. Here the initial log Rt has a prior centred on
 # log 1.05, from which the truth is drawn, so that some locations deplete
 # and some barely grow.
 function simulate_locations(S; seed = 1, m = 0.2,
-        log_R1_prior = Normal(log(1.05), 0.1), kwargs...)
+        log_R1_prior = Normal(log(1.05), 0.1), seed_coupling = identity,
+        kwargs...)
     kwargs = (; log_R1_prior, kwargs...)
     population = populations(S; rng = Xoshiro(seed))
     data = multi_data(population; kwargs...)
     truth = true_values(S, data; rng = Xoshiro(seed + 1), m)
-    sim = simulate(epinow2_multi(data),
+    sim = simulate(epinow2_multi(data; seed_coupling),
         FromValues(truth, FromPrior(Xoshiro(seed + 2))))
     cases = Float64.(parameters(sim)[@vn(obs.cases)])
     fit_data = multi_data(population; cases, kwargs...)
@@ -77,7 +78,8 @@ function write_simulation(S; out = joinpath(@__DIR__, "results-multi"))
     scalars = DataFrame(; variable = ["m", "α", "ρ", "dispersion"],
         location = 0, value = [truth[@vn(mix.m)], truth[@vn(rt.α)],
             truth[@vn(rt.ρ)], truth[@vn(obs.dispersion)]])
-    per_location = DataFrame(; location = loc, population = data.population,
+    per_location = DataFrame(; location = loc,
+        population = vec(tracked[:population]),
         fraction_observed = truth[@vn(fraction_observed)],
         log_I0 = truth[@vn(seed.log_I0)],
         log_R_mean = truth[@vn(rt.log_R_mean)])
@@ -97,7 +99,8 @@ end
 if abspath(PROGRAM_FILE) == @__FILE__
     S = isempty(ARGS) ? 10 : parse(Int, ARGS[1])
     (; data, tracked) = write_simulation(S)
-    attack = vec(sum(tracked[:latent_infections]; dims = 2)) ./ data.population
+    attack = vec(sum(tracked[:latent_infections]; dims = 2)) ./
+        vec(tracked[:population])
     println("locations: ", S, "  total cases: ", sum(data.cases))
     println("attack rate by location: ", round.(attack; digits = 3))
     println("peak cases by location: ", vec(maximum(data.cases; dims = 2)))

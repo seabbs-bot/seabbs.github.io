@@ -8,8 +8,10 @@ This is work in progress, and none of these are filed as issues unless linked.
 ## Where the time goes
 
 One log density and gradient of the Gaussian process model takes about 25 µs at best and 31 µs on average on a quiet machine, and about 40 µs inside NUTS with four chains.
-With WrenOpt, our closed form delays are about 10 µs faster than CensoredDistributions on Distributions' types.
-It took about 51, 60 and 94 µs before the delays, the negative binomial and the basis copies were fixed in `../model.jl` and `../closed-form-delays.jl`.
+Those times are with a fixed population and delays we wrote in closed form.
+The model now has a prior on the population, and its delays go through CensoredDistributions with the closed forms in `../wren-delays.jl`.
+Its own times are still to be measured on a quiet machine.
+It took about 51, 60 and 94 µs before the delays, the negative binomial and the basis copies were fixed.
 EpiNow2's Stan model takes 46 to 52 µs at best through BridgeStan.
 A version of the whole model written by hand takes 8 to 10 µs, so there is still room.
 The fits and benchmark tables in `../results-*` are from before these changes and have not been rerun.
@@ -26,8 +28,8 @@ The `gradient-*.jl` scripts measured the older model, so run them at commit 8028
 
 | Package | Problem | Script | Status |
 |---|---|---|---|
-| ComposableRecurrences | The transpose of a `Convolution` on a constant `Fill` series does not trace under Reactant | `cr-fill-transpose-reactant.jl` | Open, seen on dev 029980f |
-| ComposableRecurrences | A `Depletion` with a constant population needs runtime activity | `cr-depletion-runtime-activity.jl` | EpiAware/ComposableRecurrences.jl#1200, fixed on dev by #1213; our own `renewal` also needed a copy of the population |
+| ComposableRecurrences | The transpose of a `Convolution` on a constant `Fill` series does not trace under Reactant | `cr-fill-transpose-reactant.jl` | Open, seen on dev c84d9c8d |
+| ComposableRecurrences | A `Depletion` with a constant population needs runtime activity | `cr-depletion-runtime-activity.jl` | EpiAware/ComposableRecurrences.jl#1200, still open on dev c84d9c8d; the model no longer meets it, as its population is a parameter |
 | Wren | An array inside a `NamedTuple` argument needs runtime activity | `wren-namedtuple-arg.jl` | Open, avoided here with separate arguments |
 | WrenOpt | A custom density it traces needs runtime activity | `wrenopt-custom-density-runtime-activity.jl` | Open |
 | ApproximateGPs, KernelFunctions | `spectral_weights` needs runtime activity under Enzyme and does not trace under Reactant | `approximategps-spectral-weights.jl`, `approximategps-spectral-weights-pinpoint.jl`, `approximategps-wren-reactant.jl` | Open, avoided here with ComposableTimeSeries' `HSGP` |
@@ -37,4 +39,6 @@ The `gradient-*.jl` scripts measured the older model, so run them at commit 8028
 | ReproductionNumber | `Incidence` rejects a traced generation time, as `_gt_recurrence` takes only `AbstractVector{<:Real}` | `rn-incidence-reactant.jl` | Open, seen on ac55f30 |
 | Wren | `reduce_copies` skips the arguments of a submodel passed as an argument, so they are copied on every gradient, 98.7 KiB against 2.6 KiB | `wren-submodel-copies.jl` | Open, avoided here with `without_copies` |
 | ComposableRecurrences | `growth` for a `PerStratum` kernel infers as `Any` once Reactant is loaded, which brings back runtime activity | `cr-growth-inference-reactant.jl` | Open, seen on dev bddaf30 |
-| ComposableRecurrences | `growth` for one location ignores a scaled coupling such as `2I` with a one-row `PerStratum` kernel, so its rate is wrong with no error | `cr-growth-scaled-coupling.jl` | Open, seen on dev 06ec0029 |
+| ComposableRecurrences | `growth` with a value per location compiles ever more slowly under Reactant as locations grow, since #1203 | `cr-growth-reactant-compile-time.jl` | Open, still slow on dev c84d9c8d (130 s at 400 locations) |
+| Enzyme, ComposableTimeSeries | Enzyme cannot `deepcopy` a type marked inactive, so an `HSGP` cannot be a Wren model argument from ComposableTimeSeries c81b3d7 | `enzyme-deepcopy-inactive-type.jl` | Open, avoided here by staying on 26d5332 |
+| ComposableRecurrences | `growth` for one location ignores a scaled coupling such as `2I` with a one-row `PerStratum` kernel, so its rate is wrong with no error | `cr-growth-scaled-coupling.jl` | Fixed on dev c84d9c8d |

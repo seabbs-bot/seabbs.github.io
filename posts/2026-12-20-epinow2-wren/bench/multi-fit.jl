@@ -8,13 +8,15 @@
 #   julia -t 1 --project=. multi-fit.jl reactant gpu      # on a CUDA machine
 #
 # `MULTI_LOCATIONS` sets the number of locations (default 10) and
-# `WREN_ITERATIONS` the draws per chain (default 500). Writes parameters,
+# `WREN_ITERATIONS` the draws per chain (default 500). `WREN_SEED=s` seeds
+# the sampler with `s` in place of 1, and adds `-s<s>`. Writes parameters,
 # Rt, recovery, diagnostics, timing and versions files to `results-multi/`,
-# suffixed by locations, device and backend. The timed run follows a short
-# run that compiles the model, so the wall time excludes compilation.
+# suffixed by locations, device and backend. The wall time leaves out
+# preparing the gradient, which has its own column (`timing.jl`). A short
+# run comes first and prints its speed.
 include(joinpath(@__DIR__, "multi-simulate.jl"))
-include(joinpath(@__DIR__, "closed-form-delays.jl"))
 include(joinpath(@__DIR__, "versions.jl"))
+include(joinpath(@__DIR__, "timing.jl"))
 using Enzyme, DynamicHMC, FlexiChains, MCMCDiagnosticTools
 using LinearAlgebra: BLAS
 using Statistics: mean, std, quantile
@@ -23,6 +25,7 @@ const BACKEND = isempty(ARGS) ? "enzyme" : ARGS[1]
 const DEVICE = length(ARGS) < 2 ? "cpu" : ARGS[2]
 const S = parse(Int, get(ENV, "MULTI_LOCATIONS", "10"))
 const ITERATIONS = parse(Int, get(ENV, "WREN_ITERATIONS", "500"))
+const SEED = parse(Int, get(ENV, "WREN_SEED", "1"))
 BLAS.set_num_threads(1)
 
 if BACKEND == "reactant"
@@ -34,12 +37,7 @@ else
     DEVICE == "cpu" || error("Enzyme runs on the CPU only")
     adtype = DEFAULT_AD
 end
-# Both backends take the closed-form delays, so they fit the same model.
-# Where a proposal sends a delay's rate to infinity, the closed forms give a
-# log density of NaN, which NUTS rejects, while Distributions' `Gamma`
-# throws and stops the run.
-(; data, truth, tracked) = simulate_locations(S; families = (;
-    gamma = censored_gamma_by_rate, lognormal = censored_lognormal))
+(; data, truth, tracked) = simulate_locations(S)
 model = epinow2_multi(data)
 
 # As in `fit.jl`: Stan's 500 warmup iterations are windows of 75, 25,
@@ -48,18 +46,21 @@ warmup(; init_steps = 75, middle_steps = 25, doubling_stages = 4,
     terminating_steps = 50) = DynamicHMC.default_warmup_stages(;
     init_steps, middle_steps, doubling_stages, terminating_steps,
     stepsize_adaptation = DynamicHMC.DualAveraging(; δ = 0.9))
-# As in `fit.jl`, each chain starts from a prior draw and DynamicHMC
+# Each chain starts from a prior draw, as EpiNow2 has no fit to
+# start from, and DynamicHMC
 # searches for its first step size.
-sampler = (; algorithm = DynamicHMC.NUTS(; max_depth = 12), adtype,
-    progress = false)
+sampler = (; algorithm = DynamicHMC.NUTS(; max_depth = 12), adtype)
 
-compile_s = @elapsed nuts(Xoshiro(0), model, 20, 1; sampler...,
+# A short run first compiles Wren's and DynamicHMC's own code.
+first_run = timed_nuts(Xoshiro(0), model, 20, 1; sampler...,
     warmup_stages = warmup(; init_steps = 20, middle_steps = 20,
         doubling_stages = 1, terminating_steps = 20))
+report_speed(first_run)
 stages = ITERATIONS < 500 ? warmup(; init_steps = 20, middle_steps = 20,
     doubling_stages = 1, terminating_steps = 20) : warmup()
-wall_s = @elapsed chain = nuts(Xoshiro(1), model, ITERATIONS, 4;
-    sampler..., warmup_stages = stages)
+load = first(Sys.loadavg())
+(; chain, prepare_s, wall_s) = timed_nuts(Xoshiro(SEED), model,
+    ITERATIONS, 4; sampler..., warmup_stages = stages)
 
 # == Summaries ==
 
@@ -90,6 +91,7 @@ shared = [
 ]
 per_location = [
     ("fraction_observed", @vn(fraction_observed)),
+    ("relative_population", @vn(relative_population)),
     ("log_R_mean", @vn(rt.log_R_mean)), ("log_I0", @vn(seed.log_I0)),
 ]
 parameters = DataFrame(vcat(
@@ -137,14 +139,14 @@ min_ess_R = minimum(R_summary.ess_bulk)
 min_ess_all = min(min_ess_R, minimum(parameters.ess_bulk))
 timing = DataFrame(; backend = BACKEND, device = DEVICE, locations = S,
     threads = Threads.nthreads(), chains = 4, draws_per_chain = ITERATIONS,
-    compile_s, wall_time_s = wall_s, total_draws = 4 * ITERATIONS,
+    prepare_s, wall_time_s = wall_s, total_draws = 4 * ITERATIONS,
     min_ess_bulk_R = min_ess_R, min_ess_bulk_all = min_ess_all,
     ess_per_s_R_wall = min_ess_R / wall_s,
-    ess_per_s_all_wall = min_ess_all / wall_s)
+    ess_per_s_all_wall = min_ess_all / wall_s, load)
 
 out = joinpath(@__DIR__, "results-multi")
 mkpath(out)
-suffix = "S$S-$DEVICE-$BACKEND"
+suffix = "S$S-$DEVICE-$BACKEND" * (SEED == 1 ? "" : "-s$SEED")
 for (name, df) in ("parameters" => parameters, "parameters-R" => R_summary,
         "recovery" => recovery, "diagnostics" => diagnostics,
         "timing" => timing)

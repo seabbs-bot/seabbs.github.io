@@ -5,11 +5,10 @@ using ComposableRecurrences
 using ApproximateGPs: HilbertSpaceApproximation, HilbertSpaceBasis
 using KernelFunctions: Matern32Kernel
 using ReparameterisedDistributions: reparameterise, native
-import Distributions
 using LinearAlgebra: I
 using Random: AbstractRNG
 using SpecialFunctions: erfc, erfcinv
-import WrenDists, WrenDists.Plaice
+import Distributions, WrenDists, WrenDists.Plaice
 
 const DATA_DIR = joinpath(@__DIR__, "data")
 
@@ -21,6 +20,11 @@ function weighted_prior(p, weight)
     return p["lower"] === nothing ? Normal(p["mean"], σ) :
         HalfNormal(p["mean"], σ)
 end
+
+# Wren's distributions from the parameters EpiNow2 samples.
+# They are functions because Enzyme fails on a model whose priors hold a type.
+gamma_delay(shape, rate) = Gamma(shape, inv(rate))
+lognormal_delay(meanlog, sdlog) = LogNormal(meanlog, sdlog)
 
 function delay_prior(d, family, names)
     w = get(d, "prior_weight", 1)
@@ -78,20 +82,21 @@ end
 by_moments(p) = native(reparameterise(Distributions.LogNormal;
     mean = Float64(p["mean"]), sd = Float64(p["sd"])))
 
-function epinow2_data(; families = (; gamma = gamma_by_rate, lognormal),
+function epinow2_data(;
         spec = JSON.parsefile(joinpath(DATA_DIR, "spec.json")),
         cases = CSV.read(joinpath(DATA_DIR, "cases.csv"), DataFrame))
     gt, rep = spec["generation_time"], spec["reporting_delay"]["components"]
     inc, rd, tr = rep["incubation_period"], rep["reporting_delay"],
         spec["truncation"]
     rt, obs = spec["rt"], spec["observation"]
+    pop = spec["infections"]["population"]
     gp, walk = rt["gaussian_process"], rt["random_walk"]
     α = gp["alpha_prior"]
     # Rt on the first day, LogNormal(mean = 2, sd = 0.1), and the length
     # scale, LogNormal(mean = 21, sd = 7) cut at 60.
     R1 = by_moments(rt["initial"]["by_moments"])
     ρ = by_moments(gp["rho_prior"]["by_moments"])
-    lognormal_names = ("meanlog", "sdlog")
+    names = ("meanlog", "sdlog")
 
     priors = (;
         rt = (;
@@ -102,17 +107,19 @@ function epinow2_data(; families = (; gamma = gamma_by_rate, lognormal),
             step_sd = HalfNormal(walk["step_sd_prior"]["mean"],
                 walk["step_sd_prior"]["sd"]),
         ),
-        generation_time = delay_prior(gt, families.gamma, ("shape", "rate")),
+        generation_time = delay_prior(gt, gamma_delay, ("shape", "rate")),
         reporting = (;
-            incubation = delay_prior(inc, families.lognormal, lognormal_names),
-            reporting = delay_prior(rd, families.lognormal, lognormal_names),
+            incubation = delay_prior(inc, lognormal_delay, names),
+            reporting = delay_prior(rd, lognormal_delay, names),
         ),
-        truncation = delay_prior(tr, families.lognormal, lognormal_names),
+        truncation = delay_prior(tr, lognormal_delay, names),
         log_I0_sd = Float64(spec["infections"]["initial_infections"]["sd"]),
         fraction_observed = HalfNormal(
             obs["ascertainment"]["mean"], obs["ascertainment"]["sd"]),
         dispersion = HalfNormal(0.0, obs["overdispersion"]["sd"]),
-        pop_floor = Float64(spec["infections"]["population"]["pop_floor"]),
+        # Each population as a multiple of its prior mean.
+        population = HalfNormal(1.0, pop["sd"] / pop["mean"]),
+        pop_floor = Float64(pop["pop_floor"]),
     )
 
     days = nrow(cases)
@@ -128,7 +135,7 @@ function epinow2_data(; families = (; gamma = gamma_by_rate, lognormal),
     return (;
         cases = reshape(Float64.(cases.confirm), 1, :),
         dates = Date.(cases.date),
-        population = [Float64(spec["infections"]["population"]["pop"])],
+        population_mean = [Float64(pop["mean"])],
         seeding_time = spec["time"]["seeding_time"],
         priors, lags,
         log_I0_mean = [spec["infections"]["initial_infections"]["mean_value"]],

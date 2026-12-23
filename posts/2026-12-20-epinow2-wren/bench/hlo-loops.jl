@@ -8,8 +8,8 @@
 # iterations sets the floor of a call. The old gamma delay broadcasts Wren's
 # scalar incomplete gamma, which runs a fixed 256-term series on traced
 # numbers, over the lags; Reactant compiles that to a loop over the lags
-# around a loop over the terms. The current one (`closed-form-delays.jl`)
-# runs the series over the whole array.
+# around a loop over the terms. The current one (`wren-delays.jl`)
+# runs the series as array operations.
 #
 # Writes `results-wren/hlo-loops.csv`: StableHLO operations, `while` loops
 # and their total iterations, each nested loop's trip count times those of
@@ -105,10 +105,12 @@ end
 
 delays = [
     "old: scalar series broadcast over lags" => old_censored_gamma_by_rate,
-    "current: series over the array" => censored_gamma_by_rate,
+    "current: series as array operations" => gamma_delay,
 ]
 rows = [begin
-    data = epinow2_data(; families = (; gamma, lognormal = censored_lognormal))
+    data = epinow2_data()
+    generation_time = merge(data.priors.generation_time, (; family = gamma))
+    data = merge(data, (; priors = merge(data.priors, (; generation_time))))
     hlo = stablehlo(epinow2(data))
     [(; gamma_delay = name, call, count_loops(getproperty(hlo, call))...)
         for call in (:lp, :lp_and_grad)]

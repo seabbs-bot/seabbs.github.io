@@ -6,13 +6,12 @@
 #    draws of EpiNow2's fit its log joint equals that of `epinow2` plus the
 #    prior of the mixing share, which has nothing to mix.
 # 2. On ten simulated locations, its Enzyme gradient matches ForwardDiff.
-# 3. Under Reactant on the CPU, with the closed-form delays, its log density
-#    and gradient match Enzyme.
+# 3. Under Reactant on the CPU, with the delay types it can trace, its log
+#    density and gradient match Enzyme.
 #
 # Writes `results-multi/check.csv`.
 include(joinpath(@__DIR__, "multi-simulate.jl"))
 include(joinpath(@__DIR__, "stan.jl"))
-include(joinpath(@__DIR__, "closed-form-delays.jl"))
 using Enzyme, ForwardDiff, Reactant
 using ADTypes: AutoForwardDiff
 
@@ -25,7 +24,7 @@ rows = NamedTuple[]
 
 single_data = epinow2_data()
 single = epinow2(single_data)
-one_location = epinow2_multi(multi_data(single_data.population;
+one_location = epinow2_multi(multi_data(single_data.population_mean;
     cases = single_data.cases, log_I0_mean = single_data.log_I0_mean))
 draws = CSV.read(joinpath(DATA_DIR, "check_draws.csv"), DataFrame)
 m = 0.3
@@ -35,6 +34,7 @@ for row in eachrow(draws)
     multi_values = VarNamedTuple(; rt = v(@vn(rt)), gt = v(@vn(gt)),
         mix = VarNamedTuple(; m),
         fraction_observed = [v(@vn(fraction_observed))],
+        relative_population = v(@vn(relative_population)),
         seed = v(@vn(seed)), dow = v(@vn(dow)), delay = v(@vn(delay)),
         trunc = v(@vn(trunc)), obs = v(@vn(obs)))
     lp_single = logjoint(single, FromValues(values))
@@ -58,13 +58,10 @@ push!(rows, (; check = "Enzyme vs ForwardDiff gradient (max rel)", draw = 0,
     value = relerr(grad, grad_fd)))
 
 Reactant.set_default_backend("cpu")
-closed = (; gamma = censored_gamma_by_rate, lognormal = censored_lognormal)
-closed_model = epinow2_multi(simulate_locations(10; families = closed).data)
-lp_rx, grad_rx = lp_and_grad(VecModel(closed_model, AutoReactant(DEFAULT_AD)),
-    x)
-push!(rows, (; check = "Reactant (closed form) vs Enzyme lp", draw = 0,
+lp_rx, grad_rx = lp_and_grad(VecModel(model, AutoReactant(DEFAULT_AD)), x)
+push!(rows, (; check = "Reactant vs Enzyme lp", draw = 0,
     value = abs(lp_rx - lp)))
-push!(rows, (; check = "Reactant (closed form) vs Enzyme gradient (max rel)",
+push!(rows, (; check = "Reactant vs Enzyme gradient (max rel)",
     draw = 0, value = relerr(grad_rx, grad)))
 
 checks = DataFrame(rows)

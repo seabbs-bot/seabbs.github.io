@@ -62,10 +62,13 @@ seed = draw(seed_infections(data.log_I0_mean, priors.log_I0_sd, g, R1,
     priors.fraction_observed.μ, data.seeding_time))
 save("seed-infections", long(vec.(seed), seed_dates; name = :date))
 
-# The renewal is not a random submodel: given Rt, the generation interval
-# and the seed, it is fixed. Here each draw pairs the draws above, so the
+# The renewal is not a random submodel: given Rt, the generation interval,
+# the seed and the population, it is fixed. Here each
+# draw pairs the draws above with a draw of the population, so the
 # infections are a draw from the prior over the observed days.
-infections = [vec(renewal(generation[i], seed[i], data.population,
+populations = [data.population_mean .* rand(Xoshiro(i), priors.population)
+    for i in 1:DRAWS]
+infections = [vec(renewal(generation[i], seed[i], populations[i],
         priors.pop_floor)(reshape(R[i], 1, :); history = seed[i]))
     for i in 1:DRAWS]
 save("renewal", long(infections, dates; name = :date))

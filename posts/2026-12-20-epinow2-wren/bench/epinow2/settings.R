@@ -24,3 +24,6 @@ fit_dir <- file.path("fit", out)
 state <- if (rt_model == "gp") "state_gp_eta" else "state_rw_steps"
 # The Rt prior on the first day, by its mean and sd as EpiNow2 takes it.
 rt_prior <- list(mean = 2, sd = 0.1)
+# The prior on the population: Italy's, rounded to 60 million, with an sd of
+# 10%. EpiNow2 bounds it at zero. The Wren model reads it from `spec.json`.
+pop_prior <- list(mean = 60e6, sd = 6e6)

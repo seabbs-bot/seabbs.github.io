@@ -14,15 +14,18 @@
 # versions files, suffixed by the device and backend, to `results-wren/`
 # for the Gaussian process and `results-rw1/` or `results-rw7/` for the
 # random walks. The sampler runs on the model optimised by WrenOpt
-# (`WREN_OPT=false` for the model as written). The timed run follows a
-# short run that compiles the model, so the wall time excludes
-# compilation. `WREN_SEED=s` seeds the sampler with
-# `s` in place of 1, and adds `-s<s>`.
+# (`WREN_OPT=false` for the model as written). The wall time leaves out
+# preparing the gradient, which has its own column (`timing.jl`). A short
+# run comes first and prints its speed. `WREN_SEED=s` seeds the sampler with
+# `s` in place of 1, and adds `-s<s>`. Each chain starts from the values
+# EpiNow2 started that chain from. The timing file has the machine's load
+# average as the timed run starts.
 include(joinpath(@__DIR__, "model.jl"))
 include(joinpath(@__DIR__, "inputs.jl"))
 include(joinpath(@__DIR__, "versions.jl"))
+include(joinpath(@__DIR__, "timing.jl"))
+include(joinpath(@__DIR__, "stan.jl"))
 using Enzyme, DynamicHMC, FlexiChains, MCMCDiagnosticTools, Random, WrenOpt
-import Distributions
 using LinearAlgebra: BLAS, Diagonal
 using Statistics: mean, std, quantile
 
@@ -72,19 +75,34 @@ warmup(; init_steps = 75, middle_steps = 25, doubling_stages = 4,
     M = Diagonal, stepsize_adaptation = DynamicHMC.DualAveraging(; δ = 0.9))
 sampler = (; algorithm = DynamicHMC.NUTS(; max_depth = 12), adtype)
 
-compile_s = @elapsed nuts(Xoshiro(0), fast, 20, 1; sampler...,
-    progress = false,
+# `nuts` takes one source of starting values for all chains. This one hands
+# each chain the next set, and Wren prepares the model from prior draws.
+struct ChainStarts{I} <: WrenCore.AbstractLatentSource
+    starts::I
+end
+ChainStarts(starts::Vector) = ChainStarts(Iterators.Stateful(starts))
+WrenCore.get_latent(::ChainStarts, args...) =
+    WrenCore.get_latent(FromPrior(), args...)
+WrenCore.scope(::ChainStarts, vn) = FromPrior()
+WrenCore.vector_parameters(vm::VecModel, source::ChainStarts) =
+    vector_parameters(vm, FromValues(popfirst!(source.starts)))
+starts = stan_starts(RT == "gp" ? joinpath(DATA_DIR, "stan_inits.json") :
+    joinpath(@__DIR__, "epinow2", "results-$RT", "stan_inits.json"), data)
+
+# A short run first compiles Wren's and DynamicHMC's own code.
+first_run = timed_nuts(Xoshiro(0), fast, 20, 1; sampler...,
+    init = ChainStarts(starts),
     warmup_stages = warmup(; init_steps = 20, middle_steps = 20,
         doubling_stages = 1, terminating_steps = 20))
+report_speed(first_run)
 # A short warmup with `WREN_ITERATIONS` below 500, for testing the script.
 stages = ITERATIONS < 500 ? warmup(; init_steps = 20, middle_steps = 20,
     doubling_stages = 1, terminating_steps = 20) :
     DAILY ? warmup(; doubling_stages = 5, terminating_steps = 150) : warmup()
-# The progress recorder keeps when each chain's warmup and sampling start
-# and end.
-recorder = Wren.MCMCProgress.RecordingBackend()
-wall_s = @elapsed chain = nuts(Xoshiro(SEED), fast, ITERATIONS, 4;
-    sampler..., warmup_stages = stages, progress = recorder)
+load = first(Sys.loadavg())
+(; chain, prepare_s, wall_s, recorder) = timed_nuts(Xoshiro(SEED), fast,
+    ITERATIONS, 4; sampler..., warmup_stages = stages,
+    init = ChainStarts(starts))
 
 # == Summaries ==
 
@@ -116,17 +134,18 @@ R = draw_array(chain, @vn(Rt))
 state(name, vn) = ["$name[$i]" => pick(vn, i)
     for i in 1:size(draw_array(chain, vn), 3)]
 rt_scalars = RT == "gp" ? [
-    "params[4]" => pick(@vn(rt.α)),
-    "params[5]" => pick(@vn(rt.ρ)),
+    "params[5]" => pick(@vn(rt.α)),
+    "params[6]" => pick(@vn(rt.ρ)),
     state("state_gp_eta", @vn(rt.η))...,
 ] : [
-    "params[4]" => pick(@vn(rt.step_sd)),
+    "params[5]" => pick(@vn(rt.step_sd)),
     state("state_rw_steps", @vn(rt.steps))...,
 ]
 scalars = [
     "R[1]" => R[:, :, 1],
     "params[2]" => pick(@vn(fraction_observed)),
     "params[3]" => pick(@vn(obs.dispersion)),
+    "params[4]" => pick(@vn(population)),
     "initial_infections[1]" => pick(@vn(seed.log_I0)),
     "delay_params[1]" => pick(@vn(gt.gt.a)),
     "delay_params[2]" => pick(@vn(gt.gt.b)),
@@ -198,8 +217,7 @@ diagnostics = DataFrame([(;
 # Each chain's warmup and sampling in seconds, as in EpiNow2's
 # `timing_chains.csv`.
 function chain_times(recorder)
-    phases = [(c, p) for (event, c, p) in
-        filter(x -> x[1] === :phase_closed, recorder.calls)]
+    phases = closed_phases(recorder)
     return DataFrame([begin
         own = [p for (c, p) in phases if c == j]
         sampling = only(filter(p -> p.name == "Sampling", own))
@@ -216,10 +234,10 @@ min_ess_all = min(min_ess_R, minimum(parameters.ess_bulk))
 timing = DataFrame(; rt = RT, backend = BACKEND, device = DEVICE,
     optimised = OPTIMISE,
     threads = Threads.nthreads(), chains = 4, draws_per_chain = ITERATIONS,
-    compile_s, wall_time_s = wall_s,
+    prepare_s, wall_time_s = wall_s,
     total_draws = 4 * ITERATIONS, min_ess_bulk_R = min_ess_R,
     min_ess_bulk_all = min_ess_all, ess_per_s_R_wall = min_ess_R / wall_s,
-    ess_per_s_all_wall = min_ess_all / wall_s)
+    ess_per_s_all_wall = min_ess_all / wall_s, load)
 
 out = joinpath(@__DIR__, RT == "gp" ? "results-wren" : "results-$RT")
 mkpath(out)

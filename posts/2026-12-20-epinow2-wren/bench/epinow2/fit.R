@@ -12,7 +12,8 @@ stopifnot(
   packageDescription("EpiNow2")$RemoteSha ==
     "13fdbce63f4a231018dadd6651ec161b5b16d642"
 )
-seed <- 20261220L
+# `EPINOW2_SEED` sets another seed. Give it a folder with `EPINOW2_OUT`.
+seed <- as.integer(Sys.getenv("EPINOW2_SEED", 20261220))
 set.seed(seed)
 source("settings.R")
 dir.create(out, showWarnings = FALSE)
@@ -53,10 +54,10 @@ truncation <- trunc_opts(
 )
 # EpiNow2's default Gaussian process on Rt, or a random walk in its place
 # (`rw_days` is 0 for the Gaussian process). Susceptible depletion over the
-# whole time series with Italy's population (rounded to 60 million).
+# whole time series, with a prior on the population.
 rt <- rt_opts(
   prior = LogNormal(mean = rt_prior$mean, sd = rt_prior$sd), rw = rw_days,
-  pop = Fixed(60e6), pop_period = "all"
+  pop = Normal(mean = pop_prior$mean, sd = pop_prior$sd), pop_period = "all"
 )
 gp <- if (rt_model == "gp") gp_opts() else NULL
 obs <- obs_opts(scale = Normal(mean = 0.4, sd = 0.05))
@@ -73,6 +74,9 @@ stan <- stan_opts(
   object = model, cores = 4, seed = seed, samples = samples, warmup = warmup
 )
 
+load <- as.numeric(strsplit(
+  system("sysctl -n vm.loadavg", intern = TRUE), " "
+)[[1]][2])
 wall <- system.time(
   est <- estimate_infections(
     cases,
@@ -185,7 +189,8 @@ fwrite(
     min_ess_bulk_all = min_ess_all,
     ess_per_s_R_wall = min_ess_rt / wall,
     ess_per_s_R_sampling = min_ess_rt / max(chain_times$total),
-    ess_per_s_all_wall = min_ess_all / wall
+    ess_per_s_all_wall = min_ess_all / wall,
+    load = load
   ),
   file.path(out, "timing.csv")
 )

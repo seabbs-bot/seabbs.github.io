@@ -15,6 +15,7 @@
 # - nothing indexes single elements in the hot path, so Reactant can trace
 #   the model.
 using Wren, Wren.Dists
+using WrenCore: iid
 using LinearAlgebra: I
 using Random: AbstractRNG
 using Statistics: mean
@@ -25,22 +26,17 @@ using ComposableRecurrences: Depletion, delay_masses, growth,
     exponential_history, Interfaces, @implements, Arguments, PieceInterface,
     Step
 
-# == Delays ==
+include(joinpath(@__DIR__, "wren-delays.jl"))
 
-include(joinpath(@__DIR__, "closed-form-delays.jl"))
+# == Delays ==
 
 # Masses on lags 0 to n - 1, renormalised over those lags as EpiNow2 does.
 normalise(p) = p ./ sum(p)
 
-# Delay families by the parameters EpiNow2 samples, double interval censored
-# in closed form (`closed-form-delays.jl`), so the same model runs on the CPU
-# and under Reactant. They match CensoredDistributions to rounding
-# (`check.jl`).
-gamma_by_rate(shape, rate) = censored_gamma_by_rate(shape, rate)
-lognormal(μ, σ) = censored_lognormal(μ, σ)
-
-# A delay with uncertain parameters, returned as its masses. `prior.family`
-# builds the delay from its two parameters.
+# A delay with uncertain parameters, returned as its masses by day. The delay
+# is one of Wren's own distributions, which `prior.family` builds from its two
+# parameters. CensoredDistributions censors the first event and the second,
+# with the closed forms in `wren-delays.jl`.
 @wren function delay_pmf(prior, n)
     a ~ prior.a
     b ~ prior.b
@@ -148,6 +144,11 @@ end
     return exponential_history(I0, rate, days)
 end
 
+# Strata that do not mix: a submodel with no parameters.
+@wren function no_mixing()
+    return I
+end
+
 # EpiNow2's depletion form: the hazard R λ / S on the susceptible pool S,
 # with S floored at `floor` as EpiNow2 does, so the pool is never empty.
 # It is ComposableRecurrences' `Hazard(false)` with that floor added.
@@ -185,12 +186,9 @@ end
 # The renewal equation, drawing infections from each stratum's population.
 # The pool starts at the floor if the seeds alone exhaust the population, as
 # a sampler's first steps can propose.
-# Speed: `N` is a copy as Enzyme needs runtime activity for a struct that
-# holds both a model argument and an array the parameters reach.
 function renewal(g, seed, population, floor, coupling = I)
-    N = copy(population)
-    S0 = max.(N .- vec(sum(seed; dims = 2)), floor)
-    pool = Depletion(PerStratum(N), FlooredHazard(floor);
+    S0 = max.(population .- vec(sum(seed; dims = 2)), floor)
+    pool = Depletion(PerStratum(population), FlooredHazard(floor);
         pools = (S = PerStratum(S0),))
     return Recurrence(g; coupling, modifiers = (pool,))
 end
@@ -246,18 +244,25 @@ end
 
 # Series are strata × days. `priors` and `lags` hold numbers only, and the
 # arrays are separate arguments, so Wren can pass each to Enzyme as it is.
-# `rt_model` is the submodel for log Rt, strata × days, built with its own
-# inputs, so another Rt process is one argument.
+# The keyword arguments are what a variant swaps, each a submodel built with
+# its own inputs: `rt_model` returns log Rt, strata × days, and
+# `mixing_model` the matrix that mixes infections between strata, or `I` for
+# none. The seed grows at the rate of the mixed renewal unless
+# `seed_coupling` maps the matrix to another, such as `I`.
 # Speed: each submodel's return value is used, never its parameters.
-@wren function epinow2(population, log_I0_mean, weekday, priors, lags,
-        seeding_time; rt_model)
+@wren function epinow2(population_mean, log_I0_mean, weekday, priors, lags,
+        seeding_time; rt_model, mixing_model, seed_coupling)
     R = exp.(rt ~ rt_model)
     g = (gt ~ generation_interval(priors.generation_time, lags.generation))
+    K = (mix ~ mixing_model)
 
     fraction_observed ~ priors.fraction_observed
     seed = (seed ~ seed_infections(log_I0_mean, priors.log_I0_sd, g, R[:, 1],
-        fraction_observed, seeding_time))
-    infections = renewal(g, seed, population, priors.pop_floor)(R;
+        fraction_observed, seeding_time, seed_coupling(K)))
+    # Each stratum's population, as a multiple of its prior mean.
+    @iid relative_population ~ priors.population size = length(population_mean)
+    population = population_mean .* relative_population
+    infections = renewal(g, seed, population, priors.pop_floor, K)(R;
         history = seed)
 
     dow = (dow ~ day_of_week(weekday))
@@ -271,6 +276,7 @@ end
     obs ~ negative_binomial(expected, priors.dispersion)
 
     @track Rt = R
+    @track population = population
     @track latent_infections = hcat(seed, infections)
     # The daily growth rate of infections, as EpiNow2 reports it.
     @track growth_rate = diff(log.(infections); dims = 2)
@@ -285,11 +291,13 @@ end
 # the Rt model on its own, which saves copying the basis for each gradient.
 without_copies(rt_model) = reduce_copies(rt_model, DEFAULT_AD; verbose = false)
 
-# The model for the data `d`, conditioned on its case counts, with
-# EpiNow2's default Gaussian process on Rt unless `rt_model` swaps it.
-function epinow2(d::NamedTuple; rt_model = gp_log_R(d.priors.rt,
-        d.gp_basis.ϕ, d.gp_basis.hsgp, length(d.population)))
-    model = epinow2(d.population, d.log_I0_mean, d.weekday, d.priors,
-        d.lags, d.seeding_time; rt_model)
-    return model | (obs = (cases = d.cases,),)
+# The model for the data `d`, conditioned on its case counts when it has
+# them. The defaults are EpiNow2's: a Gaussian process on Rt and no mixing.
+function epinow2(d::NamedTuple;
+        rt_model = gp_log_R(d.priors.rt, d.gp_basis.ϕ, d.gp_basis.hsgp,
+            length(d.population_mean)),
+        mixing_model = no_mixing(), seed_coupling = identity)
+    model = epinow2(d.population_mean, d.log_I0_mean, d.weekday, d.priors,
+        d.lags, d.seeding_time; rt_model, mixing_model, seed_coupling)
+    return d.cases === nothing ? model : model | (obs = (cases = d.cases,),)
 end

@@ -21,6 +21,7 @@ Rscript spec.R
 The Gaussian process fit writes `results/` and `../data/`.
 The random walk fits write everything, their inputs too, to `results-rw1/` and `results-rw7/`.
 The daily random walk runs 1000 warmup and 8000 kept draws in all.
+`EPINOW2_SEED` sets the seed, and `EPINOW2_OUT` another results folder for it.
 
 The default `fit.R` writes `../data/cases.csv` (the last 120 days of
 `example_confirmed`), `../data/stan_data.json` (the exact data list passed to
@@ -66,7 +67,7 @@ also writes `../data/stan_inits.json`, the inits of each chain.
 - Truncation `trunc_opts(LogNormal(meanlog = Normal(0.9, 0.1),
   sdlog = Normal(0.6, 0.1), max = 10))`, in the style of the
   `estimate_truncation()` output in the EpiNow2 prior choice guide.
-- `rt_opts(prior = LogNormal(mean = 2, sd = 0.1), pop = Fixed(60e6),
+- `rt_opts(prior = LogNormal(mean = 2, sd = 0.1), pop = Normal(mean = 60e6, sd = 6e6),
   pop_period = "all")` and `gp = gp_opts()`, EpiNow2's default Gaussian
   process. The random walk fits set `rw = 1` or `rw = 7` and `gp = NULL`.
   `pop_period = "all"` makes depletion act over the fitted period; the

@@ -410,8 +410,9 @@ using PairPlots
 pair_parameters = [
     "params[2]" => "Ascertainment",
     "params[3]" => "Over-\ndispersion",
-    "params[4]" => "GP\nmagnitude",
-    "params[5]" => "GP length\nscale",
+    "params[4]" => "Population",
+    "params[5]" => "GP\nmagnitude",
+    "params[6]" => "GP length\nscale",
     "delay_params[1]" => "Generation\ntime shape",
     "delay_params[2]" => "Generation\ntime rate",
     "delay_params[7]" => "Truncation\nmeanlog",

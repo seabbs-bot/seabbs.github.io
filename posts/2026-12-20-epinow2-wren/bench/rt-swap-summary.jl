@@ -37,7 +37,7 @@ function summary_row(process, tool, dir, run)
     epinow2 = tool == "EpiNow2"
     draws = epinow2 ? t.total_draws ÷ 4 : t.draws_per_chain
     return (; process, tool,
-        delays = epinow2 ? "primarycensored" : "closed form",
+        delays = epinow2 ? "primarycensored" : "CensoredDistributions",
         draws_per_chain = draws,
         wall_time_s = t.wall_time_s,
         warmup_max_s = maximum(c.warmup), sampling_max_s = maximum(c.sampling),

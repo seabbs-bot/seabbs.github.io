@@ -226,11 +226,14 @@ spec <- list(
       "C_t is the cumulative infections up to u - 1 including the seeds;",
       "I_u = S_t * max(0, -expm1(-R_t lambda_t / S_t))."
     ),
-    population = list(
-      pop = d$params_value[1], fixed = TRUE, pop_floor = d$pop_floor,
-      use_pop = d$use_pop,
-      pop_period = "all (depletion over the whole series)"
-    )
+    population = c(prior_of(d$param_id_pop), list(
+      pop_floor = d$pop_floor, use_pop = d$use_pop,
+      pop_period = "all (depletion over the whole series)",
+      note = paste(
+        "Bounded at zero, with no truncation correction and no weight on",
+        "the prior."
+      )
+    ))
   ),
   observation = list(
     order = c(
@@ -259,8 +262,9 @@ spec <- list(
     "params[1]" = "R level (centred, natural scale); not R_1",
     "params[2]" = "fraction_observed",
     "params[3]" = "reporting_overdispersion",
-    "params[4]" = "GP magnitude alpha (random walk step sd in rw fits)",
-    "params[5]" = "GP length scale rho",
+    "params[4]" = "pop, the population",
+    "params[5]" = "GP magnitude alpha (random walk step sd in rw fits)",
+    "params[6]" = "GP length scale rho",
     "initial_infections[1]" = "log initial infections (reported scale)",
     "delay_params[1:2]" = "generation time gamma shape, rate",
     "delay_params[3:4]" = "incubation lognormal meanlog, sdlog",

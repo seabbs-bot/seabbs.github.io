@@ -16,9 +16,9 @@
 # The data for each number of locations are simulated from the model with
 # fixed seeds (`simulate_locations`), and the model is timed at the true
 # values. Each time is the fastest of repeated calls after compilation, from
-# `Wren.benchmark_model` (`@bmodel`). Reactant takes the closed-form delays.
+# `Wren.benchmark_model` (`@bmodel`). Reactant takes the delay types it can
+# trace.
 include(joinpath(@__DIR__, "multi-simulate.jl"))
-include(joinpath(@__DIR__, "closed-form-delays.jl"))
 include(joinpath(@__DIR__, "versions.jl"))
 # Raised KernelAbstractions loops, for 32 or more locations.
 include(joinpath(@__DIR__, "reactant-raise.jl"))
@@ -34,12 +34,11 @@ DEVICE == "gpu" && "enzyme" in BACKENDS &&
 BLAS.set_num_threads(1)
 Reactant.set_default_backend(DEVICE)
 
-const CLOSED = (; gamma = censored_gamma_by_rate, lognormal = censored_lognormal)
 out = joinpath(@__DIR__, "results-multi", "bench-$DEVICE.csv")
 mkpath(dirname(out))
 isfile(out) && rm(out)
 
-const SEEDS = (; coupled, independent)
+const SEEDS = (; coupled = identity, independent)
 runs = [(S, backend, seed) for S in SIZES for seed in keys(SEEDS)
     for backend in BACKENDS
     if (seed == :coupled && 1 < S <= 1000) ||
@@ -48,13 +47,11 @@ runs = [(S, backend, seed) for S in SIZES for seed in keys(SEEDS)
 for (S, backend, seed) in runs
     t0 = time()
     row = try
-        # Speed: CensoredDistributions on Enzyme, closed forms on Reactant.
-        families = backend == "reactant" ? CLOSED :
-            (; gamma = gamma_by_rate, lognormal)
-        (; data, truth) = simulate_locations(S; families,
+        (; data, truth) = simulate_locations(S;
             seed_coupling = SEEDS[seed])
         adtype = backend == "reactant" ? AutoReactant(DEFAULT_AD) : DEFAULT_AD
-        b = benchmark_model(epinow2_multi(data), adtype;
+        model = epinow2_multi(data; seed_coupling = SEEDS[seed])
+        b = benchmark_model(model, adtype;
             latent_source = FromValues(truth), seconds = 5)
         (; backend, device = DEVICE, seed, locations = S,
             # Per location: mean log Rt, the Gaussian process coefficients,

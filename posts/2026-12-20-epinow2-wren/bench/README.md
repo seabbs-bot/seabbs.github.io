@@ -29,20 +29,24 @@ julia -t 1 --project=. bench.jl reactant gpu
 julia -t 1 --project=. fit.jl reactant gpu
 ```
 
-`check.jl` compares the model with five EpiNow2 posterior draws (`data/check_draws.csv`), Enzyme with ForwardDiff, Reactant with Enzyme, the closed-form delays with CensoredDistributions, the Gaussian process weights with ApproximateGPs' `spectral_weights`, and the model optimised by WrenOpt with the model as written.
+`check.jl` compares the model with five EpiNow2 posterior draws (`data/check_draws.csv`), Enzyme with ForwardDiff, Reactant with Enzyme, the Gaussian process weights with ApproximateGPs' `spectral_weights`, and the model optimised by WrenOpt with the model as written.
 It does the same for the daily and weekly random walks, against the EpiNow2 fits in `epinow2/results-rw1/` and `epinow2/results-rw7/`.
 `prior-predictive.jl` simulates 200 draws from the model without its data, and writes quantiles by day and 20 trajectories.
 `bench.jl` times the log density and its gradient at the EpiNow2 posterior mean on one thread, for the model as written and optimised by WrenOpt.
 Its arguments pick a backend (`enzyme`, `forwarddiff` or `reactant`, default all) and a device (`cpu` or `gpu`, default `cpu`).
 `fit.jl` runs NUTS with EpiNow2's settings: four chains on four threads, 500 warmup and 500 kept draws each, a target acceptance of 0.9 and a maximum tree depth of 12.
+Each chain starts from the values EpiNow2 started its own chain from (`stan_inits.json`).
+`WREN_SEED` sets the seed.
 `WREN_RT` picks the Rt model (`gp`, the default, `rw1` or `rw7`), and the daily walk runs 1000 warmup and 2000 kept draws per chain, as its EpiNow2 fit does.
 It writes summaries in the shapes of `epinow2/results/` to `results-wren/` (`results-rw1/` and `results-rw7/` for the random walks), with the device and backend in each filename, and a versions file naming the device.
 `rt-swap-summary.jl` collects the fit time, effective sample size and sampler diagnostics of the six fits (three Rt models, EpiNow2 and Wren) in `results-wren/rt-swap-summary.csv`.
 Its `predicted_cases` are posterior predictive draws from the same model, deconditioned and simulated at each posterior draw.
-The wall time excludes compilation, which a short run does first.
+`wall_time_s` runs from the first chain's start to the finished chain.
+It leaves out `prepare_s`, in which Wren prepares the gradient and Reactant compiles it, which every fit does again.
 
-Reactant cannot trace CensoredDistributions, so the Reactant runs take the closed-form censored delays in `closed-form-delays.jl`.
-They match CensoredDistributions to 1e-14.
+CensoredDistributions censors the delays on both backends.
+The delays are Wren's own `Gamma` and `LogNormal`, and `wren-delays.jl` gives CensoredDistributions their closed forms.
+`delay-grid.jl` checks the masses and their gradients against Distributions' types over the priors' tails.
 Enzyme and ForwardDiff run on the CPU only.
 Reactant writes its compilation cache to `~/.julia/scratchspaces`.
 
@@ -61,7 +65,7 @@ It skips any figure whose results are missing.
 ## Many locations
 
 `multi.jl` is the multi-location model.
-It reuses the submodels of `model.jl` and adds a mixing matrix, `K = (1 - m) I + m P`, with `P` proportionate to population and `m` estimated.
+It is `epinow2` with its `mixing_model` swapped for a mixing matrix, `K = (1 - m) I + m P`, with `P` proportionate to population and `m` estimated.
 `multi-simulate.jl` simulates data from the model with known parameters and a fixed seed.
 
 ```sh
@@ -82,7 +86,7 @@ MULTI_LOCATIONS=100 julia -t 1 --project=. multi-fit.jl reactant gpu
 
 `multi-simulate.jl` writes the true parameters, Rt, infections and cases to `results-multi/`.
 `multi-check.jl` checks that the model with one location is `epinow2` (log joint at five EpiNow2 posterior draws), Enzyme against ForwardDiff at ten locations, and Reactant on the CPU against Enzyme.
-`multi-fit.jl` runs NUTS with EpiNow2's settings on simulated data with the closed-form delays, ten locations by default (`MULTI_LOCATIONS`), and writes the posterior against the truth, a recovery table, diagnostics, timing and versions, suffixed by locations, device and backend.
+`multi-fit.jl` runs NUTS with EpiNow2's settings on simulated data, ten locations by default (`MULTI_LOCATIONS`), and writes the posterior against the truth, a recovery table, diagnostics, timing and versions, suffixed by locations, device and backend.
 `multi-bench.jl` times the log density and its gradient at the true values as the number of locations grows (third argument, default `1,10,100,1000,3000`) and writes `results-multi/bench-DEVICE.csv`.
 Its arguments pick a backend (`enzyme`, `reactant` or `all`) and a device (`cpu` or `gpu`).
 It times two versions of the seed: `coupled`, which grows at the rate of the mixed renewal, up to 1000 locations, and `independent`, which grows at each location's own rate, from 100.
