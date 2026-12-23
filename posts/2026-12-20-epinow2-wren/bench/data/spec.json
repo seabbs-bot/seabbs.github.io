@@ -183,11 +183,15 @@
     },
     "renewal": "For each observed day t (u = seeding_time + t): lambda_t = sum_{s=1}^{max} g_s I_{u-s}; S_t = max(pop_floor, pop - C_t) where C_t is the cumulative infections up to u - 1 including the seeds; I_u = S_t * max(0, -expm1(-R_t lambda_t / S_t)).",
     "population": {
-      "pop": 60000000,
-      "fixed": true,
+      "dist": "Normal",
+      "mean": 60000000,
+      "sd": 6000000,
+      "lower": 0,
+      "upper": "Inf",
       "pop_floor": 1,
       "use_pop": 2,
-      "pop_period": "all (depletion over the whole series)"
+      "pop_period": "all (depletion over the whole series)",
+      "note": "Bounded at zero, with no truncation correction and no weight on the prior."
     }
   },
   "observation": {
@@ -223,8 +227,9 @@
     "params[1]": "R level (centred, natural scale); not R_1",
     "params[2]": "fraction_observed",
     "params[3]": "reporting_overdispersion",
-    "params[4]": "GP magnitude alpha (random walk step sd in rw fits)",
-    "params[5]": "GP length scale rho",
+    "params[4]": "pop, the population",
+    "params[5]": "GP magnitude alpha (random walk step sd in rw fits)",
+    "params[6]": "GP length scale rho",
     "initial_infections[1]": "log initial infections (reported scale)",
     "delay_params[1:2]": "generation time gamma shape, rate",
     "delay_params[3:4]": "incubation lognormal meanlog, sdlog",

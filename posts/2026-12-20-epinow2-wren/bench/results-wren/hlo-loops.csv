@@ -1,5 +1,5 @@
 gamma_delay,call,operations,while_loops,iterations
-old: scalar series broadcast over lags,lp,1272,11,15759
-old: scalar series broadcast over lags,lp_and_grad,3049,21,31419
-current: series over the array,lp,1965,3,339
-current: series over the array,lp_and_grad,5148,5,579
+old: scalar series broadcast over lags,lp,1879,10,15639
+old: scalar series broadcast over lags,lp_and_grad,4152,19,31179
+current: series as array operations,lp,2313,2,219
+current: series as array operations,lp_and_grad,5097,3,339
