@@ -410,7 +410,7 @@ using PairPlots
 pair_parameters = [
     "params[2]" => "Ascertainment",
     "params[3]" => "Over-\ndispersion",
-    "params[4]" => "Population",
+    "params[4]" => "Population\n(millions)",
     "params[5]" => "GP\nmagnitude",
     "params[6]" => "GP length\nscale",
     "delay_params[1]" => "Generation\ntime shape",
@@ -419,7 +419,8 @@ pair_parameters = [
     "delay_params[8]" => "Truncation\nsdlog",
 ]
 # A table with one column per parameter, named by its label.
-pair_table(draws) = DataFrame([Symbol(label) => draws[!, name]
+in_units(name, x) = name == "params[4]" ? x ./ 1e6 : x
+pair_table(draws) = DataFrame([Symbol(label) => in_units(name, draws[!, name])
     for (name, label) in pair_parameters])
 
 epinow2_draws = path("epinow2", "results", "draws.csv.gz")

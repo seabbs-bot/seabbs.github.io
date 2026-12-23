@@ -26,7 +26,9 @@ include(joinpath(@__DIR__, "inputs.jl"))
 # single fused operation.
 @wren function mixing(prior, contacts, identity)
     m ~ prior
-    return (1 - m) .* identity .+ m .* contacts
+    # Floored, as `growth` fails if a proposal leaves the locations unlinked.
+    share = max(m, eps())
+    return (1 - share) .* identity .+ share .* contacts
 end
 
 # The seed of `epinow2` grows at the rate of the coupled renewal. With

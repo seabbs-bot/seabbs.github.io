@@ -9,8 +9,8 @@ here(parts...) = joinpath(@__DIR__, parts...)
 out(parts...) = joinpath(@__DIR__, "..", "_tables", parts...)
 mkpath(out())
 
-read_csv(parts...) = isfile(here(parts...)) ? CSV.read(here(parts...), DataFrame) :
-    nothing
+read_csv(parts...) = isfile(here(parts...)) ?
+    CSV.read(here(parts...), DataFrame) : nothing
 
 function write_table(name, header, rows; align = nothing)
     align = something(align, fill("---", length(header)))
@@ -26,12 +26,23 @@ function μs(x)
     isnothing(x) && return dash
     x < 1000 ? @sprintf("%.0f µs", x) : @sprintf("%.1f ms", x / 1000)
 end
-seconds(x) = isnothing(x) ? dash : x < 120 ? @sprintf("%.0f s", x) :
-    x < 7200 ? @sprintf("%.0f min", x / 60) : @sprintf("%.1f h", x / 3600)
+# Seconds, minutes or hours, as the median needs, for each of `x`.
+function seconds(x)
+    unit, digits, divisor = x[1] < 0.95 ? ("s", 2, 1) :
+        x[1] < 120 ? ("s", 0, 1) :
+        x[1] < 7200 ? ("min", 0, 60) : ("h", 1, 3600)
+    return with_range(v -> Printf.format(Printf.Format("%.$(digits)f"),
+        v / divisor), x) * " $unit"
+end
+# The median, then the range in brackets unless it rounds to one value.
+function with_range(show, (middle, low, high))
+    show(low) == show(high) && return show(middle)
+    return "$(show(middle)) ($(show(low))–$(show(high)))"
+end
 # Two significant figures below 1, one decimal place above.
 rate(x) = x < 1 ? @sprintf("%.2g", x) : @sprintf("%.1f", x)
 
-# A fit's timings, the median of each column over its seeds. The first seed's
+# A fit's timings, the median and range of each column over its seeds. The first seed's
 # file is as named and the others add `-s2`, `-s3` and so on, to the folder
 # for EpiNow2 and to the file for Wren. Files with no `load` column are from
 # before the final runs and are left out.
@@ -43,8 +54,11 @@ function timings(parts...)
     runs = filter(t -> !isnothing(t) && hasproperty(t, :load),
         [read_csv(f...) for f in seeds])
     isempty(runs) && return nothing
-    col(name) = all(hasproperty.(runs, name)) ?
-        median([t[1, name] for t in runs]) : nothing
+    function col(name)
+        all(hasproperty.(runs, name)) || return nothing
+        x = [t[1, name] for t in runs]
+        return (median(x), extrema(x)...)
+    end
     return (; fit = col(:wall_time_s), prepare = col(:prepare_s),
         ess_R = col(:ess_per_s_R_wall), ess_all = col(:ess_per_s_all_wall),
         seeds = length(runs))
@@ -53,7 +67,8 @@ end
 # EpiNow2's model is compiled once, when it is installed.
 function cells(t, ess = :ess_R)
     isnothing(t) && return ["not yet run", dash, dash]
-    return [seconds(t.fit), seconds(t.prepare), rate(t[ess])]
+    return [seconds(t.fit), isnothing(t.prepare) ? dash : seconds(t.prepare),
+        with_range(rate, t[ess])]
 end
 columns = ["Fit time", "Preparation", "ESS per second"]
 

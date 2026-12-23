@@ -1,2 +1,8 @@
 results-rw1/draws-*.csv.gz
 results-rw7/draws-*.csv.gz
+# Large, and only the first Gaussian process fits are used in the figures.
+draws*.csv.gz
+!/results-wren/draws-cpu-enzyme.csv.gz
+!/epinow2/results/draws.csv.gz
+# Held while a fit is being timed.
+.fit-lock/
