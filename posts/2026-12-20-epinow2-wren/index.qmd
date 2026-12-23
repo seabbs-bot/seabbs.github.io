@@ -757,22 +757,24 @@ That pulled everything off, and the mixing came out at 0.45 rather than 0.2.
 With the truth and the prior drawn from the same place (a prior on $R_1$ centred near 1), it recovers what we put in.
 
 ::: {.epinow2-figure .light-content}
-![Posterior reproduction number for each of ten simulated locations (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the Gaussian process magnitude and length scale, and the reporting overdispersion against their true values.](multi-recovery-light.svg){width=100%}
+![Posterior reproduction number for each of ten simulated locations from three repeat fits, drawn over each other (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the Gaussian process magnitude and length scale, and the reporting overdispersion against their true values.](multi-recovery-light.svg){width=100%}
 :::
 
 ::: {.epinow2-figure .dark-content}
-![Posterior reproduction number for each of ten simulated locations (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the Gaussian process magnitude and length scale, and the reporting overdispersion against their true values.](multi-recovery-dark.svg){width=100%}
+![Posterior reproduction number for each of ten simulated locations from three repeat fits, drawn over each other (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the Gaussian process magnitude and length scale, and the reporting overdispersion against their true values.](multi-recovery-dark.svg){width=100%}
 :::
 
-The mixing share comes back as 0.17 (90% interval 0.11 to 0.24), and the 90% intervals for the reproduction number cover the truth on 92% of location-days.
+The mixing share comes back as 0.17 (90% interval 0.11 to 0.24), and the 90% intervals for the reproduction number cover the truth on 92% to 93% of location-days.
+We ran it three times and got the same posterior each time.
 The fraction observed and the population mostly sit at their priors.
 The exception is location 1, where depletion is strong enough to say something about both.
 
 {{< include _tables/multi-fit.md >}}
 
-: Fitting ten locations with the same sampler settings as for one.
+: Fitting ten locations with the same sampler settings as for one, with medians and ranges over three fits.
 
 This is a lot slower than one location, partly because the mixing ties the locations together and NUTS needs deeper trees.
+One of the three fits mixed much worse than the others, which is the bottom of that range, so for real use I would run it for longer.
 
 ### Scaling up
 

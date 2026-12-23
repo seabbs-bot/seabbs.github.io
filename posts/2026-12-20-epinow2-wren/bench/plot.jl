@@ -27,6 +27,9 @@ const MONTH_TICKS = (day(months), Dates.format.(months, "d u"))
 # Every other month, for narrow panels.
 const SHORT_TICKS = (day(months[2:2:end]), Dates.format.(months[2:2:end], "u"))
 
+# Two or three ticks, for narrow axes whose labels would run together.
+const FEW_TICKS = WilkinsonTicks(3; k_min = 2, k_max = 3)
+
 # One variable from a summary table, over the given dates.
 function series(table, variable; dates = nothing)
     rows = filter(r -> r.variable == variable, table)
@@ -37,10 +40,12 @@ end
 # A 90% band, a 50% band and the median as a line. Bands need more
 # opacity to show on the dark background.
 const BAND_ALPHA = DARK ? (0.3, 0.5) : (0.18, 0.3)
-function quantile_bands!(axis, rows, colour; linestyle = :solid)
+function quantile_bands!(axis, rows, colour; linestyle = :solid,
+        opacity = 1)
     x = day(rows.date)
-    band!(axis, x, rows.q5, rows.q95; color = (colour, BAND_ALPHA[1]))
-    band!(axis, x, rows.q25, rows.q75; color = (colour, BAND_ALPHA[2]))
+    wide, narrow = opacity .* BAND_ALPHA
+    band!(axis, x, rows.q5, rows.q95; color = (colour, wide))
+    band!(axis, x, rows.q25, rows.q75; color = (colour, narrow))
     lines!(axis, x, rows.median; color = colour, linewidth = 2,
         linestyle)
 end
@@ -183,10 +188,14 @@ if isempty(fit_runs)
     println("Skipping multi-recovery: no results-multi/parameters-R-*.csv")
 else
     run = first(fit_runs)
-    rt = rename(read_csv(path("results-multi", "parameters-R-$run.csv")),
-        :q50 => :median)
-    shared = read_csv(path("results-multi", "parameters-$run.csv"))
-    locations = sort(unique(rt.location))
+    # Every seed of that fit, drawn over each other.
+    runs = filter(r -> isfile(path("results-multi", "parameters-$r.csv")),
+        run .* ["", "-s2", "-s3"])
+    rts = [rename(read_csv(path("results-multi", "parameters-R-$r.csv")),
+        :q50 => :median) for r in runs]
+    shareds = [read_csv(path("results-multi", "parameters-$r.csv"))
+        for r in runs]
+    locations = sort(unique(first(rts).location))
     columns = min(5, length(locations))
     figure = Figure(size = (1000, 300 + 190 * cld(length(locations), columns)))
     location_axes = map(enumerate(locations)) do (k, location)
@@ -196,9 +205,12 @@ else
             xticks = SHORT_TICKS,
             xticklabelsvisible = k > length(locations) - columns,
             yticklabelsvisible = column == 1)
-        rows = sort(filter(r -> r.location == location, rt), :date)
         threshold!(axis)
-        quantile_bands!(axis, rows, teal)
+        for rt in rts
+            quantile_bands!(axis, sort(filter(r -> r.location == location,
+                rt), :date), teal; opacity = 1 / length(rts))
+        end
+        rows = sort(filter(r -> r.location == location, first(rts)), :date)
         lines!(axis, day(rows.date), rows.truth; color = ink,
             linewidth = 1.5, linestyle = :dash)
         axis
@@ -208,17 +220,23 @@ else
     labels = ["m" => "Mixing (m)", "α" => "GP magnitude",
         "ρ" => "GP length scale", "dispersion" => "Reporting overdispersion"]
     for (k, (name, label)) in enumerate(labels)
-        row = only(filter(r -> r.variable == name, shared))
         axis = Axis(figure[2, 1][1, k]; title = label, titlealign = :left,
             titlefont = :regular, titlesize = 14, yticksvisible = false,
-            yticklabelsvisible = false, ygridvisible = false, height = 50)
-        linesegments!(axis, [row.q5, row.q95], [0, 0]; color = teal,
-            linewidth = 2)
-        linesegments!(axis, [row.q25, row.q75], [0, 0]; color = teal,
-            linewidth = 6)
-        scatter!(axis, [row.q50], [0]; color = teal, markersize = 11,
-            strokecolor = paper, strokewidth = 1.5)
-        vlines!(axis, row.truth; color = ink, linestyle = :dash,
+            yticklabelsvisible = false, ygridvisible = false, height = 60,
+            xticks = FEW_TICKS)
+        # One interval for each seed, from the top.
+        heights = range(0.6, -0.6; length = length(shareds) + 2)[2:(end - 1)]
+        for (shared, y) in zip(shareds, heights)
+            row = only(filter(r -> r.variable == name, shared))
+            linesegments!(axis, [row.q5, row.q95], [y, y]; color = teal,
+                linewidth = 2)
+            linesegments!(axis, [row.q25, row.q75], [y, y]; color = teal,
+                linewidth = 6)
+            scatter!(axis, [row.q50], [y]; color = teal, markersize = 9,
+                strokecolor = paper, strokewidth = 1.5)
+        end
+        truth = only(filter(r -> r.variable == name, first(shareds))).truth
+        vlines!(axis, truth; color = ink, linestyle = :dash,
             linewidth = 1.5)
         ylims!(axis, -1, 1)
     end
@@ -228,7 +246,7 @@ else
         [[PolyElement(color = (teal, BAND_ALPHA[1])),
                 LineElement(color = teal, linewidth = 2)],
             [LineElement(color = ink, linestyle = :dash, linewidth = 1.5)]],
-        ["Posterior (median, 50% and 90%)", "Truth"];
+        ["Posterior of each fit (median, 50% and 90%)", "Truth"];
         orientation = :horizontal, framevisible = false, labelsize = 15,
         patchsize = (28, 13))
     save_figure("multi-recovery", figure; png = false)
@@ -444,6 +462,9 @@ if inputs_present("pairs", [epinow2_draws])
     end
     figure = Figure(size = (900, 900), fontsize = 12)
     pairplot(figure[1, 1], pair_series...;
+        bodyaxis = (; xticks = FEW_TICKS, yticks = FEW_TICKS,
+            xticklabelrotation = π / 2),
+        diagaxis = (; xticks = FEW_TICKS, xticklabelrotation = π / 2),
         legend = (; framevisible = false, labelsize = 15))
     save_figure("pairs", figure; png = false)
 end
