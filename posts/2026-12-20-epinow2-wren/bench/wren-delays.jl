@@ -5,6 +5,8 @@
 # It gives the two types what CensoredDistributions asks of a delay with a
 # uniform primary event: the CDF, the partial expectation E[X; X ≤ t] and a
 # `convolved_cdf` method. `delay-grid.jl` checks them against Distributions.jl.
+# It needs CensoredDistributions 7fd81a7, the commit in `Project.toml`, as it
+# reads the private field `convolved`, which d3af1ea and later do not have.
 module CensoredDistributionsWrenDistsExt
 
 import ComposableRecurrences, Distributions, ForwardDiff

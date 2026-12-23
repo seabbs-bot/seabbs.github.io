@@ -39,7 +39,7 @@ WrenOpt = "31588de9-5ba0-4f75-8ae2-f785ac004c79"
 [sources]
 ApproximateGPs = {rev = "5904e18eb87e22e6f4f76ed67b0e78a92b073d58", url = "https://github.com/JuliaGaussianProcesses/ApproximateGPs.jl"}
 CensoredDistributions = {rev = "7fd81a79b5465061bc02592f71bc3f904d5d3649", url = "https://github.com/EpiAware/CensoredDistributions.jl"}
-ComposableRecurrences = {rev = "c84d9c8d8fa402abe8c2f2dfd9d5a900a9ad0806", url = "https://github.com/EpiAware/ComposableRecurrences.jl"}
+ComposableRecurrences = {rev = "61c6f02582c644648068c4f88a0dfe6e5d439e6e", url = "https://github.com/EpiAware/ComposableRecurrences.jl"}
 ComposableTimeSeries = {rev = "26d5332c46577672ed2517b427f562d77ec34c0a", url = "https://github.com/EpiAware/ComposableTimeSeries.jl"}
 ConvolvedDistributions = {rev = "348e310b0695fcbb28e9b22e9b62c2935f0db4d3", url = "https://github.com/EpiAware/ConvolvedDistributions.jl"}
 EpiAwareADTools = {rev = "78b1b0fd220d5a002ca46e78d2ee56253bf946c5", url = "https://github.com/EpiAware/EpiAwareADTools.jl"}
