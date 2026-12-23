@@ -1,3 +1,3 @@
-| Locations | Device | Fit time | ESS per second |
-|---:|:---|---:|---:|
-| 10 | CPU | 8 min | 0.76 |
+| Locations | Device | Fit time | Preparation | ESS per second |
+|---:|:---|---:|---:|---:|
+| 10 | CPU | 6 min | 0.16 s | 0.19 |

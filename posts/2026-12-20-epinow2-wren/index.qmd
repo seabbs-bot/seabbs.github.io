@@ -1,7 +1,7 @@
 ---
 title: "EpiNow2 in Wren.jl"
 description: |
-  I rebuilt EpiNow2 in Wren.jl from small composable pieces. It is the same model, a bit slower on the CPU, and much easier to change.
+  I rebuilt EpiNow2 in Wren.jl from small composable pieces. It is the same model, about as fast on the CPU, and much easier to change.
 author:
   - name: Sam Abbott
     url: https://samabbott.co.uk
@@ -30,7 +30,7 @@ main pre.output {
 
 EpiNow2 gets used a lot in outbreak response, but it is hard to change.
 In this post I rebuild the model behind [EpiNow2](https://epiforecasts.io/EpiNow2/) [@Abbott2020; @EpiNow2] in [Wren.jl](https://juliabayes.org/Wren.jl/), out of small submodels, with [`ComposableRecurrences.jl`](https://composablerecurrences.epiaware.org/dev/) doing the epidemiology.
-It comes out as the same model, and on my laptop it fits in about twice the time of the Stan [@Carpenter2017] original.
+It comes out as the same model, and on my laptop it fits about as fast as the Stan [@Carpenter2017] original, once Julia has compiled it.
 Simulating from it, swapping in a new reproduction number model and fitting many locations with mixing between them each take a few lines.
 The GPU is less of a win, for now.
 It follows on from my [post on `ComposableRecurrences.jl`](https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/), which ended with how keen I was to try it with Wren.
@@ -550,9 +550,11 @@ chain = nuts(fast, 500, 4; algorithm = DynamicHMC.NUTS(; max_depth = 12),
 `optimize_model` comes from WrenOpt, a cool new feature in a development branch of Wren ([Wren.jl#458](https://github.com/JuliaBayes/Wren.jl/pull/458)).
 It reads the model as a graph and rewrites the parts it knows a cheaper way to compute, while keeping the same log density.
 Here it works out sums of the data once rather than on every gradient, and uses cheaper forms for the seed's growth rate, the truncation and the day-of-the-week effect.
-That makes a gradient about a fifth faster.
+For this model the log density gets about a quarter faster, but the gradient, which is what NUTS spends its time on, doesn't change.
 
 `warmup()` sets up the same warmup windows and target acceptance as Stan's defaults in EpiNow2 (see [`fit.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/fit.jl)).
+Each chain starts from the values EpiNow2 started from, so that neither gets an easier warmup.
+Wren's `nuts` takes one source of starting values for all the chains, so giving each its own took about ten extra lines.
 The posteriors match EpiNow2's.
 
 ::: {.epinow2-figure .light-content}
@@ -565,6 +567,16 @@ The posteriors match EpiNow2's.
 
 The two fits overlap throughout, including the last couple of weeks, where the reproduction number is least certain.
 The reported cases are before truncation, as in EpiNow2's own plots, so the last few observed points sit below them.
+
+The parameters agree too, along with how they move together.
+
+::: {.epinow2-figure .light-content}
+![Posterior draws of the main parameters, with EpiNow2 as filled contours and histograms and Wren as outlines (contours at one and two standard deviations).](pairs-light.svg){width=100%}
+:::
+
+::: {.epinow2-figure .dark-content}
+![Posterior draws of the main parameters, with EpiNow2 as filled contours and histograms and Wren as outlines (contours at one and two standard deviations).](pairs-dark.svg){width=100%}
+:::
 
 Posterior predictions are the same `simulate` call as for the prior, now with the chain.
 
@@ -586,13 +598,14 @@ In Stan that takes separate code.
 EpiNow2 has its own [`simulate_infections()`](https://epiforecasts.io/EpiNow2/reference/simulate_infections.html) with its own Stan model, and generated quantities for the predictions, all of which need to be kept in step with the model.
 Other Julia probabilistic programming languages, such as Turing, work the same way as Wren.
 
-On the CPU, Wren is slower than EpiNow2, with about a third of the effective samples per second (see the table in the next section).
+On the CPU, Wren is about as fast as EpiNow2, and a little ahead on effective samples per second (see the table in the next section).
+The first fit in a session also has to compile the gradient, which takes about a minute.
 
 <details>
 <summary>Boring details</summary>
 
-Wren from [Wren.jl#458](https://github.com/JuliaBayes/Wren.jl/pull/458) at `ed1d95f`, with Enzyme 0.13.220, DynamicHMC 3.6.2, `ApproximateGPs.jl` 0.4.6 and `ComposableRecurrences.jl` from its `dev` branch at [`27f1a77`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/27f1a7789f3e2be8ee176082094fa92686161b59), with Julia 1.13.5 on the same MacBook Pro.
-The timings exclude compilation, which took about three minutes for Enzyme (including a short warm-up run).
+Wren from [Wren.jl#458](https://github.com/JuliaBayes/Wren.jl/pull/458) at `9531f23`, with Enzyme 0.13.220, DynamicHMC 3.6.2, `ApproximateGPs.jl` 0.4.6 and `ComposableRecurrences.jl` from its `dev` branch at [`c84d9c8`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/c84d9c8d8fa402abe8c2f2dfd9d5a900a9ad0806), with Julia 1.13.5 on the same MacBook Pro.
+The timings exclude compilation, which took about a minute for Enzyme's gradient.
 The chains ran on four Julia threads with one BLAS thread.
 
 </details>
@@ -615,10 +628,9 @@ Reactant can't use Apple GPUs yet, so these runs are on my RTX 2070 (the very ol
 My first attempt was thousands of times slower than the CPU, because of how one of the delays compiled ([`hlo-loops.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/hlo-loops.jl)).
 With that fixed, the GPU is still a lot slower than the CPU for one location, and Reactant on the CPU sits in between.
 
-<!-- todo: the Reactant rows are still from the weekly random walk. Rerun with the Gaussian process (gp-rework agent). -->
 {{< include _tables/runtime.md >}}
 
-: Runtimes for one location, from [`tables.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/tables.jl). Fit time is four chains of 500 warmup and 500 sampling iterations, excluding compilation. Effective samples are for the least well sampled reproduction number.
+: Runtimes for one location, from [`tables.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/tables.jl). Each cell is the median and range over repeat fits. Fit time is four chains of 500 warmup and 500 sampling iterations, and leaves out compiling the model. For Wren that is about a minute in each new session, and EpiNow2 is compiled once, when it is installed. Preparation is setting up the gradient once it is compiled. Effective samples are for the least well sampled reproduction number.
 
 This is what I expected for one location.
 The model is a 120-day recurrence, where each day needs the one before it, so the GPU spends most of its time waiting to launch the next small step.
@@ -682,11 +694,11 @@ I hope Wren gets a way to swap out a submodel in an existing model, in the same 
 
 {{< include _tables/rt-swap.md >}}
 
-: Fitting each reproduction number model in EpiNow2 and in Wren (Enzyme with WrenOpt, CPU), from [`tables.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/tables.jl). The daily random walk ran for 1,000 warmup and 2,000 sampling iterations per chain, the others for 500 of each.
+: Fitting each reproduction number model in EpiNow2 and in Wren (Enzyme with WrenOpt, CPU), from [`tables.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/tables.jl). Medians and ranges over repeat fits. The daily random walk ran for 1,000 warmup and 2,000 sampling iterations per chain, the others for 500 of each.
 
 The daily random walk doesn't sample well in either tool, so we ran it for longer.
 That is why it isn't EpiNow2's default.
-The weekly random walk is the one place where Wren is as fast as EpiNow2.
+Wren is a little faster for the Gaussian process and the daily random walk, and EpiNow2 is a little faster for the weekly one.
 
 An autoregressive process on the changes is then a different block, `AR(1)`, followed by a `Differencing(1)`.
 It is very early days for the package.
@@ -713,7 +725,9 @@ The only new piece is the mixing matrix.
 ```julia
 @wren function mixing(prior, contacts, identity)
     m ~ prior
-    return (1 - m) .* identity .+ m .* contacts
+    # Floored, as `growth` fails if a proposal leaves the locations unlinked.
+    share = max(m, eps())
+    return (1 - share) .* identity .+ share .* contacts
 end
 ```
 
@@ -750,9 +764,9 @@ With the truth and the prior drawn from the same place (a prior on $R_1$ centred
 ![Posterior reproduction number for each of ten simulated locations (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the Gaussian process magnitude and length scale, and the reporting overdispersion against their true values.](multi-recovery-dark.svg){width=100%}
 :::
 
-The mixing share comes back as 0.17 (90% interval 0.11 to 0.25), and the 90% intervals for the reproduction number cover the truth on 95% of location-days.
-The fraction observed is only really identified in location 1, where the epidemic infects nearly everyone and depletion pins it down.
-Elsewhere it sits near its prior.
+The mixing share comes back as 0.17 (90% interval 0.11 to 0.24), and the 90% intervals for the reproduction number cover the truth on 92% of location-days.
+The fraction observed and the population mostly sit at their priors.
+The exception is location 1, where depletion is strong enough to say something about both.
 
 {{< include _tables/multi-fit.md >}}
 
@@ -785,7 +799,7 @@ We hit more in our own packages, which are now fixed.
 
 - Wren's `AutoReactant` doesn't pass Reactant's `raise` options, which an Enzyme gradient through `ComposableRecurrences.jl`'s kernels needs, so [`reactant-raise.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/reactant-raise.jl) patches them in. This is a monkeypatch, and Wren needs a hook for compile options.
 - Reactant fails on a broadcast into a one-row view of a traced matrix, which `growth` uses with a coupling, so the coupled seed doesn't compile for a single location (where it is the same as the independent one anyway, [CR#1181](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1181)).
-- A throw inside the log density stops NUTS, and Distributions' `Gamma` can throw for the wild proposals DynamicHMC's initial step size search makes. We turn its checks off, so it gives `NaN` instead, which the sampler just rejects.
+- An error inside the log density stops NUTS, and DynamicHMC's search for a first step size makes some wild proposals. One took the mixing share to exactly zero, where `growth` gives an error, and that ended two of our fits. Flooring the share fixes it.
 
 </details>
 
@@ -797,7 +811,7 @@ We built EpiNow2 out of submodels that each read like a line of the maths.
 We simulated from each piece, and from the whole model, before fitting anything.
 The same model gave us prior and posterior predictions without any extra code.
 We extended it to many locations by swapping in one submodel.
-And it fits in about twice the time of a heavily optimised Stan model.
+And it fits about as fast as a heavily optimised Stan model.
 
 That combination makes models easier to read and cheaper in tokens for LLMs to write.
 It also gives us a way to encode expert domain knowledge, and to check it.
