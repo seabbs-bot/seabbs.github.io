@@ -788,9 +788,12 @@ To see where the GPU might pay off, we time the log density and its gradient as 
 ![Time for one log density and gradient evaluation against the number of locations, for Enzyme and Reactant on the CPU, with the seed grown at the coupled rate (solid) or at each location's own rate (dashed), and linear scaling for reference (dotted).](multi-scaling-dark.svg){width=100%}
 :::
 
-On the CPU, Enzyme is faster up to a few hundred locations, and Reactant is faster after that.
 Most of the cost at scale is growing the seed at the rate the mixed renewal implies, which gets expensive quickly ([CR#1177](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1177)).
-Growing each location's seed at its own rate instead, the cost grows roughly in line with the number of locations, up to three thousand.
+At a thousand locations it takes nearly three seconds a gradient with Enzyme, and Reactant can't compile it at all ([CR#1178](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1178)).
+Growing each location's seed at its own rate instead takes 56 milliseconds.
+There, on the CPU, Enzyme is faster up to a few hundred locations and Reactant is faster after that.
+The cost still grows faster than the number of locations, probably because every location mixes with every other.
+These timings use a newer `ComposableRecurrences.jl` than the fits ([`61c6f02`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/61c6f025)), which gives the same results.
 <!-- todo: GPU scaling and the GPU fit of ten locations, once the archie runs finish. -->
 
 <details>
@@ -800,7 +803,6 @@ These are the rough edges that are still there.
 We hit more in our own packages, which are now fixed.
 
 - Wren's `AutoReactant` doesn't pass Reactant's `raise` options, which an Enzyme gradient through `ComposableRecurrences.jl`'s kernels needs, so [`reactant-raise.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/reactant-raise.jl) patches them in. This is a monkeypatch, and Wren needs a hook for compile options.
-- Reactant fails on a broadcast into a one-row view of a traced matrix, which `growth` uses with a coupling, so the coupled seed doesn't compile for a single location (where it is the same as the independent one anyway, [CR#1181](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1181)).
 - An error inside the log density stops NUTS, and DynamicHMC's search for a first step size makes some wild proposals. One took the mixing share to exactly zero, where `growth` gives an error, and that ended two of our fits. Flooring the share fixes it.
 
 </details>
