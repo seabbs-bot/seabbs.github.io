@@ -1,11 +1,15 @@
 julia: 1.13.5  threads: 1  BLAS threads: 1
 cpu: AMD Ryzen Threadripper 1950X 16-Core Processor (16 logical), Linux x86_64
 device: NVIDIA GeForce RTX 2070
-Wren: 0.3.1
-WrenCore: 0.3.2
-WrenDists: 0.1.7
-ComposableRecurrences: 0.3.0 (16b5e65f65f72495c45ef1c0318c9b1c0a9db114)
-CensoredDistributions: 0.3.0 (83943ff01d5d826a6d6f40854882eb0f3898687d)
+Wren: 0.3.3 (9531f23e1f0fa428459d4225c63d9e8a4abdfc28)
+WrenCore: 0.3.2 (9531f23e1f0fa428459d4225c63d9e8a4abdfc28)
+WrenDists: 0.1.8 (9531f23e1f0fa428459d4225c63d9e8a4abdfc28)
+WrenOpt: 0.1.0 (9531f23e1f0fa428459d4225c63d9e8a4abdfc28)
+ComposableRecurrences: 0.3.0 (c84d9c8d8fa402abe8c2f2dfd9d5a900a9ad0806)
+ComposableTimeSeries: 0.1.0 (26d5332c46577672ed2517b427f562d77ec34c0a)
+CensoredDistributions: 0.3.0 (7fd81a79b5465061bc02592f71bc3f904d5d3649)
+ReparameterisedDistributions: 0.3.0 (8c02c9656b47bb1c95958f87b70de22e1c04eb1a)
+ApproximateGPs: 0.4.6 (5904e18eb87e22e6f4f76ed67b0e78a92b073d58)
 Enzyme: 0.13.220
 Reactant: 0.2.318
 DynamicHMC: 3.6.2

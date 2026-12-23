@@ -1,2 +1,2 @@
-backend,device,threads,chains,draws_per_chain,compile_s,wall_time_s,total_draws,min_ess_bulk_R,min_ess_bulk_all,ess_per_s_R_wall,ess_per_s_all_wall
-reactant,gpu,1,4,500,673.693998546,15456.840414481,2000,1110.2471098732094,1006.9867385409708,0.07182885247576573,0.06514829108266904
+rt,backend,device,optimised,threads,chains,draws_per_chain,prepare_s,wall_time_s,total_draws,min_ess_bulk_R,min_ess_bulk_all,ess_per_s_R_wall,ess_per_s_all_wall,load
+gp,reactant,gpu,true,1,4,500,28.294785951,12402.937885482,2000,1351.1540111881934,1298.8845945947512,0.10893822283587815,0.10472394577700284,0.69

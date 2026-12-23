@@ -654,11 +654,12 @@ chain = nuts(epinow2(data), 500, 4; adtype = AutoReactant(DEFAULT_AD),
 Reactant can't use Apple GPUs yet, so these runs are on my RTX 2070 (the very old and rubbish card from the [last post](https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/)).
 
 My first attempt was thousands of times slower than the CPU, because of how one of the delays compiled ([`hlo-loops.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/hlo-loops.jl)).
-With that fixed, the GPU is still a lot slower than the CPU for one location, and Reactant on the CPU sits in between.
+With that fixed it gives the same posterior, but one location still takes hours on the GPU against half a minute with Enzyme on the CPU.
+Reactant on the CPU sits in between.
 
 {{< include _tables/runtime-reactant.md >}}
 
-: Fitting the same model with Reactant, measured as in the table above.
+: Fitting the same model with Reactant, measured as in the table above. The CPU has three repeat fits and the GPU one.
 
 This is what I expected for one location.
 The model is a 120-day recurrence, where each day needs the one before it, so the GPU spends most of its time waiting to launch the next small step.
@@ -668,8 +669,8 @@ The GPU should pay off when each step has a lot of work in it, which is what we 
 <summary>Boring details</summary>
 
 NVIDIA GeForce RTX 2070 (8 GB) with an AMD Ryzen Threadripper 1950X, Julia 1.13.5 and Reactant 0.2.318.
-This machine is also my agent hub, and other jobs were running on it at the time, including another GPU job using most of the card's memory, so these timings are noisy and likely pessimistic.
-The GPU chains ran one after another on one Julia thread.
+Nothing else was using the card.
+The GPU chains ran one after another on one Julia thread, while the CPU fits ran all four at once.
 
 </details>
 
