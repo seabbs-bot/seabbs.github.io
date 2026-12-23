@@ -167,13 +167,12 @@ est <- estimate_infections(
 )
 ```
 
-EpiNow2 main currently needs a one-line patch for this setup (see the boring details below).
 The Gaussian process on the reproduction number is the default, so it needs no arguments.
 `pop` turns on depletion and is the prior on the susceptible population, and `scale` is the share of infections that end up as reported cases.
 The day-of-the-week effect and negative binomial reports are on by default.
 <!-- check: the prior on the population has an sd of 10% of its mean, which is the agent's choice. -->
 
-With EpiNow2's default sampler settings (4 chains of 500 warmup and 500 sampling iterations) this fits in under a minute on my laptop, with a handful of divergences (the runtimes are in a table further down, next to Wren's).
+With EpiNow2's default sampler settings (4 chains of 500 warmup and 500 sampling iterations) this fits in about 40 seconds on my laptop, with a handful of divergences.
 A lot of that speed is down to [recent work](https://github.com/epiforecasts/EpiNow2/pull/1561) on custom adjoints and parameterisations.
 
 <details>
@@ -186,10 +185,6 @@ Warmup took between 17 and 24 seconds per chain and sampling about 16.
 
 With a delay made of two parts plus truncation, EpiNow2 main currently stops with an error when it sets the prior weights for the delays ([EpiNow2#1671](https://github.com/epiforecasts/EpiNow2/issues/1671)).
 The [fit script](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/epinow2/fit.R) patches that one line before fitting.
-
-By default EpiNow2 also multiplies the log prior of each delay parameter by the number of observed days (120 here), apart from truncation.
-This makes the delay priors much tighter than they look.
-For a normal prior it is the same as dividing the standard deviation by $\sqrt{120}$, which is what the Wren model does (in [`inputs.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/inputs.jl)), so the two match.
 
 </details>
 
@@ -232,6 +227,32 @@ end
 `gt ~ delay_pmf(...)` is a submodel.
 Its parameters live under the prefix `gt`, and it gives back its return value, here the masses.
 
+The priors go in as data, using the same values as EpiNow2.
+
+```julia
+weighted(sd) = sd / sqrt(120)
+generation_time = (; family = gamma_delay,
+    a = HalfNormal(1.40, weighted(0.89)), b = HalfNormal(0.38, weighted(0.21)))
+incubation = (; family = lognormal_delay,
+    a = Normal(1.62, weighted(0.064)), b = HalfNormal(0.42, weighted(0.069)))
+reporting = (; family = lognormal_delay,
+    a = Normal(0.6, weighted(0.06)), b = HalfNormal(0.5, weighted(0.05)))
+truncation = (; family = lognormal_delay,
+    a = Normal(0.9, 0.1), b = HalfNormal(0.6, 0.1))
+```
+
+<details>
+<summary>Boring details: matching EpiNow2's priors</summary>
+
+By default EpiNow2 multiplies the log prior of each delay parameter by the number of observed days (120 here), apart from truncation.
+This makes the delay priors much tighter than they look.
+For a normal prior it is the same as dividing the standard deviation by $\sqrt{120}$, which is what `weighted` does.
+`HalfNormal(μ, σ)` is Wren's normal truncated at zero.
+`gamma_delay` and `lognormal_delay` build Wren's distributions from the parameters EpiNow2 uses, such as a shape and a rate.
+The numbers here are rounded, and [`inputs.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/inputs.jl) reads the full ones from the EpiNow2 fit.
+
+</details>
+
 Each submodel is a Wren model in its own right, so we can simulate from it on its own and see what its prior implies.
 
 ::: {.epinow2-figure .light-content}
@@ -243,7 +264,7 @@ Each submodel is a Wren model in its own right, so we can simulate from it on it
 :::
 
 The generation interval and truncation delay are uncertain.
-The incubation and reporting delays barely move, because EpiNow2 weights their priors by the number of days.
+The incubation and reporting delays barely move, as their priors are tight.
 
 The delays use Wren's own `Gamma` and `LogNormal`, the same types as the priors.
 `CensoredDistributions.jl` doesn't support those yet, so we add the methods it needs in [`wren-delays.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/wren-delays.jl).
@@ -552,9 +573,16 @@ It reads the model as a graph and rewrites the parts it knows a cheaper way to c
 Here it works out sums of the data once rather than on every gradient, and uses cheaper forms for the seed's growth rate, the truncation and the day-of-the-week effect.
 For this model the log density gets about a quarter faster, but the gradient, which is what NUTS spends its time on, doesn't change.
 
-`warmup()` sets up the same warmup windows and target acceptance as Stan's defaults in EpiNow2 (see [`fit.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/fit.jl)).
-Each chain starts from the values EpiNow2 started from, so that neither gets an easier warmup.
-Wren's `nuts` takes one source of starting values for all the chains, so giving each its own took about ten extra lines.
+`warmup()` gives it the same sampler settings as EpiNow2.
+
+{{< include _tables/runtime.md >}}
+
+: Fitting the model on the CPU, as medians and ranges over four repeat fits. Fit time leaves out compiling the model, and effective samples (ESS) are for the least well sampled reproduction number.
+
+Wren is about as fast as EpiNow2, and a little ahead on effective samples per second.
+The first fit in a session also has to compile the gradient, which takes about a minute.
+EpiNow2 is compiled once, when it is installed.
+
 The posteriors match EpiNow2's.
 
 ::: {.epinow2-figure .light-content}
@@ -598,15 +626,15 @@ In Stan that takes separate code.
 EpiNow2 has its own [`simulate_infections()`](https://epiforecasts.io/EpiNow2/reference/simulate_infections.html) with its own Stan model, and generated quantities for the predictions, all of which need to be kept in step with the model.
 Other Julia probabilistic programming languages, such as Turing, work the same way as Wren.
 
-On the CPU, Wren is about as fast as EpiNow2, and a little ahead on effective samples per second (see the table in the next section).
-The first fit in a session also has to compile the gradient, which takes about a minute.
-
 <details>
 <summary>Boring details</summary>
 
 Wren from [Wren.jl#458](https://github.com/JuliaBayes/Wren.jl/pull/458) at `9531f23`, with Enzyme 0.13.220, DynamicHMC 3.6.2, `ApproximateGPs.jl` 0.4.6 and `ComposableRecurrences.jl` from its `dev` branch at [`c84d9c8`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/c84d9c8d8fa402abe8c2f2dfd9d5a900a9ad0806), with Julia 1.13.5 on the same MacBook Pro.
-The timings exclude compilation, which took about a minute for Enzyme's gradient.
 The chains ran on four Julia threads with one BLAS thread.
+Over the four repeat fits, 8 of EpiNow2's 8,000 draws were divergent and 23 of Wren's.
+`warmup()` sets up the same warmup windows and target acceptance as Stan's defaults in EpiNow2 (see [`fit.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/fit.jl)).
+Each chain starts from the values EpiNow2 started from, so that neither gets an easier warmup.
+Wren's `nuts` takes one source of starting values for all the chains, so giving each its own took about ten extra lines.
 
 </details>
 
@@ -628,9 +656,9 @@ Reactant can't use Apple GPUs yet, so these runs are on my RTX 2070 (the very ol
 My first attempt was thousands of times slower than the CPU, because of how one of the delays compiled ([`hlo-loops.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/hlo-loops.jl)).
 With that fixed, the GPU is still a lot slower than the CPU for one location, and Reactant on the CPU sits in between.
 
-{{< include _tables/runtime.md >}}
+{{< include _tables/runtime-reactant.md >}}
 
-: Runtimes for one location, from [`tables.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/tables.jl). Each cell is the median and range over repeat fits. Fit time is four chains of 500 warmup and 500 sampling iterations, and leaves out compiling the model. For Wren that is about a minute in each new session, and EpiNow2 is compiled once, when it is installed. Preparation is setting up the gradient once it is compiled. Effective samples are for the least well sampled reproduction number.
+: Fitting the same model with Reactant, measured as in the table above.
 
 This is what I expected for one location.
 The model is a 120-day recurrence, where each day needs the one before it, so the GPU spends most of its time waiting to launch the next small step.
@@ -694,11 +722,11 @@ I hope Wren gets a way to swap out a submodel in an existing model, in the same 
 
 {{< include _tables/rt-swap.md >}}
 
-: Fitting each reproduction number model in EpiNow2 and in Wren (Enzyme with WrenOpt, CPU), from [`tables.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/tables.jl). Medians and ranges over repeat fits. The daily random walk ran for 1,000 warmup and 2,000 sampling iterations per chain, the others for 500 of each.
+: Fitting the two random walks on the CPU, as medians and ranges over three repeat fits. The daily walk ran for 1,000 warmup and 2,000 sampling iterations per chain, and the weekly one for 500 of each.
 
 The daily random walk doesn't sample well in either tool, so we ran it for longer.
 That is why it isn't EpiNow2's default.
-Wren is a little faster for the Gaussian process and the daily random walk, and EpiNow2 is a little faster for the weekly one.
+Wren is a little faster for the daily walk, and EpiNow2 for the weekly one.
 
 An autoregressive process on the changes is then a different block, `AR(1)`, followed by a `Differencing(1)`.
 It is very early days for the package.
@@ -769,12 +797,9 @@ We ran it three times and got the same posterior each time.
 The fraction observed and the population mostly sit at their priors.
 The exception is location 1, where depletion is strong enough to say something about both.
 
-{{< include _tables/multi-fit.md >}}
-
-: Fitting ten locations with the same sampler settings as for one, with medians and ranges over three fits.
-
-This is a lot slower than one location, partly because the mixing ties the locations together and NUTS needs deeper trees.
-One of the three fits mixed much worse than the others, which is the bottom of that range, so for real use I would run it for longer.
+Each fit took about six minutes on the CPU, with the same sampler settings as for one location.
+That is a lot slower than one location, partly because the mixing ties the locations together and NUTS needs deeper trees.
+Two of the fits gave about 0.9 effective samples per second for the worst sampled parameter, and the third only 0.2, so for real use I would run it for longer.
 
 ### Scaling up
 

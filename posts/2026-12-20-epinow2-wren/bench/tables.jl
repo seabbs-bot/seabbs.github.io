@@ -59,49 +59,31 @@ function timings(parts...)
         x = [t[1, name] for t in runs]
         return (median(x), extrema(x)...)
     end
-    return (; fit = col(:wall_time_s), prepare = col(:prepare_s),
-        ess_R = col(:ess_per_s_R_wall), ess_all = col(:ess_per_s_all_wall),
-        seeds = length(runs))
+    return (; fit = col(:wall_time_s), ess_R = col(:ess_per_s_R_wall))
 end
-# Preparation, fit time and effective samples per second, for a table row.
-# EpiNow2's model is compiled once, when it is installed.
-function cells(t, ess = :ess_R)
-    isnothing(t) && return ["not yet run", dash, dash]
-    return [seconds(t.fit), isnothing(t.prepare) ? dash : seconds(t.prepare),
-        with_range(rate, t[ess])]
+# Fit time and effective samples per second, for a table row.
+function cells(t)
+    isnothing(t) && return ["not yet run", dash]
+    return [seconds(t.fit), with_range(rate, t.ess_R)]
 end
-columns = ["Fit time", "Preparation", "ESS per second"]
+columns = ["Fit time", "ESS per second"]
+
+# Each fit is in one table only, beside the text that discusses it.
 
 # == Single location ==
 
-fits = [
-    ("EpiNow2", "CPU", ("epinow2", "results", "timing.csv")),
-    ("Wren", "CPU", ("results-wren", "timing-cpu-enzyme.csv")),
-    ("Wren, Reactant", "CPU", ("results-wren", "timing-cpu-reactant.csv")),
-    ("Wren, Reactant", "GPU", ("results-wren", "timing-gpu-reactant.csv")),
-]
-write_table("runtime", ["Fit", "Device", columns...],
-    [[name, device, cells(timings(f...))...] for (name, device, f) in fits];
-    align = [":---", ":---", "---:", "---:", "---:"])
-
-# == Many locations ==
-
-multi_rows = Vector{Vector{String}}()
-for file in sort(filter(f -> occursin(r"^timing-S\d+-\w+-\w+\.csv$", f),
-        readdir(here("results-multi"))))
-    t = timings("results-multi", file)
-    isnothing(t) && continue
-    S, device, _ = split(splitext(file)[1][9:end], "-")
-    push!(multi_rows, [S, uppercase(device), cells(t, :ess_all)...])
-end
-write_table("multi-fit", ["Locations", "Device", columns...],
-    multi_rows; align = ["---:", ":---", "---:", "---:", "---:"])
+write_table("runtime", ["Fit", columns...],
+    [["EpiNow2", cells(timings("epinow2", "results", "timing.csv"))...],
+        ["Wren", cells(timings("results-wren", "timing-cpu-enzyme.csv"))...]];
+    align = [":---", "---:", "---:"])
+write_table("runtime-reactant", ["Device", columns...],
+    [[uppercase(d), cells(timings("results-wren", "timing-$d-reactant.csv"))...]
+        for d in ["cpu", "gpu"]];
+    align = [":---", "---:", "---:"])
 
 # == Swapping the reproduction number model ==
 
 swaps = [
-    ("Gaussian process", "EpiNow2", ("epinow2", "results", "timing.csv")),
-    ("Gaussian process", "Wren", ("results-wren", "timing-cpu-enzyme.csv")),
     ("Daily random walk", "EpiNow2", ("epinow2", "results-rw1", "timing.csv")),
     ("Daily random walk", "Wren", ("results-rw1", "timing-cpu-enzyme.csv")),
     ("Weekly random walk", "EpiNow2", ("epinow2", "results-rw7", "timing.csv")),
@@ -110,5 +92,5 @@ swaps = [
 write_table("rt-swap",
     ["Rt model", "Fit", columns...],
     [[p, tool, cells(timings(f...))...] for (p, tool, f) in swaps];
-    align = [":---", ":---", "---:", "---:", "---:"])
+    align = [":---", ":---", "---:", "---:"])
 
