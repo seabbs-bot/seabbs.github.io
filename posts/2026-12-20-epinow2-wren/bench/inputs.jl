@@ -5,7 +5,6 @@ using ComposableRecurrences
 using ReparameterisedDistributions: reparameterise, native
 using LinearAlgebra: I
 using Random: AbstractRNG
-using SpecialFunctions: erfc, erfcinv
 import Distributions, WrenDists, WrenDists.Plaice
 
 const DATA_DIR = joinpath(@__DIR__, "data")
@@ -30,30 +29,21 @@ function delay_prior(d, family, names)
     return (; family, a, b)
 end
 
-# A log normal cut at `upper`, as EpiNow2's Gaussian process length scale
-# prior `LogNormal(mean = 21, sd = 7, max = 60)`. The density leaves out the
+# A prior cut at `upper`, as EpiNow2's Gaussian process length scale prior
+# `LogNormal(mean = 21, sd = 7, max = 60)`. The density leaves out the
 # normalising constant, which does not depend on the parameters, and the
 # bounds come from the transform.
-struct UpperTruncatedLogNormal{T <: Number} <: WrenDists.UnivariateDist
-    μ::T
-    σ::T
+struct UpperTruncated{D <: WrenDists.UnivariateDist, T <: Number} <:
+       WrenDists.UnivariateDist
+    prior::D
     upper::T
 end
-Wren.logdensityof(d::UpperTruncatedLogNormal, x::Number) =
-    logdensityof(LogNormal(d.μ, d.σ), x)
-Plaice.scalar_to_scalar_bijector(d::UpperTruncatedLogNormal) =
+Wren.logdensityof(d::UpperTruncated, x::Number) = logdensityof(d.prior, x)
+Plaice.scalar_to_scalar_bijector(d::UpperTruncated) =
     Plaice.Untruncate(zero(d.upper), d.upper)
-function Base.rand(rng::AbstractRNG, d::UpperTruncatedLogNormal)
-    p = rand(rng) * erfc(-((log(d.upper) - d.μ) / d.σ) / √2) / 2
-    return exp(d.μ - d.σ * √2 * erfcinv(2p))
-end
-
-# EpiNow2's Gaussian process on the daily changes in log Rt: its number of
-# basis functions and changes, and its boundary factor.
-function gp_settings(gp)
-    @assert only(gp["nu"]) == 1.5 && only(gp["diff"]) == 1
-    return (; m = Int(only(gp["M"])), n = Int(only(gp["n_free"])) - 1,
-        c = Float64(only(gp["boundary_scale"])))
+function Base.rand(rng::AbstractRNG, d::UpperTruncated)
+    x = rand(rng, d.prior)
+    return x < d.upper ? x : rand(rng, d)
 end
 
 # EpiNow2 takes log normal priors by their mean and sd.
@@ -61,6 +51,7 @@ end
 # parameters, the meanlog and sdlog the model uses.
 by_moments(p) = native(reparameterise(Distributions.LogNormal;
     mean = Float64(p["mean"]), sd = Float64(p["sd"])))
+half_normal(p) = HalfNormal(p["mean"], p["sd"])
 
 function epinow2_data(;
         spec = JSON.parsefile(joinpath(DATA_DIR, "spec.json")),
@@ -70,8 +61,7 @@ function epinow2_data(;
         spec["truncation"]
     rt, obs = spec["rt"], spec["observation"]
     pop = spec["infections"]["population"]
-    gp, walk = rt["gaussian_process"], rt["random_walk"]
-    α = gp["alpha_prior"]
+    gp = rt["gaussian_process"]
     # Rt on the first day, LogNormal(mean = 2, sd = 0.1), and the length
     # scale, LogNormal(mean = 21, sd = 7) cut at 60.
     R1 = by_moments(rt["initial"]["by_moments"])
@@ -81,11 +71,10 @@ function epinow2_data(;
     priors = (;
         rt = (;
             log_R1 = Normal(R1.μ, R1.σ),
-            α = HalfNormal(α["mean"], α["sd"]),
-            ρ = UpperTruncatedLogNormal(ρ.μ, ρ.σ,
+            α = half_normal(gp["alpha_prior"]),
+            ρ = UpperTruncated(LogNormal(ρ.μ, ρ.σ),
                 Float64(gp["rho_prior"]["upper"])),
-            step_sd = HalfNormal(walk["step_sd_prior"]["mean"],
-                walk["step_sd_prior"]["sd"]),
+            step_sd = half_normal(rt["random_walk"]["step_sd_prior"]),
         ),
         generation_time = delay_prior(gt, gamma_delay, ("shape", "rate")),
         reporting = (;
@@ -94,18 +83,13 @@ function epinow2_data(;
         ),
         truncation = delay_prior(tr, lognormal_delay, names),
         log_I0_sd = Float64(spec["infections"]["initial_infections"]["sd"]),
-        fraction_observed = HalfNormal(
-            obs["ascertainment"]["mean"], obs["ascertainment"]["sd"]),
+        fraction_observed = half_normal(obs["ascertainment"]),
         dispersion = HalfNormal(0.0, obs["overdispersion"]["sd"]),
         # Each population as a multiple of its prior mean.
         population = HalfNormal(1.0, pop["sd"] / pop["mean"]),
         pop_floor = Float64(pop["pop_floor"]),
     )
 
-    days = nrow(cases)
-    # A step every day or every seventh, as the models' `rw` of 1 or 7.
-    @assert walk["knots"]["daily"] == 1:days
-    @assert walk["knots"]["weekly"] == 7:7:days
     lags = (;
         generation = gt["pmf_length"],
         incubation = inc["pmf_length"],
@@ -120,8 +104,11 @@ function epinow2_data(;
         seeding_time = spec["time"]["seeding_time"],
         priors, lags,
         log_I0_mean = [spec["infections"]["initial_infections"]["mean_value"]],
-        gp = gp_settings(gp),
-        days,
+        # The Gaussian process's number of basis functions and of daily
+        # changes, and its boundary factor.
+        gp = (; m = Int(only(gp["M"])), n = Int(only(gp["n_free"])) - 1,
+            c = Float64(only(gp["boundary_scale"]))),
+        days = nrow(cases),
         weekday = Int.(obs["day_of_week"]["day_of_week"]),
     )
 end

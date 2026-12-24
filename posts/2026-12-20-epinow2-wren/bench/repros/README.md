@@ -9,7 +9,7 @@ This is work in progress, and none of these are filed as issues unless linked.
 
 One log density and gradient of the Gaussian process model takes about 25 µs at best and 31 µs on average on a quiet machine, and about 40 µs inside NUTS with four chains.
 Those times are with a fixed population and delays we wrote in closed form.
-The model now has a prior on the population, and its delays go through CensoredDistributions with the closed forms in `../wren-delays.jl`.
+The model now has a prior on the population, and its delays go through CensoredDistributions on the CPU and the closed forms in `../wren-delays.jl` under Reactant.
 Its own times are still to be measured on a quiet machine.
 It took about 51, 60 and 94 µs before the delays, the negative binomial and the basis copies were fixed.
 EpiNow2's Stan model takes 46 to 52 µs at best through BridgeStan.

@@ -14,18 +14,16 @@ stan_vector(row, name) = stan_vector(row, name,
     count(c -> startswith(c, "$name["), names(row)))
 
 # The Rt submodel's parameters: the Gaussian process's magnitude, length
-# scale and basis coefficients, or a random walk's step sd and steps (also
-# as standard normal draws), as the draws hold. EpiNow2's first parameter is
+# scale and basis coefficients, or a random walk's step sd and steps, as the
+# draws hold. EpiNow2's first parameter is
 # the exponential of the mean of log Rt.
 function stan_rt_values(row)
-    log_R_mean = [log(row["params[1]"])]
-    hasproperty(row, "state_gp_eta[1]") && return VarNamedTuple(; log_R_mean,
+    level = VarNamedTuple(; log_R_mean = [log(row["params[1]"])])
+    hasproperty(row, "state_gp_eta[1]") && return VarNamedTuple(; level,
         α = row["params[5]"], ρ = row["params[6]"],
         η = reshape(stan_vector(row, "state_gp_eta"), 1, :))
-    step_sd = row["params[5]"]
-    steps = reshape(stan_vector(row, "state_rw_steps"), 1, :)
-    # The steps as standard normal draws, as the AR(1) walk takes them.
-    return VarNamedTuple(; log_R_mean, step_sd, steps, ε = steps ./ step_sd)
+    return VarNamedTuple(; level, step_sd = row["params[5]"],
+        steps = reshape(stan_vector(row, "state_rw_steps"), 1, :))
 end
 
 function stan_values(row, data)

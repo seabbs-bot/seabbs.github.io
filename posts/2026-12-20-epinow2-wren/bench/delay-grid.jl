@@ -1,4 +1,4 @@
-# Check the closed forms for Wren's delays (`wren-delays.jl`) against
+# Check the masses of Wren's delays (`wren-delays.jl`) against
 # Distributions.jl's types, both censored by CensoredDistributions, over the
 # priors' tails: the masses by day, that none is below zero by more than
 # rounding, and the gradient of a weighted sum of them. Both ways of working
@@ -57,10 +57,11 @@ show(combine(groupby(rows, [:name, :backend]), :min_mass => minimum,
 println()
 mkpath(joinpath(@__DIR__, "results-wren"))
 CSV.write(joinpath(@__DIR__, "results-wren", "delay-grid.csv"), rows)
-# Under Reactant a CDF within 1e-11 of one is set to one, which drops that
-# much of the tail and its gradient.
-tolerance = 2e-11
+# ConvolvedDistributions' gamma is approximate by design. It aims for a
+# relative error of 1e-6 in a value and 1e-4 in a gradient, and is closer than
+# that here. On the CPU both sides use it, so only Reactant's differ.
+tolerance = 1e-8
 @assert maximum(rows.max_error) < tolerance
 @assert minimum(rows.min_mass) >= 0
 @assert maximum(rows.sum) <= 1 + tolerance
-@assert maximum(rows.gradient_error) < 2e-8
+@assert maximum(rows.gradient_error) < 1e-5

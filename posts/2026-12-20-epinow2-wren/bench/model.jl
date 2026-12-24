@@ -24,9 +24,8 @@ using SpecialFunctions: loggamma
 using KernelFunctions: Matern32Kernel
 using ComposableRecurrences
 import ComposableTimeSeries as CTS
-using ComposableRecurrences: Depletion, delay_masses, growth,
-    exponential_history, Interfaces, @implements, Arguments, PieceInterface,
-    Step
+using ComposableRecurrences: Depletion, delay_masses, exponential_history,
+    growth
 
 include(joinpath(@__DIR__, "wren-delays.jl"))
 
@@ -35,10 +34,9 @@ include(joinpath(@__DIR__, "wren-delays.jl"))
 # Masses on lags 0 to n - 1, renormalised over those lags as EpiNow2 does.
 normalise(p) = p ./ sum(p)
 
-# A delay with uncertain parameters, returned as its masses by day. The delay
-# is one of Wren's own distributions, which `prior.family` builds from its two
-# parameters. CensoredDistributions censors the first event and the second,
-# with the closed forms in `wren-delays.jl`.
+# A delay with uncertain parameters, as its masses by day. `prior.family`
+# builds one of Wren's distributions from the two parameters, and
+# `wren-delays.jl` censors both of the delay's events.
 @wren function delay_pmf(prior, n)
     a ~ prior.a
     b ~ prior.b
@@ -61,19 +59,20 @@ end
 
 # == Reproduction number ==
 
-# Each Rt model builds a path for log Rt that starts from zero, one row per
-# stratum, by summing changes with ComposableTimeSeries.jl's
+# Each Rt model is a path for log Rt that starts from zero, one row per
+# stratum, built by summing changes with ComposableTimeSeries.jl's
 # `Differencing(1)` block.
 from_zero(path) = hcat(zero(path[:, 1:1]), path)
 
-# The mean of log Rt over the observed days is the parameter, as in
-# EpiNow2, as the data pin it down far better than R1 and NUTS samples it
-# faster. So the path is centred, and the mean is drawn given the path,
-# which keeps the prior of R1: log R1 is the mean plus the centred path's
-# first day.
-centred(path) = path .- mean(path; dims = 2)
-mean_prior(log_R1, path) =
-    MvNormalScale(log_R1.μ .- path[:, 1], log_R1.σ * I)
+# Every path then gets its level. The parameter is the mean of log Rt over the
+# observed days, as in EpiNow2, as the data pin it down far better than R1 and
+# NUTS samples it faster. Drawing it given the path keeps the prior of R1: log
+# R1 is the mean plus the centred path's first day.
+@wren function around_mean(path, log_R1)
+    centred = path .- mean(path; dims = 2)
+    log_R_mean ~ MvNormalScale(log_R1.μ .- centred[:, 1], log_R1.σ * I)
+    return log_R_mean .+ centred
+end
 
 # EpiNow2's default: a Hilbert space approximate Gaussian process
 # (Riutort-Mayol et al. 2023) with a Matérn 3/2 kernel on the daily changes
@@ -91,48 +90,27 @@ summed_gp(gp, strata) = CTS.replicate(
     ρ ~ prior.ρ
     @iid η ~ Normal(0.0, 1.0) size = (strata, m)
     walk = CTS.simulate(summed_gp, (; ℓ = ρ, σ = α, β = η), nothing)
-    path = centred(from_zero(walk))
-    log_R_mean ~ mean_prior(prior.log_R1, path)
-    return log_R_mean .+ path
+    return (level ~ around_mean(from_zero(walk), prior.log_R1))
 end
 gp_log_R(prior, gp::NamedTuple, strata) =
     gp_log_R(prior, summed_gp(gp, strata), gp.m, strata)
 
 # The alternatives are random walks, as `rt_opts(rw = 7)` (weekly) or
-# `rt_opts(rw = 1)` (daily), with a step of sd `step_sd` every `rw` days.
-# `each_day` reads each day's value from the path of steps.
-each_day(path, rw, days) = path[:, 1 .+ (1:days) .÷ rw]
-
+# `rt_opts(rw = 1)` (daily), with a step of sd `step_sd` every `rw` days and
+# Rt constant between steps.
 @wren function random_walk_log_R(prior, rw, days, strata)
     step_sd ~ prior.step_sd
     @iid steps ~ Normal(0.0, step_sd) size = (strata, days ÷ rw)
     walk = CTS.simulate(CTS.Differencing(1), (;), nothing; input = steps)
-    path = centred(each_day(from_zero(walk), rw, days))
-    log_R_mean ~ mean_prior(prior.log_R1, path)
-    return log_R_mean .+ path
-end
-
-# Blocks compose: an AR(1) on the steps gives a walk whose steps are
-# correlated. It needs a prior `prior.φ` on the AR coefficient, and with
-# φ = 0 it is the random walk.
-@wren function ar_walk_log_R(prior, rw, days, strata)
-    step_sd ~ prior.step_sd
-    @iid φ ~ prior.φ size = 1
-    @iid ε ~ Normal(0.0, 1.0) size = (strata, days ÷ rw)
-    walk = CTS.simulate(
-        CTS.chain(CTS.AR(1; noise = false), CTS.Differencing(1)),
-        (; φ), nothing; input = step_sd .* ε)
-    path = centred(each_day(from_zero(walk), rw, days))
-    log_R_mean ~ mean_prior(prior.log_R1, path)
-    return log_R_mean .+ path
+    path = from_zero(walk)[:, 1 .+ (1:days) .÷ rw]
+    return (level ~ around_mean(path, prior.log_R1))
 end
 
 # == Infections ==
 
 # Infections before the first observed day, growing at the rate that the
 # initial Rt and the generation interval `g` imply. `coupling` mixes strata,
-# and the default `I` leaves them independent. `growth` solves for the
-# rate and differentiates it with one Newton step from the root.
+# and the default `I` leaves them independent.
 @wren function seed_infections(mean, sd, g, R1, fraction_observed, days,
         coupling = I)
     log_I0 ~ MvNormalScale(mean, sd * I)
@@ -148,9 +126,7 @@ end
 
 # EpiNow2's depletion form: the hazard R λ / S on the susceptible pool S,
 # with S floored at `floor` as EpiNow2 does, so the pool is never empty.
-# It is ComposableRecurrences' `Hazard(false)` with that floor added.
-# A new form is a `step` method, and its `step_pullback` is the step's
-# derivative in closed form, as the built-in forms have.
+# A new form is a `step` method, which ComposableRecurrences differentiates.
 struct FlooredHazard{F}
     floor::F
 end
@@ -159,26 +135,6 @@ function ComposableRecurrences.step(::FlooredHazard, θ, v, s)
     y = -S * expm1(-v / S)
     return y, s - y
 end
-# With x = v / S: ∂y/∂v = exp(-x), ∂y/∂S = 1 - exp(-x) - x exp(-x), and
-# the pool left is s - y.
-function ComposableRecurrences.step_pullback(::FlooredHazard, θ, v, s, ȳ,
-        s̄′)
-    floored = s <= θ.floor
-    S = ifelse(floored, θ.floor, s)
-    x = v / S
-    em = expm1(-x)
-    e = em + 1
-    w = ȳ - s̄′
-    S̄ = w * (-em - x * e)
-    return w * e, s̄′ + ifelse(floored, zero(S̄), S̄),
-        (; floor = ifelse(floored, S̄, zero(S̄)))
-end
-# Registered as a piece whose pullback CR checks against dual numbers, above
-# and below the floor.
-@implements PieceInterface{(:pullback,)} FlooredHazard [
-    Arguments(; piece = FlooredHazard(1.0), role = Step(),
-        args = ([2.0, 0.5], [80.0, 0.3], 100.0)),
-]
 
 # The renewal equation, drawing infections from each stratum's population.
 # The pool starts at the floor if the seeds alone exhaust the population, as
@@ -209,8 +165,8 @@ end
 end
 
 # Negative binomial counts with means `μ` and overdispersion `φ`, Stan's
-# `neg_binomial_2`, over a whole array at once. A distribution is a type
-# with a log density and a sampler.
+# `neg_binomial_2`, over a whole array at once. WrenDists' own gives NaN
+# under Reactant for counts this large.
 # Speed: the terms in φ alone are worked out once, not once a day.
 struct NegativeBinomial2{M, P}
     μ::M
@@ -227,8 +183,6 @@ function Base.rand(rng::AbstractRNG, d::NegativeBinomial2)
     return rand.(Ref(rng), Poisson.(λ))
 end
 
-# Negative binomial reports with mean `expected` and overdispersion φ.
-# Speed: one statement for all days, with a log density over the array.
 # `cases` is a variable here, not data: the model is conditioned on the
 # data below, so deconditioning it simulates cases instead.
 @wren function negative_binomial(expected, prior)

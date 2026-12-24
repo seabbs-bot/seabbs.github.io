@@ -38,13 +38,13 @@ WrenOpt = "31588de9-5ba0-4f75-8ae2-f785ac004c79"
 
 [sources]
 ApproximateGPs = {rev = "5904e18eb87e22e6f4f76ed67b0e78a92b073d58", url = "https://github.com/JuliaGaussianProcesses/ApproximateGPs.jl"}
-CensoredDistributions = {rev = "7fd81a79b5465061bc02592f71bc3f904d5d3649", url = "https://github.com/EpiAware/CensoredDistributions.jl"}
-ComposableRecurrences = {rev = "779cbf85693579098cd2adf380110f88ec2a155d", url = "https://github.com/EpiAware/ComposableRecurrences.jl"}
-ComposableTimeSeries = {rev = "477c130c9b949aca11258514a84e000fe77b0235", url = "https://github.com/EpiAware/ComposableTimeSeries.jl"}
-ConvolvedDistributions = {rev = "348e310b0695fcbb28e9b22e9b62c2935f0db4d3", url = "https://github.com/EpiAware/ConvolvedDistributions.jl"}
-EpiAwareADTools = {rev = "78b1b0fd220d5a002ca46e78d2ee56253bf946c5", url = "https://github.com/EpiAware/EpiAwareADTools.jl"}
+CensoredDistributions = {rev = "5a8262e78f0249a4ffac3728b960953dc1012e33", url = "https://github.com/EpiAware/CensoredDistributions.jl"}
+ComposableRecurrences = {rev = "bac2d679485b5d78f6cfc16b79e982e83f1e743a", url = "https://github.com/EpiAware/ComposableRecurrences.jl"}
+ComposableTimeSeries = {rev = "79c843f6cae40b7cb5010f2099859e70eed3ae86", url = "https://github.com/EpiAware/ComposableTimeSeries.jl"}
+ConvolvedDistributions = {rev = "fae5bf4314d77aab9e8c6135361b1e8701d5e5d7", url = "https://github.com/EpiAware/ConvolvedDistributions.jl"}
+EpiAwareADTools = {rev = "e68050f9cbf5a19c4ac47419dc7858153b267ead", url = "https://github.com/EpiAware/EpiAwareADTools.jl"}
 ReparameterisedDistributions = {rev = "8c02c9656b47bb1c95958f87b70de22e1c04eb1a", url = "https://github.com/EpiAware/ReparameterisedDistributions.jl"}
-ReproductionNumber = {rev = "96c9aa4b498fc38798d4de9bfe40bfa9632ee768", url = "https://github.com/EpiAware/ReproductionNumber.jl"}
+ReproductionNumber = {rev = "45100ce0f9da729ad1e37b81c89e1f8ab1825903", url = "https://github.com/EpiAware/ReproductionNumber.jl"}
 Wren = {rev = "9531f23e1f0fa428459d4225c63d9e8a4abdfc28", subdir = "Wren", url = "https://github.com/JuliaBayes/Wren.jl"}
 WrenCore = {rev = "9531f23e1f0fa428459d4225c63d9e8a4abdfc28", subdir = "WrenCore", url = "https://github.com/JuliaBayes/Wren.jl"}
 WrenDists = {rev = "9531f23e1f0fa428459d4225c63d9e8a4abdfc28", subdir = "WrenDists", url = "https://github.com/JuliaBayes/Wren.jl"}

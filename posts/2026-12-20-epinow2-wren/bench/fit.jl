@@ -13,8 +13,8 @@
 # timeseries, parameters, diagnostics, timing, per-chain timing, draws and
 # versions files, suffixed by the device and backend, to `results-wren/`
 # for the Gaussian process and `results-rw1/` or `results-rw7/` for the
-# random walks. The sampler runs on the model optimised by WrenOpt
-# (`WREN_OPT=false` for the model as written). The wall time leaves out
+# random walks. The sampler runs on the model optimised by WrenOpt. The
+# sampler settings are in `sampling.jl`. The wall time leaves out
 # preparing the gradient, which has its own column (`timing.jl`). A short
 # run comes first and prints its speed. `WREN_SEED=s` seeds the sampler with
 # `s` in place of 1, and adds `-s<s>`. Each chain starts from the values
@@ -25,9 +25,9 @@ include(joinpath(@__DIR__, "inputs.jl"))
 include(joinpath(@__DIR__, "versions.jl"))
 include(joinpath(@__DIR__, "timing.jl"))
 include(joinpath(@__DIR__, "stan.jl"))
-using Enzyme, DynamicHMC, FlexiChains, MCMCDiagnosticTools, Random, WrenOpt
-using LinearAlgebra: BLAS, Diagonal
-using Statistics: mean, std, quantile
+include(joinpath(@__DIR__, "sampling.jl"))
+using Enzyme, Random, WrenOpt
+using LinearAlgebra: BLAS
 
 const BACKEND = isempty(ARGS) ? "enzyme" : ARGS[1]
 const DEVICE = length(ARGS) < 2 ? "cpu" : ARGS[2]
@@ -38,10 +38,8 @@ RT in ("gp", "rw1", "rw7") || error("WREN_RT is gp, rw1 or rw7, not $RT")
 const DAILY = RT == "rw1"
 const ITERATIONS = parse(Int,
     get(ENV, "WREN_ITERATIONS", DAILY ? "2000" : "500"))
-const OPTIMISE = get(ENV, "WREN_OPT", "true") == "true"
 const SEED = parse(Int, get(ENV, "WREN_SEED", "1"))
-const RUN = "$DEVICE-$BACKEND" * (OPTIMISE ? "" : "-plain") *
-    (SEED == 1 ? "" : "-s$SEED")
+const RUN = "$DEVICE-$BACKEND" * (SEED == 1 ? "" : "-s$SEED")
 BLAS.set_num_threads(1)
 
 if BACKEND == "reactant"
@@ -60,20 +58,14 @@ rt_models = (;
 model = epinow2(data; rt_model = rt_models[Symbol(RT)])
 # WrenOpt precomputes what it can from the data and fixed inputs, with the
 # same log density and parameters.
-fast = OPTIMISE ? optimize_model(model) : model
+fast = optimize_model(model)
 
-# EpiNow2's defaults: 500 warmup and 500 kept draws per chain, a target
-# acceptance of 0.9 and a maximum tree depth of 12. Stan's 500 warmup
-# iterations are windows of 75, 25, 50, 100, 200 and 50, as here.
 # Stan's 1000 warmup iterations for the daily walk are windows of 75, then
 # 25, 50, 100, 200 and 500, then 50. DynamicHMC's doubling windows cannot
 # stretch the last one, so here they are 25 to 400 with a final step size
 # stage of 150, also 1000 in all.
-warmup(; init_steps = 75, middle_steps = 25, doubling_stages = 4,
-    terminating_steps = 50) = DynamicHMC.default_warmup_stages(;
-    init_steps, middle_steps, doubling_stages, terminating_steps,
-    M = Diagonal, stepsize_adaptation = DynamicHMC.DualAveraging(; δ = 0.9))
-sampler = (; algorithm = DynamicHMC.NUTS(; max_depth = 12), adtype)
+stages = ITERATIONS < 500 ? short_warmup() :
+    DAILY ? warmup(; doubling_stages = 5, terminating_steps = 150) : warmup()
 
 # `nuts` takes one source of starting values for all chains. This one hands
 # each chain the next set, and Wren prepares the model from prior draws.
@@ -90,39 +82,14 @@ starts = stan_starts(RT == "gp" ? joinpath(DATA_DIR, "stan_inits.json") :
     joinpath(@__DIR__, "epinow2", "results-$RT", "stan_inits.json"), data)
 
 # A short run first compiles Wren's and DynamicHMC's own code.
-first_run = timed_nuts(Xoshiro(0), fast, 20, 1; sampler...,
-    init = ChainStarts(starts),
-    warmup_stages = warmup(; init_steps = 20, middle_steps = 20,
-        doubling_stages = 1, terminating_steps = 20))
-report_speed(first_run)
-# A short warmup with `WREN_ITERATIONS` below 500, for testing the script.
-stages = ITERATIONS < 500 ? warmup(; init_steps = 20, middle_steps = 20,
-    doubling_stages = 1, terminating_steps = 20) :
-    DAILY ? warmup(; doubling_stages = 5, terminating_steps = 150) : warmup()
+report_speed(timed_nuts(Xoshiro(0), fast, 20, 1; algorithm, adtype,
+    init = ChainStarts(starts), warmup_stages = short_warmup()))
 load = first(Sys.loadavg())
 (; chain, prepare_s, wall_s, recorder) = timed_nuts(Xoshiro(SEED), fast,
-    ITERATIONS, 4; sampler..., warmup_stages = stages,
+    ITERATIONS, 4; algorithm, adtype, warmup_stages = stages,
     init = ChainStarts(starts))
 
 # == Summaries ==
-
-# Draws of `vn` as iterations × chains × elements.
-function draw_array(chain, vn)
-    x = parent(chain[vn])
-    first(x) isa Number && return reshape(Float64.(x), size(x)..., 1)
-    return permutedims(stack(vec.(x)), (2, 3, 1))
-end
-
-quantiles(x) = quantile(vec(x), [0.05, 0.25, 0.5, 0.75, 0.95])
-
-function summarise(name, x)
-    q = quantiles(x)
-    ess_bulk, rhat = MCMCDiagnosticTools.ess_rhat(reshape(x, size(x)..., 1))
-    ess_tail = MCMCDiagnosticTools.ess(reshape(x, size(x)..., 1); kind = :tail)
-    return (; variable = name, mean = mean(x), sd = std(x),
-        q5 = q[1], q25 = q[2], q50 = q[3], q75 = q[4], q95 = q[5],
-        rhat = only(rhat), ess_bulk = only(ess_bulk), ess_tail = only(ess_tail))
-end
 
 # The parameters under EpiNow2's Stan names, so the two fits line up.
 pick(vn, i = 1) = draw_array(chain, vn)[:, :, i]
@@ -147,14 +114,10 @@ scalars = [
     "params[3]" => pick(@vn(obs.dispersion)),
     "params[4]" => pick(@vn(population)),
     "initial_infections[1]" => pick(@vn(seed.log_I0)),
-    "delay_params[1]" => pick(@vn(gt.gt.a)),
-    "delay_params[2]" => pick(@vn(gt.gt.b)),
-    "delay_params[3]" => pick(@vn(delay.inc.a)),
-    "delay_params[4]" => pick(@vn(delay.inc.b)),
-    "delay_params[5]" => pick(@vn(delay.rep.a)),
-    "delay_params[6]" => pick(@vn(delay.rep.b)),
-    "delay_params[7]" => pick(@vn(trunc.trunc.a)),
-    "delay_params[8]" => pick(@vn(trunc.trunc.b)),
+    ["delay_params[$i]" => pick(vn) for (i, vn) in enumerate((
+        @vn(gt.gt.a), @vn(gt.gt.b), @vn(delay.inc.a), @vn(delay.inc.b),
+        @vn(delay.rep.a), @vn(delay.rep.b), @vn(trunc.trunc.a),
+        @vn(trunc.trunc.b)))]...,
     ["day_of_week_simplex[$i]" => simplex[:, :, i] for i in 1:7]...,
     rt_scalars...,
 ]
@@ -194,25 +157,15 @@ series = [
     ("predicted_cases", draw_array(predictive, @vn(obs.cases)), dates),
 ]
 confirm = Dict(zip(dates, vec(data.cases)))
-timeseries = DataFrame([begin
-    q = quantiles(x[:, :, t])
-    (; date = d[t], variable = v, mean = mean(x[:, :, t]), q5 = q[1],
-        q25 = q[2], median = q[3], q75 = q[4], q95 = q[5],
-        confirm = get(confirm, d[t], missing))
-end for (v, x, d) in series for t in eachindex(d)])
+timeseries = DataFrame([(; date = d[t], variable = v,
+    mean = mean(x[:, :, t]), quantiles(x[:, :, t])...,
+    confirm = get(confirm, d[t], missing))
+    for (v, x, d) in series for t in eachindex(d)])
+rename!(timeseries, :q50 => :median)
 
 # == Sampler diagnostics and timing ==
 
-stat(name) = parent(chain[FlexiChains.Extra(name)])
-diagnostics = DataFrame([(;
-    chain = j,
-    divergences = sum(stat(:is_divergent)[:, j]),
-    max_treedepth_hits = sum(stat(:is_max_depth)[:, j]),
-    max_treedepth = 12, target_acceptance = 0.9,
-    step_size = first(stat(:step_size)[:, j]),
-    mean_tree_depth = mean(stat(:tree_depth)[:, j]),
-    mean_acceptance = mean(stat(:acceptance_rate)[:, j]),
-) for j in 1:4])
+diagnostics = sampler_diagnostics(chain)
 
 # Each chain's warmup and sampling in seconds, as in EpiNow2's
 # `timing_chains.csv`.
@@ -232,7 +185,6 @@ timing_chains = chain_times(recorder)
 min_ess_R = minimum(R_summary.ess_bulk)
 min_ess_all = min(min_ess_R, minimum(parameters.ess_bulk))
 timing = DataFrame(; rt = RT, backend = BACKEND, device = DEVICE,
-    optimised = OPTIMISE,
     threads = Threads.nthreads(), chains = 4, draws_per_chain = ITERATIONS,
     prepare_s, wall_time_s = wall_s,
     total_draws = 4 * ITERATIONS, min_ess_bulk_R = min_ess_R,

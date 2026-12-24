@@ -13,8 +13,9 @@
 #
 # Writes `results-wren/hlo-loops.csv`: StableHLO operations, `while` loops
 # and their total iterations, each nested loop's trip count times those of
-# the loops around it. Trip counts are static; a loop that can exit early
-# (the growth rate's Newton solve) counts at its maximum.
+# the loops around it. Loops that can stop early, those of the growth rate's
+# solve, are counted apart, with the most iterations they could run. They
+# stop after a few.
 include(joinpath(@__DIR__, "model.jl"))
 include(joinpath(@__DIR__, "inputs.jl"))
 using Enzyme, Reactant
@@ -69,19 +70,31 @@ function trip_count(lines, i, constants)
     error("no loop limit after line $i")
 end
 
+# A loop that can stop early joins its limit to a second condition.
+stops_early(lines, i) =
+    any(contains("stablehlo.and "), lines[(i + 1):min(i + 8, end)])
+
 function count_loops(hlo)
     lines = split(hlo, '\n')
     constants = integer_constants(lines)
-    loops, iterations = 0, 0
+    loops, iterations, early_loops, early_limit = 0, 0, 0, 0
     depth = 0
-    enclosing = Tuple{Int, Int}[]  # (depth the loop closes at, iterations)
+    # The depth each open loop closes at, its iterations and if it stops early.
+    enclosing = Tuple{Int, Int, Bool}[]
     for (i, l) in enumerate(lines)
         if occursin("stablehlo.while(", l)
-            outer = isempty(enclosing) ? 1 : last(last(enclosing))
+            _, outer, outer_early = isempty(enclosing) ? (0, 1, false) :
+                last(enclosing)
             n = trip_count(lines, i, constants) * outer
-            loops += 1
-            iterations += n
-            push!(enclosing, (depth, n))
+            early = outer_early || stops_early(lines, i)
+            if early
+                early_loops += 1
+                early_limit += n
+            else
+                loops += 1
+                iterations += n
+            end
+            push!(enclosing, (depth, n, early))
         end
         depth += count('{', l) - count('}', l)
         while !isempty(enclosing) && depth <= first(last(enclosing)) &&
@@ -90,7 +103,8 @@ function count_loops(hlo)
         end
     end
     ops = length(collect(eachmatch(r"stablehlo\.[a-z_]+", hlo)))
-    return (; operations = ops, while_loops = loops, iterations)
+    return (; operations = ops, while_loops = loops, iterations,
+        early_loops, early_limit)
 end
 
 # Wren's compiled log density, and its value and gradient, at one point.

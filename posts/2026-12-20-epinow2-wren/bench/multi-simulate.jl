@@ -31,7 +31,7 @@ function true_values(S, data; rng = Xoshiro(20201220), m = 0.2,
         (; ℓ = ρ, σ = α, β = η), nothing))
     log_R_mean = log_R1 .+ vec(sum(walk; dims = 2)) ./ size(walk, 2)
     return VarNamedTuple(;
-        rt = VarNamedTuple(; α, ρ, η, log_R_mean),
+        rt = VarNamedTuple(; α, ρ, η, level = VarNamedTuple(; log_R_mean)),
         mix = VarNamedTuple(; m),
         fraction_observed = rand(rng, p.fraction_observed),
         relative_population = [rand(rng, p.population) for _ in 1:S],
@@ -81,7 +81,7 @@ function write_simulation(S; out = joinpath(@__DIR__, "results-multi"))
         population = vec(tracked[:population]),
         fraction_observed = truth[@vn(fraction_observed)],
         log_I0 = truth[@vn(seed.log_I0)],
-        log_R_mean = truth[@vn(rt.log_R_mean)])
+        log_R_mean = truth[@vn(rt.level.log_R_mean)])
     long(x, name) = DataFrame(; location = repeat(loc, outer = length(data.dates)),
         date = repeat(data.dates, inner = S), variable = name, value = vec(x))
     CSV.write(joinpath(out, "truth-$S.csv"), scalars)

@@ -267,8 +267,8 @@ The generation interval and truncation delay are uncertain.
 The incubation and reporting delays barely move, as their priors are tight.
 
 The delays use Wren's own `Gamma` and `LogNormal`, the same types as the priors.
-`CensoredDistributions.jl` doesn't support those yet, so we add the methods it needs in [`wren-delays.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/wren-delays.jl).
-That lets the same delays run on the CPU and the GPU.
+`CensoredDistributions.jl` doesn't support those yet.
+So on the CPU we turn them into Distributions.jl's versions, and under Reactant we write out the censored masses ourselves, both in [`wren-delays.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/wren-delays.jl).
 
 <details>
 <summary>Speed: submodels return what the parent needs</summary>
@@ -294,18 +294,19 @@ summed_gp = CTS.replicate(CTS.chain(changes, CTS.Differencing(1)), 1)
 
 ```julia
 from_zero(path) = hcat(zero(path[:, 1:1]), path)
-centred(path) = path .- mean(path; dims = 2)
-mean_prior(log_R1, path) =
-    MvNormalScale(log_R1.μ .- path[:, 1], log_R1.σ * I)
+
+@wren function around_mean(path, log_R1)
+    centred = path .- mean(path; dims = 2)
+    log_R_mean ~ MvNormalScale(log_R1.μ .- centred[:, 1], log_R1.σ * I)
+    return log_R_mean .+ centred
+end
 
 @wren function gp_log_R(prior, summed_gp, m, strata)
     α ~ prior.α
     ρ ~ prior.ρ
     @iid η ~ Normal(0.0, 1.0) size = (strata, m)
     walk = CTS.simulate(summed_gp, (; ℓ = ρ, σ = α, β = η), nothing)
-    path = centred(from_zero(walk))
-    log_R_mean ~ mean_prior(prior.log_R1, path)
-    return log_R_mean .+ path
+    return (level ~ around_mean(from_zero(walk), prior.log_R1))
 end
 ```
 
@@ -412,7 +413,6 @@ We will see this again in the full prior predictive.
 
 The renewal, the delays and the random walk are `ComposableRecurrences.jl` operators, which come with their own gradient rules (see the [performance page](https://composablerecurrences.epiaware.org/dev/benchmarks/performance)).
 A new depletion form is just a `step` method, and the package can differentiate it with dual numbers.
-We also wrote its gradient by hand, as the built-in forms have, and the package checks it against the dual numbers.
 
 </details>
 
@@ -579,7 +579,9 @@ For this model the log density gets about a quarter faster, but the gradient, wh
 : Fitting the model on the CPU, as medians and ranges over four repeat fits. Fit time leaves out compiling the model, and effective samples (ESS) are for the least well sampled reproduction number.
 
 Wren is about as fast as EpiNow2, on both fit time and effective samples per second.
-The first fit in a session also has to compile the gradient, which takes about a minute.
+One of Wren's four fits had a chain that got stuck, which is why its lowest effective samples per second is 1.5.
+I ran another 12 fits and didn't see it again.
+The first fit in a session also has to compile the gradient, which takes just under two minutes.
 EpiNow2 is compiled once, when it is installed.
 
 The posteriors match EpiNow2's.
@@ -628,10 +630,10 @@ Other Julia probabilistic programming languages, such as Turing, work the same w
 <details>
 <summary>Boring details</summary>
 
-Wren from [Wren.jl#458](https://github.com/JuliaBayes/Wren.jl/pull/458) at `9531f23`, with Enzyme 0.13.220, DynamicHMC 3.6.2, `ComposableRecurrences.jl` from its `dev` branch at [`779cbf8`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/779cbf85693579098cd2adf380110f88ec2a155d) and `ComposableTimeSeries.jl` at [`477c130`](https://github.com/EpiAware/ComposableTimeSeries.jl/commit/477c130c9b949aca11258514a84e000fe77b0235), with Julia 1.13.5 on the same MacBook Pro.
+Wren from [Wren.jl#458](https://github.com/JuliaBayes/Wren.jl/pull/458) at `9531f23`, with Enzyme 0.13.220, DynamicHMC 3.6.2, `ComposableRecurrences.jl` from its `dev` branch at [`bac2d67`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/bac2d679485b5d78f6cfc16b79e982e83f1e743a) and `ComposableTimeSeries.jl` at [`79c843f`](https://github.com/EpiAware/ComposableTimeSeries.jl/commit/79c843f6cae40b7cb5010f2099859e70eed3ae86), with Julia 1.13.5 on the same MacBook Pro.
 The chains ran on four Julia threads with one BLAS thread.
-Over the four repeat fits, 8 of EpiNow2's 8,000 draws were divergent and 18 of Wren's.
-`warmup()` sets up the same warmup windows and target acceptance as Stan's defaults in EpiNow2 (see [`fit.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/fit.jl)).
+Over the four repeat fits, 8 of EpiNow2's 8,000 draws were divergent and 153 of Wren's, 136 of them in the chain that got stuck.
+`warmup()` sets up the same warmup windows and target acceptance as Stan's defaults in EpiNow2 (see [`sampling.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/sampling.jl)).
 Each chain starts from the values EpiNow2 started from, so that neither gets an easier warmup.
 Wren's `nuts` takes one source of starting values for all the chains, so giving each its own took about ten extra lines.
 
@@ -670,7 +672,7 @@ The GPU should pay off when each step has a lot of work in it, which is what we 
 NVIDIA GeForce RTX 2070 (8 GB) with an AMD Ryzen Threadripper 1950X, Julia 1.13.5 and Reactant 0.2.318.
 Nothing else was using the card.
 The GPU chains ran one after another on one Julia thread, while the CPU fits ran all four at once.
-The Reactant fits, on the CPU and the GPU, used an earlier version of the reproduction number code, which gives the same results.
+The Reactant fits, on the CPU and the GPU, used an earlier version of the reproduction number and delay code, which gives the same results.
 
 </details>
 
@@ -682,19 +684,16 @@ In Wren the reproduction number model is just a submodel, so we can pass a diffe
 
 A random walk adds up steps, one for each day (`rw = 1` in EpiNow2) or each week (`rw = 7`).
 Wren draws the steps, and the same `Differencing(1)` block sums them.
-`each_day` then reads off the value for each day.
-It is centred in the same way as the Gaussian process.
+Indexing by `1 .+ (1:days) .÷ rw` then reads off the value for each day.
+It gets its level from `around_mean`, in the same way as the Gaussian process.
 
 ```julia
-each_day(path, rw, days) = path[:, 1 .+ (1:days) .÷ rw]
-
 @wren function random_walk_log_R(prior, rw, days, strata)
     step_sd ~ prior.step_sd
     @iid steps ~ Normal(0.0, step_sd) size = (strata, days ÷ rw)
     walk = CTS.simulate(CTS.Differencing(1), (;), nothing; input = steps)
-    path = centred(each_day(from_zero(walk), rw, days))
-    log_R_mean ~ mean_prior(prior.log_R1, path)
-    return log_R_mean .+ path
+    path = from_zero(walk)[:, 1 .+ (1:days) .÷ rw]
+    return (level ~ around_mean(path, prior.log_R1))
 end
 ```
 
@@ -724,8 +723,8 @@ I hope Wren gets a way to swap out a submodel in an existing model, in the same 
 
 The daily random walk doesn't sample well in either tool, so we ran it for longer.
 That is why it isn't EpiNow2's default.
-Wren is a little faster for the daily walk, and EpiNow2 for the weekly one.
-One of Wren's weekly fits took twice as long as the others, as two of its chains were slow to warm up.
+Wren is faster for the daily walk, and EpiNow2 for the weekly one.
+One of Wren's weekly fits took twice as long as the others, as one of its chains was slow to warm up.
 
 An autoregressive process on the changes is then one more block, `AR(1)`, before the `Differencing(1)`.
 It is very early days for the package.
@@ -860,7 +859,7 @@ Wren needs its own distributions, so none of our tooling for distributions works
 `CensoredDistributions.jl` builds on Distributions.jl and works with Wren on the CPU through Enzyme.
 It doesn't support Wren's own distributions, because it isn't clear yet which way the ecosystem is going.
 It can work under Reactant, but not with Distributions.jl's `Gamma` and `LogNormal`, as they only take real numbers and Reactant's traced numbers aren't.
-So I wrote the methods it needs for Wren's versions myself.
+So on the CPU I convert Wren's versions to those, and under Reactant I wrote out the censoring myself.
 That works, but it is clunky, and it is only there because the ecosystem doesn't fit together yet, which is sad.
 Ideally, updates to [Distributions.jl](https://github.com/JuliaStats/Distributions.jl) would unlock this, so it can stay the core of the ecosystem.
 Otherwise, the ecosystem needs to find a new package to centre on, and perhaps something like [MeasureBase.jl](https://github.com/JuliaMath/MeasureBase.jl) could be that.

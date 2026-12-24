@@ -34,6 +34,7 @@ It does the same for the daily and weekly random walks, against the EpiNow2 fits
 `bench.jl` times the log density and its gradient at the EpiNow2 posterior mean on one thread, for the model as written and optimised by WrenOpt.
 Its arguments pick a backend (`enzyme`, `forwarddiff` or `reactant`, default all) and a device (`cpu` or `gpu`, default `cpu`).
 `fit.jl` runs NUTS with EpiNow2's settings: four chains on four threads, 500 warmup and 500 kept draws each, a target acceptance of 0.9 and a maximum tree depth of 12.
+The settings and the posterior summaries are in `sampling.jl`, which `multi-fit.jl` shares.
 Each chain starts from the values EpiNow2 started its own chain from (`stan_inits.json`).
 `WREN_SEED` sets the seed.
 `WREN_RT` picks the Rt model (`gp`, the default, `rw1` or `rw7`), and the daily walk runs 1000 warmup and 2000 kept draws per chain, as its EpiNow2 fit does.
@@ -43,8 +44,9 @@ Its `predicted_cases` are posterior predictive draws from the same model, decond
 `wall_time_s` runs from the first chain's start to the finished chain.
 It leaves out `prepare_s`, in which Wren prepares the gradient and Reactant compiles it, which every fit does again.
 
-CensoredDistributions censors the delays on both backends.
-The delays are Wren's own `Gamma` and `LogNormal`, and `wren-delays.jl` gives CensoredDistributions their closed forms.
+The delays are Wren's own `Gamma` and `LogNormal`.
+On the CPU `wren-delays.jl` turns them into Distributions' types, which CensoredDistributions censors.
+Under Reactant, which those types do not support, it has the closed forms for the censored masses itself.
 `delay-grid.jl` checks the masses and their gradients against Distributions' types over the priors' tails.
 Enzyme and ForwardDiff run on the CPU only.
 Reactant writes its compilation cache to `~/.julia/scratchspaces`.
@@ -90,7 +92,6 @@ MULTI_LOCATIONS=100 julia -t 1 --project=. multi-fit.jl reactant gpu
 Each case runs in its own process and is stopped after ten minutes (`BENCH_LIMIT`), and one that fails or runs out of time keeps a row with the reason.
 The CPU fits ran on the commits in `Project.toml`.
 A fit's time counts if the load average was below 8 when sampling started and below 10 when it ended, and otherwise the same seed was run again.
-Ten locations with seed 2 never met this in six runs (396 to 453 s), so its time is from the fastest of them.
 The scaling benchmark ran on ComposableRecurrences 61c6f025, before the Rt models were simplified.
 The current code gives the same log density and gradient.
 Its arguments pick a backend (`enzyme`, `reactant` or `all`) and a device (`cpu` or `gpu`).

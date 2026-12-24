@@ -17,9 +17,9 @@
 include(joinpath(@__DIR__, "multi-simulate.jl"))
 include(joinpath(@__DIR__, "versions.jl"))
 include(joinpath(@__DIR__, "timing.jl"))
-using Enzyme, DynamicHMC, FlexiChains, MCMCDiagnosticTools
+include(joinpath(@__DIR__, "sampling.jl"))
+using Enzyme
 using LinearAlgebra: BLAS
-using Statistics: mean, std, quantile
 
 const BACKEND = isempty(ARGS) ? "enzyme" : ARGS[1]
 const DEVICE = length(ARGS) < 2 ? "cpu" : ARGS[2]
@@ -40,48 +40,20 @@ end
 (; data, truth, tracked) = simulate_locations(S)
 model = epinow2_multi(data)
 
-# As in `fit.jl`: Stan's 500 warmup iterations are windows of 75, 25,
-# 50, 100, 200 and 50.
-warmup(; init_steps = 75, middle_steps = 25, doubling_stages = 4,
-    terminating_steps = 50) = DynamicHMC.default_warmup_stages(;
-    init_steps, middle_steps, doubling_stages, terminating_steps,
-    stepsize_adaptation = DynamicHMC.DualAveraging(; δ = 0.9))
-# Each chain starts from a prior draw, as EpiNow2 has no fit to
-# start from, and DynamicHMC
-# searches for its first step size.
-sampler = (; algorithm = DynamicHMC.NUTS(; max_depth = 12), adtype)
-
-# A short run first compiles Wren's and DynamicHMC's own code.
-first_run = timed_nuts(Xoshiro(0), model, 20, 1; sampler...,
-    warmup_stages = warmup(; init_steps = 20, middle_steps = 20,
-        doubling_stages = 1, terminating_steps = 20))
-report_speed(first_run)
-stages = ITERATIONS < 500 ? warmup(; init_steps = 20, middle_steps = 20,
-    doubling_stages = 1, terminating_steps = 20) : warmup()
+# A short run first compiles Wren's and DynamicHMC's own code. Each chain
+# starts from a prior draw, as EpiNow2 has no fit to start from.
+report_speed(timed_nuts(Xoshiro(0), model, 20, 1; algorithm, adtype,
+    warmup_stages = short_warmup()))
 load = first(Sys.loadavg())
 (; chain, prepare_s, wall_s) = timed_nuts(Xoshiro(SEED), model,
-    ITERATIONS, 4; sampler..., warmup_stages = stages)
+    ITERATIONS, 4; algorithm, adtype,
+    warmup_stages = ITERATIONS < 500 ? short_warmup() : warmup())
 
 # == Summaries ==
 
-# Draws of `vn` as iterations × chains × elements.
-function draw_array(chain, vn)
-    x = parent(chain[vn])
-    first(x) isa Number && return reshape(Float64.(x), size(x)..., 1)
-    return permutedims(stack(vec.(x)), (2, 3, 1))
-end
-
-quantiles(x) = quantile(vec(x), [0.05, 0.25, 0.5, 0.75, 0.95])
-
-function summarise(name, x, true_value)
-    q = quantiles(x)
-    ess_bulk, rhat = MCMCDiagnosticTools.ess_rhat(reshape(x, size(x)..., 1))
-    ess_tail = MCMCDiagnosticTools.ess(reshape(x, size(x)..., 1); kind = :tail)
-    return (; variable = name, truth = true_value, mean = mean(x),
-        sd = std(x), q5 = q[1], q25 = q[2], q50 = q[3], q75 = q[4],
-        q95 = q[5], covered_90 = q[1] <= true_value <= q[5],
-        rhat = only(rhat), ess_bulk = only(ess_bulk),
-        ess_tail = only(ess_tail))
+function summarise(name, x, truth)
+    s = summarise(name, x)
+    return (; s..., truth, covered_90 = s.q5 <= truth <= s.q95)
 end
 
 pick(vn, i = 1) = draw_array(chain, vn)[:, :, i]
@@ -92,7 +64,7 @@ shared = [
 per_location = [
     ("fraction_observed", @vn(fraction_observed)),
     ("relative_population", @vn(relative_population)),
-    ("log_R_mean", @vn(rt.log_R_mean)), ("log_I0", @vn(seed.log_I0)),
+    ("log_R_mean", @vn(rt.level.log_R_mean)), ("log_I0", @vn(seed.log_I0)),
 ]
 parameters = DataFrame(vcat(
     [summarise(n, pick(vn), truth[vn]) for (n, vn) in shared],
@@ -124,16 +96,7 @@ recovery = vcat(
 
 # == Sampler diagnostics and timing ==
 
-stat(name) = parent(chain[FlexiChains.Extra(name)])
-diagnostics = DataFrame([(;
-    chain = j,
-    divergences = sum(stat(:is_divergent)[:, j]),
-    max_treedepth_hits = sum(stat(:is_max_depth)[:, j]),
-    max_treedepth = 12, target_acceptance = 0.9,
-    step_size = first(stat(:step_size)[:, j]),
-    mean_tree_depth = mean(stat(:tree_depth)[:, j]),
-    mean_acceptance = mean(stat(:acceptance_rate)[:, j]),
-) for j in 1:4])
+diagnostics = sampler_diagnostics(chain)
 
 min_ess_R = minimum(R_summary.ess_bulk)
 min_ess_all = min(min_ess_R, minimum(parameters.ess_bulk))
