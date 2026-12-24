@@ -279,33 +279,33 @@ The [Wren submodels tutorial](https://juliabayes.org/Wren.jl/stable/tutorials/su
 </details>
 
 The reproduction number is EpiNow2's default, an approximate Gaussian process on the daily changes in log $R_t$, using a Hilbert space basis [@Riutort-Mayol2023].
-The basis doesn't depend on any parameters, so [`ApproximateGPs.jl`](https://github.com/JuliaGaussianProcesses/ApproximateGPs.jl) builds it once outside the model.
-Each basis function is then weighted by the kernel's spectral density, and summing the changes gives log $R_t$.
-The weights come from the `HSGP` block in [`ComposableTimeSeries.jl`](https://github.com/EpiAware/ComposableTimeSeries.jl), a new package of time series blocks built on `ComposableRecurrences.jl`.
+We build it from two blocks in [`ComposableTimeSeries.jl`](https://github.com/EpiAware/ComposableTimeSeries.jl), a new package of time series blocks built on `ComposableRecurrences.jl`.
+`HSGP` gives the daily changes, and `Differencing(1)` sums them to give log $R_t$.
+The basis doesn't depend on any parameters, so the block works it out once, when we build it outside the model.
 
 ```julia
-using ApproximateGPs: HilbertSpaceApproximation, HilbertSpaceBasis
 using KernelFunctions: Matern32Kernel
 import ComposableTimeSeries as CTS
 
 m, c = 45, 2.589
-points = collect(1.0:(days - 1))
-basis = HilbertSpaceBasis(HilbertSpaceApproximation(; m, c), points)
-ϕ = hcat(zeros(m), cumsum(permutedims(basis(points)); dims = 2))
-hsgp = CTS.HSGP(Matern32Kernel(); m, n = days - 1, c)
+changes = CTS.HSGP(Matern32Kernel(); m, n = days - 1, c)
+summed_gp = CTS.replicate(CTS.chain(changes, CTS.Differencing(1)), 1)
 ```
 
 ```julia
-@wren function gp_log_R(prior, ϕ, hsgp, strata)
+from_zero(path) = hcat(zero(path[:, 1:1]), path)
+centred(path) = path .- mean(path; dims = 2)
+mean_prior(log_R1, path) =
+    MvNormalScale(log_R1.μ .- path[:, 1], log_R1.σ * I)
+
+@wren function gp_log_R(prior, summed_gp, m, strata)
     α ~ prior.α
     ρ ~ prior.ρ
-    @iid η ~ Normal(0.0, 1.0) size = (strata, size(ϕ, 1))
-    weights = CTS.build(hsgp, (; ℓ = ρ, σ = α)).forward
-    walk = (η .* weights') * ϕ
-    centre = vec(mean(walk; dims = 2))
-    log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ centre .- walk[:, 1],
-        prior.log_R1.σ * I)
-    return log_R_mean .+ walk .- centre
+    @iid η ~ Normal(0.0, 1.0) size = (strata, m)
+    walk = CTS.simulate(summed_gp, (; ℓ = ρ, σ = α, β = η), nothing)
+    path = centred(from_zero(walk))
+    log_R_mean ~ mean_prior(prior.log_R1, path)
+    return log_R_mean .+ path
 end
 ```
 
@@ -313,8 +313,7 @@ The parameter here is the mean of log $R_t$ over the 120 days, rather than its s
 Drawing it given the process keeps the prior on $R_1$ exactly as before, so it is the same model.
 EpiNow2 does the same, as it makes the posterior much easier to sample.
 
-`ApproximateGPs.jl` can also give the weights (`spectral_weights`), but Reactant can't trace its kernels yet, so that wouldn't run on the GPU.
-<!-- check: link an ApproximateGPs issue once raised (reproducers from the gp-rework agent). -->
+[`ApproximateGPs.jl`](https://github.com/JuliaGaussianProcesses/ApproximateGPs.jl) can also give this basis, so it could be used here instead.
 
 ::: {.epinow2-figure .light-content}
 ![200 prior draws of the reproduction number from the Gaussian process, and their median, on a log scale.](submodel-gaussian-process-light.svg){width=100%}
@@ -579,7 +578,7 @@ For this model the log density gets about a quarter faster, but the gradient, wh
 
 : Fitting the model on the CPU, as medians and ranges over four repeat fits. Fit time leaves out compiling the model, and effective samples (ESS) are for the least well sampled reproduction number.
 
-Wren is about as fast as EpiNow2, and a little ahead on effective samples per second.
+Wren is about as fast as EpiNow2, on both fit time and effective samples per second.
 The first fit in a session also has to compile the gradient, which takes about a minute.
 EpiNow2 is compiled once, when it is installed.
 
@@ -629,9 +628,9 @@ Other Julia probabilistic programming languages, such as Turing, work the same w
 <details>
 <summary>Boring details</summary>
 
-Wren from [Wren.jl#458](https://github.com/JuliaBayes/Wren.jl/pull/458) at `9531f23`, with Enzyme 0.13.220, DynamicHMC 3.6.2, `ApproximateGPs.jl` 0.4.6 and `ComposableRecurrences.jl` from its `dev` branch at [`c84d9c8`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/c84d9c8d8fa402abe8c2f2dfd9d5a900a9ad0806), with Julia 1.13.5 on the same MacBook Pro.
+Wren from [Wren.jl#458](https://github.com/JuliaBayes/Wren.jl/pull/458) at `9531f23`, with Enzyme 0.13.220, DynamicHMC 3.6.2, `ComposableRecurrences.jl` from its `dev` branch at [`779cbf8`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/779cbf85693579098cd2adf380110f88ec2a155d) and `ComposableTimeSeries.jl` at [`477c130`](https://github.com/EpiAware/ComposableTimeSeries.jl/commit/477c130c9b949aca11258514a84e000fe77b0235), with Julia 1.13.5 on the same MacBook Pro.
 The chains ran on four Julia threads with one BLAS thread.
-Over the four repeat fits, 8 of EpiNow2's 8,000 draws were divergent and 23 of Wren's.
+Over the four repeat fits, 8 of EpiNow2's 8,000 draws were divergent and 18 of Wren's.
 `warmup()` sets up the same warmup windows and target acceptance as Stan's defaults in EpiNow2 (see [`fit.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/fit.jl)).
 Each chain starts from the values EpiNow2 started from, so that neither gets an easier warmup.
 Wren's `nuts` takes one source of starting values for all the chains, so giving each its own took about ten extra lines.
@@ -654,7 +653,7 @@ chain = nuts(epinow2(data), 500, 4; adtype = AutoReactant(DEFAULT_AD),
 Reactant can't use Apple GPUs yet, so these runs are on my RTX 2070 (the very old and rubbish card from the [last post](https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/)).
 
 My first attempt was thousands of times slower than the CPU, because of how one of the delays compiled ([`hlo-loops.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/hlo-loops.jl)).
-With that fixed it gives the same posterior, but one location still takes hours on the GPU against half a minute with Enzyme on the CPU.
+With that fixed it gives the same posterior, but one location still takes hours on the GPU against under a minute with Enzyme on the CPU.
 Reactant on the CPU sits in between.
 
 {{< include _tables/runtime-reactant.md >}}
@@ -671,6 +670,7 @@ The GPU should pay off when each step has a lot of work in it, which is what we 
 NVIDIA GeForce RTX 2070 (8 GB) with an AMD Ryzen Threadripper 1950X, Julia 1.13.5 and Reactant 0.2.318.
 Nothing else was using the card.
 The GPU chains ran one after another on one Julia thread, while the CPU fits ran all four at once.
+The Reactant fits, on the CPU and the GPU, used an earlier version of the reproduction number code, which gives the same results.
 
 </details>
 
@@ -680,34 +680,31 @@ EpiNow2 offers a few models for the reproduction number: a Gaussian process (the
 In Stan each of these is a code path in one program, switched on and off by flags in its data.
 In Wren the reproduction number model is just a submodel, so we can pass a different one in.
 
-A random walk carries a value forward and adds a step each day.
-We take it from `ComposableTimeSeries.jl` again.
-Its blocks work inside a Wren submodel as they are, with Wren drawing the steps.
-The steps reach the days they apply to through a fixed matrix, the identity for a daily walk (`rw = 1` in EpiNow2) and an indicator of weeks for a weekly one (`rw = 7`).
+A random walk adds up steps, one for each day (`rw = 1` in EpiNow2) or each week (`rw = 7`).
+Wren draws the steps, and the same `Differencing(1)` block sums them.
+`each_day` then reads off the value for each day.
 It is centred in the same way as the Gaussian process.
 
 ```julia
-const walk_block = CTS.RandomWalk()
+each_day(path, rw, days) = path[:, 1 .+ (1:days) .÷ rw]
 
-@wren function random_walk_log_R(prior, knot_to_day, strata)
+@wren function random_walk_log_R(prior, rw, days, strata)
     step_sd ~ prior.step_sd
-    @iid steps ~ Normal(0.0, step_sd) size = (strata, size(knot_to_day, 1))
-    walk = CTS.simulate(walk_block, (; σ = 1.0), steps * knot_to_day;
-        history = zeros(strata, 1))
-    centre = vec(mean(walk; dims = 2))
-    log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ centre .- walk[:, 1],
-        prior.log_R1.σ * I)
-    return log_R_mean .+ walk .- centre
+    @iid steps ~ Normal(0.0, step_sd) size = (strata, days ÷ rw)
+    walk = CTS.simulate(CTS.Differencing(1), (;), nothing; input = steps)
+    path = centred(each_day(from_zero(walk), rw, days))
+    log_R_mean ~ mean_prior(prior.log_R1, path)
+    return log_R_mean .+ path
 end
 ```
 
 Swapping it in is one argument.
 
 ```julia
-daily = epinow2(data; rt_model = random_walk_log_R(data.priors.rt,
-    data.knots.daily, 1))
-weekly = epinow2(data; rt_model = random_walk_log_R(data.priors.rt,
-    data.knots.weekly, 1))
+daily = epinow2(data; rt_model = random_walk_log_R(data.priors.rt, 1,
+    data.days, 1))
+weekly = epinow2(data; rt_model = random_walk_log_R(data.priors.rt, 7,
+    data.days, 1))
 ```
 
 As before, each gives the same reproduction numbers, infections and reports as EpiNow2 with the same settings ([`check.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/check.jl)).
@@ -728,8 +725,9 @@ I hope Wren gets a way to swap out a submodel in an existing model, in the same 
 The daily random walk doesn't sample well in either tool, so we ran it for longer.
 That is why it isn't EpiNow2's default.
 Wren is a little faster for the daily walk, and EpiNow2 for the weekly one.
+One of Wren's weekly fits took twice as long as the others, as two of its chains were slow to warm up.
 
-An autoregressive process on the changes is then a different block, `AR(1)`, followed by a `Differencing(1)`.
+An autoregressive process on the changes is then one more block, `AR(1)`, before the `Differencing(1)`.
 It is very early days for the package.
 
 ## Many locations, with mixing
@@ -793,14 +791,14 @@ With the truth and the prior drawn from the same place (a prior on $R_1$ centred
 ![Posterior reproduction number for each of ten simulated locations from three repeat fits, drawn over each other (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the Gaussian process magnitude and length scale, and the reporting overdispersion against their true values.](multi-recovery-dark.svg){width=100%}
 :::
 
-The mixing share comes back as 0.17 (90% interval 0.11 to 0.24), and the 90% intervals for the reproduction number cover the truth on 92% to 93% of location-days.
+The mixing share comes back as 0.17 (90% interval 0.11 to 0.24), and the 90% intervals for the reproduction number cover the truth on 92% to 94% of location-days.
 We ran it three times and got the same posterior each time.
 The fraction observed and the population mostly sit at their priors.
 The exception is location 1, where depletion is strong enough to say something about both.
 
-Each fit took about six minutes on the CPU, with the same sampler settings as for one location.
+Each fit took six to nine minutes on the CPU, with the same sampler settings as for one location.
 That is a lot slower than one location, partly because the mixing ties the locations together and NUTS needs deeper trees.
-Two of the fits gave about 0.9 effective samples per second for the worst sampled parameter, and the third only 0.2, so for real use I would run it for longer.
+The fits gave 0.7 to 0.8 effective samples per second for the worst sampled parameter, so for real use I would run it for longer.
 
 ### Scaling up
 
@@ -822,7 +820,7 @@ The GPU is over a hundred times slower than Enzyme for one location.
 It catches up by a thousand, and at three thousand it is nearly three times faster than Enzyme and about one and a half times faster than Reactant on the CPU.
 That is for one gradient on my old card, not a whole fit.
 The cost still grows faster than the number of locations, probably because every location mixes with every other.
-These timings use a newer `ComposableRecurrences.jl` than the fits ([`61c6f02`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/61c6f025)), which gives the same results.
+These timings use an older `ComposableRecurrences.jl` than the fits ([`61c6f02`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/61c6f025)), which gives the same results.
 
 <details>
 <summary>Things that got in the way</summary>

@@ -2,7 +2,7 @@
 
 julia_version = "1.13.5"
 manifest_format = "2.1"
-project_hash = "43770ad07f15630e699f2a8116c845c1d4a65a4b"
+project_hash = "1f62780ee9d6fed4cc9137305d8d842f7dbe4fbf"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -584,8 +584,8 @@ version = "1.5.5+2"
 
 [[deps.ComposableRecurrences]]
 deps = ["ConstructionBase", "DocStringExtensions", "ForwardDiff", "Interfaces", "LinearAlgebra", "PrecompileTools", "SparseArrays"]
-git-tree-sha1 = "ce634c4f2e62c34f8bfd7a4fdc9766758e5baa92"
-repo-rev = "61c6f02582c644648068c4f88a0dfe6e5d439e6e"
+git-tree-sha1 = "c02d8f3193e8f3ae755b0f66629c2f7e8060c973"
+repo-rev = "779cbf85693579098cd2adf380110f88ec2a155d"
 repo-url = "https://github.com/EpiAware/ComposableRecurrences.jl"
 uuid = "4e7e49c6-d082-4112-9a58-49588f39a74b"
 version = "0.3.0"
@@ -630,9 +630,9 @@ version = "0.3.0"
     ReverseDiff = "37e2e3b7-166d-5795-8a7a-e32c996b4267"
 
 [[deps.ComposableTimeSeries]]
-deps = ["ChangesOfVariables", "ComposableRecurrences", "DensityInterface", "Distributions", "DocStringExtensions", "EpiAwareADTools", "InverseFunctions", "LinearAlgebra", "LogExpFunctions", "PrecompileTools", "Random", "TransformVariables"]
-git-tree-sha1 = "7e5d0c96460322ca8ce93396ea0bb5950c7655ed"
-repo-rev = "26d5332c46577672ed2517b427f562d77ec34c0a"
+deps = ["Adapt", "ChangesOfVariables", "ComposableRecurrences", "DensityInterface", "Distributions", "DocStringExtensions", "EpiAwareADTools", "InverseFunctions", "LinearAlgebra", "LogExpFunctions", "PrecompileTools", "Random", "TransformVariables"]
+git-tree-sha1 = "a59dd7517580f9e72247663099c389a53cf049f7"
+repo-rev = "477c130c9b949aca11258514a84e000fe77b0235"
 repo-url = "https://github.com/EpiAware/ComposableTimeSeries.jl"
 uuid = "c9820dea-cbf3-45c8-b407-826debc66822"
 version = "0.1.0"
@@ -640,17 +640,22 @@ version = "0.1.0"
     [deps.ComposableTimeSeries.extensions]
     ComposableTimeSeriesBijectorsExt = "Bijectors"
     ComposableTimeSeriesDistributionsInferenceExt = "DistributionsInference"
+    ComposableTimeSeriesEnzymeCoreExt = "EnzymeCore"
     ComposableTimeSeriesGPUArraysCoreExt = "GPUArraysCore"
-    ComposableTimeSeriesGeneralisedFiltersExt = "GeneralisedFilters"
+    ComposableTimeSeriesGeneralisedFiltersExt = ["GeneralisedFilters", "StaticArrays"]
     ComposableTimeSeriesKernelFunctionsExt = "KernelFunctions"
+    ComposableTimeSeriesMooncakeExt = "Mooncake"
     ComposableTimeSeriesTemporalGPsExt = ["KernelFunctions", "TemporalGPs"]
 
     [deps.ComposableTimeSeries.weakdeps]
     Bijectors = "76274a88-744f-5084-9051-94815aaf08c4"
     DistributionsInference = "205dfa0f-445e-4692-a651-ee32c3bca9ae"
+    EnzymeCore = "f151be2c-9106-41f4-ab19-57ee4f262869"
     GPUArraysCore = "46192b85-c4d5-4398-a991-12ede77f4527"
     GeneralisedFilters = "3ef92589-7ab8-43f9-b5b9-a3a0c86ecbb7"
     KernelFunctions = "ec8451be-7e33-11e9-00cf-bbf324bd1392"
+    Mooncake = "da2b9cff-9c12-43a0-ae48-6db2b0edb7d6"
+    StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
     TemporalGPs = "e155a3c4-0841-43e1-8b83-a0e4f03cc18f"
 
 [[deps.CompositionsBase]]

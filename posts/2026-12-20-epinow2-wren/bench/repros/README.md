@@ -14,7 +14,7 @@ Its own times are still to be measured on a quiet machine.
 It took about 51, 60 and 94 µs before the delays, the negative binomial and the basis copies were fixed.
 EpiNow2's Stan model takes 46 to 52 µs at best through BridgeStan.
 A version of the whole model written by hand takes 8 to 10 µs, so there is still room.
-The fits and benchmark tables in `../results-*` are from before these changes and have not been rerun.
+The CPU fits with Enzyme in `../results-*` are from after these changes, and the Reactant fits and the benchmark tables are from before them.
 
 The `gradient-*.jl` scripts measured the older model, so run them at commit 8028816.
 
@@ -37,8 +37,8 @@ The `gradient-*.jl` scripts measured the older model, so run them at commit 8028
 | ComposableRecurrences | `delay_masses(d, n)` gives the fixed censoring window the delay's number type, so a traced delay fails at `Uniform`; passing a delay already censored with a `Float64` window works | `cd-duck-type-reactant.jl` | Open, seen on dev bddaf30 |
 | ComposableRecurrences | `growth` for one stratum misses its fast route when the kernel is a plain vector, 1.3 µs and 200 allocations against 0.15 µs and 3 | `cr-growth-vector-kernel.jl` | Open, seen on dev bddaf30 |
 | ReproductionNumber | `Incidence` rejects a traced generation time, as `_gt_recurrence` takes only `AbstractVector{<:Real}` | `rn-incidence-reactant.jl` | Open, seen on ac55f30 |
-| Wren | `reduce_copies` skips the arguments of a submodel passed as an argument, so they are copied on every gradient, 98.7 KiB against 2.6 KiB | `wren-submodel-copies.jl` | Open, avoided here with `without_copies` |
+| Wren | `reduce_copies` skips the arguments of a submodel passed as an argument, so they are copied on every gradient, 98.7 KiB against 2.6 KiB | `wren-submodel-copies.jl` | Open, and the model no longer meets it, as ComposableTimeSeries' `HSGP` block shares its basis between copies |
 | ComposableRecurrences | `growth` for a `PerStratum` kernel infers as `Any` once Reactant is loaded, which brings back runtime activity | `cr-growth-inference-reactant.jl` | Open, seen on dev bddaf30 |
 | ComposableRecurrences | `growth` with a value per location compiles ever more slowly under Reactant as locations grow, since #1203 | `cr-growth-reactant-compile-time.jl` | Open, still slow on dev c84d9c8d (130 s at 400 locations) |
-| Enzyme, ComposableTimeSeries | Enzyme cannot `deepcopy` a type marked inactive, so an `HSGP` cannot be a Wren model argument from ComposableTimeSeries c81b3d7 | `enzyme-deepcopy-inactive-type.jl` | Open, avoided here by staying on 26d5332 |
+| Enzyme, ComposableTimeSeries | Enzyme cannot `deepcopy` a type marked inactive, so an `HSGP` could not be a Wren model argument at ComposableTimeSeries c81b3d7 | `enzyme-deepcopy-inactive-type.jl` | Open in Enzyme, no longer met here, as a copy of an `HSGP` now shares its basis |
 | ComposableRecurrences | `growth` for one location ignores a scaled coupling such as `2I` with a one-row `PerStratum` kernel, so its rate is wrong with no error | `cr-growth-scaled-coupling.jl` | Fixed on dev c84d9c8d |

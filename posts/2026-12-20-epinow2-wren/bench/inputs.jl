@@ -2,8 +2,6 @@
 # and `data/cases.csv`, which the R scripts in `epinow2/` write.
 using CSV, DataFrames, Dates, JSON
 using ComposableRecurrences
-using ApproximateGPs: HilbertSpaceApproximation, HilbertSpaceBasis
-using KernelFunctions: Matern32Kernel
 using ReparameterisedDistributions: reparameterise, native
 using LinearAlgebra: I
 using Random: AbstractRNG
@@ -50,30 +48,12 @@ function Base.rand(rng::AbstractRNG, d::UpperTruncatedLogNormal)
     return exp(d.μ - d.σ * √2 * erfcinv(2p))
 end
 
-# A fixed steps × days indicator with a one on the day each random walk step
-# lands. A step every day is the identity, which costs nothing to copy.
-function knot_indicator(knots, days)
-    knots == 1:days && return I(days)
-    return Float64[t == k for k in knots, t in 1:days]
-end
-
-# EpiNow2's Gaussian process on the daily changes in log Rt: a basis ×
-# days matrix and the block that weights it. The changes are at points 1 to
-# n - 1, and ApproximateGPs.jl places the Hilbert space basis around them
-# with EpiNow2's number of functions and boundary factor. Summing the
-# changes from zero is summing the basis, so log Rt is one product with the
-# summed basis. ComposableTimeSeries.jl's `HSGP` block, over the same n - 1
-# points, gives the weights.
-# Speed: built once, on plain numbers, so the model never sees it.
-function gp_basis(gp)
+# EpiNow2's Gaussian process on the daily changes in log Rt: its number of
+# basis functions and changes, and its boundary factor.
+function gp_settings(gp)
     @assert only(gp["nu"]) == 1.5 && only(gp["diff"]) == 1
-    m, n = only(gp["M"]), only(gp["n_free"])
-    c = only(gp["boundary_scale"])
-    points = collect(1.0:(n - 1))
-    basis = HilbertSpaceBasis(HilbertSpaceApproximation(; m, c), points)
-    ϕ = permutedims(basis(points))  # basis × points
-    hsgp = CTS.HSGP(Matern32Kernel(); m, n = n - 1, c)
-    return (; ϕ = hcat(zeros(m), cumsum(ϕ; dims = 2)), hsgp)
+    return (; m = Int(only(gp["M"])), n = Int(only(gp["n_free"])) - 1,
+        c = Float64(only(gp["boundary_scale"])))
 end
 
 # EpiNow2 takes log normal priors by their mean and sd.
@@ -123,8 +103,9 @@ function epinow2_data(;
     )
 
     days = nrow(cases)
-    knots = (; daily = knot_indicator(Int.(walk["knots"]["daily"]), days),
-        weekly = knot_indicator(Int.(walk["knots"]["weekly"]), days))
+    # A step every day or every seventh, as the models' `rw` of 1 or 7.
+    @assert walk["knots"]["daily"] == 1:days
+    @assert walk["knots"]["weekly"] == 7:7:days
     lags = (;
         generation = gt["pmf_length"],
         incubation = inc["pmf_length"],
@@ -139,8 +120,8 @@ function epinow2_data(;
         seeding_time = spec["time"]["seeding_time"],
         priors, lags,
         log_I0_mean = [spec["infections"]["initial_infections"]["mean_value"]],
-        gp_basis = gp_basis(gp),
-        knots,
+        gp = gp_settings(gp),
+        days,
         weekday = Int.(obs["day_of_week"]["day_of_week"]),
     )
 end

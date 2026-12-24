@@ -8,10 +8,11 @@
 #   parameters for the gradient;
 # - priors on arrays are single `@iid` statements and the likelihood is one
 #   statement over all days, with no `~` in a loop;
-# - the renewal, the delays and the random walk are ComposableRecurrences
-#   operators, which carry their own gradients;
-# - fixed inputs (indicators, the Gaussian process basis, the random walk
-#   operator) are built once, outside the model;
+# - the renewal and the delays are ComposableRecurrences operators, which
+#   carry their own gradients, and the Gaussian process and random walks are
+#   ComposableTimeSeries blocks built on them;
+# - the Gaussian process block, which holds a basis that never changes, is
+#   built once, outside the model;
 # - nothing indexes single elements in the hot path, so Reactant can trace
 #   the model.
 using Wren, Wren.Dists
@@ -20,6 +21,7 @@ using LinearAlgebra: I
 using Random: AbstractRNG
 using Statistics: mean
 using SpecialFunctions: loggamma
+using KernelFunctions: Matern32Kernel
 using ComposableRecurrences
 import ComposableTimeSeries as CTS
 using ComposableRecurrences: Depletion, delay_masses, growth,
@@ -59,75 +61,70 @@ end
 
 # == Reproduction number ==
 
-# EpiNow2's default: a Hilbert space approximate Gaussian process
-# (Riutort-Mayol et al. 2023) with a Matérn 3/2 kernel on the daily changes
-# in log Rt. Both parts are built once, outside the model (`gp_basis` in
-# `inputs.jl`): ApproximateGPs.jl's basis `ϕ`, summed over days so that the
-# changes add up to log Rt, and ComposableTimeSeries.jl's `HSGP` block
-# `hsgp`, whose `build` gives the weight of each basis function from the
-# kernel's spectral density, magnitude α and length scale ρ.
+# Each Rt model builds a path for log Rt that starts from zero, one row per
+# stratum, by summing changes with ComposableTimeSeries.jl's
+# `Differencing(1)` block.
+from_zero(path) = hcat(zero(path[:, 1:1]), path)
 
 # The mean of log Rt over the observed days is the parameter, as in
 # EpiNow2, as the data pin it down far better than R1 and NUTS samples it
-# faster. Drawing it given the process keeps the prior of R1: log R1 is the
-# mean less the process's own mean, `centre`, plus its first day.
-# Speed: one matrix product, with nothing indexed. The basis and the block
-# are separate arguments, as Enzyme needs runtime activity for a NamedTuple
-# that holds an array.
-@wren function gp_log_R(prior, ϕ, hsgp, strata)
+# faster. So the path is centred, and the mean is drawn given the path,
+# which keeps the prior of R1: log R1 is the mean plus the centred path's
+# first day.
+centred(path) = path .- mean(path; dims = 2)
+mean_prior(log_R1, path) =
+    MvNormalScale(log_R1.μ .- path[:, 1], log_R1.σ * I)
+
+# EpiNow2's default: a Hilbert space approximate Gaussian process
+# (Riutort-Mayol et al. 2023) with a Matérn 3/2 kernel on the daily changes
+# in log Rt, summed over days. `gp` holds the number of basis functions `m`,
+# the number of changes `n` and the boundary factor `c`.
+# Speed: the block works out its basis when it is built, so it is built once,
+# outside the model.
+summed_gp(gp, strata) = CTS.replicate(
+    CTS.chain(CTS.HSGP(Matern32Kernel(); gp...), CTS.Differencing(1)), strata)
+
+# Its magnitude is α and its length scale ρ, and each stratum has its own
+# weights η on the `m` basis functions.
+@wren function gp_log_R(prior, summed_gp, m, strata)
     α ~ prior.α
     ρ ~ prior.ρ
-    @iid η ~ Normal(0.0, 1.0) size = (strata, size(ϕ, 1))
-    weights = CTS.build(hsgp, (; ℓ = ρ, σ = α)).forward
-    walk = (η .* weights') * ϕ
-    centre = vec(mean(walk; dims = 2))
-    log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ centre .- walk[:, 1],
-        prior.log_R1.σ * I)
-    return log_R_mean .+ walk .- centre
+    @iid η ~ Normal(0.0, 1.0) size = (strata, m)
+    walk = CTS.simulate(summed_gp, (; ℓ = ρ, σ = α, β = η), nothing)
+    path = centred(from_zero(walk))
+    log_R_mean ~ mean_prior(prior.log_R1, path)
+    return log_R_mean .+ path
 end
+gp_log_R(prior, gp::NamedTuple, strata) =
+    gp_log_R(prior, summed_gp(gp, strata), gp.m, strata)
 
 # The alternatives are random walks, as `rt_opts(rw = 7)` (weekly) or
-# `rt_opts(rw = 1)` (daily). ComposableTimeSeries.jl's `RandomWalk()` block
-# carries a value forward and adds each step to it.
-# Speed: built once rather than on every evaluation.
-const walk_block = CTS.RandomWalk()
+# `rt_opts(rw = 1)` (daily), with a step of sd `step_sd` every `rw` days.
+# `each_day` reads each day's value from the path of steps.
+each_day(path, rw, days) = path[:, 1 .+ (1:days) .÷ rw]
 
-# Wren draws the steps with sd `step_sd`, as EpiNow2 does, and the block,
-# with σ = 1, adds them up. Each step lands on its day through
-# `knot_to_day`, a fixed steps × days indicator, or the identity `I(days)`
-# for the daily walk. The walk is centred as the Gaussian process is, as
-# EpiNow2 parametrises it. A series with strata needs its history given
-# (CTS#25).
-# Speed: a matrix product in place of indexing days into weeks.
-@wren function random_walk_log_R(prior, knot_to_day, strata)
+@wren function random_walk_log_R(prior, rw, days, strata)
     step_sd ~ prior.step_sd
-    @iid steps ~ Normal(0.0, step_sd) size = (strata, size(knot_to_day, 1))
-    walk = CTS.simulate(walk_block, (; σ = 1.0), steps * knot_to_day;
-        history = zeros(strata, 1))
-    centre = vec(mean(walk; dims = 2))
-    log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ centre .- walk[:, 1],
-        prior.log_R1.σ * I)
-    return log_R_mean .+ walk .- centre
+    @iid steps ~ Normal(0.0, step_sd) size = (strata, days ÷ rw)
+    walk = CTS.simulate(CTS.Differencing(1), (;), nothing; input = steps)
+    path = centred(each_day(from_zero(walk), rw, days))
+    log_R_mean ~ mean_prior(prior.log_R1, path)
+    return log_R_mean .+ path
 end
 
-# Blocks compose: an AR(1) on the steps, summed by a `Differencing(1)` block,
-# gives a walk whose steps are correlated. It needs a prior `prior.φ` on
-# the AR coefficient, and with φ = 0 it is the random walk.
-const ar_block = CTS.AR(1)
-const summed = CTS.Differencing(1)
-
-@wren function ar_walk_log_R(prior, knot_to_day, strata)
+# Blocks compose: an AR(1) on the steps gives a walk whose steps are
+# correlated. It needs a prior `prior.φ` on the AR coefficient, and with
+# φ = 0 it is the random walk.
+@wren function ar_walk_log_R(prior, rw, days, strata)
     step_sd ~ prior.step_sd
     @iid φ ~ prior.φ size = 1
-    @iid ε ~ Normal(0.0, 1.0) size = (strata, size(knot_to_day, 1))
-    steps = CTS.simulate(ar_block, (; φ, σ = step_sd), ε;
-        history = zeros(strata, 1))
-    walk = CTS.simulate(summed, (;), nothing;
-        input = steps * knot_to_day, history = zeros(strata, 1))
-    centre = vec(mean(walk; dims = 2))
-    log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ centre .- walk[:, 1],
-        prior.log_R1.σ * I)
-    return log_R_mean .+ walk .- centre
+    @iid ε ~ Normal(0.0, 1.0) size = (strata, days ÷ rw)
+    walk = CTS.simulate(
+        CTS.chain(CTS.AR(1; noise = false), CTS.Differencing(1)),
+        (; φ), nothing; input = step_sd .* ε)
+    path = centred(each_day(from_zero(walk), rw, days))
+    log_R_mean ~ mean_prior(prior.log_R1, path)
+    return log_R_mean .+ path
 end
 
 # == Infections ==
@@ -285,17 +282,10 @@ end
     return nothing
 end
 
-# Speed: under Enzyme, Wren copies a model's array arguments on every call
-# unless it finds the copy makes no difference. It checks the arguments of
-# the whole model but not those of a submodel passed to it, so the fits check
-# the Rt model on its own, which saves copying the basis for each gradient.
-without_copies(rt_model) = reduce_copies(rt_model, DEFAULT_AD; verbose = false)
-
 # The model for the data `d`, conditioned on its case counts when it has
 # them. The defaults are EpiNow2's: a Gaussian process on Rt and no mixing.
 function epinow2(d::NamedTuple;
-        rt_model = gp_log_R(d.priors.rt, d.gp_basis.ϕ, d.gp_basis.hsgp,
-            length(d.population_mean)),
+        rt_model = gp_log_R(d.priors.rt, d.gp, length(d.population_mean)),
         mixing_model = no_mixing(), seed_coupling = identity)
     model = epinow2(d.population_mean, d.log_I0_mean, d.weekday, d.priors,
         d.lags, d.seeding_time; rt_model, mixing_model, seed_coupling)

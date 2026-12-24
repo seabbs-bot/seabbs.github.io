@@ -31,16 +31,13 @@ const EPINOW2 = joinpath(@__DIR__, "epinow2")
 # Each Rt model: its submodel for the data `d`, the EpiNow2 check draws and
 # where its results go.
 rt_models = Dict(
-    "gp" => (; rt_model = d -> gp_log_R(d.priors.rt, d.gp_basis.ϕ,
-            d.gp_basis.hsgp, 1),
+    "gp" => (; rt_model = d -> gp_log_R(d.priors.rt, d.gp, 1),
         draws = joinpath(DATA_DIR, "check_draws.csv"),
         out = joinpath(@__DIR__, "results-wren")),
-    "rw1" => (; rt_model = d -> random_walk_log_R(d.priors.rt,
-            d.knots.daily, 1),
+    "rw1" => (; rt_model = d -> random_walk_log_R(d.priors.rt, 1, d.days, 1),
         draws = joinpath(EPINOW2, "results-rw1", "check_draws.csv"),
         out = joinpath(@__DIR__, "results-rw1")),
-    "rw7" => (; rt_model = d -> random_walk_log_R(d.priors.rt,
-            d.knots.weekly, 1),
+    "rw7" => (; rt_model = d -> random_walk_log_R(d.priors.rt, 7, d.days, 1),
         draws = joinpath(EPINOW2, "results-rw7", "check_draws.csv"),
         out = joinpath(@__DIR__, "results-rw7")),
 )
@@ -52,11 +49,13 @@ function gp_weights_error(values, data)
     haskey(values, @vn(rt.α)) || return missing
     α, ρ = values[@vn(rt.α)], values[@vn(rt.ρ)]
     kernel = α^2 * with_lengthscale(Matern32Kernel(), ρ)
-    (; m, L) = data.gp_basis.hsgp
+    (; m, n, c) = data.gp
+    block = CTS.HSGP(Matern32Kernel(); m, n, c)
+    L = c * (n - 1) / 2
     ω = [π * j / 2L for j in 1:m]
     # Only the frequencies matter for the weights.
     basis = HilbertSpaceBasis([1.0], [0.0], reshape(ω, :, 1))
-    weights = CTS.build(data.gp_basis.hsgp, (; ℓ = ρ, σ = α)).forward
+    weights = CTS.build(block, (; ℓ = ρ, σ = α)).forward
     return relerr(weights, spectral_weights(basis, kernel))
 end
 
@@ -65,9 +64,7 @@ data = epinow2_data()
 for rt in RT
     spec = rt_models[rt]
     model = epinow2(data; rt_model = spec.rt_model(data))
-    # As the fits run it.
-    fast = optimize_model(epinow2(data;
-        rt_model = without_copies(spec.rt_model(data))))
+    fast = optimize_model(model)  # as the fits run it
     draws = CSV.read(spec.draws, DataFrame)
     enzyme = VecModel(model, DEFAULT_AD)
     forward = VecModel(model, AutoForwardDiff())

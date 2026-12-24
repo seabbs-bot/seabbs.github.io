@@ -32,9 +32,7 @@ draws = read_stan_draws()
 posterior_mean = mapcols(x -> [mean(x)], draws)[1, :]
 at = FromValues(stan_values(posterior_mean, data))
 
-# The Rt model without the copies Enzyme does not need, as in `fit.jl`.
-rt_model(d) = without_copies(gp_log_R(d.priors.rt, d.gp_basis.ϕ,
-    d.gp_basis.hsgp, 1))
+rt_model(d) = gp_log_R(d.priors.rt, d.gp, 1)
 
 backends = filter(b -> BACKEND in ("all", first(b)), [
     ("enzyme", data, DEFAULT_AD, false),

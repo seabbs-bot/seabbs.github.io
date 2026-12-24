@@ -47,11 +47,9 @@ save("delays", vcat(
 # EpiNow2's default Gaussian process on log Rt, as Rt, and the weekly
 # random walk that can replace it.
 as_R(log_R) = [exp.(vec(x)) for x in log_R]
-R = as_R(draw(gp_log_R(priors.rt, data.gp_basis.ϕ, data.gp_basis.hsgp,
-    strata)))
+R = as_R(draw(gp_log_R(priors.rt, data.gp, strata)))
 save("gaussian-process", long(R, dates; name = :date))
-walk = as_R(draw(random_walk_log_R(priors.rt, data.knots.weekly,
-    strata)))
+walk = as_R(draw(random_walk_log_R(priors.rt, 7, data.days, strata)))
 save("random-walk", long(walk, dates; name = :date))
 
 # Seed infections, with the generation interval at its prior mean, Rt at

@@ -3,9 +3,8 @@
 Run these commands from this folder with Julia 1.13.5.
 `epinow2/` fits the EpiNow2 baseline and writes `data/`, which the Julia scripts read (see `epinow2/README.md`).
 `model.jl` is the model shown in the post, and `inputs.jl` reads the data and priors from `data/spec.json`.
-Its Rt model is EpiNow2's default, a Hilbert space approximate Gaussian process whose basis comes from ApproximateGPs.jl.
-Its spectral weights come from ComposableTimeSeries.jl's `HSGP` block.
-Daily and weekly random walks, built from a ComposableTimeSeries.jl `RandomWalk()` block, replace it through the `rt_model` keyword of `epinow2(data)`.
+Its Rt model is EpiNow2's default, a Hilbert space approximate Gaussian process, from ComposableTimeSeries.jl's `HSGP` block followed by `Differencing(1)`.
+Daily and weekly random walks, built from the same `Differencing(1)` block, replace it through the `rt_model` keyword of `epinow2(data)`.
 ReparameterisedDistributions.jl turns the log normal priors that EpiNow2 takes by their mean and sd into meanlog and sdlog.
 The fits run on the model optimised by WrenOpt's `optimize_model`.
 
@@ -89,8 +88,11 @@ MULTI_LOCATIONS=100 julia -t 1 --project=. multi-fit.jl reactant gpu
 `multi-fit.jl` runs NUTS with EpiNow2's settings on simulated data, ten locations by default (`MULTI_LOCATIONS`), and writes the posterior against the truth, a recovery table, diagnostics, timing and versions, suffixed by locations, device and backend.
 `multi-bench.jl` times the log density and its gradient at the true values as the number of locations grows (third argument, default `1,10,100,1000,3000`) and writes `results-multi/bench-DEVICE.csv`.
 Each case runs in its own process and is stopped after ten minutes (`BENCH_LIMIT`), and one that fails or runs out of time keeps a row with the reason.
-The CPU fits ran on ComposableRecurrences c84d9c8d and the scaling benchmark on 61c6f025, the commit in `Project.toml`.
-At 61c6f025 the checks pass and one gradient takes the same time, so the fits were not repeated.
+The CPU fits ran on the commits in `Project.toml`.
+A fit's time counts if the load average was below 8 when sampling started and below 10 when it ended, and otherwise the same seed was run again.
+Ten locations with seed 2 never met this in six runs (396 to 453 s), so its time is from the fastest of them.
+The scaling benchmark ran on ComposableRecurrences 61c6f025, before the Rt models were simplified.
+The current code gives the same log density and gradient.
 Its arguments pick a backend (`enzyme`, `reactant` or `all`) and a device (`cpu` or `gpu`).
 It times two versions of the seed: `coupled`, which grows at the rate of the mixed renewal, up to 1000 locations, and `independent`, which grows at each location's own rate, from 100.
 The coupled rate comes from `growth`, whose derivative solves an (S + 1) × (S + 1) system, so it costs S³ and takes over the CPU time past a few hundred locations.

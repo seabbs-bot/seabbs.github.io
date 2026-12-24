@@ -25,26 +25,26 @@ rows = NamedTuple[]
 # == The walks against a ComposableRecurrences walk ==
 
 const recurrence_walk = Recurrence([1.0])
-@wren function recurrence_walk_log_R(prior, knot_to_day, strata)
+@wren function recurrence_walk_log_R(prior, rw, days, strata)
     step_sd ~ prior.step_sd
-    @iid steps ~ Normal(0.0, step_sd) size = (strata, size(knot_to_day, 1))
-    walk = recurrence_walk(; history = zeros(strata, 1),
-        add = steps * knot_to_day)
+    @iid steps ~ Normal(0.0, step_sd) size = (strata, days ÷ rw)
+    walk = each_day(from_zero(recurrence_walk(;
+        history = zeros(strata, 1), add = steps)), rw, days)
     centre = vec(mean(walk; dims = 2))
     log_R_mean ~ MvNormalScale(prior.log_R1.μ .+ centre .- walk[:, 1],
         prior.log_R1.σ * I)
     return log_R_mean .+ walk .- centre
 end
 
-for (rw, knots) in (("rw1", data.knots.daily), ("rw7", data.knots.weekly))
-    vm(rt) = VecModel(epinow2(data; rt_model = rt(data.priors.rt, knots, 1)),
-        DEFAULT_AD)
+for (name, rw) in (("rw1", 1), ("rw7", 7))
+    vm(rt) = VecModel(epinow2(data; rt_model = rt(data.priors.rt, rw,
+        data.days, 1)), DEFAULT_AD)
     cts, recurrence = vm(random_walk_log_R), vm(recurrence_walk_log_R)
-    for row in eachrow(read_draws(rw))
+    for row in eachrow(read_draws(name))
         x = vector_parameters(cts, FromValues(stan_values(row, data)))
         lp, grad = lp_and_grad(cts, x)
         lp_cr, grad_cr = lp_and_grad(recurrence, x)
-        push!(rows, (; check = "$rw CTS vs Recurrence", draw = row.draw,
+        push!(rows, (; check = "$name CTS vs Recurrence", draw = row.draw,
             Rt = missing, infections = missing, lp = abs(lp - lp_cr),
             grad = relerr(grad, grad_cr)))
     end
@@ -53,7 +53,7 @@ end
 # == The AR(1) walk with φ = 0 against EpiNow2 ==
 
 ar_model(d) = epinow2(d; rt_model = ar_walk_log_R(
-    merge(d.priors.rt, (; φ = Uniform(-1.0, 1.0))), d.knots.weekly, 1))
+    merge(d.priors.rt, (; φ = Uniform(-1.0, 1.0))), 7, d.days, 1))
 function ar_values(row)
     v = stan_values(row, data)
     (; ε, step_sd, log_R_mean) = v.data.rt.data
