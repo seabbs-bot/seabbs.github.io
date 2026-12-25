@@ -237,7 +237,7 @@ incubation = (; family = lognormal_delay,
     a = Normal(1.62, weighted(0.064)), b = HalfNormal(0.42, weighted(0.069)))
 reporting = (; family = lognormal_delay,
     a = Normal(0.6, weighted(0.06)), b = HalfNormal(0.5, weighted(0.05)))
-truncation = (; family = lognormal_delay,
+truncation_delay = (; family = lognormal_delay,
     a = Normal(0.9, 0.1), b = HalfNormal(0.6, 0.1))
 ```
 
@@ -328,9 +328,10 @@ EpiNow2 states log normal priors, such as those on $R_1$ and the length scale, b
 [`ReparameterisedDistributions.jl`](https://github.com/EpiAware/ReparameterisedDistributions.jl) turns those into the distribution's own parameters when we set up the priors.
 
 ```julia
+import Distributions
 using ReparameterisedDistributions: reparameterise, native
-R1 = native(reparameterise(LogNormal; mean = 2.0, sd = 0.1))
-ρ = native(reparameterise(LogNormal; mean = 21.0, sd = 7.0))
+R1 = native(reparameterise(Distributions.LogNormal; mean = 2.0, sd = 0.1))
+ρ = native(reparameterise(Distributions.LogNormal; mean = 21.0, sd = 7.0))
 ```
 
 The prior starts tightly around a reproduction number of 2 and fans out smoothly from there.
