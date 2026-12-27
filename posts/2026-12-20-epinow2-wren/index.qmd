@@ -632,7 +632,7 @@ Other Julia probabilistic programming languages, such as Turing, work the same w
 <summary>Boring details</summary>
 
 The fits used Wren from [Wren.jl#458](https://github.com/JuliaBayes/Wren.jl/pull/458) at `9531f23`, with Enzyme 0.13.220, DynamicHMC 3.6.2, `ComposableRecurrences.jl` from its `dev` branch at [`bac2d67`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/bac2d679485b5d78f6cfc16b79e982e83f1e743a) and `ComposableTimeSeries.jl` at [`79c843f`](https://github.com/EpiAware/ComposableTimeSeries.jl/commit/79c843f6cae40b7cb5010f2099859e70eed3ae86), with Julia 1.13.5 on the same MacBook Pro.
-The code here now uses later versions of both, at [`2e7e6fb`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/2e7e6fb9adc66ce11376c3b18cd4c24e429f47a0) and [`b3fa173`](https://github.com/EpiAware/ComposableTimeSeries.jl/commit/b3fa1733bce77dda0740f0f4c88986f09b41c9ac), which give the same results.
+The code here now uses later versions of both, at [`07bb537`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/07bb5377890315f74c1377a734ad8adbed17b9c3) and [`3db1339`](https://github.com/EpiAware/ComposableTimeSeries.jl/commit/3db133944030e18f18766ec4812af998797adc23), which give the same results.
 The chains ran on four Julia threads with one BLAS thread.
 Over the four repeat fits, 8 of EpiNow2's 8,000 draws were divergent and 153 of Wren's, 136 of them in the chain that got stuck.
 `warmup()` sets up the same warmup windows and target acceptance as Stan's defaults in EpiNow2 (see [`sampling.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/sampling.jl)).

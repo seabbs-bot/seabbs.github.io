@@ -2,7 +2,7 @@
 
 julia_version = "1.13.5"
 manifest_format = "2.1"
-project_hash = "9cd92cb8fb262ab10e6c04866080cb5b887e005f"
+project_hash = "d63de29e9818d8732dc8c9a2404d88286a36e804"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -370,8 +370,8 @@ version = "1.18.8+1"
 
 [[deps.CensoredDistributions]]
 deps = ["ConvolvedDistributions", "Distributions", "DocStringExtensions", "EpiAwareADTools", "LogExpFunctions", "PrecompileTools", "Random", "Statistics"]
-git-tree-sha1 = "84243f6b4ea32af13cbea8b9a4b82bed51d0e810"
-repo-rev = "af17b1f7310211f4806c249d107bc2950565947d"
+git-tree-sha1 = "675ae90c028f98466a161f6d15cb64f3be4bd16a"
+repo-rev = "ba8c290f9d9fdd039014a883c7abb2b2fa645cb5"
 repo-url = "https://github.com/EpiAware/CensoredDistributions.jl"
 uuid = "b2eeebe4-5992-4301-9193-7ebc9f62c855"
 version = "0.3.0"
@@ -523,8 +523,8 @@ version = "1.5.5+2"
 
 [[deps.ComposableRecurrences]]
 deps = ["ConstructionBase", "DocStringExtensions", "ForwardDiff", "Interfaces", "LinearAlgebra", "PrecompileTools", "SparseArrays"]
-git-tree-sha1 = "70faa93d504d84c3ba56f45ac6e968a65022309c"
-repo-rev = "2e7e6fb9adc66ce11376c3b18cd4c24e429f47a0"
+git-tree-sha1 = "2d2f79967ebeeb54a52f56b582d31c6b35af2250"
+repo-rev = "07bb5377890315f74c1377a734ad8adbed17b9c3"
 repo-url = "https://github.com/EpiAware/ComposableRecurrences.jl"
 uuid = "4e7e49c6-d082-4112-9a58-49588f39a74b"
 version = "0.3.0"
@@ -570,8 +570,8 @@ version = "0.3.0"
 
 [[deps.ComposableTimeSeries]]
 deps = ["Adapt", "ChangesOfVariables", "ComposableRecurrences", "DensityInterface", "Distributions", "DocStringExtensions", "EpiAwareADTools", "InverseFunctions", "LinearAlgebra", "LogExpFunctions", "PrecompileTools", "Random", "TransformVariables"]
-git-tree-sha1 = "2538bb7b4b3becec6212c7263ebaf254d33c83ad"
-repo-rev = "b3fa1733bce77dda0740f0f4c88986f09b41c9ac"
+git-tree-sha1 = "6fa4a01aee467181fbb4a661e5d3738fdc701abe"
+repo-rev = "3db133944030e18f18766ec4812af998797adc23"
 repo-url = "https://github.com/EpiAware/ComposableTimeSeries.jl"
 uuid = "c9820dea-cbf3-45c8-b407-826debc66822"
 version = "0.1.0"
@@ -641,8 +641,8 @@ version = "0.6.3"
 
 [[deps.ConvolvedDistributions]]
 deps = ["Distributions", "DocStringExtensions", "EpiAwareADTools", "FastGaussQuadrature", "ForwardDiff", "IrrationalConstants", "LogExpFunctions", "PrecompileTools", "Random", "SpecialFunctions", "Test"]
-git-tree-sha1 = "f38af561321c739ab5f741d2eb808c4ffb49b7f6"
-repo-rev = "2e6d186465bdb3527dd1787f4383b2f1defa2e64"
+git-tree-sha1 = "d5fff6c671eea8435dc13878c84d0042201830fb"
+repo-rev = "632f0c1276ecd8222d6b8118d4bcaddd29e6f8a7"
 repo-url = "https://github.com/EpiAware/ConvolvedDistributions.jl"
 uuid = "f5b942c9-bc5b-4664-8486-7f531bb06742"
 version = "0.5.0"
@@ -974,8 +974,8 @@ version = "0.0.310+0"
 
 [[deps.EpiAwareADTools]]
 deps = ["Distributions", "DocStringExtensions", "LinearAlgebra", "LogExpFunctions", "SpecialFunctions"]
-git-tree-sha1 = "5fdde913882407a8fb3b1d45ec5448735c5b1dba"
-repo-rev = "7648322ebaca2d865afa6a6e03ca434e106c9ee2"
+git-tree-sha1 = "d99747c61917892651b94a105417e851c8126a69"
+repo-rev = "140e811ab35e4f70b3c5edfe23b95f0e5605226c"
 repo-url = "https://github.com/EpiAware/EpiAwareADTools.jl"
 uuid = "908e2895-a690-4874-a954-ca006cb9734d"
 version = "0.2.5"
