@@ -90,7 +90,8 @@ MULTI_LOCATIONS=100 julia -t 1 --project=. multi-fit.jl reactant gpu
 `multi-fit.jl` runs NUTS with EpiNow2's settings on simulated data, ten locations by default (`MULTI_LOCATIONS`), and writes the posterior against the truth, a recovery table, diagnostics, timing and versions, suffixed by locations, device and backend.
 `multi-bench.jl` times the log density and its gradient at the true values as the number of locations grows (third argument, default `1,10,100,1000,3000`) and writes `results-multi/bench-DEVICE.csv`.
 Each case runs in its own process and is stopped after ten minutes (`BENCH_LIMIT`), and one that fails or runs out of time keeps a row with the reason.
-The CPU fits ran on the commits in `Project.toml`.
+The CPU fits ran on the commits in `Project.toml` at 3aac89a.
+It has since moved to later commits, which pass the same checks and are no slower.
 A fit's time counts if the load average was below 8 when sampling started and below 10 when it ended, and otherwise the same seed was run again.
 The scaling benchmark ran on ComposableRecurrences 61c6f025, before the Rt models were simplified.
 The current code gives the same log density and gradient.

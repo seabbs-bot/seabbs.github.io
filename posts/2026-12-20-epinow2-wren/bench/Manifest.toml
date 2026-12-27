@@ -2,7 +2,7 @@
 
 julia_version = "1.13.5"
 manifest_format = "2.1"
-project_hash = "fdd78ab3521116b6c3ac7a5d9f13737ead1eabe0"
+project_hash = "9cd92cb8fb262ab10e6c04866080cb5b887e005f"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -114,21 +114,6 @@ git-tree-sha1 = "7e651ea8d262d2d74ce75fdf47c4d63c07dba7a6"
 registries = "General"
 uuid = "35492f91-a3bd-45ad-95db-fcad7dcfedb7"
 version = "1.2.0"
-
-[[deps.AlgebraOfGraphics]]
-deps = ["Accessors", "Colors", "DataAPI", "Dates", "Dictionaries", "FileIO", "GLM", "GeoInterface", "GeometryBasics", "GridLayoutBase", "Isoband", "KernelDensity", "Loess", "Makie", "NaturalSort", "PlotUtils", "PolygonOps", "PooledArrays", "PrecompileTools", "RelocatableFolders", "StatsBase", "StructArrays", "Tables"]
-git-tree-sha1 = "88b1f363a4c69268ab705bcb5a049768a367bed9"
-registries = "General"
-uuid = "cbdf2221-f076-402e-a563-3d30da359d67"
-version = "0.13.2"
-
-    [deps.AlgebraOfGraphics.extensions]
-    AlgebraOfGraphicsDynamicQuantitiesExt = "DynamicQuantities"
-    AlgebraOfGraphicsUnitfulExt = "Unitful"
-
-    [deps.AlgebraOfGraphics.weakdeps]
-    DynamicQuantities = "06fc5a27-2a28-4c7c-a15d-362465fb6821"
-    Unitful = "1986cc42-f94f-5a68-af5c-568840ba703d"
 
 [[deps.AliasTables]]
 deps = ["PtrArrays", "Random"]
@@ -385,8 +370,8 @@ version = "1.18.8+1"
 
 [[deps.CensoredDistributions]]
 deps = ["ConvolvedDistributions", "Distributions", "DocStringExtensions", "EpiAwareADTools", "LogExpFunctions", "PrecompileTools", "Random", "Statistics"]
-git-tree-sha1 = "e3984a19828d3f08a3908f0c9c19081a3d7df619"
-repo-rev = "5a8262e78f0249a4ffac3728b960953dc1012e33"
+git-tree-sha1 = "84243f6b4ea32af13cbea8b9a4b82bed51d0e810"
+repo-rev = "af17b1f7310211f4806c249d107bc2950565947d"
 repo-url = "https://github.com/EpiAware/CensoredDistributions.jl"
 uuid = "b2eeebe4-5992-4301-9193-7ebc9f62c855"
 version = "0.3.0"
@@ -538,8 +523,8 @@ version = "1.5.5+2"
 
 [[deps.ComposableRecurrences]]
 deps = ["ConstructionBase", "DocStringExtensions", "ForwardDiff", "Interfaces", "LinearAlgebra", "PrecompileTools", "SparseArrays"]
-git-tree-sha1 = "ae33df47a6f1154ff2a2026c571390d16308e782"
-repo-rev = "bac2d679485b5d78f6cfc16b79e982e83f1e743a"
+git-tree-sha1 = "70faa93d504d84c3ba56f45ac6e968a65022309c"
+repo-rev = "2e7e6fb9adc66ce11376c3b18cd4c24e429f47a0"
 repo-url = "https://github.com/EpiAware/ComposableRecurrences.jl"
 uuid = "4e7e49c6-d082-4112-9a58-49588f39a74b"
 version = "0.3.0"
@@ -585,8 +570,8 @@ version = "0.3.0"
 
 [[deps.ComposableTimeSeries]]
 deps = ["Adapt", "ChangesOfVariables", "ComposableRecurrences", "DensityInterface", "Distributions", "DocStringExtensions", "EpiAwareADTools", "InverseFunctions", "LinearAlgebra", "LogExpFunctions", "PrecompileTools", "Random", "TransformVariables"]
-git-tree-sha1 = "4508ba0dcd09cc2a305d156f287544397eba6740"
-repo-rev = "79c843f6cae40b7cb5010f2099859e70eed3ae86"
+git-tree-sha1 = "2538bb7b4b3becec6212c7263ebaf254d33c83ad"
+repo-rev = "b3fa1733bce77dda0740f0f4c88986f09b41c9ac"
 repo-url = "https://github.com/EpiAware/ComposableTimeSeries.jl"
 uuid = "c9820dea-cbf3-45c8-b407-826debc66822"
 version = "0.1.0"
@@ -655,9 +640,9 @@ uuid = "d38c429a-6771-53c6-b99e-75d170b6e991"
 version = "0.6.3"
 
 [[deps.ConvolvedDistributions]]
-deps = ["Distributions", "DocStringExtensions", "EpiAwareADTools", "FastGaussQuadrature", "ForwardDiff", "IrrationalConstants", "LogExpFunctions", "Random", "SpecialFunctions", "Test"]
-git-tree-sha1 = "d8428ace1c9ab970ce59e7517b75ce8c8d0e0e77"
-repo-rev = "fae5bf4314d77aab9e8c6135361b1e8701d5e5d7"
+deps = ["Distributions", "DocStringExtensions", "EpiAwareADTools", "FastGaussQuadrature", "ForwardDiff", "IrrationalConstants", "LogExpFunctions", "PrecompileTools", "Random", "SpecialFunctions", "Test"]
+git-tree-sha1 = "f38af561321c739ab5f741d2eb808c4ffb49b7f6"
+repo-rev = "2e6d186465bdb3527dd1787f4383b2f1defa2e64"
 repo-url = "https://github.com/EpiAware/ConvolvedDistributions.jl"
 uuid = "f5b942c9-bc5b-4664-8486-7f531bb06742"
 version = "0.5.0"
@@ -760,13 +745,6 @@ weakdeps = ["Test"]
 
     [deps.DensityInterface.extensions]
     DensityInterfaceTestExt = "Test"
-
-[[deps.Dictionaries]]
-deps = ["Indexing", "Random", "Serialization"]
-git-tree-sha1 = "8d2f32d43d72f0648deecc03cbc6b7d1c397a299"
-registries = "General"
-uuid = "85a47980-9c8c-11e8-2b9f-f7ca1fa99fb4"
-version = "0.4.8"
 
 [[deps.DiffResults]]
 deps = ["StaticArraysCore"]
@@ -996,8 +974,8 @@ version = "0.0.310+0"
 
 [[deps.EpiAwareADTools]]
 deps = ["Distributions", "DocStringExtensions", "LinearAlgebra", "LogExpFunctions", "SpecialFunctions"]
-git-tree-sha1 = "8ef8429a8428a0c6705692782528d78bbe79513a"
-repo-rev = "e68050f9cbf5a19c4ac47419dc7858153b267ead"
+git-tree-sha1 = "5fdde913882407a8fb3b1d45ec5448735c5b1dba"
+repo-rev = "7648322ebaca2d865afa6a6e03ca434e106c9ee2"
 repo-url = "https://github.com/EpiAware/EpiAwareADTools.jl"
 uuid = "908e2895-a690-4874-a954-ca006cb9734d"
 version = "0.2.5"
@@ -1276,13 +1254,6 @@ deps = ["Random"]
 uuid = "9fa8497b-333b-5362-9e8d-4d0656e87820"
 version = "1.11.0"
 
-[[deps.GLM]]
-deps = ["Distributions", "LinearAlgebra", "LogExpFunctions", "Printf", "Reexport", "SparseArrays", "SpecialFunctions", "Statistics", "StatsAPI", "StatsBase", "StatsModels"]
-git-tree-sha1 = "c963639ae5b9aab54f543bdc7504f42f59880bec"
-registries = "General"
-uuid = "38e38edf-8417-5370-95a0-9cbb8c7f171a"
-version = "1.9.5"
-
 [[deps.GPLikelihoods]]
 deps = ["ChainRulesCore", "Distributions", "FastGaussQuadrature", "Functors", "InverseFunctions", "IrrationalConstants", "LinearAlgebra", "Random", "SpecialFunctions", "StatsFuns", "Test"]
 git-tree-sha1 = "bcfb651aaf11056ecb667eb2566729ce01cd18bd"
@@ -1342,36 +1313,22 @@ registries = "General"
 uuid = "a0844989-3bd2-4988-8bea-c9407ab0941b"
 version = "1.2.2"
 
-[[deps.GeoFormatTypes]]
-git-tree-sha1 = "7528a7956248c723d01a0a9b0447bf254bf4da52"
-registries = "General"
-uuid = "68eda718-8dee-11e9-39e7-89f7f65f511f"
-version = "0.4.5"
-
-[[deps.GeoInterface]]
-deps = ["DataAPI", "Extents", "GeoFormatTypes"]
-git-tree-sha1 = "20f6b13b28c6304104968374f38c24ef71a8ea16"
-registries = "General"
-uuid = "cf35fbd7-0cd7-5166-be24-54bfbe79505f"
-version = "1.6.2"
-weakdeps = ["GeometryBasics", "Makie", "RecipesBase"]
-
-    [deps.GeoInterface.extensions]
-    GeoInterfaceMakieExt = ["Makie", "GeometryBasics"]
-    GeoInterfaceRecipesBaseExt = "RecipesBase"
-
 [[deps.GeometryBasics]]
 deps = ["EarCut_jll", "LinearAlgebra", "PrecompileTools", "Random", "StaticArrays"]
 git-tree-sha1 = "ec46c5825710fa1a15d468acb2d93cc939a7a5fe"
 registries = "General"
 uuid = "5c1252a2-5f33-56bf-86c9-59e7332b4326"
 version = "0.5.13"
-weakdeps = ["Extents", "GeoInterface", "IntervalSets"]
 
     [deps.GeometryBasics.extensions]
     ExtentsExt = "Extents"
     GeometryBasicsGeoInterfaceExt = "GeoInterface"
     IntervalSetsExt = "IntervalSets"
+
+    [deps.GeometryBasics.weakdeps]
+    Extents = "411431e0-e8b7-467b-b5e0-f676ba4f2910"
+    GeoInterface = "cf35fbd7-0cd7-5166-be24-54bfbe79505f"
+    IntervalSets = "8197267c-284f-5f27-9208-e0e47529a953"
 
 [[deps.GettextRuntime_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "JLLWrappers", "Libdl", "Libiconv_jll"]
@@ -1495,12 +1452,6 @@ git-tree-sha1 = "dcc8d0cd653e55213df9b75ebc6fe4a8d3254c65"
 registries = "General"
 uuid = "905a6f67-0a94-5f89-b386-d35d92009cd1"
 version = "3.2.2+0"
-
-[[deps.Indexing]]
-git-tree-sha1 = "ce1566720fd6b19ff3411404d4b977acd4814f9f"
-registries = "General"
-uuid = "313cdc1a-70c2-5d6a-ae34-0150d3930a38"
-version = "1.1.1"
 
 [[deps.IndirectArrays]]
 git-tree-sha1 = "012e604e1c7458645cb8b436f8fba789a51b257f"
@@ -1916,13 +1867,6 @@ deps = ["Libdl", "OpenBLAS_jll", "libblastrampoline_jll"]
 uuid = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 version = "1.13.0"
 
-[[deps.Loess]]
-deps = ["Distances", "LinearAlgebra", "Statistics", "StatsAPI", "StatsFuns"]
-git-tree-sha1 = "aac61f60ed2b1561ae1bbef4e6d7b75c27f1f9e3"
-registries = "General"
-uuid = "4345ca2d-374a-55d4-8d30-97f9976e7612"
-version = "0.6.6"
-
 [[deps.LogDensityProblems]]
 deps = ["ArgCheck", "DocStringExtensions", "Random"]
 git-tree-sha1 = "8b2ee9846aefcbede7736fcf30af25d0b2b69f47"
@@ -2116,12 +2060,6 @@ weakdeps = ["ChainRulesCore"]
 
     [deps.NaNMath.extensions]
     ChainRulesCoreExt = "ChainRulesCore"
-
-[[deps.NaturalSort]]
-git-tree-sha1 = "eda490d06b9f7c00752ee81cfa451efe55521e21"
-registries = "General"
-uuid = "c020b1a1-e9b0-503a-9c33-f039bfc54a85"
-version = "1.0.0"
 
 [[deps.Netpbm]]
 deps = ["FileIO", "ImageCore", "ImageMetadata"]
@@ -2604,29 +2542,31 @@ uuid = "05181044-ff0b-4ac5-8273-598c1e38db00"
 version = "1.0.1"
 
 [[deps.ReparameterisedDistributions]]
-deps = ["Distributions", "DocStringExtensions", "EpiAwareADTools", "Random", "SpecialFunctions"]
-git-tree-sha1 = "c2a00377bf58c98ff644bea9d3a14c546d9d0acf"
-repo-rev = "8c02c9656b47bb1c95958f87b70de22e1c04eb1a"
+deps = ["Distributions", "DocStringExtensions", "EpiAwareADTools", "LogExpFunctions", "PrecompileTools", "Random", "Roots", "SpecialFunctions"]
+git-tree-sha1 = "5adfaa5b14a112b42688f970efc5a2342a1adb57"
+repo-rev = "a3db773dc587e1e27d69ad9e6ccdc402ebb20cb6"
 repo-url = "https://github.com/EpiAware/ReparameterisedDistributions.jl"
 uuid = "7cd6e41d-e337-45a7-b8fc-acb99a44bf42"
-version = "0.3.0"
+version = "0.4.0"
 
     [deps.ReparameterisedDistributions.extensions]
+    ReparameterisedDistributionsChainRulesCoreExt = "ChainRulesCore"
     ReparameterisedDistributionsEnzymeExt = "Enzyme"
     ReparameterisedDistributionsMooncakeExt = "Mooncake"
-    ReparameterisedDistributionsRootsExt = "Roots"
+    ReparameterisedDistributionsReverseDiffExt = "ReverseDiff"
     ReparameterisedDistributionsTestExt = "Test"
 
     [deps.ReparameterisedDistributions.weakdeps]
+    ChainRulesCore = "d360d2e6-b24c-11e9-a2a3-2a2ae2dbcce4"
     Enzyme = "7da242da-08ed-463a-9acd-ee780be4f1d9"
     Mooncake = "da2b9cff-9c12-43a0-ae48-6db2b0edb7d6"
-    Roots = "f2b01f46-fcfa-551c-844a-d8ac1e96c665"
+    ReverseDiff = "37e2e3b7-166d-5795-8a7a-e32c996b4267"
     Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [[deps.ReproductionNumber]]
 deps = ["ComposableRecurrences", "ConvolvedDistributions", "Distributions", "DocStringExtensions", "EpiAwareADTools", "ForwardDiff", "LinearAlgebra", "PrecompileTools", "Roots"]
-git-tree-sha1 = "8189ad49c771218cf788b7793d2a1ee133e7320c"
-repo-rev = "45100ce0f9da729ad1e37b81c89e1f8ab1825903"
+git-tree-sha1 = "8a546eccf970a0bf101f82b1472680cdd01ba960"
+repo-rev = "8a0301a4831c9a8d8531d9e946717243dcedf9b0"
 repo-url = "https://github.com/EpiAware/ReproductionNumber.jl"
 uuid = "97945c65-b3c0-46ba-a2f9-046b627fc8a2"
 version = "0.1.0"
@@ -2758,12 +2698,6 @@ deps = ["Distributed", "Mmap", "Random", "Serialization"]
 uuid = "1a1011a3-84de-559e-8e89-a11a2f7dc383"
 version = "1.11.0"
 
-[[deps.ShiftedArrays]]
-git-tree-sha1 = "503688b59397b3307443af35cd953a13e8005c16"
-registries = "General"
-uuid = "1277b4bf-5013-50f5-be3d-901d8477a67a"
-version = "2.0.0"
-
 [[deps.SignedDistanceFields]]
 deps = ["Statistics"]
 git-tree-sha1 = "3949ad92e1c9d2ff0cd4a1317d5ecbba682f4b92"
@@ -2887,13 +2821,6 @@ weakdeps = ["ChainRulesCore", "InverseFunctions"]
     [deps.StatsFuns.extensions]
     ChainRulesCoreExt = "ChainRulesCore"
     InverseFunctionsExt = "InverseFunctions"
-
-[[deps.StatsModels]]
-deps = ["DataAPI", "DataStructures", "LinearAlgebra", "Printf", "REPL", "ShiftedArrays", "SparseArrays", "StatsAPI", "StatsBase", "StatsFuns", "Tables"]
-git-tree-sha1 = "0db41c4e0d9f3fa195395a6401a8290752c9cd3d"
-registries = "General"
-uuid = "3eaba693-59b7-5ba5-a881-562e759f1c8d"
-version = "0.7.10"
 
 [[deps.Strided]]
 deps = ["LinearAlgebra", "PrecompileTools", "StridedViews", "TupleTools"]

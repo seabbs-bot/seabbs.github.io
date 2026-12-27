@@ -55,7 +55,7 @@ function gp_weights_error(values, data)
     ω = [π * j / 2L for j in 1:m]
     # Only the frequencies matter for the weights.
     basis = HilbertSpaceBasis([1.0], [0.0], reshape(ω, :, 1))
-    weights = CTS.build(block, (; ℓ = ρ, σ = α)).forward
+    weights = CTS.build(block, (; ℓ = ρ, σ = α, β = ones(m))).forward
     return relerr(weights, spectral_weights(basis, kernel))
 end
 
