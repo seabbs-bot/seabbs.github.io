@@ -18,7 +18,7 @@
 # stop after a few.
 include(joinpath(@__DIR__, "model.jl"))
 include(joinpath(@__DIR__, "inputs.jl"))
-using Enzyme, Reactant
+using DataFrames, Enzyme, Reactant
 import WrenDists as WD
 Reactant.set_default_backend("cpu")
 

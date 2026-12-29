@@ -12,7 +12,7 @@
 # Writes `results-multi/check.csv`.
 include(joinpath(@__DIR__, "multi-simulate.jl"))
 include(joinpath(@__DIR__, "stan.jl"))
-using Enzyme, ForwardDiff, Reactant
+using DataFrames, Enzyme, ForwardDiff, Reactant
 using ADTypes: AutoForwardDiff
 
 # The largest difference relative to the largest value, as some gradient

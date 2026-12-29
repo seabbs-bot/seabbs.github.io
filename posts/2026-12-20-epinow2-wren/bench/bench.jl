@@ -15,7 +15,7 @@ include(joinpath(@__DIR__, "model.jl"))
 include(joinpath(@__DIR__, "inputs.jl"))
 include(joinpath(@__DIR__, "stan.jl"))
 include(joinpath(@__DIR__, "versions.jl"))
-using Enzyme, ForwardDiff, Reactant, WrenOpt
+using DataFrames, Enzyme, ForwardDiff, Reactant, WrenOpt
 using ADTypes: AutoForwardDiff
 using LinearAlgebra: BLAS
 using Statistics: mean

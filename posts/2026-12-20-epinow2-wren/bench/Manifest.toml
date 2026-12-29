@@ -2,14 +2,14 @@
 
 julia_version = "1.13.5"
 manifest_format = "2.1"
-project_hash = "d63de29e9818d8732dc8c9a2404d88286a36e804"
+project_hash = "0d31c5ea447f48fb54a01300385a0afb7f65b920"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
-git-tree-sha1 = "019c53d956dbcded3fd425d05f923dd126e41778"
+git-tree-sha1 = "638d5d2fa3d2daaf8c4fce91b728f488b8321ba0"
 registries = "General"
 uuid = "47edcb42-4c32-4615-8424-f2b9edc5f35b"
-version = "1.25.0"
+version = "1.25.1"
 weakdeps = ["ChainRulesCore", "ConstructionBase", "EnzymeCore"]
 
     [deps.ADTypes.extensions]
@@ -38,10 +38,10 @@ version = "0.5.25"
 
 [[deps.AbstractMCMC]]
 deps = ["BangBang", "ConsoleProgressMonitor", "Dates", "Distributed", "LogDensityProblems", "Logging", "LoggingExtras", "ProgressLogging", "Random", "StatsBase", "TerminalLoggers", "UUIDs"]
-git-tree-sha1 = "6f09ac2a402ffa12c591ae49599e31173ce216ee"
+git-tree-sha1 = "dcfcf230a2543776cafe943a7b435627bb750b41"
 registries = "General"
 uuid = "80f14c24-f653-4e6a-9b94-39d6b0f70001"
-version = "5.19.1"
+version = "5.22.0"
 
     [deps.AbstractMCMC.extensions]
     AbstractMCMCOnlineStatsExt = "OnlineStats"
@@ -153,20 +153,19 @@ version = "1.11.0"
 
 [[deps.Atomix]]
 deps = ["UnsafeAtomics"]
-git-tree-sha1 = "1bbcf97714051f302b3beafab65bcdeb6044c4df"
+git-tree-sha1 = "501c2e38278e3a4b7c104ee7b160b90309fb4630"
 registries = "General"
 uuid = "a9b6321e-bd34-4604-b9c9-b65b8de01458"
-version = "1.2.1"
+version = "1.5.0"
 
     [deps.Atomix.extensions]
-    AtomixCUDAExt = "CUDA"
-    AtomixMetalExt = "Metal"
+    AtomixCUDACoreExt = "CUDACore"
     AtomixOpenCLExt = "OpenCL"
     AtomixoneAPIExt = "oneAPI"
 
     [deps.Atomix.weakdeps]
     CUDA = "052768ef-5323-5732-b1bb-66c8b64840ba"
-    Metal = "dde4c033-4e86-420c-a63e-0dd931031962"
+    CUDACore = "bd0ed864-bdfe-4181-a5ed-ce625a5fdea2"
     OpenCL = "08131aa3-fb12-5dee-8b74-c09406e224a2"
     oneAPI = "8f75cd03-7ff8-4ecb-9b8f-daf728133b1b"
 
@@ -193,10 +192,10 @@ version = "0.4.8"
 
 [[deps.BFloat16s]]
 deps = ["LinearAlgebra", "Printf", "Random"]
-git-tree-sha1 = "59ba860cf4d7e2fe58f35c8d08cfe765b6c33655"
+git-tree-sha1 = "6711fc36d209e8868273c3b53f486249169daf6b"
 registries = "General"
 uuid = "ab4f0b2a-ad5b-11e8-123f-65d77653426b"
-version = "0.6.5"
+version = "0.6.6"
 
 [[deps.BangBang]]
 deps = ["Accessors", "ConstructionBase", "InitialValues", "LinearAlgebra"]
@@ -239,10 +238,10 @@ version = "1.2.2"
 
 [[deps.Bzip2_jll]]
 deps = ["Artifacts", "LazyJLLWrappers", "Libdl"]
-git-tree-sha1 = "4d0b66ab0ba8ed6fccfd82631775b22fc1f6823a"
+git-tree-sha1 = "55ec717e96f2198bdc7b46a82cee80437526ae84"
 registries = "General"
 uuid = "6e34b625-4abd-537c-b88f-471c36dfa7a0"
-version = "1.0.10"
+version = "1.0.11"
 
 [[deps.CEnum]]
 git-tree-sha1 = "389ad5c84de1ae7cf0e28e381131c98ea87d54fc"
@@ -287,17 +286,17 @@ version = "1.3.0"
 
 [[deps.CUDA]]
 deps = ["CUDACore", "CUDATools", "Reexport", "cuBLAS", "cuFFT", "cuRAND", "cuSOLVER", "cuSPARSE"]
-git-tree-sha1 = "4980c32da11afd086df5345b527476fc052f434e"
+git-tree-sha1 = "3da65a61794b3a5c01ef1eb1eb4879da4a594ac3"
 registries = "General"
 uuid = "052768ef-5323-5732-b1bb-66c8b64840ba"
-version = "6.4.1"
+version = "6.4.2"
 
 [[deps.CUDACore]]
 deps = ["Adapt", "BFloat16s", "CEnum", "CUDA_Compiler_jll", "CUDA_Driver_jll", "CUDA_Runtime_Discovery", "CUDA_Runtime_jll", "ExprTools", "GPUArrays", "GPUCompiler", "GPUToolbox", "KernelAbstractions", "LLVM", "LLVMLoopInfo", "LazyArtifacts", "Libdl", "LinearAlgebra", "Logging", "NVPTX_LLVM_Backend_jll", "PrecompileTools", "Preferences", "Printf", "Random", "Random123", "RandomNumbers", "StaticArrays"]
-git-tree-sha1 = "3dafcf88073d43bdd3b0a99aadbf564ecb81ded7"
+git-tree-sha1 = "0293a2d0776306cd21fddbf3f02e7bdeb417da5a"
 registries = "General"
 uuid = "bd0ed864-bdfe-4181-a5ed-ce625a5fdea2"
-version = "6.4.1"
+version = "6.4.2"
 weakdeps = ["CUDA", "ChainRulesCore", "EnzymeCore", "SpecialFunctions"]
 
     [deps.CUDACore.extensions]
@@ -307,10 +306,10 @@ weakdeps = ["CUDA", "ChainRulesCore", "EnzymeCore", "SpecialFunctions"]
 
 [[deps.CUDATools]]
 deps = ["CUDACore", "CUDA_Compiler_jll", "CUPTI", "Crayons", "GPUCompiler", "LLVM", "NVML", "NVTX", "PrecompileTools", "Preferences", "PrettyTables", "Printf", "Statistics", "demumble_jll"]
-git-tree-sha1 = "27d7f4dec8ca1637ab0b74b99cb9d49e73db05aa"
+git-tree-sha1 = "e6d1e58ba4b1f292c8532b8527a08a721c7ada8b"
 registries = "General"
 uuid = "9ec180c6-1c07-47c7-9e6e-ebefa4d1f6d0"
-version = "6.4.1"
+version = "6.4.2"
 
 [[deps.CUDA_Compiler_jll]]
 deps = ["Artifacts", "CUDA_Driver_jll", "JLLWrappers", "LazyArtifacts", "Libdl", "TOML"]
@@ -342,10 +341,10 @@ version = "0.25.0+3"
 
 [[deps.CUPTI]]
 deps = ["CEnum", "CUDACore", "CUDA_Runtime_Discovery", "CUDA_Runtime_jll", "GPUToolbox"]
-git-tree-sha1 = "849a4a5fa6dd3680c6524d73a3606a8c1cfde2ec"
+git-tree-sha1 = "e67f5c53e4651aad1055305f24cc4f5c67058f62"
 registries = "General"
 uuid = "9e67e8f6-ba02-4b6c-a7db-3b11ae1e7ab7"
-version = "6.4.1"
+version = "6.4.2"
 
 [[deps.Cairo]]
 deps = ["Cairo_jll", "Colors", "Glib_jll", "Graphics", "Libdl", "Pango_jll"]
@@ -369,9 +368,9 @@ uuid = "83423d85-b0ee-5818-9007-b63ccbeb887a"
 version = "1.18.8+1"
 
 [[deps.CensoredDistributions]]
-deps = ["ConvolvedDistributions", "Distributions", "DocStringExtensions", "EpiAwareADTools", "LogExpFunctions", "PrecompileTools", "Random", "Statistics"]
-git-tree-sha1 = "675ae90c028f98466a161f6d15cb64f3be4bd16a"
-repo-rev = "ba8c290f9d9fdd039014a883c7abb2b2fa645cb5"
+deps = ["ConvolvedDistributions", "Distributions", "DocStringExtensions", "EpiAwareADTools", "FillArrays", "LogExpFunctions", "PrecompileTools", "Random", "Statistics"]
+git-tree-sha1 = "cfced757b6e33583ddc4eedda285411d5332a799"
+repo-rev = "a766ea943186b402066a58f60880dcda390fd251"
 repo-url = "https://github.com/EpiAware/CensoredDistributions.jl"
 uuid = "b2eeebe4-5992-4301-9193-7ebc9f62c855"
 version = "0.3.0"
@@ -388,10 +387,10 @@ version = "0.3.0"
 
 [[deps.ChainRulesCore]]
 deps = ["LinearAlgebra"]
-git-tree-sha1 = "cf1bca728534acd6e1231b1e5d0886d80679003b"
+git-tree-sha1 = "553c4221f4381dab5de5eb3baf9047eed3292582"
 registries = "General"
 uuid = "d360d2e6-b24c-11e9-a2a3-2a2ae2dbcce4"
-version = "1.27.0"
+version = "1.27.1"
 weakdeps = ["SparseArrays"]
 
     [deps.ChainRulesCore.extensions]
@@ -421,11 +420,11 @@ weakdeps = ["InverseFunctions", "Test"]
     ChangesOfVariablesTestExt = "Test"
 
 [[deps.CodeTracking]]
-deps = ["InteractiveUtils", "REPL", "UUIDs"]
-git-tree-sha1 = "cfb7a2e89e245a9d5016b70323db412b3a7438d5"
+deps = ["InteractiveUtils", "UUIDs"]
+git-tree-sha1 = "a22faeed449dfaf6e6b22471380fbabb89e6d8d1"
 registries = "General"
 uuid = "da1fd8a2-8d9e-5ec2-8556-3022fb5608a2"
-version = "3.0.2"
+version = "3.0.4"
 
 [[deps.CodecZlib]]
 deps = ["TranscodingStreams", "Zlib_jll"]
@@ -457,10 +456,10 @@ version = "3.32.0"
 
 [[deps.ColorTypes]]
 deps = ["FixedPointNumbers", "Random"]
-git-tree-sha1 = "af523e59de94de05b9b367a2ca4d63233aacd222"
+git-tree-sha1 = "328c4f9901e3459ccab4065b0037448ff154ef5b"
 registries = "General"
 uuid = "3da002f7-5984-5a60-b8a6-cbb66c0b333f"
-version = "0.12.5"
+version = "0.12.6"
 weakdeps = ["StyledStrings"]
 
     [deps.ColorTypes.extensions]
@@ -479,17 +478,16 @@ weakdeps = ["SpecialFunctions"]
 
 [[deps.Colors]]
 deps = ["ColorTypes", "FixedPointNumbers", "LinearAlgebra", "Reexport"]
-git-tree-sha1 = "0737a3e59f9d94957f5b177fa2ca40901636b85b"
+git-tree-sha1 = "0903cd92ebbdfb16cc69f8722bdc77012fe159c7"
 registries = "General"
 uuid = "5ae59095-9a9b-59fe-a467-6f913c188581"
-version = "0.13.4"
+version = "0.13.5"
 
 [[deps.CommonSolve]]
-deps = ["PrecompileTools"]
-git-tree-sha1 = "6c389fa857f6ca5a95474b52a52023fd77f24cb7"
+git-tree-sha1 = "e6128cf784834a7a0809d6dd78ab63b3565bb1ed"
 registries = "General"
 uuid = "38540f10-b2f7-11e9-35d8-d573e4eb0ff2"
-version = "0.2.14"
+version = "0.2.15"
 
 [[deps.CommonSubexpressions]]
 deps = ["MacroTools"]
@@ -523,15 +521,14 @@ version = "1.5.5+2"
 
 [[deps.ComposableRecurrences]]
 deps = ["ConstructionBase", "DocStringExtensions", "ForwardDiff", "Interfaces", "LinearAlgebra", "PrecompileTools", "SparseArrays"]
-git-tree-sha1 = "2d2f79967ebeeb54a52f56b582d31c6b35af2250"
-repo-rev = "07bb5377890315f74c1377a734ad8adbed17b9c3"
+git-tree-sha1 = "197c3bb3766d56db93e1058b5c5b36f8582535d4"
+repo-rev = "2d9fd9954478e0f868dab48d6f15af5e83a843af"
 repo-url = "https://github.com/EpiAware/ComposableRecurrences.jl"
 uuid = "4e7e49c6-d082-4112-9a58-49588f39a74b"
 version = "0.3.0"
 
     [deps.ComposableRecurrences.extensions]
     ComposableRecurrencesCensoredDistributionsExt = ["CensoredDistributions", "Distributions"]
-    ComposableRecurrencesDifferentiationInterfaceExt = ["ADTypes", "DifferentiationInterface"]
     ComposableRecurrencesDistributionsExt = "Distributions"
     ComposableRecurrencesEnzymeExt = "Enzyme"
     ComposableRecurrencesEnzymeTestUtilsExt = ["ADTypes", "Enzyme", "EnzymeTestUtils"]
@@ -552,7 +549,6 @@ version = "0.3.0"
     ADTypes = "47edcb42-4c32-4615-8424-f2b9edc5f35b"
     Adapt = "79e6a3ab-5dfb-504d-930d-738a2a938a0e"
     CensoredDistributions = "b2eeebe4-5992-4301-9193-7ebc9f62c855"
-    DifferentiationInterface = "a0c0ee7d-e4b9-4e03-894e-1c5f64a51d63"
     Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
     Enzyme = "7da242da-08ed-463a-9acd-ee780be4f1d9"
     EnzymeTestUtils = "12d8515a-0907-448a-8884-5fe00fdf1c5a"
@@ -569,29 +565,31 @@ version = "0.3.0"
     ReverseDiff = "37e2e3b7-166d-5795-8a7a-e32c996b4267"
 
 [[deps.ComposableTimeSeries]]
-deps = ["Adapt", "ChangesOfVariables", "ComposableRecurrences", "DensityInterface", "Distributions", "DocStringExtensions", "EpiAwareADTools", "InverseFunctions", "LinearAlgebra", "LogExpFunctions", "PrecompileTools", "Random", "TransformVariables"]
-git-tree-sha1 = "6fa4a01aee467181fbb4a661e5d3738fdc701abe"
-repo-rev = "3db133944030e18f18766ec4812af998797adc23"
+deps = ["Adapt", "ChangesOfVariables", "ComposableRecurrences", "DensityInterface", "Distributions", "DocStringExtensions", "EpiAwareADTools", "FillArrays", "InverseFunctions", "LinearAlgebra", "LogExpFunctions", "PrecompileTools", "Random", "TransformVariables"]
+git-tree-sha1 = "b07bffa3edf1e9bb4e96d35a0f6132838dddabfd"
+repo-rev = "6ec3d4c5987ab2631df1df353af083fec2553a63"
 repo-url = "https://github.com/EpiAware/ComposableTimeSeries.jl"
 uuid = "c9820dea-cbf3-45c8-b407-826debc66822"
 version = "0.1.0"
 
     [deps.ComposableTimeSeries.extensions]
     ComposableTimeSeriesBijectorsExt = "Bijectors"
-    ComposableTimeSeriesDistributionsInferenceExt = "DistributionsInference"
+    ComposableTimeSeriesComposableFormulasExt = "ComposableFormulas"
     ComposableTimeSeriesEnzymeCoreExt = "EnzymeCore"
     ComposableTimeSeriesGPUArraysCoreExt = "GPUArraysCore"
     ComposableTimeSeriesGeneralisedFiltersExt = ["GeneralisedFilters", "StaticArrays"]
+    ComposableTimeSeriesInferenceAdaptersExt = "InferenceAdapters"
     ComposableTimeSeriesKernelFunctionsExt = "KernelFunctions"
     ComposableTimeSeriesMooncakeExt = "Mooncake"
     ComposableTimeSeriesTemporalGPsExt = ["KernelFunctions", "TemporalGPs"]
 
     [deps.ComposableTimeSeries.weakdeps]
     Bijectors = "76274a88-744f-5084-9051-94815aaf08c4"
-    DistributionsInference = "205dfa0f-445e-4692-a651-ee32c3bca9ae"
+    ComposableFormulas = "a3e041cd-1912-4d1f-8f0b-838257b18f18"
     EnzymeCore = "f151be2c-9106-41f4-ab19-57ee4f262869"
     GPUArraysCore = "46192b85-c4d5-4398-a991-12ede77f4527"
     GeneralisedFilters = "3ef92589-7ab8-43f9-b5b9-a3a0c86ecbb7"
+    InferenceAdapters = "5e8eedcd-c207-4489-816b-82c33c576628"
     KernelFunctions = "ec8451be-7e33-11e9-00cf-bbf324bd1392"
     Mooncake = "da2b9cff-9c12-43a0-ae48-6db2b0edb7d6"
     StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
@@ -641,8 +639,8 @@ version = "0.6.3"
 
 [[deps.ConvolvedDistributions]]
 deps = ["Distributions", "DocStringExtensions", "EpiAwareADTools", "FastGaussQuadrature", "ForwardDiff", "IrrationalConstants", "LogExpFunctions", "PrecompileTools", "Random", "SpecialFunctions", "Test"]
-git-tree-sha1 = "d5fff6c671eea8435dc13878c84d0042201830fb"
-repo-rev = "632f0c1276ecd8222d6b8118d4bcaddd29e6f8a7"
+git-tree-sha1 = "f865657b1d78e69f3f2ae647f9ae3a02a95c7495"
+repo-rev = "7672b8431742cffc2e5ef60bcf13f09c76f4e143"
 repo-url = "https://github.com/EpiAware/ConvolvedDistributions.jl"
 uuid = "f5b942c9-bc5b-4664-8486-7f531bb06742"
 version = "0.5.0"
@@ -652,17 +650,16 @@ version = "0.5.0"
     ConvolvedDistributionsEnzymeExt = "Enzyme"
     ConvolvedDistributionsIntegralsExt = "Integrals"
     ConvolvedDistributionsMooncakeExt = ["ChainRulesCore", "Mooncake"]
-    ConvolvedDistributionsOptimizationExt = ["Optimization", "OptimizationOptimJL"]
     ConvolvedDistributionsReverseDiffExt = "ReverseDiff"
+    ConvolvedDistributionsSurvivalDistributionsExt = "SurvivalDistributions"
 
     [deps.ConvolvedDistributions.weakdeps]
     ChainRulesCore = "d360d2e6-b24c-11e9-a2a3-2a2ae2dbcce4"
     Enzyme = "7da242da-08ed-463a-9acd-ee780be4f1d9"
     Integrals = "de52edbc-65ea-441a-8357-d3a637375a31"
     Mooncake = "da2b9cff-9c12-43a0-ae48-6db2b0edb7d6"
-    Optimization = "7f7a1694-90dd-40f0-9382-eb1efda571ba"
-    OptimizationOptimJL = "36348300-93cb-4f02-beb5-3c3902f8871e"
     ReverseDiff = "37e2e3b7-166d-5795-8a7a-e32c996b4267"
+    SurvivalDistributions = "7121986e-ae89-4673-ae4e-1cb822919a18"
 
 [[deps.CoreMath]]
 deps = ["CoreMath_jll"]
@@ -872,10 +869,10 @@ version = "1.11.0"
 
 [[deps.Distributions]]
 deps = ["AliasTables", "FillArrays", "LinearAlgebra", "PDMats", "Printf", "QuadGK", "Random", "Roots", "SpecialFunctions", "Statistics", "StatsAPI", "StatsBase", "StatsFuns"]
-git-tree-sha1 = "ab2651d60613fd4d0f0a2fdf8ce25a6c832762be"
+git-tree-sha1 = "2155e091ce81e94ffd481bf05066a282c04cd4c7"
 registries = "General"
 uuid = "31c24e10-a181-5473-b8eb-7969acd0382f"
-version = "0.25.136"
+version = "0.25.137"
 
     [deps.Distributions.extensions]
     DistributionsChainRulesCoreExt = "ChainRulesCore"
@@ -936,11 +933,11 @@ uuid = "4e289a0a-7415-4d19-859d-a7e5c4648b56"
 version = "1.0.7"
 
 [[deps.Enzyme]]
-deps = ["CEnum", "EnzymeCore", "Enzyme_jll", "GPUCompiler", "InteractiveUtils", "LLVM", "Libdl", "LinearAlgebra", "ObjectFile", "PrecompileTools", "Preferences", "Printf", "Random", "ScopedValues", "SparseArrays"]
-git-tree-sha1 = "a23bd3bdbb0ad41937b6ff9540fd1c425fa77dc7"
+deps = ["CEnum", "EnzymeCore", "Enzyme_jll", "GPUCompiler", "InteractiveUtils", "LLVM", "Libdl", "LinearAlgebra", "Logging", "ObjectFile", "PrecompileTools", "Preferences", "Printf", "Random", "ScopedValues", "SparseArrays"]
+git-tree-sha1 = "cebc2b2d895a417d93e52daee508145e823e43d8"
 registries = "General"
 uuid = "7da242da-08ed-463a-9acd-ee780be4f1d9"
-version = "0.13.220"
+version = "0.13.242"
 weakdeps = ["ADTypes", "BFloat16s", "CUDA", "ChainRulesCore", "GPUArrays", "GPUArraysCore", "LogExpFunctions", "OrderedCollections", "SpecialFunctions", "StaticArrays"]
 
     [deps.Enzyme.extensions]
@@ -955,10 +952,10 @@ weakdeps = ["ADTypes", "BFloat16s", "CUDA", "ChainRulesCore", "GPUArrays", "GPUA
     EnzymeStaticArraysExt = "StaticArrays"
 
 [[deps.EnzymeCore]]
-git-tree-sha1 = "b5c1065e340a1e1c83e264f4f1f016f9121d11cd"
+git-tree-sha1 = "4579d3de201dfe09ff967abfe37a3820e52c315a"
 registries = "General"
 uuid = "f151be2c-9106-41f4-ab19-57ee4f262869"
-version = "0.8.30"
+version = "0.8.31"
 weakdeps = ["Adapt", "ChainRulesCore"]
 
     [deps.EnzymeCore.extensions]
@@ -967,15 +964,15 @@ weakdeps = ["Adapt", "ChainRulesCore"]
 
 [[deps.Enzyme_jll]]
 deps = ["Artifacts", "JLLWrappers", "LazyArtifacts", "Libdl", "TOML"]
-git-tree-sha1 = "f7dbab82c52106660a4e5eed7b9bd9c8b050ec79"
+git-tree-sha1 = "be4514e2d3ad401e7502b4f2533d4261c10b94fa"
 registries = "General"
 uuid = "7cc45869-7501-5eee-bdea-0790c847d4ef"
-version = "0.0.310+0"
+version = "0.0.323+0"
 
 [[deps.EpiAwareADTools]]
 deps = ["Distributions", "DocStringExtensions", "LinearAlgebra", "LogExpFunctions", "SpecialFunctions"]
-git-tree-sha1 = "d99747c61917892651b94a105417e851c8126a69"
-repo-rev = "140e811ab35e4f70b3c5edfe23b95f0e5605226c"
+git-tree-sha1 = "9714cfb187295f62b5af0c5bf6109292ad582ed0"
+repo-rev = "dccac82321015ac5db243f2d07c395d675429aec"
 repo-url = "https://github.com/EpiAware/EpiAwareADTools.jl"
 uuid = "908e2895-a690-4874-a954-ca006cb9734d"
 version = "0.2.5"
@@ -1146,10 +1143,10 @@ version = "0.8.6"
 
 [[deps.FlexiChains]]
 deps = ["AbstractMCMC", "DelimitedFiles", "DimensionalData", "DocStringExtensions", "LinearAlgebra", "MCMCDiagnosticTools", "MLJModelInterface", "OrderedCollections", "PrecompileTools", "Printf", "Random", "Statistics", "StatsBase", "Tables", "VarNames"]
-git-tree-sha1 = "edf30753d6101bfc5690b8409be06bd4bda857bb"
+git-tree-sha1 = "fe98d0dcfae626abb469eb41b6f4155f88a55c37"
 registries = "General"
 uuid = "4a37a8b9-6e57-4b92-8664-298d46e639f7"
-version = "0.7.6"
+version = "0.7.7"
 
     [deps.FlexiChains.extensions]
     FlexiChainsAbstractPPLExt = "AbstractPPL"
@@ -1192,10 +1189,10 @@ version = "0.7.6"
 
 [[deps.Fontconfig_jll]]
 deps = ["Artifacts", "Bzip2_jll", "Expat_jll", "FreeType2_jll", "JLLWrappers", "Libdl", "Libuuid_jll", "Zlib_jll"]
-git-tree-sha1 = "8de1957ed91ce3a9b03882a5759c151929a9aa06"
+git-tree-sha1 = "7648b159ed4f256ecb5e43b7de7904d6930e7819"
 registries = "General"
 uuid = "a3f928ae-7b40-5064-980b-68af3947d34b"
-version = "2.18.4+0"
+version = "2.19.0+0"
 
 [[deps.Format]]
 git-tree-sha1 = "9c68794ef81b08086aeb32eeaf33531668d5f5fc"
@@ -1282,29 +1279,32 @@ uuid = "46192b85-c4d5-4398-a991-12ede77f4527"
 version = "0.2.1"
 
 [[deps.GPUCompiler]]
-deps = ["CompilerCaching", "ExprTools", "InteractiveUtils", "LLVM", "Libdl", "Logging", "PrecompileTools", "Preferences", "REPL", "ScopedValues", "TOML", "Tracy", "UUIDs", "tree_sitter_gcn_jll", "tree_sitter_llvm_jll", "tree_sitter_ptx_jll", "tree_sitter_spirv_jll"]
-git-tree-sha1 = "e4b6cfb926a3d40026b24acdb749c3bbc4af3bbc"
+deps = ["CompilerCaching", "ExprTools", "GPUToolbox", "InteractiveUtils", "JuliaIR", "LLVM", "LLVMGPU_jll", "Libdl", "Logging", "PrecompileTools", "Preferences", "REPL", "ScopedValues", "TOML", "Tracy", "UUIDs", "tree_sitter_gcn_jll", "tree_sitter_llvm_jll", "tree_sitter_ptx_jll", "tree_sitter_spirv_jll"]
+git-tree-sha1 = "c7f1346814745d6c6ee7e9c633130782b2990b05"
 registries = "General"
 uuid = "61eb1bfa-7361-4325-ad38-22787b887f55"
-version = "2.10.1"
+version = "2.33.2"
 
     [deps.GPUCompiler.extensions]
+    CthulhuExt = "Cthulhu"
     HighlightsExt = "Highlights"
 
     [deps.GPUCompiler.weakdeps]
     AMDGPU_LLVM_Backend_jll = "cc5c0156-bd05-5a77-8a68-bb0aafb29019"
+    Cthulhu = "f68482b8-f384-11e8-15f7-abe071a5a75f"
     Highlights = "eafb193a-b7ab-5a9e-9068-77385905fa72"
     LLVMDowngrader_jll = "f52de702-fb25-5922-94ba-81dd59b07444"
     NVPTX_LLVM_Backend_jll = "ef6e0fe3-e6ef-59c0-bde6-4989574699e0"
+    NVVM = "423072a2-8eda-41a8-b560-ab106c23935b"
     SPIRV_LLVM_Backend_jll = "4376b9bf-cff8-51b6-bb48-39421dff0d0c"
     SPIRV_LLVM_Translator_jll = "4a5d46fc-d8cf-5151-a261-86b458210efb"
 
 [[deps.GPUToolbox]]
 deps = ["Random"]
-git-tree-sha1 = "7ea96f40f401ed597c6f58978a813db666403cae"
+git-tree-sha1 = "dbcac6bd0a2e8ac0edf7c15afbc71064e508e584"
 registries = "General"
 uuid = "096a3bc2-3ced-46d0-87f4-dd12716f4bfc"
-version = "3.10.0"
+version = "3.12.0"
 
 [[deps.Gamma]]
 deps = ["LogExpFunctions"]
@@ -1518,10 +1518,10 @@ weakdeps = ["ForwardDiff", "Unitful"]
 
 [[deps.IntervalArithmetic]]
 deps = ["CRlibm", "CoreMath", "MacroTools", "OpenBLASConsistentFPCSR_jll", "Random", "RoundingEmulator"]
-git-tree-sha1 = "ca1ca5eb278c70f969dbc9838b2554f18295bea5"
+git-tree-sha1 = "ca1546781af3cc191aaecdc3ff448e835554f72e"
 registries = "General"
 uuid = "d1acc4aa-44c8-5952-acd4-ba5d80a2a253"
-version = "1.0.15"
+version = "1.0.16"
 
     [deps.IntervalArithmetic.extensions]
     IntervalArithmeticArblibExt = "Arblib"
@@ -1609,10 +1609,10 @@ version = "1.8.0"
 
 [[deps.JSON]]
 deps = ["Dates", "Logging", "Parsers", "PrecompileTools", "StructUtils", "UUIDs", "Unicode"]
-git-tree-sha1 = "06d90f699285d055e34f0b014636a75a17ff2252"
+git-tree-sha1 = "20bd8fbd8f6c9ec2e6d7e6f5ce31230016d7582c"
 registries = "General"
 uuid = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
-version = "1.13.4"
+version = "1.15.0"
 
     [deps.JSON.extensions]
     JSONArrowExt = ["ArrowTypes"]
@@ -1635,6 +1635,13 @@ git-tree-sha1 = "0853ba3eb77ef3747a5d38f9e910ef8e6011bd88"
 registries = "General"
 uuid = "aacddb02-875f-59d6-b918-886e6ef4fbf8"
 version = "3.2.2"
+
+[[deps.JuliaIR]]
+deps = ["InteractiveUtils", "LLVM", "PrecompileTools"]
+git-tree-sha1 = "5ba40e386b0b50d096e9eb32c16f6edbfe521856"
+registries = "General"
+uuid = "3913dba9-7ba9-44aa-bf76-1cfa3b3073b1"
+version = "0.4.1"
 
 [[deps.JuliaNVTXCallbacks_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl"]
@@ -1702,22 +1709,29 @@ uuid = "88015f11-f218-50d7-93a8-a6af411a945d"
 version = "4.3.1"
 
 [[deps.LLVM]]
-deps = ["CEnum", "LLVMExtra_jll", "Libdl", "PrecompileTools", "Preferences", "Printf", "Unicode"]
-git-tree-sha1 = "3bcfa5cd59aecfc0680d8b5b8ea38237b009f112"
+deps = ["CEnum", "LLVMExtra_jll", "Libdl", "PrecompileTools", "Preferences", "Printf", "ScopedValues", "Unicode"]
+git-tree-sha1 = "e67f488851ee70308cf12f30d50ab42ac866e637"
 registries = "General"
 uuid = "929cbde3-209d-540e-8aea-75f648917ca0"
-version = "9.13.2"
-weakdeps = ["BFloat16s"]
+version = "10.14.3"
+weakdeps = ["BFloat16s", "LLVMGPU_jll"]
 
     [deps.LLVM.extensions]
     BFloat16sExt = "BFloat16s"
 
 [[deps.LLVMExtra_jll]]
-deps = ["Artifacts", "JLLWrappers", "LazyArtifacts", "Libdl", "TOML"]
-git-tree-sha1 = "d77aea19c9a71059a021acd99b0a4343e9661d94"
+deps = ["Artifacts", "JLLWrappers", "Libdl", "TOML"]
+git-tree-sha1 = "3947838924cb6298caf1998fadf052583e1cb622"
 registries = "General"
 uuid = "dad2f222-ce93-54a1-a47d-0025e8a3acab"
-version = "0.0.47+0"
+version = "0.0.62+0"
+
+[[deps.LLVMGPU_jll]]
+deps = ["Artifacts", "JLLWrappers", "Libdl", "Zlib_jll"]
+git-tree-sha1 = "e4c6ed18b697dee2535ff4c24c0bcf55fa746ee9"
+registries = "General"
+uuid = "a5c41ef1-0fc2-5e62-838b-0d6f5f7d5115"
+version = "1.6.1+0"
 
 [[deps.LLVMLoopInfo]]
 git-tree-sha1 = "2e5c102cfc41f48ae4740c7eca7743cc7e7b75ea"
@@ -1759,10 +1773,10 @@ version = "1.11.0"
 
 [[deps.LazyJLLWrappers]]
 deps = ["Artifacts", "Libdl", "Pkg", "Preferences", "TOML"]
-git-tree-sha1 = "4753919f2a12d14862eab9e4e4cfa2ed08af48d3"
+git-tree-sha1 = "1494ac2ac753a4a06751f9b311db4fc8083f82f5"
 registries = "General"
 uuid = "21706172-204c-4d4f-5420-656854206f44"
-version = "1.2.7"
+version = "1.2.8"
 
 [[deps.LazyModules]]
 git-tree-sha1 = "a560dd966b386ac9ae60bdd3a3d3a326062d3c3e"
@@ -1836,10 +1850,10 @@ version = "1.7.2+0"
 
 [[deps.Libiconv_jll]]
 deps = ["Artifacts", "LazyJLLWrappers", "Libdl"]
-git-tree-sha1 = "7b395350a0ba7cf31fd533af9f59ebc8eb144e08"
+git-tree-sha1 = "a31ee5d986bf94461853b5b06edffa2b3c1ac9a3"
 registries = "General"
 uuid = "94ce4f54-9a6c-5748-9c1c-f9c7231a4531"
-version = "1.18.1"
+version = "1.18.2"
 
 [[deps.Libmount_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl"]
@@ -2007,10 +2021,10 @@ version = "2026.12.3"
 
 [[deps.MuladdMacro]]
 deps = ["PrecompileTools"]
-git-tree-sha1 = "81e6a9b435b0559b8ef7b817181c2a2abe1bb24a"
+git-tree-sha1 = "8d3f213a2dfbb7c78f2b0ea1090e17c8618e8134"
 registries = "General"
 uuid = "46d2c3a1-f734-5fdb-9937-b9b9aeba4221"
-version = "0.2.8"
+version = "0.2.9"
 
 [[deps.MyterialColors]]
 git-tree-sha1 = "01d8466fb449436348999d7c6ad740f8f853a579"
@@ -2020,10 +2034,10 @@ version = "0.3.0"
 
 [[deps.NVML]]
 deps = ["CEnum", "CUDACore", "GPUToolbox", "Libdl"]
-git-tree-sha1 = "49b263159a7ea12eb7fecf424a3ca80ae7ea4c74"
+git-tree-sha1 = "1eb041587b2887ee12675c7e20c96c5ed44a9dcf"
 registries = "General"
 uuid = "611af6d1-644e-4c5d-bd58-854d7d1254b9"
-version = "6.4.1"
+version = "6.4.2"
 
 [[deps.NVPTX_LLVM_Backend_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl", "Zlib_jll"]
@@ -2074,10 +2088,10 @@ version = "1.3.0"
 
 [[deps.ObjectFile]]
 deps = ["Reexport", "StructIO"]
-git-tree-sha1 = "23c4d109603f7a7bfe888c1f63c5ab7be6183d0b"
+git-tree-sha1 = "b2a754858e34d2d89f5d89c3c1166f330bf63a42"
 registries = "General"
 uuid = "d8793406-e978-5875-9003-1fc021f44a92"
-version = "0.5.1"
+version = "0.6.5"
 
 [[deps.Observables]]
 git-tree-sha1 = "551d007e8d27a8e08387f19b3a9a8631a58c7b71"
@@ -2265,10 +2279,10 @@ version = "0.3.4"
 
 [[deps.Plaice]]
 deps = ["ChangesOfVariables", "DifferentiationInterface", "EnzymeCore", "FillArrays", "InverseFunctions", "IrrationalConstants", "LinearAlgebra", "LogExpFunctions", "ReactantCore", "Test", "VarNames"]
-git-tree-sha1 = "5a871d161148b12ca394a3110d22c441daa63d1a"
+git-tree-sha1 = "ec9971acf09073e32c32ec90bc7eb9e1d208efdf"
 registries = "General"
 uuid = "55802ec2-189d-45e6-a786-b4d97e4775f1"
-version = "0.1.6"
+version = "0.1.9"
 weakdeps = ["Distributions", "Enzyme", "Reactant"]
 
     [deps.Plaice.extensions]
@@ -2277,10 +2291,10 @@ weakdeps = ["Distributions", "Enzyme", "Reactant"]
 
 [[deps.PlotUtils]]
 deps = ["ColorSchemes", "Colors", "Dates", "PrecompileTools", "Printf", "Reexport", "Statistics"]
-git-tree-sha1 = "ddcc36fd83fb4cd459a53c891981697bde0d3de6"
+git-tree-sha1 = "1a8f2144fec20e819fdb0c33911c1fc4832c14da"
 registries = "General"
 uuid = "995b91a9-d308-5afd-9ec6-746e21dbc043"
-version = "1.5.1"
+version = "1.5.2"
 
 [[deps.PolygonOps]]
 git-tree-sha1 = "77b3d3605fc1cd0b42d95eba87dfcd2bf67d5ff6"
@@ -2434,10 +2448,10 @@ weakdeps = ["FixedPointNumbers"]
 
 [[deps.Reactant]]
 deps = ["Adapt", "BFloat16s", "CEnum", "CRC32c", "Crayons", "Downloads", "EnumX", "Enzyme", "EnzymeCore", "FileWatching", "Functors", "GPUArraysCore", "GPUCompiler", "JSON", "LLVM", "LLVMOpenMP_jll", "Libdl", "LinearAlgebra", "OrderedCollections", "PrecompileTools", "Preferences", "PrettyTables", "ProtoBuf", "Random", "ReactantCore", "Reactant_jll", "SHA", "ScopedValues", "Scratch", "Serialization", "Setfield", "Sockets", "StableRNGs", "StructUtils", "StyledStrings", "UUIDs", "p7zip_jll"]
-git-tree-sha1 = "abab8ec64f86f38414f76336c2a9ea4315fd53be"
+git-tree-sha1 = "5559fa790cf87f5a8158b42b150b253b8668659b"
 registries = "General"
 uuid = "3c362404-f566-11ee-1572-e11a4b42c853"
-version = "0.2.318"
+version = "0.2.329"
 
     [deps.Reactant.extensions]
     ReactantAbstractFFTsExt = "AbstractFFTs"
@@ -2509,17 +2523,17 @@ version = "0.2.318"
 
 [[deps.ReactantCore]]
 deps = ["ExpressionExplorer", "MacroTools"]
-git-tree-sha1 = "a995d76028ffa171906871188412a310a3c7ec18"
+git-tree-sha1 = "635cd1cbde23df6b4b913deaba229db178015125"
 registries = "General"
 uuid = "a3311ec8-5e00-46d5-b541-4f83e724a433"
-version = "0.1.28"
+version = "0.1.29"
 
 [[deps.Reactant_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "JLLWrappers", "LazyArtifacts", "Libdl", "TOML"]
-git-tree-sha1 = "c23874d95221a619547b34d517bb8ea323ab91ca"
+git-tree-sha1 = "e5d362e37b0819ae3afc14dafafb8695b8658792"
 registries = "General"
 uuid = "0192cb87-2b54-54ad-80e0-3be72ad8a3c0"
-version = "0.0.457+0"
+version = "0.0.473+0"
 
 [[deps.RecipesBase]]
 deps = ["PrecompileTools"]
@@ -2543,14 +2557,15 @@ version = "1.0.1"
 
 [[deps.ReparameterisedDistributions]]
 deps = ["Distributions", "DocStringExtensions", "EpiAwareADTools", "LogExpFunctions", "PrecompileTools", "Random", "Roots", "SpecialFunctions"]
-git-tree-sha1 = "5adfaa5b14a112b42688f970efc5a2342a1adb57"
-repo-rev = "a3db773dc587e1e27d69ad9e6ccdc402ebb20cb6"
+git-tree-sha1 = "e7b77b4e5a956fc3c3366db418565d41ad95d721"
+repo-rev = "9514b24245708c95b590f2d744e75377ea9c04ec"
 repo-url = "https://github.com/EpiAware/ReparameterisedDistributions.jl"
 uuid = "7cd6e41d-e337-45a7-b8fc-acb99a44bf42"
 version = "0.4.0"
 
     [deps.ReparameterisedDistributions.extensions]
     ReparameterisedDistributionsChainRulesCoreExt = "ChainRulesCore"
+    ReparameterisedDistributionsComposedDistributionsExt = "ComposedDistributions"
     ReparameterisedDistributionsEnzymeExt = "Enzyme"
     ReparameterisedDistributionsMooncakeExt = "Mooncake"
     ReparameterisedDistributionsReverseDiffExt = "ReverseDiff"
@@ -2558,25 +2573,30 @@ version = "0.4.0"
 
     [deps.ReparameterisedDistributions.weakdeps]
     ChainRulesCore = "d360d2e6-b24c-11e9-a2a3-2a2ae2dbcce4"
+    ComposedDistributions = "2f642b71-32a9-4f47-97c4-6deb7517f7a7"
     Enzyme = "7da242da-08ed-463a-9acd-ee780be4f1d9"
     Mooncake = "da2b9cff-9c12-43a0-ae48-6db2b0edb7d6"
     ReverseDiff = "37e2e3b7-166d-5795-8a7a-e32c996b4267"
     Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [[deps.ReproductionNumber]]
-deps = ["ComposableRecurrences", "ConvolvedDistributions", "Distributions", "DocStringExtensions", "EpiAwareADTools", "ForwardDiff", "LinearAlgebra", "PrecompileTools", "Roots"]
-git-tree-sha1 = "8a546eccf970a0bf101f82b1472680cdd01ba960"
-repo-rev = "8a0301a4831c9a8d8531d9e946717243dcedf9b0"
+deps = ["ComposableRecurrences", "ConvolvedDistributions", "Distributions", "DocStringExtensions", "EpiAwareADTools", "ForwardDiff", "LinearAlgebra", "PrecompileTools", "Random", "Roots"]
+git-tree-sha1 = "0015473d45ccc6fce4b958fa6d6361d30407df1b"
+repo-rev = "671583792037c44c7f24d3dee9ae616dd00ddd93"
 repo-url = "https://github.com/EpiAware/ReproductionNumber.jl"
 uuid = "97945c65-b3c0-46ba-a2f9-046b627fc8a2"
 version = "0.1.0"
 
     [deps.ReproductionNumber.extensions]
+    ReproductionNumberBijectorsExt = "Bijectors"
     ReproductionNumberLoweredDistributionsExt = "LoweredDistributions"
+    ReproductionNumberPlaiceExt = "Plaice"
     ReproductionNumberSciMLBaseExt = "SciMLBase"
 
     [deps.ReproductionNumber.weakdeps]
+    Bijectors = "76274a88-744f-5084-9051-94815aaf08c4"
     LoweredDistributions = "8539b7eb-0b85-40d0-a8a6-65093c3d0137"
+    Plaice = "55802ec2-189d-45e6-a786-b4d97e4775f1"
     SciMLBase = "0bca4576-84f4-4d90-8ffe-ffa030f20462"
 
 [[deps.Requires]]
@@ -2624,17 +2644,17 @@ version = "3.0.18"
     Unitful = "1986cc42-f94f-5a68-af5c-568840ba703d"
 
 [[deps.RoundingEmulator]]
-git-tree-sha1 = "40b9edad2e5287e05bd413a38f61a8ff55b9557b"
+git-tree-sha1 = "cbc2829132f8f893f865312d6c738abf8ffca5ab"
 registries = "General"
 uuid = "5eaf0fd0-dfba-4ccb-bf02-d820a40db705"
-version = "0.2.1"
+version = "0.2.2"
 
 [[deps.RuntimeGeneratedFunctions]]
 deps = ["ExprTools", "PrecompileTools", "SHA", "Serialization"]
-git-tree-sha1 = "9bb075002b40849582905394bb3031fb77aa102d"
+git-tree-sha1 = "c9136698e2ebfc3b2497b8787b6a1866e771dfe0"
 registries = "General"
 uuid = "7e49a35a-f44a-4d26-94aa-eba1b4ca6b47"
-version = "0.5.27"
+version = "0.5.29"
 
 [[deps.SHA]]
 uuid = "ea8e919c-243c-51af-8825-aaa63cd721ce"
@@ -2762,10 +2782,10 @@ version = "0.1.2"
 
 [[deps.StaticArrays]]
 deps = ["LinearAlgebra", "PrecompileTools", "Random", "StaticArraysCore"]
-git-tree-sha1 = "e2d2ac3446375f17ddd340b197c2ea9fffbb6daa"
+git-tree-sha1 = "4e12d46deb7ac062b990724f37256e1561e2173d"
 registries = "General"
 uuid = "90137ffa-7385-5640-81b9-e52037218182"
-version = "1.9.26"
+version = "1.9.27"
 weakdeps = ["ChainRulesCore", "Statistics"]
 
     [deps.StaticArrays.extensions]
@@ -2824,10 +2844,10 @@ weakdeps = ["ChainRulesCore", "InverseFunctions"]
 
 [[deps.Strided]]
 deps = ["LinearAlgebra", "PrecompileTools", "StridedViews", "TupleTools"]
-git-tree-sha1 = "6ccfc319c44e78e9032221d14bf25d7432f6bc93"
+git-tree-sha1 = "d39b6849935ff314333a090765b64a1ea2882496"
 registries = "General"
 uuid = "5e0ebb24-38b0-5f93-81fe-25c709ecae67"
-version = "2.7.2"
+version = "2.7.3"
 weakdeps = ["GPUArrays"]
 
     [deps.Strided.extensions]
@@ -2889,10 +2909,10 @@ version = "0.3.1"
 
 [[deps.StructUtils]]
 deps = ["Dates", "UUIDs"]
-git-tree-sha1 = "d9cfc07e1d1a8985aa9d03870d642b5d7ab2cf33"
+git-tree-sha1 = "e55e357772dd3b17e104c5a121e525c6f2173586"
 registries = "General"
 uuid = "ec057cc2-7a8d-4b58-b3b3-92acb9f63b42"
-version = "2.12.1"
+version = "2.13.1"
 
     [deps.StructUtils.extensions]
     StructUtilsDBInterfaceExt = ["DBInterface", "Tables"]
@@ -3084,10 +3104,10 @@ version = "0.4.1"
 
 [[deps.Unitful]]
 deps = ["Dates", "LinearAlgebra", "Random"]
-git-tree-sha1 = "1f0f9f401753701a7e4113b5056ca38d33875b55"
+git-tree-sha1 = "d8667c3dbf440c68bfc46d5532821d28166a6207"
 registries = "General"
 uuid = "1986cc42-f94f-5a68-af5c-568840ba703d"
-version = "1.29.0"
+version = "1.30.0"
 
     [deps.Unitful.extensions]
     ConstructionBaseUnitfulExt = "ConstructionBase"
@@ -3107,14 +3127,15 @@ version = "1.29.0"
     Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
 
 [[deps.UnsafeAtomics]]
-git-tree-sha1 = "21b39bfb1fab6156b61fbcba4c86c57b6216d2c3"
+deps = ["LLVM"]
+git-tree-sha1 = "74ac5e0e702972da953ffc981094617070be582d"
 registries = "General"
 uuid = "013be700-e6cd-48c3-b4a1-df204f14c38f"
-version = "0.3.2"
-weakdeps = ["LLVM"]
+version = "0.4.0"
+weakdeps = ["GPUCompiler"]
 
     [deps.UnsafeAtomics.extensions]
-    UnsafeAtomicsLLVM = ["LLVM"]
+    UnsafeAtomicsGPUCompilerExt = "GPUCompiler"
 
 [[deps.VarNames]]
 deps = ["Accessors", "BangBang", "JSON", "LinearAlgebra", "MacroTools", "OrderedCollections"]
@@ -3148,7 +3169,7 @@ version = "1.1.0"
 [[deps.Wren]]
 deps = ["ADTypes", "DensityInterface", "DifferentiationInterface", "DynamicHMC", "EnzymeCore", "FlexiChains", "LinearAlgebra", "MCMCProgress", "ProgressLogging", "Random", "Reexport", "StatsAPI", "Term", "TerminalLoggers", "VarNames", "WrenCore", "WrenDists"]
 git-tree-sha1 = "7fbf3a5a99615512d7fbb25bede1a18b68120a1b"
-repo-rev = "9531f23e1f0fa428459d4225c63d9e8a4abdfc28"
+repo-rev = "b8b9e43f90b1c94fb17066eb8b82f96f98028fa7"
 repo-subdir = "Wren"
 repo-url = "https://github.com/JuliaBayes/Wren.jl"
 uuid = "bcabdda7-19af-429b-97ac-a6b557ca0f6c"
@@ -3164,7 +3185,7 @@ version = "0.3.3"
 [[deps.WrenCore]]
 deps = ["ADTypes", "Accessors", "Chairmarks", "DensityInterface", "DifferentiationInterface", "DocStringExtensions", "EnzymeCore", "FillArrays", "LinearAlgebra", "LogDensityProblems", "Plaice", "Preferences", "Random", "RuntimeGeneratedFunctions", "Statistics", "StatsAPI", "Test", "VarNames"]
 git-tree-sha1 = "3e939768c50cfff2d289d24a984a5cb91a3cca09"
-repo-rev = "9531f23e1f0fa428459d4225c63d9e8a4abdfc28"
+repo-rev = "b8b9e43f90b1c94fb17066eb8b82f96f98028fa7"
 repo-subdir = "WrenCore"
 repo-url = "https://github.com/JuliaBayes/Wren.jl"
 uuid = "008b59e7-bbda-4991-901b-b08f5cfc584d"
@@ -3195,7 +3216,7 @@ version = "0.3.2"
 [[deps.WrenDists]]
 deps = ["DensityInterface", "EnzymeCore", "FillArrays", "IrrationalConstants", "LinearAlgebra", "LogExpFunctions", "Plaice", "Random", "ReactantCore", "SpecialFunctions", "Test", "VarNames"]
 git-tree-sha1 = "7ed4a429bf460e91060c85b6f1f00146fa14aaae"
-repo-rev = "9531f23e1f0fa428459d4225c63d9e8a4abdfc28"
+repo-rev = "b8b9e43f90b1c94fb17066eb8b82f96f98028fa7"
 repo-subdir = "WrenDists"
 repo-url = "https://github.com/JuliaBayes/Wren.jl"
 uuid = "2ad4af40-d7c9-42b2-92b0-e09d37d1e75a"
@@ -3208,19 +3229,28 @@ weakdeps = ["DifferentiationInterface", "Distributions", "Reactant"]
 
 [[deps.WrenOpt]]
 deps = ["LinearAlgebra", "Plaice", "SparseArrays", "StaticArrays", "Statistics", "WrenCore", "WrenDists"]
-git-tree-sha1 = "8cedbc6c76dfaec68b10bc7652f9615610e85556"
-repo-rev = "9531f23e1f0fa428459d4225c63d9e8a4abdfc28"
+git-tree-sha1 = "0d6f7a747c09566010de461bad5b9d0e5fd090ea"
+repo-rev = "b8b9e43f90b1c94fb17066eb8b82f96f98028fa7"
 repo-subdir = "WrenOpt"
 repo-url = "https://github.com/JuliaBayes/Wren.jl"
 uuid = "31588de9-5ba0-4f75-8ae2-f785ac004c79"
 version = "0.1.0"
-weakdeps = ["CensoredDistributions", "ComposableRecurrences", "Distributions", "EpiAwareADTools", "FlexiChains"]
 
     [deps.WrenOpt.extensions]
     WrenOptDelaysExt = ["ComposableRecurrences", "CensoredDistributions", "Distributions"]
+    WrenOptDistributionsExt = "Distributions"
     WrenOptFlexiChainsExt = "FlexiChains"
     WrenOptGammaExt = ["ComposableRecurrences", "Distributions", "EpiAwareADTools"]
+    WrenOptHiddenMarkovModelsExt = "HiddenMarkovModels"
     WrenOptRecurrencesExt = "ComposableRecurrences"
+
+    [deps.WrenOpt.weakdeps]
+    CensoredDistributions = "b2eeebe4-5992-4301-9193-7ebc9f62c855"
+    ComposableRecurrences = "4e7e49c6-d082-4112-9a58-49588f39a74b"
+    Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
+    EpiAwareADTools = "908e2895-a690-4874-a954-ca006cb9734d"
+    FlexiChains = "4a37a8b9-6e57-4b92-8664-298d46e639f7"
+    HiddenMarkovModels = "84ca31d5-effc-45e0-bfda-5a68cd981f47"
 
 [[deps.XZ_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl"]
@@ -3304,10 +3334,10 @@ version = "1.6.0+1"
 
 [[deps.cuBLAS]]
 deps = ["Adapt", "BFloat16s", "CEnum", "CUDACore", "CUDA_Runtime_Discovery", "CUDA_Runtime_jll", "GPUArrays", "GPUToolbox", "LLVM", "LinearAlgebra"]
-git-tree-sha1 = "ce45a4704c8589683bbde24b1f40e7d195d8c438"
+git-tree-sha1 = "f91d19c18de7f2b1c93868229b1a0cf605c857d1"
 registries = "General"
 uuid = "182d3088-87b7-4494-8cad-fc6afaa545bc"
-version = "6.4.1"
+version = "6.4.2"
 weakdeps = ["EnzymeCore"]
 
     [deps.cuBLAS.extensions]
@@ -3315,31 +3345,31 @@ weakdeps = ["EnzymeCore"]
 
 [[deps.cuFFT]]
 deps = ["AbstractFFTs", "CEnum", "CUDACore", "CUDA_Runtime_Discovery", "CUDA_Runtime_jll", "GPUToolbox", "LinearAlgebra", "Reexport"]
-git-tree-sha1 = "78112f27a58dcc0615a5fa0c51ca97fbe618cca9"
+git-tree-sha1 = "5cc11e026fef3fc5124179f9e0d299db06910945"
 registries = "General"
 uuid = "533571aa-0936-420e-b4be-9c66f5f626ca"
-version = "6.4.1"
+version = "6.4.2"
 
 [[deps.cuRAND]]
 deps = ["CEnum", "CUDACore", "CUDA_Runtime_Discovery", "CUDA_Runtime_jll", "GPUToolbox", "Random", "Random123", "RandomNumbers"]
-git-tree-sha1 = "cb0ec7f97226c79d26207d9cf95698f0c30b7c1c"
+git-tree-sha1 = "47438c00d3565a2361ecc3e04e5b23eacb127d76"
 registries = "General"
 uuid = "20fd9a0b-12d5-4c2f-a8af-7c34e9e60431"
-version = "6.4.1"
+version = "6.4.2"
 
 [[deps.cuSOLVER]]
 deps = ["CEnum", "CUDACore", "CUDA_Runtime_Discovery", "CUDA_Runtime_jll", "GPUToolbox", "LinearAlgebra", "SparseArrays", "cuBLAS", "cuSPARSE"]
-git-tree-sha1 = "7779b78fde9e92ab09ab8f1024870c398bffec8a"
+git-tree-sha1 = "2538fd2f19a33366ad26b215dc275e49c831e610"
 registries = "General"
 uuid = "887afef0-6a32-4de5-add4-7827692ba8fc"
-version = "6.4.1"
+version = "6.4.2"
 
 [[deps.cuSPARSE]]
 deps = ["Adapt", "CEnum", "CUDACore", "CUDA_Runtime_Discovery", "CUDA_Runtime_jll", "GPUArrays", "GPUToolbox", "KernelAbstractions", "LinearAlgebra", "SparseArrays"]
-git-tree-sha1 = "208402c33b3281b2117c2740b75368220462f764"
+git-tree-sha1 = "63824c10451249430f14435452790ef1d1754521"
 registries = "General"
 uuid = "b26da814-b3bc-49ef-b0ee-c816305aa060"
-version = "6.4.1"
+version = "6.4.2"
 
     [deps.cuSPARSE.extensions]
     SparseMatricesCSRExt = "SparseMatricesCSR"

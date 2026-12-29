@@ -1,6 +1,6 @@
 # The data and priors of the EpiNow2 baseline, read from `data/spec.json`
 # and `data/cases.csv`, which the R scripts in `epinow2/` write.
-using CSV, DataFrames, Dates, JSON
+using CSV, Dates, JSON
 using ComposableRecurrences
 using ReparameterisedDistributions: reparameterise, native
 using LinearAlgebra: I
@@ -55,7 +55,7 @@ half_normal(p) = HalfNormal(p["mean"], p["sd"])
 
 function epinow2_data(;
         spec = JSON.parsefile(joinpath(DATA_DIR, "spec.json")),
-        cases = CSV.read(joinpath(DATA_DIR, "cases.csv"), DataFrame))
+        cases = CSV.File(joinpath(DATA_DIR, "cases.csv")))
     gt, rep = spec["generation_time"], spec["reporting_delay"]["components"]
     inc, rd, tr = rep["incubation_period"], rep["reporting_delay"],
         spec["truncation"]
@@ -108,7 +108,7 @@ function epinow2_data(;
         # changes, and its boundary factor.
         gp = (; m = Int(only(gp["M"])), n = Int(only(gp["n_free"])) - 1,
             c = Float64(only(gp["boundary_scale"]))),
-        days = nrow(cases),
+        days = length(cases),
         weekday = Int.(obs["day_of_week"]["day_of_week"]),
     )
 end

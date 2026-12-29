@@ -342,7 +342,7 @@ By July most draws are between 0.5 and 8.
 
 `@iid` draws a whole array in one statement rather than one `~` per element in a loop (see [defining models](https://juliabayes.org/Wren.jl/stable/tutorials/defining_models/)).
 The whole process is one matrix product, with no scalar indexing.
-That lets one model run under both Enzyme and [Reactant](https://juliabayes.org/Wren.jl/stable/explanations/reactant/), which we need for the GPU.
+That also lets [Reactant](https://juliabayes.org/Wren.jl/stable/explanations/reactant/) compile the same model, which we need for the GPU.
 
 </details>
 
@@ -579,10 +579,9 @@ For this model the log density gets about a quarter faster, but the gradient, wh
 
 : Fitting the model on the CPU, as medians and ranges over four repeat fits. Fit time leaves out compiling the model, and effective samples (ESS) are for the least well sampled reproduction number.
 
-Wren is about as fast as EpiNow2, on both fit time and effective samples per second.
-One of Wren's four fits had a chain that got stuck, which is why its lowest effective samples per second is 1.5.
-I ran another 12 fits and didn't see it again.
-The first fit in a session also has to compile the gradient, which takes just under two minutes.
+Wren takes a little less time than EpiNow2 and gets more effective samples per second, though the ranges overlap.
+In an earlier set of four fits with older versions, one of Wren's chains got stuck, and that fit only managed 1.5 effective samples per second.
+The first fit in a session also has to compile the gradient, which takes a bit over a minute.
 EpiNow2 is compiled once, when it is installed.
 
 The posteriors match EpiNow2's.
@@ -631,10 +630,10 @@ Other Julia probabilistic programming languages, such as Turing, work the same w
 <details>
 <summary>Boring details</summary>
 
-The fits used Wren from [Wren.jl#458](https://github.com/JuliaBayes/Wren.jl/pull/458) at `9531f23`, with Enzyme 0.13.220, DynamicHMC 3.6.2, `ComposableRecurrences.jl` from its `dev` branch at [`bac2d67`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/bac2d679485b5d78f6cfc16b79e982e83f1e743a) and `ComposableTimeSeries.jl` at [`79c843f`](https://github.com/EpiAware/ComposableTimeSeries.jl/commit/79c843f6cae40b7cb5010f2099859e70eed3ae86), with Julia 1.13.5 on the same MacBook Pro.
-The code here now uses later versions of both, at [`07bb537`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/07bb5377890315f74c1377a734ad8adbed17b9c3) and [`3db1339`](https://github.com/EpiAware/ComposableTimeSeries.jl/commit/3db133944030e18f18766ec4812af998797adc23), which give the same results.
+The fits used Wren from [Wren.jl#458](https://github.com/JuliaBayes/Wren.jl/pull/458) at `b8b9e43`, with Enzyme 0.13.242, DynamicHMC 3.6.2, `ComposableRecurrences.jl` from its `dev` branch at [`2d9fd99`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/2d9fd9954478e0f868dab48d6f15af5e83a843af) and `ComposableTimeSeries.jl` at [`6ec3d4c`](https://github.com/EpiAware/ComposableTimeSeries.jl/commit/6ec3d4c5987ab2631df1df353af083fec2553a63), with Julia 1.13.5 on the same MacBook Pro.
+On Julia 1.13 this Enzyme can't compile the gradient once DataFrames is loaded ([Enzyme.jl#4341](https://github.com/EnzymeAD/Enzyme.jl/issues/4341)), so the scripts load it after the fit.
 The chains ran on four Julia threads with one BLAS thread.
-Over the four repeat fits, 8 of EpiNow2's 8,000 draws were divergent and 153 of Wren's, 136 of them in the chain that got stuck.
+Over the four repeat fits, 8 of EpiNow2's 8,000 draws were divergent and 15 of Wren's.
 `warmup()` sets up the same warmup windows and target acceptance as Stan's defaults in EpiNow2 (see [`sampling.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/sampling.jl)).
 Each chain starts from the values EpiNow2 started from, so that neither gets an easier warmup.
 Wren's `nuts` takes one source of starting values for all the chains, so giving each its own took about ten extra lines.
@@ -643,8 +642,9 @@ Wren's `nuts` takes one source of starting values for all the chains, so giving 
 
 ## Fitting on GPU
 
-Moving to the GPU is mostly a change to the gradient backend.
-Wren uses [Reactant](https://github.com/EnzymeAD/Reactant.jl) to compile the model and its gradient for the GPU.
+Moving to the GPU is mostly a change of compiler.
+Wren uses [Reactant](https://github.com/EnzymeAD/Reactant.jl) to compile the model for the GPU.
+Reactant is a compiler and doesn't differentiate anything itself, so the gradient still comes from Enzyme.
 
 ```julia
 using Reactant
@@ -657,14 +657,15 @@ chain = nuts(epinow2(data), 500, 4; adtype = AutoReactant(DEFAULT_AD),
 Reactant can't use Apple GPUs yet, so these runs are on my RTX 2070 (the very old and rubbish card from the [last post](https://samabbott.co.uk/posts/2026-12-08-composable-recurrences/)).
 
 My first attempt was thousands of times slower than the CPU, because of how one of the delays compiled ([`hlo-loops.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/hlo-loops.jl)).
-With that fixed it gives the same posterior, but one location still takes hours on the GPU against under a minute with Enzyme on the CPU.
-Reactant on the CPU sits in between.
+With that fixed it gives the same posterior, but one location still takes hours on the GPU against under a minute on the CPU without Reactant.
+Compiling it with Reactant for the CPU sits in between.
 
 {{< include _tables/runtime-reactant.md >}}
 
 : Fitting the same model with Reactant, measured as in the table above. The CPU has three repeat fits and the GPU one.
 
 This is what I expected for one location.
+The sampler runs in Julia on the CPU and calls the compiled gradient once per step, so this times one small gradient after another rather than a sampler compiled for the GPU.
 The model is a 120-day recurrence, where each day needs the one before it, so the GPU spends most of its time waiting to launch the next small step.
 The GPU should pay off when each step has a lot of work in it, which is what we get with many locations.
 
@@ -726,7 +727,7 @@ I hope Wren gets a way to swap out a submodel in an existing model, in the same 
 The daily random walk doesn't sample well in either tool, so we ran it for longer.
 That is why it isn't EpiNow2's default.
 Wren is faster for the daily walk, and EpiNow2 for the weekly one.
-One of Wren's weekly fits took twice as long as the others, as one of its chains was slow to warm up.
+One of Wren's weekly fits took over half as long again as the others, as one of its chains was slow to warm up.
 
 An autoregressive process on the changes is then one more block, `AR(1)`, before the `Differencing(1)`.
 It is very early days for the package.
@@ -792,33 +793,34 @@ With the truth and the prior drawn from the same place (a prior on $R_1$ centred
 ![Posterior reproduction number for each of ten simulated locations from three repeat fits, drawn over each other (median, 50% and 90% intervals) against the true values, and the posterior for the mixing share, the Gaussian process magnitude and length scale, and the reporting overdispersion against their true values.](multi-recovery-dark.svg){width=100%}
 :::
 
-The mixing share comes back as 0.17 (90% interval 0.11 to 0.24), and the 90% intervals for the reproduction number cover the truth on 92% to 94% of location-days.
+The mixing share comes back as 0.17 (90% interval 0.11 to 0.24), and the 90% intervals for the reproduction number cover the truth on 92% to 93% of location-days.
 We ran it three times and got the same posterior each time.
 The fraction observed and the population mostly sit at their priors.
 The exception is location 1, where depletion is strong enough to say something about both.
 
-Each fit took six to nine minutes on the CPU, with the same sampler settings as for one location.
+Each fit took about six minutes on the CPU, with the same sampler settings as for one location.
 That is a lot slower than one location, partly because the mixing ties the locations together and NUTS needs deeper trees.
-The fits gave 0.7 to 0.8 effective samples per second for the worst sampled parameter, so for real use I would run it for longer.
+The fits gave 0.7 to 1.4 effective samples per second for the worst sampled parameter, so for real use I would run it for longer.
 
 ### Scaling up
 
 To see where the GPU might pay off, we time the log density and its gradient as the number of locations grows.
 
 ::: {.epinow2-figure .light-content}
-![Time for one log density and gradient evaluation against the number of locations, for Enzyme on the CPU and Reactant on the CPU and GPU, with the seed grown at the coupled rate (solid) or at each location's own rate (dashed), and linear scaling for reference (dotted).](multi-scaling-light.svg){width=100%}
+![Time for one log density and gradient evaluation against the number of locations, on the CPU with and without Reactant and on the GPU with it, with the seed grown at the coupled rate (solid) or at each location's own rate (dashed), and linear scaling for reference (dotted).](multi-scaling-light.svg){width=100%}
 :::
 
 ::: {.epinow2-figure .dark-content}
-![Time for one log density and gradient evaluation against the number of locations, for Enzyme on the CPU and Reactant on the CPU and GPU, with the seed grown at the coupled rate (solid) or at each location's own rate (dashed), and linear scaling for reference (dotted).](multi-scaling-dark.svg){width=100%}
+![Time for one log density and gradient evaluation against the number of locations, on the CPU with and without Reactant and on the GPU with it, with the seed grown at the coupled rate (solid) or at each location's own rate (dashed), and linear scaling for reference (dotted).](multi-scaling-dark.svg){width=100%}
 :::
 
 Most of the cost at scale is growing the seed at the rate the mixed renewal implies, which gets expensive quickly ([CR#1177](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1177)).
-At a thousand locations it takes nearly three seconds a gradient with Enzyme, and Reactant can't compile it at all ([CR#1178](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1178)).
+At a thousand locations it takes nearly three seconds a gradient without Reactant, and Reactant can't compile it at all ([CR#1178](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1178)).
 Growing each location's seed at its own rate instead takes 56 milliseconds.
-There, on the CPU, Enzyme is faster up to a few hundred locations and Reactant is faster after that.
-The GPU is over a hundred times slower than Enzyme for one location.
-It catches up by a thousand, and at three thousand it is nearly three times faster than Enzyme and about one and a half times faster than Reactant on the CPU.
+On the CPU, that is faster without Reactant up to a few hundred locations, and faster with it after that.
+The GPU is over a hundred times slower than the CPU for one location.
+It catches up by a thousand, and at three thousand it is nearly three times faster than the CPU without Reactant and about one and a half times faster than the CPU with it.
+Enzyme gives the gradient in all three.
 That is for one gradient on my old card, not a whole fit.
 The cost still grows faster than the number of locations, probably because every location mixes with every other.
 These timings use an older `ComposableRecurrences.jl` than the fits ([`61c6f02`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/61c6f025)), which gives the same results.
@@ -869,7 +871,8 @@ Otherwise, the ecosystem needs to find a new package to centre on, and perhaps s
 
 The second is automatic differentiation.
 It is a big deal for making these models fast, and it is still where most of the bugs and errors are.
-Most of the rough edges in this post were in Enzyme or Reactant rather than in the model.
+Few of the problems we have left are in Enzyme or Reactant themselves.
+Most are in our own packages, or where a package meets them ([list](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/repros/README.md)).
 `ComposableRecurrences.jl` is fast largely because it hand-writes the gradients for its operators, rather than leaving them to the AD tools.
 That is a lot of work.
 

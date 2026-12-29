@@ -96,6 +96,9 @@ function write_simulation(S; out = joinpath(@__DIR__, "results-multi"))
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__
+    using DataFrames
+end
+if abspath(PROGRAM_FILE) == @__FILE__
     S = isempty(ARGS) ? 10 : parse(Int, ARGS[1])
     (; data, tracked) = write_simulation(S)
     attack = vec(sum(tracked[:latent_infections]; dims = 2)) ./

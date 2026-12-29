@@ -89,6 +89,10 @@ load = first(Sys.loadavg())
     ITERATIONS, 4; algorithm, adtype, warmup_stages = stages,
     init = ChainStarts(starts))
 
+# Enzyme can't compile the gradient on Julia 1.13 once DataFrames is loaded
+# (EnzymeAD/Enzyme.jl#4341), so it is loaded after the fit.
+using DataFrames
+
 # == Summaries ==
 
 # The parameters under EpiNow2's Stan names, so the two fits line up.

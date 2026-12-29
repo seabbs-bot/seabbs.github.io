@@ -261,13 +261,14 @@ else
     timings = vcat(read_csv.(bench_files)...; cols = :union)
     filter!(r -> !ismissing(r.lp_and_grad_ms) && isfinite(r.lp_and_grad_ms),
         timings)
-    backend_names = Dict("enzyme" => "Enzyme", "reactant" => "Reactant")
-    timings.series = [backend_names[b] * " · " * uppercase(d)
+    # Enzyme gives every gradient, and Reactant compiles some of them.
+    compiled = Dict("enzyme" => "", "reactant" => " with Reactant")
+    timings.series = [uppercase(d) * compiled[b]
         for (b, d) in zip(timings.backend, timings.device)]
     colours = [
-        "Enzyme · CPU" => brick,
-        "Reactant · CPU" => slate,
-        "Reactant · GPU" => teal,
+        "CPU" => brick,
+        "CPU with Reactant" => slate,
+        "GPU with Reactant" => teal,
     ]
     seeds = ["coupled" => (:solid, "Seed coupled to mixing"),
         "independent" => (:dash, "Seed per location")]
@@ -282,8 +283,8 @@ else
         xticks = ([1, 10, 100, 1000, 3000], ["1", "10", "100", "1k", "3k"]),
         yticks = (10.0 .^ (-2:4),
             ["10 µs", "100 µs", "1 ms", "10 ms", "100 ms", "1 s", "10 s"]))
-    # Linear scaling from the one-location Enzyme CPU time.
-    reference = filter(r -> r.series == "Enzyme · CPU" && r.locations == 1,
+    # Linear scaling from the one-location CPU time without Reactant.
+    reference = filter(r -> r.series == "CPU" && r.locations == 1,
         timings)
     if !isempty(reference)
         x = [1, maximum(timings.locations)]

@@ -1,7 +1,7 @@
 # Map EpiNow2's Stan draws and starting values onto the Wren model's
 # parameters, to check the two models at the same values and start both
 # samplers from the same place.
-using CSV, DataFrames, JSON
+using CSV, JSON
 
 const EPINOW2_RESULTS = joinpath(@__DIR__, "epinow2", "results")
 
@@ -11,7 +11,7 @@ read_stan_draws(file = joinpath(EPINOW2_RESULTS, "draws.csv.gz")) =
 stan_vector(row, name, n) = [row["$(name)[$(i)]"] for i in 1:n]
 # Every element of a vector, however long.
 stan_vector(row, name) = stan_vector(row, name,
-    count(c -> startswith(c, "$name["), names(row)))
+    count(c -> startswith(string(c), "$name["), keys(row)))
 
 # The Rt submodel's parameters: the Gaussian process's magnitude, length
 # scale and basis coefficients, or a random walk's step sd and steps, as the
@@ -19,7 +19,7 @@ stan_vector(row, name) = stan_vector(row, name,
 # the exponential of the mean of log Rt.
 function stan_rt_values(row)
     level = VarNamedTuple(; log_R_mean = [log(row["params[1]"])])
-    hasproperty(row, "state_gp_eta[1]") && return VarNamedTuple(; level,
+    haskey(row, "state_gp_eta[1]") && return VarNamedTuple(; level,
         α = row["params[5]"], ρ = row["params[6]"],
         η = reshape(stan_vector(row, "state_gp_eta"), 1, :))
     return VarNamedTuple(; level, step_sd = row["params[5]"],
@@ -50,8 +50,8 @@ end
 # EpiNow2's own starting values, a set for each chain, which `fit.R` saves.
 function stan_starts(file, data)
     return map(JSON.parsefile(file)) do start
-        row = DataFrame(["$name[$i]" => value for (name, values) in start
+        row = Dict(["$name[$i]" => value for (name, values) in start
             for (i, value) in enumerate(values)])
-        return stan_values(only(eachrow(row)), data)
+        return stan_values(row, data)
     end
 end
