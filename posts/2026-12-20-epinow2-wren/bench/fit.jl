@@ -97,8 +97,7 @@ using DataFrames
 
 # The parameters under EpiNow2's Stan names, so the two fits line up.
 pick(vn, i = 1) = draw_array(chain, vn)[:, :, i]
-weights = draw_array(chain, @vn(dow.weight))
-simplex = weights ./ sum(weights; dims = 3)
+simplex = draw_array(chain, @vn(dow.share))
 R = draw_array(chain, @vn(Rt))
 # The Rt model's parameters: the Gaussian process's magnitude, length scale
 # and basis coefficients, or a random walk's step sd and steps.

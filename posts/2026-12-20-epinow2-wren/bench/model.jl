@@ -148,13 +148,12 @@ end
 
 # == Observations ==
 
-# The day-of-week effect as a multiplier on each day, mean one over a week.
-# Normalised independent Exponential(1) weights are a Dirichlet(1) simplex,
-# which Reactant can trace where Wren's simplex transform cannot yet.
-# `weekday` is each day's place in the week, 1 to 7.
+# The day-of-week effect as a multiplier on each day, mean one over a week,
+# from each day's share of a week. `weekday` is each day's place in the week,
+# 1 to 7.
 @wren function day_of_week(weekday)
-    @iid weight ~ Exponential(1.0) size = 7
-    return (7 .* weight ./ sum(weight))[weekday]'
+    share ~ Dirichlet(ones(7))
+    return (7 .* share)[weekday]'
 end
 
 # The share of each day's reports made by the last day, from the right

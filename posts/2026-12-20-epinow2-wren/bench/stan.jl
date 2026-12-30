@@ -34,10 +34,7 @@ function stan_values(row, data)
         fraction_observed = row["params[2]"],
         relative_population = [row["params[4]"]] ./ data.population_mean,
         seed = VarNamedTuple(; log_I0 = [row["initial_infections[1]"]]),
-        # Only the weights' shares matter to the reports. A total of 7 is the
-        # prior mean.
-        dow = VarNamedTuple(;
-            weight = 7 .* stan_vector(row, "day_of_week_simplex", 7)),
+        dow = VarNamedTuple(; share = stan_vector(row, "day_of_week_simplex", 7)),
         delay = VarNamedTuple(;
             inc = VarNamedTuple(; a = θ[3], b = θ[4]),
             rep = VarNamedTuple(; a = θ[5], b = θ[6]),

@@ -43,7 +43,7 @@ ConvolvedDistributions = {rev = "7672b8431742cffc2e5ef60bcf13f09c76f4e143", url 
 EpiAwareADTools = {rev = "dccac82321015ac5db243f2d07c395d675429aec", url = "https://github.com/EpiAware/EpiAwareADTools.jl"}
 ReparameterisedDistributions = {rev = "9514b24245708c95b590f2d744e75377ea9c04ec", url = "https://github.com/EpiAware/ReparameterisedDistributions.jl"}
 ReproductionNumber = {rev = "671583792037c44c7f24d3dee9ae616dd00ddd93", url = "https://github.com/EpiAware/ReproductionNumber.jl"}
-Wren = {rev = "b8b9e43f90b1c94fb17066eb8b82f96f98028fa7", subdir = "Wren", url = "https://github.com/JuliaBayes/Wren.jl"}
-WrenCore = {rev = "b8b9e43f90b1c94fb17066eb8b82f96f98028fa7", subdir = "WrenCore", url = "https://github.com/JuliaBayes/Wren.jl"}
-WrenDists = {rev = "b8b9e43f90b1c94fb17066eb8b82f96f98028fa7", subdir = "WrenDists", url = "https://github.com/JuliaBayes/Wren.jl"}
-WrenOpt = {rev = "b8b9e43f90b1c94fb17066eb8b82f96f98028fa7", subdir = "WrenOpt", url = "https://github.com/JuliaBayes/Wren.jl"}
+Wren = {rev = "04a0dc10b9643e91e81ec4e9ef1ce75b7bd57537", subdir = "Wren", url = "https://github.com/JuliaBayes/Wren.jl"}
+WrenCore = {rev = "04a0dc10b9643e91e81ec4e9ef1ce75b7bd57537", subdir = "WrenCore", url = "https://github.com/JuliaBayes/Wren.jl"}
+WrenDists = {rev = "04a0dc10b9643e91e81ec4e9ef1ce75b7bd57537", subdir = "WrenDists", url = "https://github.com/JuliaBayes/Wren.jl"}
+WrenOpt = {rev = "04a0dc10b9643e91e81ec4e9ef1ce75b7bd57537", subdir = "WrenOpt", url = "https://github.com/JuliaBayes/Wren.jl"}

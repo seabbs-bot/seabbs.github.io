@@ -7,14 +7,10 @@ This is work in progress, and none of these are filed as issues unless linked.
 
 ## Where the time goes
 
-One log density and gradient of the Gaussian process model takes about 25 µs at best and 31 µs on average on a quiet machine, and about 40 µs inside NUTS with four chains.
-Those times are with a fixed population and delays we wrote in closed form.
-The model now has a prior on the population, and its delays go through CensoredDistributions on the CPU and the closed forms in `../wren-delays.jl` under Reactant.
-Its own times are still to be measured on a quiet machine.
-It took about 51, 60 and 94 µs before the delays, the negative binomial and the basis copies were fixed.
+One log density and gradient of the Gaussian process model takes about 30 µs on the CPU with Enzyme, and ten locations take about 162 µs.
 EpiNow2's Stan model takes 46 to 52 µs at best through BridgeStan.
-A version of the whole model written by hand takes 8 to 10 µs, so there is still room.
-The CPU fits with Enzyme in `../results-*` are from after these changes, and the Reactant fits and the benchmark tables are from before them.
+A version of an earlier model written by hand takes 8 to 10 µs, so there is still room.
+The CPU fits and the CPU scaling benchmark in `../results-*` are on the current packages, and the Reactant fits and the GPU benchmark are from before.
 
 The `gradient-*.jl` scripts measured the older model, so run them at commit 8028816.
 

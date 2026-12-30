@@ -1,9 +1,9 @@
 julia: 1.13.5  threads: 4  BLAS threads: 1
 cpu: Apple M4 Max (16 logical), Darwin aarch64
-Wren: 0.3.3 (b8b9e43f90b1c94fb17066eb8b82f96f98028fa7)
-WrenCore: 0.3.2 (b8b9e43f90b1c94fb17066eb8b82f96f98028fa7)
-WrenDists: 0.1.8 (b8b9e43f90b1c94fb17066eb8b82f96f98028fa7)
-WrenOpt: 0.1.0 (b8b9e43f90b1c94fb17066eb8b82f96f98028fa7)
+Wren: 0.3.3 (04a0dc10b9643e91e81ec4e9ef1ce75b7bd57537)
+WrenCore: 0.3.4 (04a0dc10b9643e91e81ec4e9ef1ce75b7bd57537)
+WrenDists: 0.1.9 (04a0dc10b9643e91e81ec4e9ef1ce75b7bd57537)
+WrenOpt: 0.1.0 (04a0dc10b9643e91e81ec4e9ef1ce75b7bd57537)
 ComposableRecurrences: 0.3.0 (2d9fd9954478e0f868dab48d6f15af5e83a843af)
 ComposableTimeSeries: 0.1.0 (6ec3d4c5987ab2631df1df353af083fec2553a63)
 CensoredDistributions: 0.3.0 (a766ea943186b402066a58f60880dcda390fd251)

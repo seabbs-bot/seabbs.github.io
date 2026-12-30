@@ -423,8 +423,8 @@ That is the truncation delay's cumulative distribution, read off at the number o
 
 ```julia
 @wren function day_of_week(weekday)
-    @iid weight ~ Exponential(1.0) size = 7
-    return (7 .* weight ./ sum(weight))[weekday]'
+    share ~ Dirichlet(ones(7))
+    return (7 .* share)[weekday]'
 end
 
 @wren function truncation(prior, n, days)
@@ -473,14 +473,11 @@ Almost nothing from the last day has been reported, about half is in after two d
 Most prior draws of the overdispersion are close to Poisson, but the tail allows a lot of noise at the peak.
 
 <details>
-<summary>Two things that differ from EpiNow2 on paper but not in practice</summary>
-
-EpiNow2 puts a Dirichlet prior on the day-of-the-week effect.
-Normalised independent Exponential(1) weights have the same distribution, and Reactant can trace them, which it can't yet do for Wren's simplex transform.
+<summary>Why we wrote our own negative binomial</summary>
 
 `NegativeBinomial2` is Stan's `neg_binomial_2` written as a small distribution type over the whole array.
 That gives one statement for all 120 days, and it sidesteps a Reactant problem with the log beta function for large counts.
-The [code](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/model.jl) has both.
+The [code](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/model.jl) has it.
 
 </details>
 
@@ -579,9 +576,9 @@ For this model the log density gets about a quarter faster, but the gradient, wh
 
 : Fitting the model on the CPU, as medians and ranges over four repeat fits. Fit time leaves out compiling the model, and effective samples (ESS) are for the least well sampled reproduction number.
 
-Wren takes a little less time than EpiNow2 and gets more effective samples per second, though the ranges overlap.
+Wren takes a little less time than EpiNow2 and gets more effective samples per second, though the ranges of the fit times overlap.
 In an earlier set of four fits with older versions, one of Wren's chains got stuck, and that fit only managed 1.5 effective samples per second.
-The first fit in a session also has to compile the gradient, which takes a bit over a minute.
+The first fit in a session also has to compile the gradient, which takes about a minute and a half.
 EpiNow2 is compiled once, when it is installed.
 
 The posteriors match EpiNow2's.
@@ -630,10 +627,10 @@ Other Julia probabilistic programming languages, such as Turing, work the same w
 <details>
 <summary>Boring details</summary>
 
-The fits used Wren from [Wren.jl#458](https://github.com/JuliaBayes/Wren.jl/pull/458) at `b8b9e43`, with Enzyme 0.13.242, DynamicHMC 3.6.2, `ComposableRecurrences.jl` from its `dev` branch at [`2d9fd99`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/2d9fd9954478e0f868dab48d6f15af5e83a843af) and `ComposableTimeSeries.jl` at [`6ec3d4c`](https://github.com/EpiAware/ComposableTimeSeries.jl/commit/6ec3d4c5987ab2631df1df353af083fec2553a63), with Julia 1.13.5 on the same MacBook Pro.
+The fits used Wren from [Wren.jl#458](https://github.com/JuliaBayes/Wren.jl/pull/458) at `04a0dc1`, with Enzyme 0.13.242, DynamicHMC 3.6.2, `ComposableRecurrences.jl` from its `dev` branch at [`2d9fd99`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/2d9fd9954478e0f868dab48d6f15af5e83a843af) and `ComposableTimeSeries.jl` at [`6ec3d4c`](https://github.com/EpiAware/ComposableTimeSeries.jl/commit/6ec3d4c5987ab2631df1df353af083fec2553a63), with Julia 1.13.5 on the same MacBook Pro.
 On Julia 1.13 this Enzyme can't compile the gradient once DataFrames is loaded ([Enzyme.jl#4341](https://github.com/EnzymeAD/Enzyme.jl/issues/4341)), so the scripts load it after the fit.
 The chains ran on four Julia threads with one BLAS thread.
-Over the four repeat fits, 8 of EpiNow2's 8,000 draws were divergent and 15 of Wren's.
+Over the four repeat fits, 8 of EpiNow2's 8,000 draws were divergent and 10 of Wren's.
 `warmup()` sets up the same warmup windows and target acceptance as Stan's defaults in EpiNow2 (see [`sampling.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/sampling.jl)).
 Each chain starts from the values EpiNow2 started from, so that neither gets an easier warmup.
 Wren's `nuts` takes one source of starting values for all the chains, so giving each its own took about ten extra lines.
@@ -726,8 +723,8 @@ I hope Wren gets a way to swap out a submodel in an existing model, in the same 
 
 The daily random walk doesn't sample well in either tool, so we ran it for longer.
 That is why it isn't EpiNow2's default.
-Wren is faster for the daily walk, and EpiNow2 for the weekly one.
-One of Wren's weekly fits took over half as long again as the others, as one of its chains was slow to warm up.
+Wren is faster for the daily walk, and there is little between them for the weekly one.
+One of Wren's weekly fits took about 40% longer than the others, as one of its chains was slow to warm up.
 
 An autoregressive process on the changes is then one more block, `AR(1)`, before the `Differencing(1)`.
 It is very early days for the package.
@@ -814,16 +811,16 @@ To see where the GPU might pay off, we time the log density and its gradient as 
 ![Time for one log density and gradient evaluation against the number of locations, on the CPU with and without Reactant and on the GPU with it, with the seed grown at the coupled rate (solid) or at each location's own rate (dashed), and linear scaling for reference (dotted).](multi-scaling-dark.svg){width=100%}
 :::
 
-Most of the cost at scale is growing the seed at the rate the mixed renewal implies, which gets expensive quickly ([CR#1177](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1177)).
-At a thousand locations it takes nearly three seconds a gradient without Reactant, and Reactant can't compile it at all ([CR#1178](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1178)).
-Growing each location's seed at its own rate instead takes 56 milliseconds.
+Most of the cost at scale is growing the seed at the rate the mixed renewal implies, which gets expensive quickly.
+At a thousand locations it takes 0.64 seconds a gradient without Reactant, and Reactant was still compiling it when we stopped it at nine minutes ([CR#1178](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1178)).
+Growing each location's seed at its own rate instead takes 57 milliseconds.
 On the CPU, that is faster without Reactant up to a few hundred locations, and faster with it after that.
 The GPU is over a hundred times slower than the CPU for one location.
 It catches up by a thousand, and at three thousand it is nearly three times faster than the CPU without Reactant and about one and a half times faster than the CPU with it.
 Enzyme gives the gradient in all three.
 That is for one gradient on my old card, not a whole fit.
 The cost still grows faster than the number of locations, probably because every location mixes with every other.
-These timings use an older `ComposableRecurrences.jl` than the fits ([`61c6f02`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/61c6f025)), which gives the same results.
+The GPU timings use older packages than the CPU ones, with `ComposableRecurrences.jl` at [`61c6f02`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/61c6f025).
 
 <details>
 <summary>Things that got in the way</summary>

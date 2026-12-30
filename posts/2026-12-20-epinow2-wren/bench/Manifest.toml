@@ -2,7 +2,7 @@
 
 julia_version = "1.13.5"
 manifest_format = "2.1"
-project_hash = "0d31c5ea447f48fb54a01300385a0afb7f65b920"
+project_hash = "5b6d6bcab6ee3778516e904abf0338db11116f8b"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -3169,7 +3169,7 @@ version = "1.1.0"
 [[deps.Wren]]
 deps = ["ADTypes", "DensityInterface", "DifferentiationInterface", "DynamicHMC", "EnzymeCore", "FlexiChains", "LinearAlgebra", "MCMCProgress", "ProgressLogging", "Random", "Reexport", "StatsAPI", "Term", "TerminalLoggers", "VarNames", "WrenCore", "WrenDists"]
 git-tree-sha1 = "7fbf3a5a99615512d7fbb25bede1a18b68120a1b"
-repo-rev = "b8b9e43f90b1c94fb17066eb8b82f96f98028fa7"
+repo-rev = "04a0dc10b9643e91e81ec4e9ef1ce75b7bd57537"
 repo-subdir = "Wren"
 repo-url = "https://github.com/JuliaBayes/Wren.jl"
 uuid = "bcabdda7-19af-429b-97ac-a6b557ca0f6c"
@@ -3184,12 +3184,12 @@ version = "0.3.3"
 
 [[deps.WrenCore]]
 deps = ["ADTypes", "Accessors", "Chairmarks", "DensityInterface", "DifferentiationInterface", "DocStringExtensions", "EnzymeCore", "FillArrays", "LinearAlgebra", "LogDensityProblems", "Plaice", "Preferences", "Random", "RuntimeGeneratedFunctions", "Statistics", "StatsAPI", "Test", "VarNames"]
-git-tree-sha1 = "3e939768c50cfff2d289d24a984a5cb91a3cca09"
-repo-rev = "b8b9e43f90b1c94fb17066eb8b82f96f98028fa7"
+git-tree-sha1 = "ad66dab92bc70fae31900d80f0af9d03e8ab2e98"
+repo-rev = "04a0dc10b9643e91e81ec4e9ef1ce75b7bd57537"
 repo-subdir = "WrenCore"
 repo-url = "https://github.com/JuliaBayes/Wren.jl"
 uuid = "008b59e7-bbda-4991-901b-b08f5cfc584d"
-version = "0.3.2"
+version = "0.3.4"
 
     [deps.WrenCore.extensions]
     WrenCoreDistributionsExt = ["Distributions"]
@@ -3215,12 +3215,12 @@ version = "0.3.2"
 
 [[deps.WrenDists]]
 deps = ["DensityInterface", "EnzymeCore", "FillArrays", "IrrationalConstants", "LinearAlgebra", "LogExpFunctions", "Plaice", "Random", "ReactantCore", "SpecialFunctions", "Test", "VarNames"]
-git-tree-sha1 = "7ed4a429bf460e91060c85b6f1f00146fa14aaae"
-repo-rev = "b8b9e43f90b1c94fb17066eb8b82f96f98028fa7"
+git-tree-sha1 = "6ac002adc3e6c9697f59c76103077bf53d9bbd01"
+repo-rev = "04a0dc10b9643e91e81ec4e9ef1ce75b7bd57537"
 repo-subdir = "WrenDists"
 repo-url = "https://github.com/JuliaBayes/Wren.jl"
 uuid = "2ad4af40-d7c9-42b2-92b0-e09d37d1e75a"
-version = "0.1.8"
+version = "0.1.9"
 weakdeps = ["DifferentiationInterface", "Distributions", "Reactant"]
 
     [deps.WrenDists.extensions]
@@ -3229,8 +3229,8 @@ weakdeps = ["DifferentiationInterface", "Distributions", "Reactant"]
 
 [[deps.WrenOpt]]
 deps = ["LinearAlgebra", "Plaice", "SparseArrays", "StaticArrays", "Statistics", "WrenCore", "WrenDists"]
-git-tree-sha1 = "0d6f7a747c09566010de461bad5b9d0e5fd090ea"
-repo-rev = "b8b9e43f90b1c94fb17066eb8b82f96f98028fa7"
+git-tree-sha1 = "136115c07838eff2e2ba808109ab9ce286953285"
+repo-rev = "04a0dc10b9643e91e81ec4e9ef1ce75b7bd57537"
 repo-subdir = "WrenOpt"
 repo-url = "https://github.com/JuliaBayes/Wren.jl"
 uuid = "31588de9-5ba0-4f75-8ae2-f785ac004c79"
