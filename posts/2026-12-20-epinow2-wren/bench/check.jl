@@ -9,7 +9,7 @@
 # expected reports (`check_draws.csv`, from `epinow2/check_draws.R`): the
 # default fit in `data/`, the random walks in `epinow2/results-rw1/` and
 # `epinow2/results-rw7/`. At each draw the script checks the model against
-# EpiNow2, its Enzyme gradient against ForwardDiff, the Gaussian process
+# EpiNow2, its Enzyme gradient against ForwardDiff and Mooncake, the Gaussian process
 # weights against ApproximateGPs' `spectral_weights`, and the model
 # optimised by WrenOpt against the model as written. It writes `check.csv` and, with the model
 # under Reactant against Enzyme, `check-reactant.csv` to `results-wren/`
@@ -18,8 +18,8 @@
 include(joinpath(@__DIR__, "model.jl"))
 include(joinpath(@__DIR__, "inputs.jl"))
 include(joinpath(@__DIR__, "stan.jl"))
-using DataFrames, Enzyme, ForwardDiff, Reactant, WrenOpt
-using ADTypes: AutoForwardDiff
+using DataFrames, Enzyme, ForwardDiff, Mooncake, Reactant, WrenOpt
+using ADTypes: AutoForwardDiff, AutoMooncake
 using ApproximateGPs: HilbertSpaceBasis, spectral_weights
 using KernelFunctions: Matern32Kernel, with_lengthscale
 
@@ -68,6 +68,7 @@ for rt in RT
     draws = CSV.read(spec.draws, DataFrame)
     enzyme = VecModel(model, DEFAULT_AD)
     forward = VecModel(model, AutoForwardDiff())
+    mooncake = VecModel(model, AutoMooncake())
     optimised = VecModel(fast, DEFAULT_AD)
 
     checks = map(eachrow(draws)) do row
@@ -76,6 +77,7 @@ for rt in RT
         x = vector_parameters(enzyme, FromValues(values))
         lp, grad = lp_and_grad(enzyme, x)
         lp_fd, grad_fd = lp_and_grad(forward, x)
+        lp_mc, grad_mc = lp_and_grad(mooncake, x)
         lp_opt, grad_opt = lp_and_grad(optimised, x)
         μ, φ = tq[:expected_observed], inv(row["params[3]"]^2)
         reference_nb = Distributions.NegativeBinomial.(φ, φ ./ (φ .+ μ))
@@ -94,6 +96,8 @@ for rt in RT
             gp_weights_vs_approximategps = gp_weights_error(values, data),
             lp_enzyme_vs_forwarddiff = abs(lp - lp_fd),
             grad_enzyme_vs_forwarddiff = relerr(grad, grad_fd),
+            lp_enzyme_vs_mooncake = abs(lp - lp_mc),
+            grad_enzyme_vs_mooncake = relerr(grad, grad_mc),
             lp_wrenopt_vs_plain = abs(lp_opt - lp),
             grad_wrenopt_vs_plain = relerr(grad_opt, grad),
         )

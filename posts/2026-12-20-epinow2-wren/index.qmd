@@ -577,6 +577,10 @@ For this model the log density gets about a quarter faster, but the gradient, wh
 : Fitting the model on the CPU, as medians and ranges over four repeat fits. Fit time leaves out compiling the model, and effective samples (ESS) are for the least well sampled reproduction number.
 
 Wren takes a little less time than EpiNow2 and gets more effective samples per second, though the ranges of the fit times overlap.
+The gradients don't have to come from Enzyme.
+Passing `adtype = AutoMooncake()` to `nuts` uses [Mooncake](https://github.com/chalk-lab/Mooncake.jl) instead, with no change to the model.
+It gives the same gradients but takes about twice as long over each one, so I stuck with Enzyme.
+
 In an earlier set of four fits with older versions, one of Wren's chains got stuck, and that fit only managed 1.5 effective samples per second.
 The first fit in a session also has to compile the gradient, which takes about a minute and a half.
 EpiNow2 is compiled once, when it is installed.

@@ -1,6 +1,6 @@
 # Reproduce the Wren results
 
-Run these commands from this folder with Julia 1.13.5.
+Run these commands from this folder with Julia 1.13.6.
 `epinow2/` fits the EpiNow2 baseline and writes `data/`, which the Julia scripts read (see `epinow2/README.md`).
 `model.jl` is the model shown in the post, and `inputs.jl` reads the data and priors from `data/spec.json`.
 Its Rt model is EpiNow2's default, a Hilbert space approximate Gaussian process, from ComposableTimeSeries.jl's `HSGP` block followed by `Differencing(1)`.
@@ -28,7 +28,7 @@ julia -t 1 --project=. bench.jl reactant gpu
 julia -t 1 --project=. fit.jl reactant gpu
 ```
 
-`check.jl` compares the model with five EpiNow2 posterior draws (`data/check_draws.csv`), Enzyme with ForwardDiff, Reactant with Enzyme, the Gaussian process weights with ApproximateGPs' `spectral_weights`, and the model optimised by WrenOpt with the model as written.
+`check.jl` compares the model with five EpiNow2 posterior draws (`data/check_draws.csv`), Enzyme with ForwardDiff and Mooncake, Reactant with Enzyme, the Gaussian process weights with ApproximateGPs' `spectral_weights`, and the model optimised by WrenOpt with the model as written.
 It does the same for the daily and weekly random walks, against the EpiNow2 fits in `epinow2/results-rw1/` and `epinow2/results-rw7/`.
 `prior-predictive.jl` simulates 200 draws from the model without its data, and writes quantiles by day and 20 trajectories.
 `bench.jl` times the log density and its gradient at the EpiNow2 posterior mean on one thread, for the model as written and optimised by WrenOpt.
@@ -86,11 +86,12 @@ MULTI_LOCATIONS=100 julia -t 1 --project=. multi-fit.jl reactant gpu
 ```
 
 `multi-simulate.jl` writes the true parameters, Rt, infections and cases to `results-multi/`.
-`multi-check.jl` checks that the model with one location is `epinow2` (log joint at five EpiNow2 posterior draws), Enzyme against ForwardDiff at ten locations, and Reactant on the CPU against Enzyme.
+`multi-check.jl` checks that the model with one location is `epinow2` (log joint at five EpiNow2 posterior draws), Enzyme against ForwardDiff and Mooncake at ten locations, and Reactant on the CPU against Enzyme.
 `multi-fit.jl` runs NUTS with EpiNow2's settings on simulated data, ten locations by default (`MULTI_LOCATIONS`), and writes the posterior against the truth, a recovery table, diagnostics, timing and versions, suffixed by locations, device and backend.
 `multi-bench.jl` times the log density and its gradient at the true values as the number of locations grows (third argument, default `1,10,100,1000,3000`) and writes `results-multi/bench-DEVICE.csv`.
 Each case runs in its own process and is stopped after ten minutes (`BENCH_LIMIT`), and one that fails or runs out of time keeps a row with the reason.
-The CPU fits with Enzyme and the CPU scaling benchmark ran on the commits in `Project.toml`.
+The CPU fits with Enzyme and the CPU scaling benchmark ran on the commits in `Project.toml`, with Julia 1.13.5.
+The checks have since passed on Julia 1.13.6.
 A fit's time counts if the load average was below 8 when sampling started and below 10 when it ended, and otherwise the same seed was run again.
 The GPU scaling benchmark ran on ComposableRecurrences 61c6f025, before the Rt models and the day-of-week effect were simplified.
 Its arguments pick a backend (`enzyme`, `reactant` or `all`) and a device (`cpu` or `gpu`).

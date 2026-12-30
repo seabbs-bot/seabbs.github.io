@@ -5,15 +5,15 @@
 # 1. With one location it is the single-location model: at five posterior
 #    draws of EpiNow2's fit its log joint equals that of `epinow2` plus the
 #    prior of the mixing share, which has nothing to mix.
-# 2. On ten simulated locations, its Enzyme gradient matches ForwardDiff.
+# 2. On ten simulated locations, its Enzyme gradient matches ForwardDiff and Mooncake.
 # 3. Under Reactant on the CPU, with the delay types it can trace, its log
 #    density and gradient match Enzyme.
 #
 # Writes `results-multi/check.csv`.
 include(joinpath(@__DIR__, "multi-simulate.jl"))
 include(joinpath(@__DIR__, "stan.jl"))
-using DataFrames, Enzyme, ForwardDiff, Reactant
-using ADTypes: AutoForwardDiff
+using DataFrames, Enzyme, ForwardDiff, Mooncake, Reactant
+using ADTypes: AutoForwardDiff, AutoMooncake
 
 # The largest difference relative to the largest value, as some gradient
 # elements are near zero.
@@ -44,7 +44,7 @@ for row in eachrow(draws)
         draw = row.draw, value = abs(lp_multi - lp_single)))
 end
 
-# == Ten locations: Enzyme against ForwardDiff, Reactant against Enzyme ==
+# == Ten locations: Enzyme against ForwardDiff and Mooncake, Reactant against Enzyme ==
 
 (; data, truth) = simulate_locations(10)
 model = epinow2_multi(data)
@@ -56,6 +56,12 @@ push!(rows, (; check = "Enzyme vs ForwardDiff lp", draw = 0,
     value = abs(lp - lp_fd)))
 push!(rows, (; check = "Enzyme vs ForwardDiff gradient (max rel)", draw = 0,
     value = relerr(grad, grad_fd)))
+
+lp_mc, grad_mc = lp_and_grad(VecModel(model, AutoMooncake()), x)
+push!(rows, (; check = "Enzyme vs Mooncake lp", draw = 0,
+    value = abs(lp - lp_mc)))
+push!(rows, (; check = "Enzyme vs Mooncake gradient (max rel)", draw = 0,
+    value = relerr(grad, grad_mc)))
 
 Reactant.set_default_backend("cpu")
 lp_rx, grad_rx = lp_and_grad(VecModel(model, AutoReactant(DEFAULT_AD)), x)
