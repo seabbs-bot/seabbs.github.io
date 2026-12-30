@@ -90,10 +90,11 @@ MULTI_LOCATIONS=100 julia -t 1 --project=. multi-fit.jl reactant gpu
 `multi-fit.jl` runs NUTS with EpiNow2's settings on simulated data, ten locations by default (`MULTI_LOCATIONS`), and writes the posterior against the truth, a recovery table, diagnostics, timing and versions, suffixed by locations, device and backend.
 `multi-bench.jl` times the log density and its gradient at the true values as the number of locations grows (third argument, default `1,10,100,1000,3000`) and writes `results-multi/bench-DEVICE.csv`.
 Each case runs in its own process and is stopped after ten minutes (`BENCH_LIMIT`), and one that fails or runs out of time keeps a row with the reason.
-The CPU fits with Enzyme and the CPU scaling benchmark ran on the commits in `Project.toml`, with Julia 1.13.5.
-The checks have since passed on Julia 1.13.6.
+The CPU fits with Enzyme and the CPU scaling benchmark ran on the commits in their `versions-*.txt` files, with Julia 1.13.5.
+`Project.toml` and `Manifest.toml` have since moved to the EpiAware and Wren commits of 30 December, with Julia 1.13.6.
+The checks pass on them, and the first fit of each Rt model and of ten locations gives the same draws or summaries as before, in about the same time.
 A fit's time counts if the load average was below 8 when sampling started and below 10 when it ended, and otherwise the same seed was run again.
-The GPU scaling benchmark ran on the same commits, with Julia 1.13.6 and `BENCH_LIMIT=20`.
+The GPU scaling benchmark ran on the same commits as the CPU one, with Julia 1.13.6 and `BENCH_LIMIT=20`.
 Its arguments pick a backend (`enzyme`, `reactant` or `all`) and a device (`cpu` or `gpu`).
 It times two versions of the seed: `coupled`, which grows at the rate of the mixed renewal, up to 1000 locations, and `independent`, which grows at each location's own rate, from 100.
 The coupled rate comes from `growth`, whose derivative solves an (S + 1) × (S + 1) system, so it costs S³ and takes over the CPU time past a few hundred locations.
