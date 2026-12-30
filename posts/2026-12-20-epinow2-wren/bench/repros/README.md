@@ -10,7 +10,7 @@ This is work in progress, and none of these are filed as issues unless linked.
 One log density and gradient of the Gaussian process model takes about 30 µs on the CPU with Enzyme, and ten locations take about 162 µs.
 EpiNow2's Stan model takes 46 to 52 µs at best through BridgeStan.
 A version of an earlier model written by hand takes 8 to 10 µs, so there is still room.
-The CPU fits and the CPU scaling benchmark in `../results-*` are on the current packages, and the Reactant fits and the GPU benchmark are from before.
+The CPU fits and both scaling benchmarks in `../results-*` are on the current packages, and the Reactant fits are from before.
 
 The `gradient-*.jl` scripts measured the older model, so run them at commit 8028816.
 

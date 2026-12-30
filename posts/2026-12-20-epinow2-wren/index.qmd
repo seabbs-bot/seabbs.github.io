@@ -816,15 +816,15 @@ To see where the GPU might pay off, we time the log density and its gradient as 
 :::
 
 Most of the cost at scale is growing the seed at the rate the mixed renewal implies, which gets expensive quickly.
-At a thousand locations it takes 0.64 seconds a gradient without Reactant, and Reactant was still compiling it when we stopped it at nine minutes ([CR#1178](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1178)).
+At a thousand locations it takes 0.64 seconds a gradient without Reactant, and Reactant was still compiling it when we stopped it, after nine minutes on the CPU and twenty on the GPU ([CR#1178](https://github.com/EpiAware/ComposableRecurrences.jl/issues/1178)).
 Growing each location's seed at its own rate instead takes 57 milliseconds.
 On the CPU, that is faster without Reactant up to a few hundred locations, and faster with it after that.
 The GPU is over a hundred times slower than the CPU for one location.
-It catches up by a thousand, and at three thousand it is nearly three times faster than the CPU without Reactant and about one and a half times faster than the CPU with it.
+By a thousand it is the fastest of the three, and at three thousand it is about three times faster than the CPU without Reactant and nearly twice as fast as the CPU with it.
 Enzyme gives the gradient in all three.
 That is for one gradient on my old card, not a whole fit.
 The cost still grows faster than the number of locations, probably because every location mixes with every other.
-The GPU timings use older packages than the CPU ones, with `ComposableRecurrences.jl` at [`61c6f02`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/61c6f025).
+The GPU timings use the same packages as the CPU ones, on Julia 1.13.6.
 
 <details>
 <summary>Things that got in the way</summary>
