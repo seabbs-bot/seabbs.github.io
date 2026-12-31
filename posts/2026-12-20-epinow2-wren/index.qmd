@@ -666,15 +666,18 @@ Compiling it with Reactant for the CPU sits in between.
 
 This is what I expected for one location.
 What the table times is a sampler whose loop runs in Julia on the host and calls the compiled gradient once per leapfrog step.
-Each of those steps crosses from Julia into the compiled program and back, and for a model this small there is very little work on the other side.
-The model is a 120-day recurrence, where each day needs the one before it, so the GPU spends most of its time waiting to launch the next small step.
+Crossing from Julia into the compiled program and back costs about half a millisecond a step on the GPU, out of just under five ([`host-calls.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/host-calls.jl)).
+The rest is the model itself.
+It is a 120-day recurrence, where each day needs the one before it, so the GPU spends most of its time waiting to launch the next small step.
 The GPU should pay off when each step has a lot of work in it, which is what we get with many locations.
 
 Getting more than that out of a GPU needs work on the samplers themselves, and part of why I wrote this post is to set that work out.
 The first piece is to compile the sampler rather than the gradient it calls.
 The leapfrog loop and the tree NUTS builds would become a traced loop inside Reactant, so a transition is one compiled program and the host hears from it once a draw instead of once a gradient.
+On its own that would save little more than a tenth of the time here.
 NumPyro writes NUTS iteratively rather than recursively so that its tree compiles end to end [@Phan2019], and something like that would be needed here.
 The second piece is to run the chains as another dimension of that program, rather than one after another as they run here.
+I would expect more from this one, as a gradient for a hundred separate locations only takes the GPU about twice as long as one for a single location.
 That comes at a cost, as every chain then waits for the deepest tree in the batch.
 Julia's deep learning packages already work this way, with [Lux](https://lux.csail.mit.edu/stable/manual/compiling_lux_models) and [Flux](https://fluxml.ai/Flux.jl/dev/guide/reactant/) compiling a whole training step under Reactant and calling that, rather than compiling the gradient and driving the step from Julia.
 None of this is work I have done here, and it belongs in [JuliaBayes](https://juliabayes.org) and the packages around it rather than in a domain package.

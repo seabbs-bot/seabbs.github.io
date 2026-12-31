@@ -26,6 +26,7 @@ On a Linux machine with a CUDA GPU, the same scripts run Reactant on the GPU:
 julia --project=. -e 'using Pkg; Pkg.instantiate()'
 julia -t 1 --project=. bench.jl reactant gpu
 julia -t 1 --project=. fit.jl reactant gpu
+julia -t 1 --project=. host-calls.jl gpu
 ```
 
 `check.jl` compares the model with five EpiNow2 posterior draws (`data/check_draws.csv`), Enzyme with ForwardDiff and Mooncake, Reactant with Enzyme, the Gaussian process weights with ApproximateGPs' `spectral_weights`, and the model optimised by WrenOpt with the model as written.
@@ -33,6 +34,7 @@ It does the same for the daily and weekly random walks, against the EpiNow2 fits
 `prior-predictive.jl` simulates 200 draws from the model without its data, and writes quantiles by day and 20 trajectories.
 `bench.jl` times the log density and its gradient at the EpiNow2 posterior mean on one thread, for the model as written and optimised by WrenOpt.
 Its arguments pick a backend (`enzyme`, `forwarddiff` or `reactant`, default all) and a device (`cpu` or `gpu`, default `cpu`).
+`host-calls.jl` times the crossing from Julia into a compiled Reactant program apart from the model's own gradient, and ran on the versions in `results-multi/versions-bench-gpu.txt`.
 `fit.jl` runs NUTS with EpiNow2's settings: four chains on four threads, 500 warmup and 500 kept draws each, a target acceptance of 0.9 and a maximum tree depth of 12.
 The settings and the posterior summaries are in `sampling.jl`, which `multi-fit.jl` shares.
 Each chain starts from the values EpiNow2 started its own chain from (`stan_inits.json`).

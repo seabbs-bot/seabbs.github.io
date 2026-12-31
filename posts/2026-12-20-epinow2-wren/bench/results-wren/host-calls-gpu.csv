@@ -1,0 +1,4 @@
+timing,device,gradient_us
+called from Julia,gpu,4894.7119999999995
+"called from Julia, next to no work",gpu,456.5705
+in one compiled program,gpu,4203.865812500001
