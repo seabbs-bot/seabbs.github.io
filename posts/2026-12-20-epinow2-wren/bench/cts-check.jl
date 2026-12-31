@@ -10,8 +10,7 @@
 include(joinpath(@__DIR__, "model.jl"))
 include(joinpath(@__DIR__, "inputs.jl"))
 include(joinpath(@__DIR__, "stan.jl"))
-# Enzyme needs Reactant loaded here, as DataFrames is (EnzymeAD/Enzyme.jl#4341).
-using DataFrames, Enzyme, Reactant
+using DataFrames, Enzyme
 
 relerr(a, b) = maximum(abs.(a .- b) ./ abs.(b))
 read_draws(rw) = CSV.read(joinpath(@__DIR__, "epinow2", "results-$rw",

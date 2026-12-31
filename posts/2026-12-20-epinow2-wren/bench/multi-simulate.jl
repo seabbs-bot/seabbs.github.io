@@ -9,6 +9,7 @@
 # `multi-fit.jl` and `multi-bench.jl` call `simulate_locations` directly,
 # so the data for any number of locations come from one fixed seed.
 include(joinpath(@__DIR__, "multi.jl"))
+using DataFrames
 using Random: Xoshiro
 
 # The location parameter of a prior, the value the truth uses for the
@@ -96,9 +97,6 @@ function write_simulation(S; out = joinpath(@__DIR__, "results-multi"))
     return (; data, truth, tracked)
 end
 
-if abspath(PROGRAM_FILE) == @__FILE__
-    using DataFrames
-end
 if abspath(PROGRAM_FILE) == @__FILE__
     S = isempty(ARGS) ? 10 : parse(Int, ARGS[1])
     (; data, tracked) = write_simulation(S)

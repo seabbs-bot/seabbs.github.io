@@ -26,7 +26,7 @@ include(joinpath(@__DIR__, "versions.jl"))
 include(joinpath(@__DIR__, "timing.jl"))
 include(joinpath(@__DIR__, "stan.jl"))
 include(joinpath(@__DIR__, "sampling.jl"))
-using Enzyme, Random, WrenOpt
+using DataFrames, Enzyme, Random, WrenOpt
 using LinearAlgebra: BLAS
 
 const BACKEND = isempty(ARGS) ? "enzyme" : ARGS[1]
@@ -88,10 +88,6 @@ load = first(Sys.loadavg())
 (; chain, prepare_s, wall_s, recorder) = timed_nuts(Xoshiro(SEED), fast,
     ITERATIONS, 4; algorithm, adtype, warmup_stages = stages,
     init = ChainStarts(starts))
-
-# Enzyme can't compile the gradient on Julia 1.13 once DataFrames is loaded
-# (EnzymeAD/Enzyme.jl#4341), so it is loaded after the fit.
-using DataFrames
 
 # == Summaries ==
 

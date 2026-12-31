@@ -49,10 +49,6 @@ load = first(Sys.loadavg())
     ITERATIONS, 4; algorithm, adtype,
     warmup_stages = ITERATIONS < 500 ? short_warmup() : warmup())
 
-# Enzyme can't compile the gradient on Julia 1.13 once DataFrames is loaded
-# (EnzymeAD/Enzyme.jl#4341), so it is loaded after the fit.
-using DataFrames
-
 # == Summaries ==
 
 function summarise(name, x, truth)

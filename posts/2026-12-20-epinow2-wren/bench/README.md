@@ -91,8 +91,10 @@ MULTI_LOCATIONS=100 julia -t 1 --project=. multi-fit.jl reactant gpu
 `multi-bench.jl` times the log density and its gradient at the true values as the number of locations grows (third argument, default `1,10,100,1000,3000`) and writes `results-multi/bench-DEVICE.csv`.
 Each case runs in its own process and is stopped after ten minutes (`BENCH_LIMIT`), and one that fails or runs out of time keeps a row with the reason.
 The CPU fits with Enzyme and the CPU scaling benchmark ran on the commits in their `versions-*.txt` files, with Julia 1.13.5.
-`Project.toml` and `Manifest.toml` have since moved to the EpiAware and Wren commits of 30 December, with Julia 1.13.6.
-The checks pass on them, and the first fit of each Rt model and of ten locations gives the same draws or summaries as before, in about the same time.
+`Project.toml` and `Manifest.toml` have since moved to the EpiAware and Wren commits of 31 December and Enzyme 0.13.244, with Julia 1.13.6.
+The checks pass on them, and refits with the first seed take about the same time.
+The random walks give the same draws as before.
+The Gaussian process and ten locations give slightly different draws with the same summaries, up to sampling error, as Enzyme 0.13.244 rounds the last digit of some gradients differently.
 A fit's time counts if the load average was below 8 when sampling started and below 10 when it ended, and otherwise the same seed was run again.
 The GPU scaling benchmark ran on the same commits as the CPU one, with Julia 1.13.6 and `BENCH_LIMIT=20`.
 Its arguments pick a backend (`enzyme`, `reactant` or `all`) and a device (`cpu` or `gpu`).

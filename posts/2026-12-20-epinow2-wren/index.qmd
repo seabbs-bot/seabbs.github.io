@@ -632,7 +632,6 @@ Other Julia probabilistic programming languages, such as Turing, work the same w
 <summary>Boring details</summary>
 
 The fits used Wren from [Wren.jl#458](https://github.com/JuliaBayes/Wren.jl/pull/458) at `04a0dc1`, with Enzyme 0.13.242, DynamicHMC 3.6.2, `ComposableRecurrences.jl` from its `dev` branch at [`2d9fd99`](https://github.com/EpiAware/ComposableRecurrences.jl/commit/2d9fd9954478e0f868dab48d6f15af5e83a843af) and `ComposableTimeSeries.jl` at [`6ec3d4c`](https://github.com/EpiAware/ComposableTimeSeries.jl/commit/6ec3d4c5987ab2631df1df353af083fec2553a63), with Julia 1.13.5 on the same MacBook Pro.
-On Julia 1.13 this Enzyme can't compile the gradient once DataFrames is loaded ([Enzyme.jl#4341](https://github.com/EnzymeAD/Enzyme.jl/issues/4341)), so the scripts load it after the fit.
 The chains ran on four Julia threads with one BLAS thread.
 Over the four repeat fits, 8 of EpiNow2's 8,000 draws were divergent and 10 of Wren's.
 `warmup()` sets up the same warmup windows and target acceptance as Stan's defaults in EpiNow2 (see [`sampling.jl`](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/sampling.jl)).
