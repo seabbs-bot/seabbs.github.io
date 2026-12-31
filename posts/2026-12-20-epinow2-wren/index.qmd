@@ -665,9 +665,19 @@ Compiling it with Reactant for the CPU sits in between.
 : Fitting the same model with Reactant, measured as in the table above. The CPU has three repeat fits and the GPU one.
 
 This is what I expected for one location.
-The sampler runs in Julia on the CPU and calls the compiled gradient once per step, so this times one small gradient after another rather than a sampler compiled for the GPU.
+What the table times is a sampler whose loop runs in Julia on the host and calls the compiled gradient once per leapfrog step.
+Each of those steps crosses from Julia into the compiled program and back, and for a model this small there is very little work on the other side.
 The model is a 120-day recurrence, where each day needs the one before it, so the GPU spends most of its time waiting to launch the next small step.
 The GPU should pay off when each step has a lot of work in it, which is what we get with many locations.
+
+Getting more than that out of a GPU needs work on the samplers themselves, and part of why I wrote this post is to set that work out.
+The first piece is to compile the sampler rather than the gradient it calls.
+The leapfrog loop and the tree NUTS builds would become a traced loop inside Reactant, so a transition is one compiled program and the host hears from it once a draw instead of once a gradient.
+NumPyro writes NUTS iteratively rather than recursively so that its tree compiles end to end [@Phan2019], and something like that would be needed here.
+The second piece is to run the chains as another dimension of that program, rather than one after another as they run here.
+That comes at a cost, as every chain then waits for the deepest tree in the batch.
+Julia's deep learning packages already work this way, with [Lux](https://lux.csail.mit.edu/stable/manual/compiling_lux_models) and [Flux](https://fluxml.ai/Flux.jl/dev/guide/reactant/) compiling a whole training step under Reactant and calling that, rather than compiling the gradient and driving the step from Julia.
+None of this is work I have done here, and it belongs in [JuliaBayes](https://juliabayes.org) and the packages around it rather than in a domain package.
 
 <details>
 <summary>Boring details</summary>
@@ -875,6 +885,13 @@ Few of the problems we have left are in Enzyme or Reactant themselves.
 Most are in our own packages, or where a package meets them ([list](https://github.com/seabbs/seabbs.github.io/blob/main/posts/2026-12-20-epinow2-wren/bench/repros/README.md)).
 `ComposableRecurrences.jl` is fast largely because it hand-writes the gradients for its operators, rather than leaving them to the AD tools.
 That is a lot of work.
+
+The flip side is that the speed comes from those same packages.
+We write the model forwards and Enzyme gives us the gradient, and it stitches `ComposableRecurrences.jl`'s hand-written operator gradients into it.
+Handing that same model to Reactant is what put it on a GPU at all.
+Neither of those is work we had to do ourselves.
+So the legwork is in making everything else sit well with Enzyme and Reactant, and it buys a lot.
+It is worth doing as things stand, and I would expect less of it as these packages mature.
 
 What is not clear to me is what level of abstraction is right for domain tools these days.
 Working at the level of the probabilistic programming language carries quite a lot of lock-in risk.
